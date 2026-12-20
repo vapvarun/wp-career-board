@@ -162,6 +162,10 @@ if ( $wcb_pro ) {
 	update_post_meta( $wcb_resume, '_wcb_resume_summary', 'PD summary' );
 	$wpdb->insert( $wpdb->prefix . 'wcb_job_alerts', array( 'user_id' => $wcb_candidate, 'search_query' => 'pd', 'filters' => '{}', 'frequency' => 'daily', 'created_at' => current_time( 'mysql', true ) ) );
 	$wpdb->insert( $wpdb->prefix . 'wcb_notifications', array( 'user_id' => $wcb_candidate, 'event_type' => 'pd_test', 'message' => 'PD bell', 'link' => '', 'is_read' => 0, 'created_at' => current_time( 'mysql', true ) ) );
+	// Every table the eraser covers gets a row, so account deletion is proven to clear the same list.
+	$wcb_planted = (int) $wpdb->insert( $wpdb->prefix . 'wcb_push_devices', array( 'user_id' => $wcb_candidate, 'expo_push_token' => 'ExponentPushToken[pd-' . $wcb_candidate . ']', 'platform' => 'ios' ) );
+	$wcb_planted += (int) $wpdb->insert( $wpdb->prefix . 'wcb_ai_vectors', array( 'entity_type' => 'user', 'entity_id' => $wcb_candidate, 'provider' => 'pd', 'model_version' => 'pd', 'vector' => 'pd' ) );
+	wcb_assert( 2 === $wcb_planted, 'a push device and an AI vector are planted for the deletion check' );
 	$wpdb->insert( $wpdb->prefix . 'wcb_credit_ledger', array( 'user_id' => $wcb_candidate, 'entry_type' => 'topup', 'amount' => 5, 'note' => 'pd_test', 'created_at' => current_time( 'mysql', true ) ) );
 	$wcb_ledger = (int) $wpdb->insert_id;
 }
@@ -194,6 +198,8 @@ wcb_assert( 0 === (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$
 if ( $wcb_pro ) {
 	wcb_assert( null === get_post( $wcb_resume ) && null === get_post( $wcb_photo ), 'Pro resume and its photo are deleted' );
 	wcb_assert( 0 === (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}wcb_job_alerts WHERE user_id = %d", $wcb_candidate ) ) + (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}wcb_notifications WHERE user_id = %d", $wcb_candidate ) ), 'Pro alerts and bell rows are deleted' );
+	wcb_assert( 0 === (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}wcb_push_devices WHERE user_id = %d", $wcb_candidate ) ), 'Pro push device tokens are deleted' );
+	wcb_assert( 0 === (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}wcb_ai_vectors WHERE entity_type = 'user' AND entity_id = %d", $wcb_candidate ) ), 'Pro AI profile vector is deleted' );
 	wcb_assert( '0' === (string) $wpdb->get_var( $wpdb->prepare( "SELECT user_id FROM {$wpdb->prefix}wcb_credit_ledger WHERE id = %d", $wcb_ledger ) ), 'credit ledger row is kept with user_id 0' );
 	$wpdb->delete( $wpdb->prefix . 'wcb_credit_ledger', array( 'id' => $wcb_ledger ) );
 }

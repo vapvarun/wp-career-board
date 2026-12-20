@@ -79,6 +79,10 @@ echo "=== App Auth Tests ==="
 wp eval-file wp-content/plugins/wp-career-board/tests/test-app-auth.php
 echo ""
 
+echo "=== App Connect Prune Tests ==="
+wp eval-file wp-content/plugins/wp-career-board/tests/test-app-connect-prune.php
+echo ""
+
 echo "=== Applications Role Split Tests ==="
 wp eval-file wp-content/plugins/wp-career-board/tests/test-applications-role-split.php
 echo ""

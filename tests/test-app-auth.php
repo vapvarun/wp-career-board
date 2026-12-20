@@ -21,8 +21,9 @@
  *      member whose account is scheduled for deletion — the grace window
  *      revokes credentials, so an exchange that ignored it would hand back a
  *      fresh working one and undo the revocation.
- *   6. Reconnect replaces on EVERY door: two mints with one app_id leave one
- *      row; a hand-made row (no app_id) is never touched.
+ *   6. Reconnect replaces on OUR doors only: a marked mint leaves one row per
+ *      app_id, an unmarked (third-party) mint keeps the older row, and a
+ *      hand-made row (no app_id) is never touched.
  *
  * Exits non-zero if any case fails, so it is CI-friendly.
  *
@@ -290,7 +291,8 @@ if ( is_wp_error( $wcb_user_id ) ) {
 	);
 	delete_user_meta( $wcb_user_id, AccountDeletionService::META_SCHEDULED );
 
-	// ── 6. Reconnect replaces, on EVERY door ─────────────────────────────
+	// ── 6. Reconnect replaces, on OUR doors only ─────────────────────────
+	AppConnect::note_own_connect( $wcb_user_id, $wcb_app_id );
 	\WP_Application_Passwords::create_new_application_password(
 		$wcb_user_id,
 		array(
@@ -308,6 +310,7 @@ if ( is_wp_error( $wcb_user_id ) ) {
 	wcb_auth_check( 'replace.one-row-per-install', 1 === count( $wcb_rows ), count( $wcb_rows ) . ' rows for one app_id' );
 
 	\WP_Application_Passwords::create_new_application_password( $wcb_user_id, array( 'name' => 'Hand-made' ) );
+	AppConnect::note_own_connect( $wcb_user_id, $wcb_app_id );
 	\WP_Application_Passwords::create_new_application_password(
 		$wcb_user_id,
 		array(
@@ -317,6 +320,36 @@ if ( is_wp_error( $wcb_user_id ) ) {
 	);
 	$wcb_all = \WP_Application_Passwords::get_user_application_passwords( $wcb_user_id );
 	wcb_auth_check( 'replace.handmade-untouched', 2 === count( $wcb_all ), count( $wcb_all ) . ' rows total (want hand-made + one app row)' );
+
+	// A third-party app sending the same app_id from another device is not ours: both rows stay.
+	\WP_Application_Passwords::create_new_application_password(
+		$wcb_user_id,
+		array(
+			'name'   => 'Other app',
+			'app_id' => $wcb_app_id,
+		)
+	);
+	$wcb_all = \WP_Application_Passwords::get_user_application_passwords( $wcb_user_id );
+	wcb_auth_check( 'replace.third-party-kept', 3 === count( $wcb_all ), count( $wcb_all ) . ' rows total (want the unmarked mint added, nothing pruned)' );
+
+	// Core's authorize screen opened for OUR scheme marks the mint: it replaces every older row of the install.
+	( new AppConnect() )->note_core_connect(
+		new \WP_Error(),
+		array(
+			'app_id'      => $wcb_app_id,
+			'success_url' => AppConnect::schemes()[0] . '://auth',
+		),
+		get_userdata( $wcb_user_id )
+	);
+	\WP_Application_Passwords::create_new_application_password(
+		$wcb_user_id,
+		array(
+			'name'   => 'Career Board',
+			'app_id' => $wcb_app_id,
+		)
+	);
+	$wcb_all = \WP_Application_Passwords::get_user_application_passwords( $wcb_user_id );
+	wcb_auth_check( 'replace.core-screen-our-scheme', 2 === count( $wcb_all ), count( $wcb_all ) . ' rows total (want hand-made + one app row)' );
 
 	wp_delete_user( $wcb_user_id );
 }
