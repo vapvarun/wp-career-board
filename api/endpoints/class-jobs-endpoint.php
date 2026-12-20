@@ -519,12 +519,42 @@ final class JobsEndpoint extends RestController {
 
 		$this->record_job_view( $post->ID );
 		$enriched        = $this->enrich_viewer_state( array( $this->prepare_item_for_response_array( $post ) ) );
-		$single_response = rest_ensure_response( $enriched[0] );
+		$single_response = rest_ensure_response( $enriched[0] + $this->apply_questions( $post->ID ) );
 		// Viewer state makes the body user-specific, so it can no longer be
 		// shared. Public callers still get a cacheable response.
 		$single_response->header( 'Vary', 'Cookie, Authorization' );
 		$single_response->header( 'Cache-Control', is_user_logged_in() ? 'private, max-age=300' : 'public, max-age=3600' );
 		return $single_response;
+	}
+
+	/**
+	 * The job's application questions, the ones its web apply form shows.
+	 *
+	 * Read from the same groups POST /applications checks, so
+	 * `apply_questions_required` is true exactly when an apply without
+	 * answers would get 400 wcb_required_fields. Single job only: the list
+	 * does not ask the filter once per row.
+	 *
+	 * @since 1.8.7
+	 *
+	 * @param int $job_id Job post ID.
+	 * @return array{apply_questions_required:bool,apply_questions:array<int,array<string,mixed>>}
+	 */
+	private function apply_questions( int $job_id ): array {
+		$groups    = (array) apply_filters( 'wcb_application_form_fields_groups', array(), $job_id );
+		$questions = array();
+		foreach ( $groups as $group ) {
+			foreach ( (array) ( is_array( $group ) ? ( $group['fields'] ?? array() ) : array() ) as $field ) {
+				$field = is_array( $field ) ? \WCB\Core\FormCustomFields::normalise_field( $field ) : null;
+				if ( $field && '' !== $field['key'] && '' !== $field['type'] ) {
+					$questions[] = $field;
+				}
+			}
+		}
+		return array(
+			'apply_questions_required' => array() !== \WCB\Core\FormCustomFields::missing_required( $groups, array() ),
+			'apply_questions'          => $questions,
+		);
 	}
 
 	/**

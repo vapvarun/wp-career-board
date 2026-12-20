@@ -103,6 +103,10 @@ echo "=== Community Notification Contract Tests ==="
 wp eval-file wp-content/plugins/wp-career-board/tests/test-community-notification-contract.php
 echo ""
 
+echo "=== Apply Questions Flag Tests ==="
+wp eval-file wp-content/plugins/wp-career-board/tests/test-apply-questions-required.php
+echo ""
+
 echo "=== Job Lifecycle Tests ==="
 wp eval-file wp-content/plugins/wp-career-board/tests/test-job-lifecycle.php
 echo ""
