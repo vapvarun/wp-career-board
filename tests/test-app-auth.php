@@ -273,6 +273,24 @@ if ( is_wp_error( $wcb_user_id ) ) {
 		"status {$wcb_status} code " . ( $wcb_body['code'] ?? '-' )
 	);
 
+	// The password field takes the account password only: an app password typed
+	// there (a real REST request, where core would accept it) mints nothing.
+	$wcb_rows_before               = count( \WP_Application_Passwords::get_user_application_passwords( $wcb_user_id ) );
+	list( $wcb_status, $wcb_body ) = wcb_auth_request(
+		'POST',
+		'/auth/app-password',
+		array(
+			'username' => $wcb_login,
+			'password' => $wcb_minted,
+		)
+	);
+	wcb_auth_check(
+		'exchange.app-password-in-password-field-401',
+		'' !== $wcb_minted && 401 === $wcb_status && 'wcb_login_failed' === ( $wcb_body['code'] ?? '' )
+			&& count( \WP_Application_Passwords::get_user_application_passwords( $wcb_user_id ) ) === $wcb_rows_before,
+		"status {$wcb_status} code " . ( $wcb_body['code'] ?? '-' )
+	);
+
 	// A member awaiting account deletion must not mint a fresh credential:
 	// the grace window revoked theirs on purpose.
 	update_user_meta( $wcb_user_id, AccountDeletionService::META_SCHEDULED, time() + DAY_IN_SECONDS );

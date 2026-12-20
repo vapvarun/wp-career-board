@@ -623,7 +623,7 @@
         "callback": "WCB\\Api\\Endpoints\\AuthEndpoint::issue_app_password",
         "permission_callback": "__return_true",
         "since": "1.7.2",
-        "notes": "Public by necessity - mints the member's FIRST Application Password, so there is nothing to authenticate with yet. Gated in AppCredentials: owner switch (default OFF), TLS, scheduled-deletion refusal, per-IP and per-username throttles applied BEFORE any credential is read, uniform failure messages, 409 rather than a silent 2FA bypass."
+        "notes": "Public by necessity - mints the member's FIRST Application Password, so there is nothing to authenticate with yet. Gated in AppCredentials: owner switch (default OFF), TLS, scheduled-deletion refusal, per-IP and per-username throttles applied BEFORE any credential is read, uniform failure messages, 409 rather than a silent 2FA bypass. The password field takes the account password only (application_password_is_api_request off around wp_authenticate, as wp-login.php does), so an app password cannot be exchanged for a new one (1.8.7)."
       },
       {
         "route": "/auth/app-password",
