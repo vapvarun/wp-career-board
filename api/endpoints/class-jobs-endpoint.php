@@ -1953,6 +1953,7 @@ final class JobsEndpoint extends RestController {
 			'locations'              => $loc_slugs,
 			'experience_slugs'       => $exp_slugs,
 			'tags'                   => $tag_slugs,
+			'tag_names'              => \WCB\Core\Taxonomy::names( $tag_term_objs ),
 			'thumbnail'              => false !== $thumbnail_url ? (string) $thumbnail_url : '',
 			'apply_url'              => \WCB\Core\Text::web_url( (string) get_post_meta( $post->ID, '_wcb_apply_url', true ) ),
 			// apply_email intentionally NOT exposed via REST. Anonymous scrapers

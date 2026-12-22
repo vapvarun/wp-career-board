@@ -612,7 +612,10 @@ final class EmployersEndpoint extends RestController {
 				array( 'status' => 404 )
 			);
 		}
-		return rest_ensure_response( $this->prepare_company( $post ) );
+		$data = $this->prepare_company( $post );
+		// Per viewer, so read here and never stored with the company.
+		$data['is_bookmarked'] = in_array( (string) $post->ID, (array) get_user_meta( get_current_user_id(), '_wcb_company_bookmark', false ), true );
+		return rest_ensure_response( $data );
 	}
 
 	/**

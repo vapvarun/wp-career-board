@@ -24,6 +24,8 @@ To toggle moderation: **WP Career Board → Settings → Jobs → Auto-Publish J
 
 You can also tick several pending jobs and choose the **Approve** bulk action.
 
+A job whose closing date has passed cannot be approved, because it would go live already closed. It stays pending until the employer sets a new date. The bulk action approves the others and names the jobs it left out. The closing day itself still counts as open.
+
 **Full review (from the edit screen):**
 1. Open the job in the wp-admin editor
 2. Review all details

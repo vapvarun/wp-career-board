@@ -378,6 +378,15 @@ class ModerationModule extends \WCB\Api\RestController {
 			);
 		}
 
+		// Published now it would be closed at once: live, with nobody able to apply.
+		if ( 'publish' !== $job->post_status && \WCB\Core\JobDeadline::has_passed( $job_id ) ) {
+			return new \WP_Error(
+				'wcb_deadline_passed',
+				__( 'The closing date of this job has passed. The employer needs to set a new date before you can approve it.', 'wp-career-board' ),
+				array( 'status' => 409 )
+			);
+		}
+
 		$result = wp_update_post(
 			array(
 				'ID'          => $job_id,
