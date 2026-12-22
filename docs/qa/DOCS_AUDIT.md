@@ -22,7 +22,7 @@ Scope: the Free plugin, branch 1.8.1. Every finding of the July audit (written a
 | B2b | 1.7.0 wave undocumented (app, deletion, report/block) | Fixed in docs | Mobile App tab and Privacy tab in `01-settings.md`; REST sections in `03-rest-api.md`; member hooks in the hooks reference; deletion in `04-gdpr.md`, `for-candidates/11`. Push is Pro/app and belongs to the Pro audit |
 | B2c | Analytics tab, translations, idempotent CSV import missing; stale 1.4.3 stamps | Fixed in docs (Free part) | Analytics is a Pro tab, listed in `01-settings.md`; `tutorials/07-multi-language-board.md`; CSV import is Pro (`pro-features/07-migration.md`). No `1.4.x` stamps remain in `docs/website` |
 | B3a | Jargon on first screens | Fixed in docs | Last two instances (`CPT`, `Interactivity API`) rewritten in `getting-started/01` and `02` |
-| B3b | Missing screenshots | Still open | See "Remaining gaps" |
+| B3b | Missing screenshots | Partly fixed | Pro has job alerts and credit spend (2026-12-23). The Free ones are still open, see "Remaining gaps" |
 | B3c | Duplicate `04-` prefix; missing FAQ entries | Fixed in docs | `getting-started/` runs 01 to 07 once each; `faq/01-site-owners.md` answers the missing-pages, registration URL and wizard-or-settings questions |
 | C1 | Stale counts ("41 routes", "108 hooks") | Fixed in docs | No count claims remain in `docs/website`; `03-rest-api.md` now states 56 routes (80 route and method pairs); `ARCHITECTURE.md` corrected |
 | C2a | Cookbook email recipe fatal (abstract methods, `wcb_candidate_registered` arity) | Fixed in docs | Recipe now defines the four abstract methods, adds `boot()`, and hooks `wcb_candidate_registered` with 1 argument (`class-abstract-email.php:49-119`; `class-candidates-endpoint.php:171`) |
@@ -37,7 +37,7 @@ Scope: the Free plugin, branch 1.8.1. Every finding of the July audit (written a
 | C3e | No template-override documentation | Fixed in docs | `developer-guide/06-template-overrides.md` |
 | C4a | Mobile-API doc is a future-tense plan | Partly fixed | The shipped contract is in `03-rest-api.md` (auth, `app-config`, account, deletion, members) and the generated `docs/api/openapi.json`. `docs/plans/app/WCB-1.7.0-MOBILE-API.md` is a planning record and stays as history. Push request bodies are Pro |
 | C4b | Hooks reference name-only, no args | Fixed in docs | Every hook row with arguments lists them, and every stated argument list matches the call site (0 mismatches in a scripted check) |
-| C4c | Free to Pro money seam undocumented | Still open | Pro's `hold_on` / `deduct_on` / `refund_on` wiring is in the Pro plugin. The Free side (`wcb_job_payment`, events `create`, `resubmit`, `republish`, `board_change`, `feature`) is documented in the hooks reference and `HOOKS.md` |
+| C4c | Free to Pro money seam undocumented | Fixed | Pro half: `08-payment-hooks.md` in the Pro developer guide (2026-12-23). Free half: `wcb_job_payment` and its five events in the hooks reference and `HOOKS.md` |
 | C4d | Missing high-frequency recipes | Fixed in docs | `05-extension-cookbook.md` now has jobs query, status change, wizard step, email template override, plus three new ones (resume link, default deadline, term order) |
 
 ### Defects found in this pass (docs that were confidently wrong)
@@ -75,8 +75,7 @@ The 11 items: `JobDeadline::default_end_for_board()` and `JobDeadline::cap()` (H
 
 ### Remaining gaps
 
-- Screenshots (none captured in this pass). Needed: Order field on a term screen; the **Job Details** box with **No expiry** ticked; **View resume** on the Applications list; the employer job form deadline field; the guest sign-in prompt; the CSV export buttons (`for-employers/09`) and the guest apply flow (`for-candidates/09`). The Pro flows named in B3b (job alerts, credit spend) belong to the Pro audit.
-- Free to Pro money seam (C4c): the Pro half of the hold, deduct and refund wiring cannot be documented from the Free repo.
+- Screenshots (none captured in this pass). Needed: Order field on a term screen; the **Job Details** box with **No expiry** ticked; **View resume** on the Applications list; the employer job form deadline field; the guest sign-in prompt; the CSV export buttons (`for-employers/09`) and the guest apply flow (`for-candidates/09`). The Pro flows named in B3b (job alerts, credit spend) are in the Pro docs.
 - Push notifications and the app license gate: Pro and app repo.
 - Per-endpoint response examples: `docs/api/openapi.json` carries parameters and schemas for all 80 operations, but `03-rest-api.md` still shows an example body only for the error envelope, the list envelope and `app-password`. Adding example bodies for the 10 most used routes is the next step.
 - `docs/ARCHITECTURE.md` is still a 1.1.0 snapshot apart from the corrected endpoint list and counts; a full rewrite belongs with the next `/codebase-architect` run.
