@@ -52,6 +52,13 @@ class AccountDeletionService {
 	public const CRON_HOOK = 'wcb_process_account_deletions';
 
 	/**
+	 * Accounts removed per run.
+	 *
+	 * @var int
+	 */
+	private const BATCH = 100;
+
+	/**
 	 * Default grace period in days.
 	 *
 	 * @var int
@@ -192,27 +199,42 @@ class AccountDeletionService {
 	}
 
 	/**
-	 * Finalise every deletion whose date has passed.
+	 * Finalise the deletions whose date has passed, oldest first. A full batch
+	 * continues a minute later instead of the next day.
 	 *
 	 * @since 1.7.0
+	 * @since 1.8.7 Asks only for dates that have passed, so later ones never fill the batch.
 	 * @return void
 	 */
 	public function process_due(): void {
 		$user_ids = get_users(
 			array(
-				'meta_key'     => self::META_SCHEDULED, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- indexed, bounded by number.
-				'meta_compare' => 'EXISTS',
-				'number'       => 100,
-				'fields'       => 'ID',
+				'meta_query' => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- indexed key, bounded by number.
+					'due' => array(
+						'key'     => self::META_SCHEDULED,
+						'value'   => array( 1, time() ),
+						'compare' => 'BETWEEN',
+						'type'    => 'NUMERIC',
+					),
+				),
+				'orderby'    => array(
+					'due' => 'ASC',
+					'ID'  => 'ASC',
+				),
+				'number'     => self::BATCH,
+				'fields'     => 'ID',
 			)
 		);
 
-		$now = time();
+		$removed = 0;
 		foreach ( $user_ids as $user_id ) {
-			$when = (int) get_user_meta( (int) $user_id, self::META_SCHEDULED, true );
-			if ( $when > 0 && $when <= $now ) {
-				$this->execute( (int) $user_id );
-			}
+			$removed += $this->execute( (int) $user_id ) ? 1 : 0;
+		}
+
+		// Only after progress, so accounts that cannot be removed never keep it going.
+		// Its own argument keeps it apart from the daily event boot() looks for.
+		if ( $removed > 0 && self::BATCH === count( $user_ids ) ) {
+			wp_schedule_single_event( time() + MINUTE_IN_SECONDS, self::CRON_HOOK, array( 'next-batch' ) );
 		}
 	}
 
@@ -224,19 +246,18 @@ class AccountDeletionService {
 	 * @since 1.7.0
 	 *
 	 * @param int $user_id User to delete.
-	 * @return void
+	 * @return bool Whether the account is gone.
 	 */
-	private function execute( int $user_id ): void {
+	private function execute( int $user_id ): bool {
 		do_action( 'wcb_account_deletion_executing', $user_id );
 
 		require_once ABSPATH . 'wp-admin/includes/user.php';
 
 		if ( is_multisite() && count( get_blogs_of_user( $user_id ) ) > 1 ) {
-			remove_user_from_blog( $user_id, get_current_blog_id() );
-			return;
+			return true === remove_user_from_blog( $user_id, get_current_blog_id() );
 		}
 
-		wp_delete_user( $user_id );
+		return wp_delete_user( $user_id );
 	}
 
 	/**

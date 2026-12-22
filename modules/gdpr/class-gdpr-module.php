@@ -47,7 +47,7 @@ class GdprModule {
 	 *
 	 * @since 1.8.0
 	 */
-	private const KEEP_APPLICATION_META = array( '_wcb_job_id', '_wcb_status', '_wcb_status_log', '_wcb_stage_id', '_wcb_job_title_snapshot', '_wcb_company_name_snapshot' );
+	private const KEEP_APPLICATION_META = array( '_wcb_job_id', '_wcb_status', '_wcb_status_log', '_wcb_stage_id', '_wcb_job_title_snapshot', '_wcb_company_name_snapshot', '_wp_trash_meta_status', '_wp_trash_meta_time' );
 
 	/**
 	 * User meta kept on erase: safety records, not profile data.
@@ -274,7 +274,10 @@ class GdprModule {
 	}
 
 	/**
-	 * Applications a person made: as a member and as a guest with this email.
+	 * Applications a person made: as a member and as a guest with this email,
+	 * in every status. 'any' leaves out the Trash, whose items can be restored.
+	 *
+	 * @since 1.8.7 Trashed ones too, and no upper limit.
 	 *
 	 * @param array{user_id:int, email:string} $subject Person.
 	 * @return array<int>
@@ -301,9 +304,8 @@ class GdprModule {
 			get_posts(
 				array(
 					'post_type'      => 'wcb_application',
-					'post_status'    => 'any',
-					// phpcs:ignore WordPress.WP.PostsPerPage.posts_per_page_posts_per_page -- one person's applications.
-					'posts_per_page' => 1000,
+					'post_status'    => array_values( get_post_stati() ),
+					'posts_per_page' => -1, // One person's applications, IDs only.
 					'fields'         => 'ids',
 					'no_found_rows'  => true,
 					'meta_query'     => $clauses, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
@@ -393,6 +395,7 @@ class GdprModule {
 	 * @return array{removed:int, retained:int, messages:array<int,string>}
 	 */
 	public static function anonymise_applications( array $subject ): array {
+		global $wpdb;
 		$ids = self::application_ids( $subject );
 		foreach ( $ids as $id ) {
 			foreach ( get_children(
@@ -421,8 +424,13 @@ class GdprModule {
 					'ID'          => $id,
 					'post_author' => 0,
 					'post_title'  => __( 'Application: Deleted candidate', 'wp-career-board' ),
+					'post_name'   => '', // The old one holds the candidate's name; core makes a new one.
 				)
 			);
+			delete_post_meta( $id, '_wp_old_slug' ); // Core just wrote the old name here.
+			// A guest's name is in the guid too, and wp_update_post() never changes it.
+			$wpdb->update( $wpdb->posts, array( 'guid' => home_url( '/?post_type=wcb_application&p=' . $id ) ), array( 'ID' => $id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- cache cleared below.
+			clean_post_cache( $id );
 		}
 		return array(
 			'removed'  => count( $ids ),
