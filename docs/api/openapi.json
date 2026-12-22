@@ -1191,6 +1191,10 @@
                                         "type": "string",
                                         "description": "Name shown beside this credential in your profile."
                                     },
+                                    "device_name": {
+                                        "type": "string",
+                                        "description": "Phone name, shown beside this credential when app_name is not sent."
+                                    },
                                     "app_id": {
                                         "type": "string",
                                         "description": "Stable per-install id, so a repeat sign-in replaces the row instead of adding another."

@@ -158,6 +158,24 @@ if ( is_array( $wcb_auth_block ) ) {
 	);
 }
 
+// The shared sign-in screen reads these two objects; installed apps read the older keys. One answer carries both.
+wcb_auth_check( 'config.auth.password-on', true === ( $wcb_auth_block['password'] ?? null ) );
+wcb_auth_check(
+	'config.branding-same-values',
+	array(
+		'logo_url'     => $wcb_config['logo_url'] ?? null,
+		'accent_color' => $wcb_config['accent_color'] ?? null,
+	) === ( $wcb_config['branding'] ?? null )
+);
+$wcb_white_label = static function ( $data ) {
+	$data['accent_color'] = '#123456';
+	return $data;
+};
+add_filter( 'wcb_rest_app_config', $wcb_white_label );
+$wcb_filtered = rest_do_request( new WP_REST_Request( 'GET', '/wcb/v1/settings/app-config' ) )->get_data();
+remove_filter( 'wcb_rest_app_config', $wcb_white_label );
+wcb_auth_check( 'config.branding-follows-filter', '#123456' === ( $wcb_filtered['branding']['accent_color'] ?? '' ) );
+
 // ── 2. Scheme seams ──────────────────────────────────────────────────────
 wcb_auth_check( 'schemes.own', in_array( 'careerboardapp', AppConnect::schemes(), true ) );
 
@@ -253,6 +271,42 @@ if ( is_wp_error( $wcb_user_id ) ) {
 	$wcb_minted                    = (string) ( $wcb_body['password'] ?? '' );
 
 	wcb_auth_check( 'exchange.mints', 200 === $wcb_status && '' !== $wcb_minted, "status {$wcb_status}" );
+	wcb_auth_check(
+		'exchange.both-shapes',
+		$wcb_login === ( $wcb_body['user_login'] ?? '' ) && $wcb_app_id === ( $wcb_body['app_id'] ?? '' )
+			&& array(
+				'username' => $wcb_login,
+				'password' => $wcb_minted,
+			) === ( $wcb_body['app_password'] ?? null )
+	);
+
+	foreach (
+		array(
+			'Maya Phone'  => array( 'device_name' => 'Maya Phone' ),
+			'Named first' => array(
+				'app_name'    => 'Named first',
+				'device_name' => 'Maya Phone',
+			),
+		) as $wcb_label => $wcb_sent
+	) {
+		wcb_auth_request(
+			'POST',
+			'/auth/app-password',
+			$wcb_sent + array(
+				'username' => $wcb_login,
+				'password' => $wcb_password,
+			)
+		);
+		// The other request wrote the row, so read past this process's cache.
+		wp_cache_delete( $wcb_user_id, 'user_meta' );
+		$wcb_names = wp_list_pluck( \WP_Application_Passwords::get_user_application_passwords( $wcb_user_id ), 'name' );
+		wcb_auth_check( "exchange.label.{$wcb_label}", end( $wcb_names ) === $wcb_label, implode( ', ', $wcb_names ) );
+	}
+	foreach ( \WP_Application_Passwords::get_user_application_passwords( $wcb_user_id ) as $wcb_row ) {
+		if ( $wcb_app_id !== ( $wcb_row['app_id'] ?? '' ) ) {
+			\WP_Application_Passwords::delete_application_password( $wcb_user_id, $wcb_row['uuid'] );
+		}
+	}
 
 	if ( '' !== $wcb_minted ) {
 		list( $wcb_status ) = wcb_auth_request( 'GET', '/settings/app-config', array(), $wcb_login . ':' . $wcb_minted );
@@ -399,6 +453,18 @@ wp_cache_flush();
 		false === AppCredentials::is_enabled(),
 		'a site that never saved the setting must not accept passwords'
 	);
+
+	list( , $wcb_config )          = wcb_auth_request( 'GET', '/settings/app-config' );
+	list( $wcb_status, $wcb_body ) = wcb_auth_request(
+		'POST',
+		'/auth/app-password',
+		array(
+			'username' => 'anyone',
+			'password' => 'anything',
+		)
+	);
+	wcb_auth_check( 'switch.config-says-off', false === ( $wcb_config['auth']['password'] ?? null ) && false === ( $wcb_config['password_login'] ?? null ) );
+	wcb_auth_check( 'switch.route-403-while-off', 403 === $wcb_status && 'wcb_app_passwords_off' === ( $wcb_body['code'] ?? '' ), "status {$wcb_status}" );
 
 	$wcb_user_id = wp_insert_user(
 		array(

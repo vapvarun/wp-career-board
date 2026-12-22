@@ -149,7 +149,7 @@ final class AppCredentials {
 	 * @param string $app_name Label shown in the member's profile.
 	 * @param string $app_id   Stable per-install id; `AppConnect`'s pruner
 	 *                         keys reconnect-replacement on it.
-	 * @return array|WP_Error { user_login, password, app_id } or an error.
+	 * @return array|WP_Error { user_login, password, app_id, app_password: { username, password } } or an error.
 	 */
 	public static function exchange( string $username, string $password, string $app_name, string $app_id ) {
 		if ( ! self::is_enabled() ) {
@@ -245,9 +245,14 @@ final class AppCredentials {
 		do_action( 'wcb_app_credential_issued', $user->ID, $app_id, $app_name );
 
 		return array(
-			'user_login' => $user->user_login,
-			'password'   => $created[0],
-			'app_id'     => $app_id,
+			'user_login'   => $user->user_login,
+			'password'     => $created[0],
+			'app_id'       => $app_id,
+			// The shape the shared app sign-in screen reads. The keys above stay for apps already installed.
+			'app_password' => array(
+				'username' => $user->user_login,
+				'password' => $created[0],
+			),
 		);
 	}
 

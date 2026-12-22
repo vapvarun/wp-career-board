@@ -204,8 +204,14 @@ final class SettingsEndpoint extends RestController {
 		 */
 		$data = (array) apply_filters( 'wcb_rest_app_config', $data );
 
-		// After the filter, so both follow what Pro and the site decided.
+		// After the filter, so all of these follow what Pro and the site decided.
 		$data['features'] = $data['feature_toggles'] ?? array();
+		// The same answers again, where the shared app sign-in screen reads them.
+		$data['auth']['password'] = ! empty( $data['password_login'] );
+		$data['branding']         = array(
+			'logo_url'     => (string) ( $data['logo_url'] ?? '' ),
+			'accent_color' => (string) ( $data['accent_color'] ?? '' ),
+		);
 		if ( empty( $data['app_enabled'] ) && ( empty( $data['is_pro_active'] ) || empty( $data['is_pro_licensed'] ) ) ) {
 			$data['disabled'] = array(
 				'code'    => empty( $data['is_pro_active'] ) ? 'pro_inactive' : 'licence_inactive',
