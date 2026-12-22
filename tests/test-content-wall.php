@@ -153,6 +153,7 @@ $page = static function ( array $query ): string {
 	};
 	add_filter( 'wp_redirect', $sent );
 	add_filter( 'wp_die_handler', $died );
+	add_filter( 'wp_die_xml_handler', $died );
 	try {
 		\WCB\Core\ContentWall::guard_page();
 		$end = '';
@@ -161,6 +162,7 @@ $page = static function ( array $query ): string {
 	}
 	remove_filter( 'wp_redirect', $sent );
 	remove_filter( 'wp_die_handler', $died );
+	remove_filter( 'wp_die_xml_handler', $died );
 	$wp_query = $before; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- as it was.
 	return $end;
 };
@@ -181,6 +183,51 @@ foreach ( array( 'a member' => array( $cand, true ), 'a guest without the wall' 
 	$as( ...$state );
 	$ok( '' === $page( array( 'p' => $job ) ) && get_permalink( $job ) === \WCB\Core\ContentWall::guard_canonical( get_permalink( $job ) ) && 200 === $get( "/wp/v2/media/{$pics[ $job ]}" )->get_status() && 4 === count( $found() ), "{$who} sees everything as before" );
 }
+
+WP_CLI::log( '=== Search with a list of types, and the page that clears a hold ===' );
+$types = static function ( array $vars, ?array $named = null ): array {
+	global $wp_the_query;
+	$before       = $wp_the_query;
+	$wp_the_query = new WP_Query(); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- the main query, put back below.
+	$name         = static function ( $query ) use ( $named ) {
+		if ( null !== $named ) {
+			$query->set( 'post_type', $named );
+		}
+	};
+	add_action( 'pre_get_posts', $name, 20 );
+	$wp_the_query->query( $vars );
+	$found = (array) $wp_the_query->get( 'post_type' );
+	remove_action( 'pre_get_posts', $name, 20 );
+	$wp_the_query = $before; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- as it was.
+	return $found;
+};
+$as( 0, true );
+$ok( array( 'post', 'page' ) === $types( array( 's' => $word ), array( 'post', 'page', 'wcb_job', 'wcb_company' ) ), 'a search whose types another plugin named keeps the others only' );
+$ok( array( 'post' ) === $types( array( 'post_type' => array( 'post', 'wcb_job' ) ) ), 'so does an address that names two types' );
+$ok( ! array_intersect( array( 'wcb_job', 'wcb_company', 'wcb_resume' ), $types( array( 's' => $word ) ) ) && in_array( 'post', $types( array( 's' => $word ) ), true ), 'a plain search lists no jobs' );
+$ok( array( 'wcb_job' ) === $types( array( 's' => $word, 'post_type' => 'wcb_job' ) ), 'a search of jobs only is left as it is, and asks for a login' );
+$as( 0, false );
+$ok( array( 'post', 'wcb_job' ) === $types( array( 's' => $word ), array( 'post', 'wcb_job' ) ), 'nothing changes without the wall' );
+
+$hold = '';
+$clear = static function () use ( &$hold ) {
+	return $hold;
+};
+add_filter( 'wcb_hold_page_url', $clear, 99 );
+$as( $held, true );
+$card = static fn(): string => (string) \WCB\Core\ContentWall::guard_block( null, array( 'blockName' => 'wp-career-board/job-listings' ) );
+$ok( 'refused 403' === $page( array( 'p' => $job ) ), 'nothing to clear: still 403, no redirect' );
+$hold = 'https://elsewhere.example/verify/';
+$ok( 'refused 403' === $page( array( 'p' => $job ) ), 'a page on another site is not used' );
+$hold = home_url( '/login/verify/' );
+$ok( $hold === $page( array( 'p' => $job ) ), 'a member who can clear it is sent there from a job link' );
+$ok( 'refused 403' === $page( array( 'p' => $job, 'feed' => 'rss2' ) ), 'a feed is not redirected' );
+$ok( str_contains( $card(), esc_url( $hold ) ) && ! str_contains( $card(), 'Contact the site owner' ), 'the card in place of a block leads there too' );
+$as( 0, true );
+$ok( str_contains( $page( array( 'p' => $job ) ), 'wp-login.php' ), 'a guest still goes to the login page' );
+$as( $cand, true );
+$ok( '' === $page( array( 'p' => $job ) ), 'a member with access is not sent anywhere' );
+remove_filter( 'wcb_hold_page_url', $clear, 99 );
 
 WP_CLI::log( '=== Members ===' );
 $as( $cand, true );

@@ -88,7 +88,7 @@ final class ContentWall {
 		// Before redirect_canonical(), whose redirect would name the job.
 		add_action( 'template_redirect', array( self::class, 'guard_page' ), 0 );
 		add_filter( 'redirect_canonical', array( self::class, 'guard_canonical' ) );
-		add_action( 'pre_get_posts', array( self::class, 'guard_search' ) );
+		add_action( 'pre_get_posts', array( self::class, 'guard_search' ), PHP_INT_MAX ); // After any plugin that names the types to search.
 		add_filter( 'pre_render_block', array( self::class, 'guard_block' ), 10, 2 );
 		add_filter( 'query_loop_block_query_vars', array( self::class, 'guard_query' ) );
 		add_filter( 'rest_request_before_callbacks', array( self::class, 'guard_rest' ), 10, 3 );
@@ -144,9 +144,35 @@ final class ContentWall {
 	 * @return string
 	 */
 	private static function message(): string {
+		if ( self::hold_url() ) {
+			return __( 'Finish setting up your account to see this job board.', 'wp-career-board' );
+		}
 		return is_user_logged_in()
 			? __( 'Your account does not have access to jobs on this site. Contact the site owner if you think this is a mistake.', 'wp-career-board' )
 			: __( 'This job board is for members. Sign in to see it.', 'wp-career-board' );
+	}
+
+	/**
+	 * Where a signed-in member clears what keeps them out, such as an email
+	 * address to confirm. Empty when there is nothing they can do.
+	 *
+	 * @return string
+	 */
+	private static function hold_url(): string {
+		if ( ! is_user_logged_in() ) {
+			return '';
+		}
+		/**
+		 * Filter the page where the current member clears what keeps them out.
+		 *
+		 * Must be on this site. Never a login page: the member is signed in, so
+		 * it would send them straight back.
+		 *
+		 * @since 1.8.7
+		 *
+		 * @param string $url Default empty: tell them to contact the site owner.
+		 */
+		return wp_validate_redirect( (string) apply_filters( 'wcb_hold_page_url', '' ), '' );
 	}
 
 	/**
@@ -205,8 +231,9 @@ final class ContentWall {
 	}
 
 	/**
-	 * End the page request: the sign-in page, or a 401/403 where a sign-in page
-	 * cannot help (a feed, an embed, a signed-in member).
+	 * End the page request: the sign-in page, the page where a member clears
+	 * their hold, or a 401/403 where neither helps (a feed, an embed, a
+	 * signed-in member with nothing to clear).
 	 *
 	 * @since 1.8.7
 	 *
@@ -215,15 +242,18 @@ final class ContentWall {
 	 */
 	public static function refuse_page( bool $is_page = true ): void {
 		nocache_headers();
-		if ( ! $is_page || is_user_logged_in() || is_feed() || is_embed() ) {
+		$next = is_user_logged_in() ? self::hold_url() : wp_login_url( home_url( add_query_arg( array() ) ) );
+		if ( ! $is_page || ! $next || is_feed() || is_embed() ) {
 			wp_die( esc_html( self::message() ), '', array( 'response' => (int) rest_authorization_required_code() ) );
 		}
-		wp_safe_redirect( wp_login_url( home_url( add_query_arg( array() ) ) ) );
+		wp_safe_redirect( $next );
 		exit;
 	}
 
 	/**
-	 * The site search lists nothing from behind the wall.
+	 * The site search, and any list that mixes in other content, shows nothing
+	 * from behind the wall. A list of nothing else stays as it is, so
+	 * guard_page() asks for a login.
 	 *
 	 * @since 1.8.7
 	 *
@@ -234,9 +264,13 @@ final class ContentWall {
 		if ( is_admin() || ! $query->is_main_query() || ! self::walled() ) {
 			return;
 		}
-		$any = array( '', 'any' );
-		if ( in_array( 'any', (array) $query->get( 'post_type' ), true ) || ( $query->is_search() && in_array( $query->get( 'post_type' ), $any, true ) ) ) {
-			$query->set( 'post_type', array_values( array_diff( get_post_types( array( 'exclude_from_search' => false ) ), self::POST_TYPES ) ) );
+		$types = array_filter( (array) $query->get( 'post_type' ) );
+		if ( in_array( 'any', $types, true ) || ( ! $types && $query->is_search() ) ) {
+			$types = get_post_types( array( 'exclude_from_search' => false ) );
+		}
+		$open = array_values( array_diff( $types, self::POST_TYPES ) );
+		if ( $open && count( $open ) < count( $types ) ) {
+			$query->set( 'post_type', $open );
 		}
 	}
 
@@ -373,13 +407,14 @@ final class ContentWall {
 			return '';
 		}
 
+		$next     = is_user_logged_in() ? self::hold_url() : wp_login_url( home_url( add_query_arg( array() ) ) );
 		$wcb_gate = array(
 			'icon'    => 'briefcase',
 			'message' => self::message(),
-			'actions' => is_user_logged_in() ? array() : array(
+			'actions' => ! $next ? array() : array(
 				array(
-					'label'   => __( 'Sign in', 'wp-career-board' ),
-					'url'     => wp_login_url( home_url( add_query_arg( array() ) ) ),
+					'label'   => is_user_logged_in() ? __( 'Continue', 'wp-career-board' ) : __( 'Sign in', 'wp-career-board' ),
+					'url'     => $next,
 					'primary' => true,
 				),
 			),
