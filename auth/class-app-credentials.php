@@ -558,6 +558,17 @@ final class AppCredentials {
 			}
 		}
 
+		// Only reached with the right password (EmailVerification::block_unverified),
+		// so it tells a stranger nothing. No link in the text: an app shows it as is
+		// and offers POST /auth/verify-email/resend.
+		if ( in_array( 'wcb_email_unverified', $error->get_error_codes(), true ) ) {
+			return new WP_Error(
+				'wcb_email_unverified',
+				__( 'Please confirm your email address first. We sent you a link when you signed up.', 'wp-career-board' ),
+				array( 'status' => 403 )
+			);
+		}
+
 		return new WP_Error(
 			'wcb_second_factor',
 			__( 'This site needs another step to sign you in. Use the WordPress approval screen instead.', 'wp-career-board' ),

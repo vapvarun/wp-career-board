@@ -114,7 +114,7 @@ Every job card returned by `GET /jobs` and `GET /jobs/{id}` carries viewer-relat
 
 | Method | Route | Auth | Purpose |
 |---|---|---|---|
-| `POST` | `/auth/app-password` | guest | Trade a website login for a WordPress Application Password. Send `username` (email or login) and `password`; `app_name` and `app_id` are optional, and a repeat sign-in with the same `app_id` replaces the credential instead of adding another. Returns `user_login`, `password` and `app_id`, with `no-store` caching. Off unless **App Password Sign-In** is on; requires HTTPS. A site with two-factor sign-in answers `409 wcb_second_factor`; an account waiting for deletion answers `403 wcb_account_pending_deletion` |
+| `POST` | `/auth/app-password` | guest | Trade a website login for a WordPress Application Password. Send `username` (email or login) and `password`; `app_name` and `app_id` are optional, and a repeat sign-in with the same `app_id` replaces the credential instead of adding another. Returns `user_login`, `password` and `app_id`, with `no-store` caching. Off unless **App Password Sign-In** is on; requires HTTPS. A site with two-factor sign-in answers `409 wcb_second_factor`; an account waiting for deletion answers `403 wcb_account_pending_deletion`; an account that has not confirmed its email answers `403 wcb_email_unverified` |
 | `DELETE` | `/auth/app-password` | logged-in | Revoke the credential making the request (app sign-out). Returns `revoked` (true or false) |
 | `POST` | `/auth/verify-email/resend` | guest | Send a new confirmation link to an unconfirmed account (5 an hour per IP) |
 
