@@ -52,6 +52,8 @@ Command line: `wp wcb migrate wpjm-applications [--dry-run]`.
 
 The WP Job Manager Resumes card is available when WP Career Board Pro is active. It imports candidate name and bio, professional title, contact email, location, photo, video URL, resume file, featured flag, expiry date, education, work experience, links and resume categories.
 
+Members can edit or remove imported education and work experience. Removed entries do not come back, even if you run the import again.
+
 Command line: `wp wcb migrate wpjm-resumes [--dry-run]`.
 
 ## After importing

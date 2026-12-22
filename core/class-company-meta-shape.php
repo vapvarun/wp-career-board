@@ -235,6 +235,34 @@ final class CompanyMetaShape {
 	}
 
 	/**
+	 * The earliest and latest year a company can say it was founded in.
+	 *
+	 * @since 1.8.7
+	 * @return array{0: int, 1: int}
+	 */
+	public static function founded_years(): array {
+		return array( 1800, (int) substr( Time::today(), 0, 4 ) );
+	}
+
+	/**
+	 * Why a founding year is refused, or '' when it can be saved.
+	 *
+	 * @since 1.8.7
+	 *
+	 * @param string $year       Year as sent. Empty clears it.
+	 * @param int    $company_id Company being edited. The year it already has is left alone, so an old wrong one never blocks the form.
+	 * @return string
+	 */
+	public static function founded_error( string $year, int $company_id = 0 ): string {
+		list( $first, $last ) = self::founded_years();
+		if ( '' === $year || ( $company_id > 0 && get_post_meta( $company_id, '_wcb_founded', true ) === $year ) || ( preg_match( '/^\d{4}$/D', $year ) && (int) $year >= $first && (int) $year <= $last ) ) {
+			return '';
+		}
+		/* translators: 1: earliest year, 2: this year. */
+		return sprintf( __( 'Founded year: enter a year from %1$s to %2$s.', 'wp-career-board' ), (string) $first, (string) $last );
+	}
+
+	/**
 	 * Canonical company-size slugs, in display order.
 	 *
 	 * The labels already had a single home (size_label below); the SLUGS did not,

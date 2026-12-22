@@ -273,7 +273,7 @@ final class EmployersEndpoint extends RestController {
 	 * @return \WP_REST_Response|\WP_Error
 	 */
 	public function register_employer( \WP_REST_Request $request ): \WP_REST_Response|\WP_Error {
-		$refused = $this->refused_link( $request );
+		$refused = $this->refused_value( $request );
 		if ( $refused ) {
 			return $refused;
 		}
@@ -496,20 +496,26 @@ final class EmployersEndpoint extends RestController {
 	}
 
 	/**
-	 * A 400 when a company link was typed but is not a web address, so the stored
-	 * value is kept and the caller is told instead of the link being cleared.
+	 * Refuse a link that is not a web address, or a founding year that is not one,
+	 * before anything is saved.
 	 *
-	 * @since 1.8.4
+	 * @since 1.8.7
 	 *
-	 * @param \WP_REST_Request $request Request.
+	 * @param \WP_REST_Request $request    Request.
+	 * @param int              $company_id Company being edited, 0 for a new one.
 	 * @return \WP_Error|null
 	 */
-	private function refused_link( \WP_REST_Request $request ): ?\WP_Error {
+	private function refused_value( \WP_REST_Request $request, int $company_id = 0 ): ?\WP_Error {
 		foreach ( self::LINK_PARAMS as $param ) {
 			$value = $request->get_param( $param );
 			if ( is_string( $value ) && \WCB\Core\Text::is_refused_url( $value ) ) {
 				return new \WP_Error( 'rest_invalid_param', \WCB\Core\Text::web_url_error(), array( 'status' => 400 ) );
 			}
+		}
+		$founded = $request->get_param( 'founded' );
+		$why     = null === $founded ? '' : \WCB\Core\CompanyMetaShape::founded_error( is_scalar( $founded ) ? sanitize_text_field( (string) $founded ) : 'x', $company_id );
+		if ( '' !== $why ) {
+			return new \WP_Error( 'rest_invalid_param', $why, array( 'status' => 400 ) );
 		}
 		return null;
 	}
@@ -523,9 +529,9 @@ final class EmployersEndpoint extends RestController {
 	 * @return \WP_REST_Response|\WP_Error
 	 */
 	public function create_item( $request ): \WP_REST_Response|\WP_Error {
-		$link_error = $this->refused_link( $request );
-		if ( $link_error ) {
-			return $link_error;
+		$refused = $this->refused_value( $request );
+		if ( $refused ) {
+			return $refused;
 		}
 		$name = sanitize_text_field( (string) $request->get_param( 'name' ) );
 		if ( empty( $name ) ) {
@@ -636,9 +642,9 @@ final class EmployersEndpoint extends RestController {
 			);
 		}
 
-		$link_error = $this->refused_link( $request );
-		if ( $link_error ) {
-			return $link_error;
+		$refused = $this->refused_value( $request, (int) $post->ID );
+		if ( $refused ) {
+			return $refused;
 		}
 
 		$data = array( 'ID' => $post->ID );
@@ -980,7 +986,7 @@ final class EmployersEndpoint extends RestController {
 							$rejected                       => '',
 							'draft' === $p->post_status && metadata_exists( 'post', $p->ID, \WCB\Modules\Moderation\ModerationModule::RETURNED ) => __( 'Returned by the site. Edit it and submit again.', 'wp-career-board' ),
 							'draft' === $p->post_status     => __( 'Not submitted yet', 'wp-career-board' ),
-							'pending' === $p->post_status && \WCB\Modules\Jobs\JobPayment::is_awaiting( $p->ID ) && \WCB\Core\JobDeadline::has_passed( $p->ID ) => __( 'The closing date has passed. Set a new date so the job can go live.', 'wp-career-board' ),
+							'pending' === $p->post_status && \WCB\Core\JobDeadline::has_passed( $p->ID ) => __( 'The closing date has passed. Set a new date so the job can go live.', 'wp-career-board' ),
 							'pending' === $p->post_status && ! \WCB\Modules\Jobs\JobPayment::is_awaiting( $p->ID ) => sprintf(
 								/* translators: %s: the date the job was submitted, already formatted for the site. */
 								__( 'Waiting for review · submitted %s', 'wp-career-board' ),

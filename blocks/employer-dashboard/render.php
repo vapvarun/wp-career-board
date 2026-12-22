@@ -1341,7 +1341,7 @@ wp_interactivity_config( 'wcb-employer-dashboard', array( 'views' => $wcb_views 
 						</div>
 						<div class="wcb-field-group">
 							<label class="wcb-field-label" for="wcb-company-founded"><?php esc_html_e( 'Founded Year', 'wp-career-board' ); ?></label>
-							<input id="wcb-company-founded" type="number" class="wcb-field-input" min="1800" max="<?php echo esc_attr( (string) gmdate( 'Y' ) ); ?>" placeholder="<?php esc_attr_e( 'e.g. 2012', 'wp-career-board' ); ?>" data-wcb-field="companyFounded" data-wp-bind--value="state.companyFounded" data-wp-on--input="actions.updateField" />
+							<input id="wcb-company-founded" type="number" class="wcb-field-input" min="1800" max="<?php echo esc_attr( (string) \WCB\Core\CompanyMetaShape::founded_years()[1] ); ?>" placeholder="<?php esc_attr_e( 'e.g. 2012', 'wp-career-board' ); ?>" data-wcb-field="companyFounded" data-wp-bind--value="state.companyFounded" data-wp-on--input="actions.updateField" />
 						</div>
 					</div>
 					<div class="wcb-field-row">

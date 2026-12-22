@@ -1,6 +1,6 @@
 <?php
 /**
- * A job past its closing date is not approved (1.8.7, card 10630640449).
+ * A job past its closing date is not approved (1.8.7, cards 10630640449 and 10630849535).
  *
  * Run: wp eval-file wp-content/plugins/wp-career-board/tests/test-late-approval.php
  *
@@ -48,6 +48,19 @@ foreach ( $dates as $name => list( $date, $good ) ) {
 	} else {
 		update_post_meta( $id, '_wcb_deadline', $dates['next'][0] );
 		$ok( 200 === $get( 1, "/wcb/v1/jobs/{$id}/approve", 'POST' )->get_status(), 'the same job with a new date is approved' );
+	}
+}
+
+// My Jobs tells the employer what a waiting job needs (card 10630849535).
+$note = static function ( int $id ) use ( $get, $emp ): string {
+	return (string) ( array_column( (array) ( $get( $emp, '/wcb/v1/employers/me/jobs' )->get_data()['jobs'] ?? array() ), 'statusNote', 'id' )[ $id ] ?? 'no row' );
+};
+foreach ( $dates as $name => list( $date, $good ) ) {
+	$id = $job( "note {$name}", $date );
+	$ok( str_contains( $note( $id ), $good ? 'Waiting for review' : 'Set a new date' ), "My Jobs, {$name}: " . $note( $id ) );
+	if ( ! $good ) {
+		update_post_meta( $id, '_wcb_deadline', $dates['next'][0] );
+		$ok( str_contains( $note( $id ), 'Waiting for review' ), 'My Jobs, the same job with a new date waits for review again' );
 	}
 }
 

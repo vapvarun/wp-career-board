@@ -116,6 +116,10 @@ Company co-owners, stronger candidate privacy and tighter permissions.
 * Fix      - A job waiting for review shows the day it was submitted, and a new pending job no longer reads 57 years old in the API.
 * Fix      - The co-owner routes answer No company found for an ID that is not a company, and refuse to remove the company's creator with a clear message.
 * Fix      - The Similar Companies block preview tells the site owner how to set it up.
+* Fix      - My Jobs says when a waiting job's closing date has passed, so the employer knows to set a new date.
+* Fix      - Sending one half of a pay or date range through the API no longer erases the other half, and a range whose end is before its start is refused.
+* Fix      - A company's founded year must be a year from 1800 to this year.
+* Fix      - The company edit screen says why a link, a founded year or a co-owner was not saved, instead of only Post updated.
 * Security - A withdrawn application no longer gives the employer the candidate's CV, email, cover letter or answers, in the dashboard or the CSV export.
 * Security - A trashed application can no longer be changed by the employer (status, notes, rating) or withdrawn, and no status email is sent.
 * Security - Jobs, applications, companies, resumes and boards have their own capabilities, so Editors, Authors and Contributors can no longer write them through the WordPress REST API.

@@ -33,7 +33,7 @@ To see the published page, click **Public Page** in the sidebar. It opens your c
 | Company Size | No | 1-10, 11-50, 51-200, 201-500, 501-1,000, 1,001-5,000 or 5,000+ employees |
 | Company Type | No | Public Company, Privately Held, Self-Employed / Freelance, Non-profit, Government Agency, Educational Institution or Partnership |
 | HQ Location | No | For example San Francisco, CA |
-| Founded Year | No | A year, such as 2012 |
+| Founded Year | No | A year from 1800 to this year, such as 2012 |
 | Website | No | Shown as a link |
 | LinkedIn | No | Your company LinkedIn URL |
 | X (Twitter) | No | Your company X / Twitter URL |

@@ -325,11 +325,12 @@ final class FormCustomFields {
 	 * @return \WP_Error|null
 	 */
 	public static function required_error( array $groups, array $submitted, int $owner_id = 0, string $reader = 'post_meta', string $key_prefix = '' ): ?\WP_Error {
-		$refused = self::refused_answer( $groups, $submitted );
+		$stored  = self::load_values( $groups, $owner_id, $reader, $key_prefix );
+		$refused = self::refused_answer( $groups, $submitted, $stored );
 		if ( $refused ) {
 			return $refused;
 		}
-		$missing = self::missing_required( $groups, array_merge( self::load_values( $groups, $owner_id, $reader, $key_prefix ), $submitted ) );
+		$missing = self::missing_required( $groups, array_merge( $stored, $submitted ) );
 		if ( ! $missing ) {
 			return null;
 		}
@@ -353,9 +354,10 @@ final class FormCustomFields {
 	 *
 	 * @param array<int, array<string, mixed>> $groups    Field groups the form shows.
 	 * @param array<string, mixed>             $submitted Submitted values.
+	 * @param array<string, string>            $stored    What is saved now, as load_values() returns it.
 	 * @return \WP_Error|null
 	 */
-	public static function refused_answer( array $groups, array $submitted ): ?\WP_Error {
+	public static function refused_answer( array $groups, array $submitted, array $stored = array() ): ?\WP_Error {
 		foreach ( $groups as $group ) {
 			foreach ( (array) ( is_array( $group ) ? ( $group['fields'] ?? array() ) : array() ) as $raw_field ) {
 				if ( ! is_array( $raw_field ) ) {
@@ -368,8 +370,14 @@ final class FormCustomFields {
 				} elseif ( 'salary_range' === $field['type'] ) {
 					$parts = array_fill_keys( array( $field['key'] . '__min', $field['key'] . '__max' ), 'number' );
 				}
+				$checks = array();
 				foreach ( $parts as $key => $type ) {
-					$why = self::why_refused( $type, $submitted[ $key ] ?? '' );
+					$checks[] = self::why_refused( $type, $submitted[ $key ] ?? '' );
+				}
+				if ( 2 === count( $parts ) ) {
+					$checks[] = self::why_reversed( $parts, $submitted, $stored );
+				}
+				foreach ( $checks as $why ) {
 					if ( '' !== $why ) {
 						return new \WP_Error(
 							'rest_invalid_param',
@@ -385,6 +393,39 @@ final class FormCustomFields {
 			}
 		}
 		return null;
+	}
+
+	/**
+	 * Why a range is refused: its end is before its start, or its top below its bottom.
+	 *
+	 * A half that was not sent is read from what is stored. A range sent back
+	 * unchanged is left alone, so an old one never blocks the rest of the form.
+	 *
+	 * @since 1.8.7
+	 *
+	 * @param array<string, string> $parts     The two sub-keys, first half first, with their type.
+	 * @param array<string, mixed>  $submitted Submitted values.
+	 * @param array<string, string> $stored    What is saved now.
+	 * @return string The reason, or '' when the range is fine.
+	 */
+	private static function why_reversed( array $parts, array $submitted, array $stored ): string {
+		$type   = (string) reset( $parts );
+		$halves = array();
+		$new    = false;
+		foreach ( array_keys( $parts ) as $key ) {
+			$raw      = $submitted[ $key ] ?? '';
+			$was      = (string) ( $stored[ $key ] ?? '' );
+			$half     = array_key_exists( $key, $submitted ) ? self::sanitise_value( $type, is_scalar( $raw ) ? (string) $raw : '' ) : $was;
+			$new      = $new || $half !== $was;
+			$halves[] = $half;
+		}
+		if ( ! $new || '' === $halves[0] || '' === $halves[1] ) {
+			return '';
+		}
+		if ( 'date' === $type ) {
+			return $halves[1] < $halves[0] ? __( 'The end date is before the start date.', 'wp-career-board' ) : '';
+		}
+		return (float) $halves[1] < (float) $halves[0] ? __( 'The highest amount is below the lowest.', 'wp-career-board' ) : '';
 	}
 
 	/**
@@ -882,17 +923,17 @@ final class FormCustomFields {
 				continue;
 			}
 			$parts = 'date_range' === $range_type ? array( 'from', 'to' ) : array( 'min', 'max' );
-			$a     = $values[ $range_key . '__' . $parts[0] ] ?? null;
-			$b     = $values[ $range_key . '__' . $parts[1] ] ?? null;
-
-			$part_type = 'date_range' === $range_type ? 'date' : 'number';
-			if ( null === $a && null === $b ) {
+			$keys  = array( $range_key . '__' . $parts[0], $range_key . '__' . $parts[1] );
+			if ( ! array_key_exists( $keys[0], $values ) && ! array_key_exists( $keys[1], $values ) ) {
 				continue;
 			}
+			// A half that was not sent keeps its stored value; one sent empty is cleared.
+			$halves    = $values + self::load_values( array( array( 'fields' => array( $fields[ $range_key ] ) ) ), $owner_id, $writer, $key_prefix );
+			$part_type = 'date_range' === $range_type ? 'date' : 'number';
 			$combined = (string) wp_json_encode(
 				array(
-					$parts[0] => self::sanitise_value( $part_type, $a ?? '' ),
-					$parts[1] => self::sanitise_value( $part_type, $b ?? '' ),
+					$parts[0] => self::sanitise_value( $part_type, $halves[ $keys[0] ] ?? '' ),
+					$parts[1] => self::sanitise_value( $part_type, $halves[ $keys[1] ] ?? '' ),
 				)
 			);
 
