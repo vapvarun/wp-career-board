@@ -203,6 +203,13 @@ const buyUrlFor = ( data ) => ( data && 'wcb_insufficient_credits' === data.code
 	? ( data.data?.purchase_url || state.creditPurchaseUrl || '' )
 	: '';
 
+// Take a removed item out of its saved list, and off the sidebar badge.
+function dropSaved( list, count, id ) {
+	const left     = state[ list ].filter( ( item ) => item.id !== id );
+	state[ count ] = Math.max( 0, state[ count ] - ( state[ list ].length - left.length ) );
+	state[ list ]  = left;
+}
+
 const { state, actions } = store( 'wcb-employer-dashboard', {
 	state: {
 		navOpen: false,
@@ -1348,7 +1355,7 @@ const { state, actions } = store( 'wcb-employer-dashboard', {
 					{ method: 'POST', headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': state.nonce } }
 				);
 				if ( response.ok ) {
-					state.savedJobs = state.savedJobs.filter( function( j ) { return j.id !== jobId; } );
+					dropSaved( 'savedJobs', 'savedJobsCount', jobId );
 				}
 			} catch {
 				showError( t( 'errorConnection', 'Connection error. Please check your network and try again.' ) );
@@ -1367,7 +1374,7 @@ const { state, actions } = store( 'wcb-employer-dashboard', {
 					{ method: 'POST', headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': state.nonce } }
 				);
 				if ( response.ok ) {
-					state.savedCompanies = state.savedCompanies.filter( function( c ) { return c.id !== companyId; } );
+					dropSaved( 'savedCompanies', 'savedCompaniesCount', companyId );
 				}
 			} catch {
 				showError( t( 'errorConnection', 'Connection error. Please check your network and try again.' ) );
@@ -1386,7 +1393,7 @@ const { state, actions } = store( 'wcb-employer-dashboard', {
 					{ method: 'POST', headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': state.nonce } }
 				);
 				if ( response.ok ) {
-					state.savedResumes = state.savedResumes.filter( function( r ) { return r.id !== resumeId; } );
+					dropSaved( 'savedResumes', 'savedResumesCount', resumeId );
 				}
 			} catch {
 				showError( t( 'errorConnection', 'Connection error. Please check your network and try again.' ) );
