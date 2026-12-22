@@ -372,8 +372,8 @@ final class JobsEndpoint extends RestController {
 				$job['is_bookmarked']      = false;
 				$job['has_applied']        = false;
 				$job['application_status'] = null;
-				// A closed deadline refuses everyone, the same answer POST /apply gives.
-				$job['viewer_can_apply'] = $guest_can_apply && empty( $job['deadline_passed'] );
+				// An ended job refuses everyone, the same answer POST /apply gives.
+				$job['viewer_can_apply'] = $guest_can_apply && ! empty( $job['accepting_applications'] );
 			}
 			unset( $job );
 			return $jobs;
@@ -390,7 +390,7 @@ final class JobsEndpoint extends RestController {
 			$job['is_bookmarked']      = isset( $bookmarked[ $id ] );
 			$job['has_applied']        = null !== $status;
 			$job['application_status'] = $status;
-			$job['viewer_can_apply']   = $can_apply && ! $is_owner && null === $status && empty( $job['deadline_passed'] );
+			$job['viewer_can_apply']   = $can_apply && ! $is_owner && null === $status && ! empty( $job['accepting_applications'] );
 		}
 		unset( $job );
 
@@ -495,8 +495,9 @@ final class JobsEndpoint extends RestController {
 
 		// A job in moderation (pending) or a rejected draft is not public.
 		// Expose it only to its owner (poster or company owner), a moderator, or
-		// an admin — otherwise a guessed ID leaks unapproved content.
-		if ( 'publish' !== $post->post_status ) {
+		// an admin — otherwise a guessed ID leaks unapproved content. A closed or
+		// expired job stays readable, as its page does (1.8.7).
+		if ( ! in_array( $post->post_status, \WCB\Modules\Jobs\JobsMeta::VIEWABLE_STATUSES, true ) ) {
 			$is_owner = \WCB\Modules\Employers\EmployersModule::owns_job( $this->current_user_id(), $post );
 			if ( ! $is_owner
 				&& ! $this->check_ability( 'wcb/moderate-jobs' )
@@ -519,7 +520,10 @@ final class JobsEndpoint extends RestController {
 			);
 		}
 
-		$this->record_job_view( $post->ID );
+		// The job page counts views of live jobs only.
+		if ( 'publish' === $post->post_status ) {
+			$this->record_job_view( $post->ID );
+		}
 		$enriched        = $this->enrich_viewer_state( array( $this->prepare_item_for_response_array( $post ) ) );
 		$single_response = rest_ensure_response( $enriched[0] + $this->apply_questions( $post->ID ) );
 		// Viewer state makes the body user-specific, so it can no longer be

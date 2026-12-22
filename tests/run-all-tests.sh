@@ -173,4 +173,5 @@ wp eval-file wp-content/plugins/wp-career-board/tests/test-term-names.php
 wp eval-file wp-content/plugins/wp-career-board/tests/test-time.php
 wp eval-file wp-content/plugins/wp-career-board/tests/test-wizard-settings.php
 wp eval-file wp-content/plugins/wp-career-board/tests/test-write-validation.php
+wp eval-file wp-content/plugins/wp-career-board/tests/test-ended-job-readable.php
 echo ""
