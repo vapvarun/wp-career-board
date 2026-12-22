@@ -19,6 +19,7 @@
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
+require_once __DIR__ . '/helper-answers.php';
 
 if ( ! defined( 'WP_CLI' ) || ! WP_CLI ) {
 	echo "This file must be run via wp eval-file.\n";
@@ -77,7 +78,7 @@ function wcb_conc_wire( string $url ): array {
  */
 function wcb_conc_answers( int $job_id ): array {
 	$groups = (array) apply_filters( 'wcb_application_form_fields_groups', array(), $job_id );
-	return array_fill_keys( array_keys( \WCB\Core\FormCustomFields::missing_required( $groups, array() ) ), 'Test answer' );
+	return wcb_test_answers( $groups );
 }
 
 /**
