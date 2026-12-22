@@ -53,6 +53,25 @@ final class SettingsEndpoint extends RestController {
 	}
 
 	/**
+	 * A value => label map as a list, so its order survives JSON.
+	 *
+	 * @since 1.8.7
+	 *
+	 * @param array<string, string> $map Value => translated label.
+	 * @return array<int, array{value:string,label:string}>
+	 */
+	private static function options( array $map ): array {
+		return array_map(
+			static fn( string $value, string $label ): array => array(
+				'value' => $value,
+				'label' => $label,
+			),
+			array_keys( $map ),
+			$map
+		);
+	}
+
+	/**
 	 * Return non-sensitive bootstrap config for app/SPA clients.
 	 *
 	 * @since 1.1.1
@@ -133,6 +152,11 @@ final class SettingsEndpoint extends RestController {
 			// same set ApplicationsEndpoint validates against, so a status added
 			// to one reaches clients without a second edit.
 			'application_statuses'  => \WCB\Modules\Applications\ApplicationStatus::employer_actionable_options(),
+			// The reasons the report routes accept, with the site's labels.
+			'report_reasons'        => array(
+				'job'    => self::options( \WCB\Modules\Moderation\ModerationModule::report_reasons() ),
+				'member' => self::options( MembersEndpoint::report_reasons() ),
+			),
 			// Version floor + contract version so a client can force-upgrade and
 			// a strict parser can pin the shape. Additive-only: never rename or
 			// retype an existing key above.

@@ -95,11 +95,36 @@ final class AccountEndpoint extends RestController {
 
 		return rest_ensure_response(
 			array(
-				'display_name' => $user->display_name,
-				'email'        => $user->user_email,
-				'email_optout' => AbstractEmail::opted_out( $user->ID ),
+				'display_name'  => $user->display_name,
+				'email'         => $user->user_email,
+				'email_optout'  => AbstractEmail::opted_out( $user->ID ),
+				// What `email_optout` can hold, per side of hiring, as the two
+				// dashboards list them (templates/parts/email-preferences.php).
+				'email_choices' => array(
+					'candidate' => self::email_choices( 'candidate' ),
+					'employer'  => self::email_choices( 'employer' ),
+				),
 			)
 		);
+	}
+
+	/**
+	 * Optional emails for one side of hiring, as id and title.
+	 *
+	 * @since 1.8.7
+	 *
+	 * @param string $recipient 'candidate' or 'employer'.
+	 * @return array<int, array{id:string,title:string}>
+	 */
+	private static function email_choices( string $recipient ): array {
+		$choices = array();
+		foreach ( AbstractEmail::optional_emails( $recipient ) as $id => $title ) {
+			$choices[] = array(
+				'id'    => (string) $id,
+				'title' => $title,
+			);
+		}
+		return $choices;
 	}
 
 	/**

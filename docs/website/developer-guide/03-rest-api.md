@@ -124,7 +124,7 @@ Every job card returned by `GET /jobs` and `GET /jobs/{id}` carries viewer-relat
 
 | Method | Route | Auth | Purpose |
 |---|---|---|---|
-| `GET` | `/account` | logged-in | Read `display_name`, `email` and `email_optout` (the optional emails the member turned off) |
+| `GET` | `/account` | logged-in | Read `display_name`, `email` and `email_optout` (the optional emails the member turned off) and `email_choices` (the emails that can be turned off, as `id` and `title`, for `candidate` and `employer`) |
 | `PUT` | `/account` | logged-in | Update `display_name`, `email`, `new_password` and `email_optout`. Changing the email or the password needs `current_password` |
 
 ### Account deletion
@@ -190,7 +190,7 @@ There is no `GET /employers` list route. An employer's profile is the same `wcb_
 Plugin settings are saved through the admin Settings page (the
 WordPress Settings API), not a REST write route.
 
-`GET /settings/app-config` returns the boot config for the blocks and the mobile app, including `feature_toggles` (such as `reporting`, `blocking`, `account_deletion` and the Pro-gated flags; also sent as `features`), `time` (`site_timezone`, `gmt_offset`, `server_utc`), a `legal` object (`privacy_policy_url`, `terms_url`, `eula_url`, `community_guidelines_url`, `abuse_contact_email`), branding fields (`accent_color`, `logo_url`, `login_bg_url`, `dark_mode_default`), `min_app_version` (filter `wcb_min_app_version`), `contract_version` and `app_enabled` (filter `wcb_app_enabled`, defaults to whether Pro is active). When the app is off, `disabled` gives the reason: `code` (`pro_inactive` or `licence_inactive`) and a `message` for the member. The whole payload passes through `wcb_rest_app_config` before it is returned; see the [hooks reference](02-hooks-reference.md).
+`GET /settings/app-config` returns the boot config for the blocks and the mobile app, including `feature_toggles` (such as `reporting`, `blocking`, `account_deletion` and the Pro-gated flags; also sent as `features`), `report_reasons` (what the report routes accept, as `value` and `label`, for `job` and `member`), `time` (`site_timezone`, `gmt_offset`, `server_utc`), a `legal` object (`privacy_policy_url`, `terms_url`, `eula_url`, `community_guidelines_url`, `abuse_contact_email`), branding fields (`accent_color`, `logo_url`, `login_bg_url`, `dark_mode_default`), `min_app_version` (filter `wcb_min_app_version`), `contract_version` and `app_enabled` (filter `wcb_app_enabled`, defaults to whether Pro is active). When the app is off, `disabled` gives the reason: `code` (`pro_inactive` or `licence_inactive`) and a `message` for the member. The whole payload passes through `wcb_rest_app_config` before it is returned; see the [hooks reference](02-hooks-reference.md).
 
 ### Admin
 
