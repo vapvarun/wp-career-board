@@ -22,6 +22,20 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class CandidatesModule {
 
 	/**
+	 * Candidates readable_resumes() is deciding on, so has_applied_to() asks once for all.
+	 *
+	 * @var int[]
+	 */
+	private static array $applied_batch = array();
+
+	/**
+	 * The answer for that batch, by employer.
+	 *
+	 * @var array<int, int[]>
+	 */
+	private static array $applied_found = array();
+
+	/**
 	 * Boot the module.
 	 *
 	 * @since 1.0.0
@@ -519,6 +533,30 @@ final class CandidatesModule {
 	}
 
 	/**
+	 * The resumes among these the current user may read, in the same order.
+	 *
+	 * resume_is_readable() decides each one; the posts, and "did this person
+	 * apply to me?", are read once for all of them.
+	 *
+	 * @since 1.8.7
+	 *
+	 * @param int[] $ids Resume post IDs.
+	 * @return int[]
+	 */
+	public static function readable_resumes( array $ids ): array {
+		_prime_post_caches( $ids, false, true );
+		$ids = array_filter( $ids, static fn( int $id ): bool => 'wcb_resume' === get_post_type( $id ) );
+
+		self::$applied_batch = array_values( array_unique( array_map( static fn( int $id ): int => (int) get_post_field( 'post_author', $id ), $ids ) ) );
+		try {
+			return array_values( array_filter( $ids, array( self::class, 'resume_is_readable' ) ) );
+		} finally {
+			self::$applied_batch = array();
+			self::$applied_found = array();
+		}
+	}
+
+	/**
 	 * Whether the candidate listed this resume as Public (the owner's toggle).
 	 *
 	 * The toggle only: post status, moderation, blocks and the viewer are
@@ -619,27 +657,45 @@ final class CandidatesModule {
 		if ( $candidate_id <= 0 || $employer_id <= 0 ) {
 			return false;
 		}
+		if ( in_array( $candidate_id, self::$applied_batch, true ) ) {
+			self::$applied_found[ $employer_id ] ??= self::applied_among( self::$applied_batch, $employer_id );
+			return in_array( $candidate_id, self::$applied_found[ $employer_id ], true );
+		}
+		return (bool) self::applied_among( array( $candidate_id ), $employer_id );
+	}
+
+	/**
+	 * Which of these candidates have applied to this employer (one query).
+	 *
+	 * @since 1.8.7
+	 *
+	 * @param int[] $candidate_ids Candidate user IDs, not empty.
+	 * @param int   $employer_id   Employer user ID.
+	 * @return int[]
+	 */
+	private static function applied_among( array $candidate_ids, int $employer_id ): array {
 		global $wpdb;
 		$scope = \WCB\Modules\Employers\EmployersModule::job_scope_sql( $employer_id, 'job' );
+		$in    = implode( ',', array_fill( 0, count( $candidate_ids ), '%s' ) );
 
 		// A withdrawn or trashed application is no longer an application to this employer.
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- indexed existence check.
-		return (bool) $wpdb->get_var(
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- indexed existence check; $in holds only placeholders.
+		$found = $wpdb->get_col(
 			$wpdb->prepare(
-				"SELECT 1 FROM {$wpdb->postmeta} cand
+				"SELECT DISTINCT cand.meta_value FROM {$wpdb->postmeta} cand
 				INNER JOIN {$wpdb->posts} app ON app.ID = cand.post_id AND app.post_type = 'wcb_application' AND app.post_status NOT IN ( 'trash', 'auto-draft' )
 				INNER JOIN {$wpdb->postmeta} jm ON jm.post_id = app.ID AND jm.meta_key = '_wcb_job_id'
 				INNER JOIN {$wpdb->posts} job ON job.ID = CAST( jm.meta_value AS UNSIGNED ) AND job.post_type = 'wcb_job'
 				LEFT JOIN {$wpdb->postmeta} st ON st.post_id = app.ID AND st.meta_key = '_wcb_status'
-				WHERE cand.meta_key = '_wcb_candidate_id' AND cand.meta_value = %s
+				WHERE cand.meta_key = '_wcb_candidate_id' AND cand.meta_value IN ( {$in} )
 				AND ( st.meta_value IS NULL OR st.meta_value <> %s )
 				AND {$scope}
-				LIMIT 1",
-				(string) $candidate_id,
-				\WCB\Modules\Applications\ApplicationStatus::WITHDRAWN
+				LIMIT %d",
+				array_merge( array_map( 'strval', $candidate_ids ), array( \WCB\Modules\Applications\ApplicationStatus::WITHDRAWN, count( $candidate_ids ) ) )
 			)
 		);
 		// phpcs:enable
+		return array_map( 'intval', $found );
 	}
 
 	/**

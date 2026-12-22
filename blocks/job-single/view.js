@@ -229,7 +229,7 @@ const { state } = store( 'wcb-job-single', {
 						body: JSON.stringify( {
 							search_query: state.jobTitle,
 							filters,
-							frequency:    'daily',
+							// No frequency: nobody chose one here, so an alert they already have keeps its own.
 						} ),
 					}
 				);

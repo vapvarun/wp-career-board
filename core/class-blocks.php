@@ -214,7 +214,7 @@ class Blocks {
 	}
 
 	/**
-	 * A member's saved jobs or companies that have a page they may open, in the
+	 * A member's saved jobs, companies or resumes that have a page they may open, in the
 	 * order they were saved. Every list and every count of them uses this.
 	 *
 	 * A save that is left out (an employer blocked, a job back in review) is
@@ -223,14 +223,21 @@ class Blocks {
 	 * @since 1.8.7
 	 *
 	 * @param int    $user_id   Member who saved them.
-	 * @param string $post_type wcb_job or wcb_company.
+	 * @param string $post_type wcb_job, wcb_company or wcb_resume (what the current user may read).
 	 * @return int[]
 	 */
 	public static function saved_ids( int $user_id, string $post_type ): array {
 		$is_job = 'wcb_job' === $post_type;
-		$saved  = array_unique( array_map( 'intval', (array) get_user_meta( $user_id, $is_job ? '_wcb_bookmark' : '_wcb_company_bookmark', false ) ) );
+		$keys   = array(
+			'wcb_job'    => '_wcb_bookmark',
+			'wcb_resume' => '_wcb_resume_bookmark',
+		);
+		$saved  = array_unique( array_map( 'intval', (array) get_user_meta( $user_id, $keys[ $post_type ] ?? '_wcb_company_bookmark', false ) ) );
 		if ( ! $saved ) {
 			return array();
+		}
+		if ( 'wcb_resume' === $post_type ) {
+			return \WCB\Modules\Candidates\CandidatesModule::readable_resumes( $saved );
 		}
 		// Ordered here, not in SQL, so 2,000 saves do not become a 2,000-part ORDER BY.
 		$shown = get_posts(

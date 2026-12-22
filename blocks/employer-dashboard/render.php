@@ -251,7 +251,7 @@ wp_interactivity_state(
 		'savedResumesLoading'   => false,
 		'savedResumesError'     => '',
 		'savedResumesCount'     => $wcb_saved_resumes_enabled
-			? (int) count( (array) get_user_meta( get_current_user_id(), '_wcb_resume_bookmark', false ) )
+			? count( \WCB\Core\Blocks::saved_ids( get_current_user_id(), 'wcb_resume' ) )
 			: 0,
 		'companyId'             => $wcb_company_id,
 		// Co-owners (1.8.6): listed for everyone who runs the company; managed by its creator or an admin.

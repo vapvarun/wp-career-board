@@ -655,8 +655,9 @@ final class CandidatesEndpoint extends RestController {
 		$items = array();
 
 		if ( post_type_exists( 'wcb_resume' ) ) {
-			$raw_ids    = get_user_meta( (int) $request['id'], '_wcb_resume_bookmark', false );
-			$resume_ids = array_map( 'intval', (array) $raw_ids );
+			// A bookmark keeps no right to a resume that has since gone private:
+			// only what this viewer could open, the same count as the badge.
+			$resume_ids = \WCB\Core\Blocks::saved_ids( (int) $request['id'], 'wcb_resume' );
 
 			if ( ! empty( $resume_ids ) ) {
 				\WCB\Modules\Candidates\CandidatesModule::prime_photos( $resume_ids );
@@ -665,13 +666,6 @@ final class CandidatesEndpoint extends RestController {
 
 			foreach ( $resume_ids as $resume_id ) {
 				$post = get_post( $resume_id );
-				// A bookmark keeps no right to a resume that has since gone
-				// private (or never was readable): show only what this viewer
-				// could open.
-				if ( ! $post instanceof \WP_Post || 'wcb_resume' !== $post->post_type || ! \WCB\Modules\Candidates\CandidatesModule::resume_is_readable( $post->ID ) ) {
-					continue;
-				}
-
 				$candidate_id   = (int) $post->post_author;
 				$candidate_name = $candidate_id ? \WCB\Modules\Candidates\CandidatesModule::public_name( $candidate_id, $post->post_title ) : $post->post_title;
 

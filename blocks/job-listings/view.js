@@ -564,7 +564,7 @@ const { state, actions } = store( 'wcb-job-listings', {
 							search_query: state.searchQuery || '',
 							filters:      params,
 							board_id:     boardId,
-							frequency:    'daily',
+							// No frequency: nobody chose one here, so an alert they already have keeps its own.
 							email:        emailInput ? emailInput.value.trim() : '',
 						} ),
 					}
