@@ -52,7 +52,13 @@ Command line: `wp wcb migrate wpjm-applications [--dry-run]`.
 
 The WP Job Manager Resumes card is available when WP Career Board Pro is active. It imports candidate name and bio, professional title, location, featured flag, education and work experience.
 
-The photo, video URL, resume file, links, resume categories, contact email and expiry date are stored with the resume, but are not shown anywhere yet.
+The links and the video appear under **Portfolio & Links**. The photo and the first resume file are copied to the member when the original is stored on this site and is a type and size the site accepts. Files on another website are not downloaded. The copied resume file follows the same privacy rules as an uploaded one, and the original stays where WP Job Manager stored it.
+
+An imported resume is private until the member makes it public.
+
+If you imported resumes before version 1.8.7, run the import again to copy their photos and files. Nothing else changes, and a photo or file the member already set or removed is left alone.
+
+Resume categories, contact email and expiry date are stored with the resume, but are not shown.
 
 Members can edit or remove imported education and work experience. Removed entries do not come back, even if you run the import again.
 

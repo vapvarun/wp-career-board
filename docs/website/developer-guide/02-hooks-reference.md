@@ -22,6 +22,7 @@ Use these actions and filters to change how WP Career Board behaves, react to ev
 | `wcb_job_expired` | Action | When a job is set to expired. The hourly sweep fires it only for jobs whose deadline passed in the last 7 days; `wp wcb job expire` always fires it. Args: `$job_id`. |
 | `wcb_check_job_expiry` | Action | The WP-Cron event that runs the job-expiry sweep, scheduled hourly. `wp wcb job run-expiry` fires it too. |
 | `wcb_job_expiring_soon` | Action | Once per deadline, 3 days before a job ends, for its employer. Args: `$job_id, $days_left`. |
+| `wcb_job_deadline_passed_in_review` | Action | Once per closing date, when it passes while the job still waits for review or payment. Args: `$job_id`. |
 | `wcb_deadline_reminder` | Action | Once per candidate who saved a job but has not applied, 3 days and 1 day before the deadline. Args: `$user_id, $job_id, $days_left`. The cron event that drives it is `wcb_send_deadline_reminders`. |
 | `wcb_job_featured_expired` | Action | A job's featured period ended. Args: `$job_id`. |
 | `wcb_featured_expired` | Action | Fires right after `wcb_job_featured_expired`, for the same event. Args: `$job_id`. The daily cron event behind both is `wcb_expire_featured_jobs`. |
@@ -34,6 +35,7 @@ Use these actions and filters to change how WP Career Board behaves, react to ev
 | `wcb_job_allow_new_terms` | Filter | Whether a submission may create new category, type, location or experience terms. Default: moderators only. Tags are always free-form. Args: `$allow, $request`. |
 | `wcb_job_payment` | Filter | Return `true` when the job is paid or free, or a `WP_Error` (402) when it is not. `$event` is `create`, `resubmit`, `republish`, `board_change` or `feature`. Pro's credits answer it. Args: `$paid, $job_id, $event`. |
 | `wcb_job_imported` | Action | After a job is imported from WP Job Manager, once its meta and terms are written. Args: `$new_id`. |
+| `wcb_resume_imported` | Action | After a resume is imported from WP Job Manager, once its meta and files are in place. Args: `$new_id, $source_id`. |
 | `wcb_job_pipeline_url` | Filter | The URL of the **Pipeline** link on each row of the employer dashboard's My Jobs list. Free returns an empty string, which hides the link; Pro returns the job's pipeline board. Args: `$url, $job_id`. |
 
 ## Job search and listings

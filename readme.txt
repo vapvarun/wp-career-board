@@ -66,6 +66,7 @@ Go to Career Board → Settings → Import and use the built-in migration tool. 
 
 * New      - The mobile app can filter applications by status and load saved jobs page by page.
 * New      - A private BuddyNext community also hides jobs, companies and resumes from visitors who are not signed in. To keep the board public, return false from the wcb_require_login_for_content filter.
+* New      - Employers get an email when a job's closing date passes before it goes live, with a switch under Emails.
 * Improve  - The withdraw dialog now says you can apply again while the job is open.
 * Improve  - The new job alert form says where matching jobs will reach you.
 * Improve  - The app sign-in shows the site's logo and colour, and names the phone in Application Passwords.
@@ -88,6 +89,8 @@ Go to Career Board → Settings → Import and use the built-in migration tool. 
 * Fix      - Selected text in the description editor is readable in dark mode.
 * Fix      - The withdrawal email names the candidate and the job in its subject and opens that job's applications.
 * Fix      - The WP Job Manager import screen says what is not copied, instead of promising that nothing is lost.
+* Fix      - Resumes imported from WP Job Manager bring their photo and resume file. Run the import again for resumes imported earlier.
+* Fix      - The job list and employer dashboard no longer log errors in the browser console when SCRIPT_DEBUG is on.
 * Security - Erasing a person's data, or deleting their account, also covers applications in the Trash and the name in an application's address.
 * Security - Job lists keep answers meant for employers or administrators out of the copy shared with visitors.
 * Dev      - A single job or company in the REST API includes description_html, the description as its page shows it.
@@ -96,6 +99,7 @@ Go to Career Board → Settings → Import and use the built-in migration tool. 
 * Dev      - The wcb_jobs_viewer_rows filter adds data for the person asking to a job list; rows changed through wcb_jobs_post_filter are shared by everyone.
 * Dev      - Settings for the mobile app include the largest resume file, as apply_resume_max_mb.
 * Dev      - The wcb_hold_page_url filter names the page where a member finishes account setup before seeing the job board.
+* Dev      - New actions wcb_job_deadline_passed_in_review and wcb_resume_imported, and an application in the REST API includes resume_file_url.
 * Compat   - Aligned with WP Career Board Pro 1.8.7. Install both updates together.
 
 = 1.8.6 - November 2026 =

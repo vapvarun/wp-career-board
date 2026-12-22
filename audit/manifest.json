@@ -25,7 +25,7 @@
     "tables": 3,
     "capabilities": 13,
     "services": 47,
-    "hooks_fired": 286,
+    "hooks_fired": 288,
     "hooks_unique": 193,
     "cron": 12,
     "wp_cli": 6
@@ -4043,6 +4043,20 @@
       ]
     },
     {
+      "name": "wcb_job_deadline_passed_in_review",
+      "type": "action",
+      "args_count": 1,
+      "args_signature": [],
+      "where": "modules/jobs/class-deadline-reminders.php"
+    },
+    {
+      "name": "wcb_resume_imported",
+      "type": "action",
+      "args_count": 2,
+      "args_signature": [],
+      "where": "import/class-wpjm-importer.php"
+    },
+    {
       "name": "wcb_job_expiring_soon",
       "type": "action",
       "args_count": 2,
@@ -4750,6 +4764,7 @@
     }
   ],
   "notes": {
+    "1.8.7-late-review-cv-route-import": "2026-12-22 targeted delta, branch 1.8.7, cards 10631030657, 10631037155, 10630989125, 10552349223. DeadlineReminders::announce_passed_in_review() pages pending jobs whose date passed in the last 7 days and fires wcb_job_deadline_passed_in_review once per date (marker _wcb_expiring_warned = date|review); EmailJobLateReview (job-late-review, optional). Application payload adds resume_file_url: the existing GET /wcb/v1/files/{id}, only for a viewer who may open the file. WpjmImporter::adopt_files() copies a local photo and CV to the member, also for resumes imported earlier; fires wcb_resume_imported. appsBoardColumns is empty until the Board is shown and activeFilterChips until init.",
     "1.8.7-trashed-job-rows": "2026-12-22 targeted delta, branch 1.8.7, card 10551887980. ApplicationsEndpoint::candidate_row() adds status (job_removed while the job is in the trash; stored meta untouched) and returns jobId 0 / empty jobPermalink unless the job is in JobsExpiry::PAGE_STATUSES. jobRemoved still means deleted for good. Test: tests/test-job-gone-and-archive-pages.php.",
     "1.8.7-archive-page-size": "2026-12-22 targeted delta, branch 1.8.7, card 10623845127. SearchModule::match_page_size() (pre_get_posts) sets posts_per_page to jobs_per_page on the front-end main query of the job archive and job taxonomies; job-listings passes href only when hasMore.",
     "1.8.7-company-open-jobs": "2026-12-22 targeted delta, branch 1.8.7, card 10630914807. GET /employers/{id} adds job_count and jobs_label; CompanyMetaShape::open_jobs_label() is the one label, used by GET /companies and the company-archive block.",

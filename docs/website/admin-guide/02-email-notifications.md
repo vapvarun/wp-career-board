@@ -15,6 +15,7 @@ Free sends these emails. Each one can be switched off and edited under **Career 
 | **Job approved** | Employer | A moderator approves a pending job |
 | **Job Rejected** | Employer | A moderator rejects a pending job |
 | **Job Ending Soon (Employer)** | Employer | 3 days before a job's deadline, once per deadline, with a link to extend it |
+| **Closing Date Passed Before Approval (Employer)** | Employer | A job's closing date passes while it still waits for review or payment, once per closing date, with a link to set a new one (only dates of the last 7 days) |
 | **Job Expired** | Employer | A job passes its deadline (only jobs that ended in the last 7 days, so turning expiry on for an old site does not email a backlog) |
 | **Application Received (Employer)** | Employer | A candidate or guest applies |
 | **Application Withdrawn (Employer)** | Employer | A candidate withdraws an application |
@@ -45,7 +46,7 @@ Every email ships with a ready-made body. Leave the **Message body (HTML)** fiel
 
 ### Members can turn off optional emails
 
-Members can switch off the optional emails they receive. In Free these are Application Deadline Reminder (candidates) and Job Ending Soon (employers). A member opens **Settings** in their dashboard and clears the box under **Email Notifications**. Emails about their account and applications always send. WP Career Board Pro adds more optional emails to the same list.
+Members can switch off the optional emails they receive. In Free these are Application Deadline Reminder (candidates), and Job Ending Soon and Closing Date Passed Before Approval (employers). A member opens **Settings** in their dashboard and clears the box under **Email Notifications**. Emails about their account and applications always send. WP Career Board Pro adds more optional emails to the same list.
 
 ## Send test email
 
@@ -72,6 +73,7 @@ Use placeholders in subjects and bodies. They are replaced when the email sends.
 | Job Approved | `{job_title}` `{job_url}` |
 | Job Rejected | `{job_title}` `{reason}` |
 | Job Ending Soon | `{job_title}` `{deadline_date}` `{days_left}` `{edit_url}` `{job_url}` |
+| Closing Date Passed Before Approval | `{job_title}` `{deadline_date}` `{edit_url}` |
 | Job Expired | `{job_title}` `{repost_url}` |
 | New Job Pending Review | `{job_title}` `{approve_url}` |
 | Report Received | `{item}` `{reason}` `{report_count}` `{hidden_note}` `{review_url}` |

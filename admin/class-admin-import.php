@@ -211,7 +211,7 @@ class AdminImport {
 				</div>
 
 				<p class="wcb-import-desc">
-			<?php esc_html_e( 'Copies your WP Job Manager resumes. The photo, video, resume file, links, categories, contact email and expiry date are stored with the resume but not shown anywhere yet. The import cannot be undone from here, and old resume addresses do not redirect to the new ones.', 'wp-career-board' ); ?>
+			<?php esc_html_e( 'Copies your WP Job Manager resumes. The photo and the first resume file are copied when they are stored on this site, and each imported resume stays private until the member makes it public. Categories, contact email and expiry date are stored but not shown. The import cannot be undone from here, and old resume addresses do not redirect to the new ones.', 'wp-career-board' ); ?>
 				</p>
 
 				<div class="wcb-import-fields">
@@ -293,7 +293,7 @@ class AdminImport {
 				</div>
 
 				<p class="wcb-import-desc">
-				<?php esc_html_e( 'Copies your WP Job Manager resumes. The photo, video, resume file, links, categories, contact email and expiry date are stored with the resume but not shown anywhere yet. The import cannot be undone from here, and old resume addresses do not redirect to the new ones.', 'wp-career-board' ); ?>
+				<?php esc_html_e( 'Copies your WP Job Manager resumes. The photo and the first resume file are copied when they are stored on this site, and each imported resume stays private until the member makes it public. Categories, contact email and expiry date are stored but not shown. The import cannot be undone from here, and old resume addresses do not redirect to the new ones.', 'wp-career-board' ); ?>
 				</p>
 
 				<div class="wcb-import-fields">

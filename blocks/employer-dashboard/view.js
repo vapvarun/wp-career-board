@@ -664,6 +664,11 @@ const { state, actions } = store( 'wcb-employer-dashboard', {
 		// Board columns — one per status, each carrying its filtered (and
 		// optionally AI-ranked) applications. Same source of truth as the list.
 		get appsBoardColumns() {
+			// The server prints no columns, so building them while the Board is hidden
+			// makes the first render differ from the page (a SCRIPT_DEBUG error each).
+			if ( ! state.isAppsBoardLayout ) {
+				return [];
+			}
 			const defs = [
 				{ key: 'submitted',   label: t( 'statusSubmitted', 'Submitted' ) },
 				{ key: 'reviewing',   label: t( 'statusReviewing', 'Reviewing' ) },

@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-22T17:29:02+00:00\n"
+"POT-Creation-Date: 2026-12-22T17:54:06+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: wp-career-board\n"
@@ -808,7 +808,7 @@ msgstr ""
 
 #: admin/class-admin-import.php:214
 #: admin/class-admin-import.php:296
-msgid "Copies your WP Job Manager resumes. The photo, video, resume file, links, categories, contact email and expiry date are stored with the resume but not shown anywhere yet. The import cannot be undone from here, and old resume addresses do not redirect to the new ones."
+msgid "Copies your WP Job Manager resumes. The photo and the first resume file are copied when they are stored on this site, and each imported resume stays private until the member makes it public. Categories, contact email and expiry date are stored but not shown. The import cannot be undone from here, and old resume addresses do not redirect to the new ones."
 msgstr ""
 
 #: admin/class-admin-import.php:224
@@ -3509,7 +3509,7 @@ msgstr ""
 msgid "Job no longer available"
 msgstr ""
 
-#: api/endpoints/class-applications-endpoint.php:1403
+#: api/endpoints/class-applications-endpoint.php:1405
 msgid "Hiring team"
 msgstr ""
 
@@ -5987,6 +5987,7 @@ msgstr ""
 #: modules/notifications/emails/class-email-job-approved.php:84
 #: modules/notifications/emails/class-email-job-expired.php:85
 #: modules/notifications/emails/class-email-job-expiring.php:87
+#: modules/notifications/emails/class-email-job-late-review.php:87
 #: modules/notifications/emails/class-email-job-pending.php:85
 #: modules/notifications/emails/class-email-job-rejected.php:88
 msgid "Job title"
@@ -7508,8 +7509,8 @@ msgid "ID %1$d: the %2$s \"%3$s\" is not a web address, so it was left empty."
 msgstr ""
 
 #: import/class-wpjm-importer.php:355
-#: import/class-wpjm-importer.php:594
-#: import/class-wpjm-importer.php:772
+#: import/class-wpjm-importer.php:597
+#: import/class-wpjm-importer.php:879
 msgid "source post not found"
 msgstr ""
 
@@ -7517,12 +7518,12 @@ msgstr ""
 msgid "application link"
 msgstr ""
 
-#: import/class-wpjm-importer.php:786
+#: import/class-wpjm-importer.php:893
 msgid "its job has not been imported yet; import the jobs first"
 msgstr ""
 
 #. translators: %s: candidate name.
-#: import/class-wpjm-importer.php:808
+#: import/class-wpjm-importer.php:915
 #, php-format
 msgid "Application: %s"
 msgstr ""
@@ -8219,71 +8220,71 @@ msgstr ""
 msgid "The employer doesn't have enough credits for this board. The job stays pending until they buy more."
 msgstr ""
 
-#: modules/notifications/class-community-notification-contract.php:159
+#: modules/notifications/class-community-notification-contract.php:160
 #: modules/notifications/emails/class-email-app-received.php:68
 msgid "New application received"
 msgstr ""
 
-#: modules/notifications/class-community-notification-contract.php:160
+#: modules/notifications/class-community-notification-contract.php:161
 msgid "A candidate applied for one of your jobs."
 msgstr ""
 
-#: modules/notifications/class-community-notification-contract.php:164
+#: modules/notifications/class-community-notification-contract.php:165
 msgid "Application status updated"
 msgstr ""
 
-#: modules/notifications/class-community-notification-contract.php:165
+#: modules/notifications/class-community-notification-contract.php:166
 msgid "The status of your application changed."
 msgstr ""
 
-#: modules/notifications/class-community-notification-contract.php:169
+#: modules/notifications/class-community-notification-contract.php:170
 msgid "Candidate withdrew their application"
 msgstr ""
 
-#: modules/notifications/class-community-notification-contract.php:170
+#: modules/notifications/class-community-notification-contract.php:171
 msgid "A candidate withdrew their application to your job."
 msgstr ""
 
-#: modules/notifications/class-community-notification-contract.php:174
+#: modules/notifications/class-community-notification-contract.php:175
 msgid "Saved job deadline approaching"
 msgstr ""
 
-#: modules/notifications/class-community-notification-contract.php:175
+#: modules/notifications/class-community-notification-contract.php:176
 msgid "A job you applied to is closing soon."
 msgstr ""
 
-#: modules/notifications/class-community-notification-contract.php:179
+#: modules/notifications/class-community-notification-contract.php:180
 #: modules/notifications/emails/class-email-job-approved.php:41
 msgid "Job approved"
 msgstr ""
 
-#: modules/notifications/class-community-notification-contract.php:180
+#: modules/notifications/class-community-notification-contract.php:181
 msgid "Your job listing was approved and is now live."
 msgstr ""
 
-#: modules/notifications/class-community-notification-contract.php:184
+#: modules/notifications/class-community-notification-contract.php:185
 msgid "Job listing expired"
 msgstr ""
 
-#: modules/notifications/class-community-notification-contract.php:185
+#: modules/notifications/class-community-notification-contract.php:186
 #: modules/notifications/emails/class-email-job-expired.php:59
 #: modules/notifications/emails/class-email-job-expired.php:68
 msgid "Your job listing has expired"
 msgstr ""
 
-#: modules/notifications/class-community-notification-contract.php:189
+#: modules/notifications/class-community-notification-contract.php:190
 msgid "Job listing expiring soon"
 msgstr ""
 
-#: modules/notifications/class-community-notification-contract.php:190
+#: modules/notifications/class-community-notification-contract.php:191
 msgid "Your job listing closes to applications soon."
 msgstr ""
 
-#: modules/notifications/class-community-notification-contract.php:194
+#: modules/notifications/class-community-notification-contract.php:195
 msgid "Job listing rejected"
 msgstr ""
 
-#: modules/notifications/class-community-notification-contract.php:195
+#: modules/notifications/class-community-notification-contract.php:196
 msgid "Your job listing was not approved."
 msgstr ""
 
@@ -8614,11 +8615,39 @@ msgid "Days left"
 msgstr ""
 
 #: modules/notifications/emails/class-email-job-expiring.php:90
+#: modules/notifications/emails/class-email-job-late-review.php:89
 msgid "Edit job URL (employer dashboard)"
 msgstr ""
 
 #: modules/notifications/emails/class-email-job-expiring.php:91
 msgid "Job page URL"
+msgstr ""
+
+#: modules/notifications/emails/class-email-job-late-review.php:42
+msgid "Closing Date Passed Before Approval (Employer)"
+msgstr ""
+
+#: modules/notifications/emails/class-email-job-late-review.php:60
+#: modules/notifications/emails/class-email-job-late-review.php:69
+msgid "Your job needs a new closing date"
+msgstr ""
+
+#. translators: 1: job title (bold), 2: closing date (bold)
+#: modules/notifications/emails/class-email-job-late-review.php:72
+#, php-format
+msgid "The closing date of %1$s was %2$s, and the job is not live yet. It cannot go live with a date that has passed."
+msgstr ""
+
+#: modules/notifications/emails/class-email-job-late-review.php:76
+msgid "Still hiring? Edit the job and set a new closing date."
+msgstr ""
+
+#: modules/notifications/emails/class-email-job-late-review.php:77
+msgid "Set a new date"
+msgstr ""
+
+#: modules/notifications/emails/class-email-job-late-review.php:88
+msgid "Closing date that passed"
 msgstr ""
 
 #: modules/notifications/emails/class-email-job-pending.php:41

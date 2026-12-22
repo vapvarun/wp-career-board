@@ -49,6 +49,7 @@ final class CommunityNotificationContract {
 		'job-rejected'               => 'job_rejected',
 		'job-expired'                => 'job_expired',
 		'job-expiring'               => 'job_expiring',
+		'job-late-review'            => 'job_expired',
 	);
 
 	/**

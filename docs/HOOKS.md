@@ -185,6 +185,8 @@ Fire side effects on key plugin events:
 | `wcb_application_deleted` | `(int $app_id, int $job_id)` - fires before an application post is permanently deleted |
 | `wcb_deadline_reminder` | `(int $user_id, int $job_id, int $days_left)` |
 | `wcb_job_expiring_soon` | `(int $job_id, int $days_left)` - once per deadline, 3 days before, for the job's employer (1.8.0) |
+| `wcb_job_deadline_passed_in_review` | `(int $job_id)` - once per closing date, when it passes while the job still waits for review or payment (1.8.7) |
+| `wcb_resume_imported` | `(int $new_id, int $source_id)` - after a WP Job Manager resume is imported, its files included (1.8.7) |
 | `wcb_featured_expired` | `(int $job_id)` |
 | `wcb_logs_pruned` | `(string $cutoff)` - daily, after email history older than the retention setting is deleted; prune your own history with the same UTC cutoff (1.8.0) |
 

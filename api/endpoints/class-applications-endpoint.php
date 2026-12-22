@@ -1325,6 +1325,8 @@ final class ApplicationsEndpoint extends RestController {
 			),
 			'resume_id'        => $resume_id,
 			'resume_url'       => $resume_attachment_id ? \WCB\Core\PrivateFiles::url( (int) $resume_attachment_id ) : '',
+			// Where the app downloads the file signed in; only for a viewer who may open it.
+			'resume_file_url'  => \WCB\Core\PrivateFiles::can_download( $resume_attachment_id ) ? rest_url( $this->namespace . '/files/' . $resume_attachment_id ) : '',
 			'resume_permalink' => $resume_permalink,
 			'status'           => '' !== $status ? $status : 'submitted',
 			'submitted_at'     => $post->post_date_gmt,
