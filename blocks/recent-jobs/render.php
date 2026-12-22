@@ -23,12 +23,15 @@ if ( ! $wcb_view_all_url ) {
 }
 
 $wcb_jobs = get_posts(
-	array(
-		'post_type'   => 'wcb_job',
-		'post_status' => 'publish',
-		'numberposts' => $wcb_count,
-		'orderby'     => 'date',
-		'order'       => 'DESC',
+	\WCB\Core\Blocks::exclude(
+		array(
+			'post_type'   => 'wcb_job',
+			'post_status' => 'publish',
+			'numberposts' => $wcb_count,
+			'orderby'     => 'date',
+			'order'       => 'DESC',
+		),
+		get_current_user_id()
 	)
 );
 

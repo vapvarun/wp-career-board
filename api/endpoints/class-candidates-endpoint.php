@@ -530,27 +530,11 @@ final class CandidatesEndpoint extends RestController {
 	 * @return \WP_REST_Response
 	 */
 	public function get_bookmarks( \WP_REST_Request $request ): \WP_REST_Response {
-		// Non-unique meta pattern: get_user_meta with $single=false returns all values.
-		$raw_bookmarks = get_user_meta( (int) $request['id'], '_wcb_bookmark', false );
-		$bookmark_ids  = array_map( 'intval', (array) $raw_bookmarks );
-
 		$items    = array();
 		$per_page = (int) $request->get_param( 'per_page' );
 		$page     = max( 1, (int) $request->get_param( 'page' ) );
 
-		// A job that went back to pending (or was rejected) has no page to open, so
-		// it is left out until it is live again. Ordered and paged here, not in SQL,
-		// so 2,000 saved jobs do not become a 2,000-part ORDER BY.
-		$viewable = $bookmark_ids ? get_posts(
-			array(
-				'post_type'   => 'wcb_job',
-				'post_status' => \WCB\Modules\Jobs\JobsMeta::VIEWABLE_STATUSES,
-				'include'     => $bookmark_ids,
-				'fields'      => 'ids',
-				'orderby'     => 'none',
-			)
-		) : array();
-		$job_ids  = array_values( array_intersect( array_unique( $bookmark_ids ), $viewable ) );
+		$job_ids  = \WCB\Core\Blocks::saved_ids( (int) $request['id'], 'wcb_job' );
 		$total    = count( $job_ids );
 		$pages    = $per_page ? (int) ceil( $total / $per_page ) : (int) ( $total > 0 );
 		$job_ids  = $per_page ? array_slice( $job_ids, ( $page - 1 ) * $per_page, $per_page ) : $job_ids;
@@ -618,17 +602,17 @@ final class CandidatesEndpoint extends RestController {
 	 * @return \WP_REST_Response
 	 */
 	public function get_saved_companies( \WP_REST_Request $request ): \WP_REST_Response {
-		$raw_ids     = get_user_meta( (int) $request['id'], '_wcb_company_bookmark', false );
-		$company_ids = array_map( 'intval', (array) $raw_ids );
+		$company_ids = \WCB\Core\Blocks::saved_ids( (int) $request['id'], 'wcb_company' );
 		$items       = array();
 
 		if ( ! empty( $company_ids ) ) {
+			_prime_post_caches( $company_ids );
 			\WCB\Core\CompanyMetaShape::prime_logos( $company_ids );
 		}
 
 		foreach ( $company_ids as $company_id ) {
 			$post = get_post( $company_id );
-			if ( ! $post instanceof \WP_Post || 'wcb_company' !== $post->post_type ) {
+			if ( ! $post instanceof \WP_Post ) {
 				continue;
 			}
 

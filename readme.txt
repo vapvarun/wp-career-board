@@ -64,6 +64,8 @@ Go to Career Board → Settings → Import and use the built-in migration tool. 
 
 = 1.8.7 - December 2026 =
 
+Install the Free and Pro 1.8.7 updates together.
+
 * New      - The mobile app can filter applications by status and load saved jobs page by page.
 * New      - A private BuddyNext community also hides jobs, companies and resumes from visitors who are not signed in. To keep the board public, return false from the wcb_require_login_for_content filter.
 * Improve  - The withdraw dialog now says you can apply again while the job is open.
@@ -75,8 +77,9 @@ Go to Career Board → Settings → Import and use the built-in migration tool. 
 * Fix      - When an application is refused, the job page shows and reads out the reason instead of leaving it above the screen.
 * Fix      - A job linked to a company shows that company's name in lists, feeds and the mobile app, as the job page does.
 * Fix      - Saved jobs in the mobile app show the company logo and whether you applied.
+* Fix      - Blocking an employer also hides their companies, and their jobs in Saved, Recent, Featured and Similar jobs. Saves return after an unblock.
 * Fix      - A notice about an application names its job, and opens the job when no dashboard page is set.
-* Security - Job lists keep answers meant for employers or administrators out of the copy shared with visitors. Install the Pro update too.
+* Security - Job lists keep answers meant for employers or administrators out of the copy shared with visitors.
 * Dev      - A single job in the REST API includes description_html, the description as the job page shows it.
 * Dev      - The wcb_jobs_viewer_rows filter adds data for the person asking to a job list; rows changed through wcb_jobs_post_filter are shared by everyone.
 * Dev      - Settings for the mobile app include the largest resume file, as apply_resume_max_mb.

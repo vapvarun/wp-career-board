@@ -25,7 +25,8 @@ if ( ! $wcb_company_id ) {
 }
 
 $wcb_company = $wcb_company_id ? get_post( $wcb_company_id ) : null;
-if ( ! $wcb_company instanceof \WP_Post || 'wcb_company' !== $wcb_company->post_type ) {
+if ( ! $wcb_company instanceof \WP_Post || 'wcb_company' !== $wcb_company->post_type
+	|| \WCB\Modules\Employers\EmployersModule::is_hidden_company( $wcb_company, get_current_user_id() ) ) {
 	return;
 }
 
@@ -318,17 +319,20 @@ wp_interactivity_state(
 		// (Basecamp 10427558911).
 		$wcb_open_query = new WP_Query(
 			\WCB\Modules\Jobs\JobsMeta::featured_first(
-				array(
-					'post_type'      => 'wcb_job',
-					'post_status'    => 'publish',
-					'posts_per_page' => $wcb_cp_per_page,
-					'meta_query'     => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
-						array(
-							'key'   => '_wcb_company_id',
-							'value' => (string) $wcb_company->ID,
+				\WCB\Core\Blocks::exclude(
+					array(
+						'post_type'      => 'wcb_job',
+						'post_status'    => 'publish',
+						'posts_per_page' => $wcb_cp_per_page,
+						'meta_query'     => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
+							array(
+								'key'   => '_wcb_company_id',
+								'value' => (string) $wcb_company->ID,
+							),
+							\WCB\Core\JobDeadline::open_jobs_meta_query(),
 						),
-						\WCB\Core\JobDeadline::open_jobs_meta_query(),
 					),
+					get_current_user_id()
 				)
 			)
 		);

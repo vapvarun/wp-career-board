@@ -856,6 +856,21 @@ final class EmployersModule {
 	}
 
 	/**
+	 * Whether a member must not see a company: they blocked its owner, or its
+	 * owner blocked them. A blocked team member does not hide it, and someone
+	 * who helps run the company keeps access to it.
+	 *
+	 * @since 1.8.7
+	 *
+	 * @param \WP_Post $company Company post.
+	 * @param int      $viewer  Current user ID.
+	 * @return bool
+	 */
+	public static function is_hidden_company( \WP_Post $company, int $viewer ): bool {
+		return \WCB\Core\Blocks::is_hidden( $viewer, (int) $company->post_author ) && ! isset( self::owned_companies( $viewer )[ $company->ID ] );
+	}
+
+	/**
 	 * The companies an employer runs, as dashboard cards: main first, then by
 	 * name, each with its open jobs and applications (two grouped queries).
 	 *

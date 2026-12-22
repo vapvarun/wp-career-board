@@ -34,12 +34,15 @@ $wcb_size_keys = \WCB\Core\CompanyMetaShape::size_keys();
 // Comparing the page count against per_page would mis-flag exact-boundary
 // pages (e.g. exactly 12 companies → infinitely-fetching empty pages).
 $wcb_companies_query = new \WP_Query(
-	array(
-		'post_type'      => 'wcb_company',
-		'post_status'    => 'publish',
-		'posts_per_page' => $wcb_per_page,
-		'orderby'        => 'date',
-		'order'          => 'DESC',
+	\WCB\Core\Blocks::exclude(
+		array(
+			'post_type'      => 'wcb_company',
+			'post_status'    => 'publish',
+			'posts_per_page' => $wcb_per_page,
+			'orderby'        => 'date',
+			'order'          => 'DESC',
+		),
+		get_current_user_id()
 	)
 );
 $wcb_companies_raw   = $wcb_companies_query->posts;

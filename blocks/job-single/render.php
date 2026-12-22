@@ -187,6 +187,7 @@ if ( $wcb_deadline_passed ) {
 		'no_found_rows'  => true,
 		'meta_query'     => \WCB\Core\JobDeadline::open_jobs_meta_query(), // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
 	);
+	$wcb_similar_args = \WCB\Core\Blocks::exclude( $wcb_similar_args, get_current_user_id() );
 	if ( ! is_wp_error( $wcb_category_terms ) && $wcb_category_terms ) {
 		$wcb_similar_jobs = get_posts(
 			$wcb_similar_args + array(

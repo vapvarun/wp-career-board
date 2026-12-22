@@ -30,12 +30,15 @@ if ( ! $wcb_view_all_url ) {
 }
 
 $wcb_featured_posts = get_posts(
-	array(
-		'post_type'   => 'wcb_job',
-		'post_status' => 'publish',
-		'numberposts' => $wcb_per_page,
-		'meta_key'    => '_wcb_featured', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
-		'meta_value'  => '1',            // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
+	\WCB\Core\Blocks::exclude(
+		array(
+			'post_type'   => 'wcb_job',
+			'post_status' => 'publish',
+			'numberposts' => $wcb_per_page,
+			'meta_key'    => '_wcb_featured', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+			'meta_value'  => '1',            // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
+		),
+		get_current_user_id()
 	)
 );
 

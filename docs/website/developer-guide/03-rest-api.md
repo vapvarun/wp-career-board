@@ -153,6 +153,8 @@ Members can report and block other members.
 | `DELETE` | `/users/{id}/block` | logged-in | Unblock a member |
 | `GET` | `/me/blocked` | logged-in | The caller's blocked-members list (batch-loaded, no N+1) |
 
+A block works both ways: neither side sees the other's jobs, companies or resumes, in lists, counts, saved items or on the page itself (404). A company is hidden by its owner, not by a team member. Saves are kept and return after an unblock (companies and saved items since 1.8.7).
+
 A member cannot report or block themself (`wcb_cannot_report_self` /
 `wcb_cannot_block_self`, 400). A site owner suspends a member from
 the admin Candidates screen bulk action, which fires

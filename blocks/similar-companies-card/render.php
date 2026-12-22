@@ -59,7 +59,7 @@ if ( '' !== $wcb_industry ) {
 	);
 }
 
-$wcb_companies = get_posts( $wcb_query_args );
+$wcb_companies = get_posts( \WCB\Core\Blocks::exclude( $wcb_query_args, get_current_user_id() ) );
 shuffle( $wcb_companies );
 $wcb_companies = array_slice( $wcb_companies, 0, $wcb_count );
 

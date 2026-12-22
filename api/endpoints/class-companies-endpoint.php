@@ -249,6 +249,8 @@ final class CompaniesEndpoint extends RestController {
 			}
 		}
 
+		// Before the cache key, so a member with blocks never shares a stored page.
+		$args  = \WCB\Core\Blocks::exclude( $args, get_current_user_id() );
 		$paged = max( (int) $args['paged'], 1 );
 
 		// Version-keyed list cache — mirrors the /jobs endpoint. The Companies

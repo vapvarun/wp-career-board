@@ -115,4 +115,57 @@ class Blocks {
 	public static function is_hidden( int $viewer_id, int $author_id ): bool {
 		return $author_id > 0 && in_array( $author_id, self::hidden_author_ids( $viewer_id ), true );
 	}
+
+	/**
+	 * Query arguments that leave out content the viewer must not see. The
+	 * condition is in the query, so totals and pages match the rows.
+	 *
+	 * @since 1.8.7
+	 *
+	 * @param array<string, mixed> $args      WP_Query or get_posts() arguments.
+	 * @param int                  $viewer_id Current user ID.
+	 * @return array<string, mixed>
+	 */
+	public static function exclude( array $args, int $viewer_id ): array {
+		$hidden = self::hidden_author_ids( $viewer_id );
+		if ( $hidden ) {
+			$args['author__not_in'] = array_values( array_unique( array_merge( (array) ( $args['author__not_in'] ?? array() ), $hidden ) ) );
+		}
+		return $args;
+	}
+
+	/**
+	 * A member's saved jobs or companies that have a page they may open, in the
+	 * order they were saved. Every list and every count of them uses this.
+	 *
+	 * A save that is left out (an employer blocked, a job back in review) is
+	 * kept, so it returns after an unblock or once it is live again.
+	 *
+	 * @since 1.8.7
+	 *
+	 * @param int    $user_id   Member who saved them.
+	 * @param string $post_type wcb_job or wcb_company.
+	 * @return int[]
+	 */
+	public static function saved_ids( int $user_id, string $post_type ): array {
+		$is_job = 'wcb_job' === $post_type;
+		$saved  = array_unique( array_map( 'intval', (array) get_user_meta( $user_id, $is_job ? '_wcb_bookmark' : '_wcb_company_bookmark', false ) ) );
+		if ( ! $saved ) {
+			return array();
+		}
+		// Ordered here, not in SQL, so 2,000 saves do not become a 2,000-part ORDER BY.
+		$shown = get_posts(
+			self::exclude(
+				array(
+					'post_type'   => $post_type,
+					'post_status' => $is_job ? \WCB\Modules\Jobs\JobsMeta::VIEWABLE_STATUSES : 'publish',
+					'include'     => $saved,
+					'fields'      => 'ids',
+					'orderby'     => 'none',
+				),
+				$user_id
+			)
+		);
+		return array_values( array_intersect( $saved, $shown ) );
+	}
 }

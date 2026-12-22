@@ -604,7 +604,8 @@ final class EmployersEndpoint extends RestController {
 		$post = get_post( (int) $request['id'] );
 		// A company that is not published (a draft, or hidden by a ban) is its owner's and the admin's only.
 		if ( ! $post || 'wcb_company' !== $post->post_type
-			|| ( 'publish' !== $post->post_status && get_current_user_id() !== (int) $post->post_author && ! $this->check_ability( 'wcb/manage-settings' ) ) ) {
+			|| ( 'publish' !== $post->post_status && get_current_user_id() !== (int) $post->post_author && ! $this->check_ability( 'wcb/manage-settings' ) )
+			|| \WCB\Modules\Employers\EmployersModule::is_hidden_company( $post, get_current_user_id() ) ) {
 			return new \WP_Error(
 				'wcb_not_found',
 				__( 'Company not found.', 'wp-career-board' ),
@@ -1008,7 +1009,7 @@ final class EmployersEndpoint extends RestController {
 	 */
 	public function get_jobs( \WP_REST_Request $request ): \WP_REST_Response|\WP_Error {
 		$company = get_post( (int) $request['id'] );
-		if ( ! $company || 'wcb_company' !== $company->post_type ) {
+		if ( ! $company || 'wcb_company' !== $company->post_type || \WCB\Modules\Employers\EmployersModule::is_hidden_company( $company, get_current_user_id() ) ) {
 			return new \WP_Error(
 				'wcb_not_found',
 				__( 'Company not found.', 'wp-career-board' ),
@@ -1025,19 +1026,22 @@ final class EmployersEndpoint extends RestController {
 		$paged    = max( (int) ( $request->get_param( 'page' ) ?? 1 ), 1 );
 
 		$query = new \WP_Query(
-			array(
-				'post_type'      => 'wcb_job',
-				'post_status'    => $post_status,
-				'posts_per_page' => $per_page,
-				'paged'          => $paged,
-				'meta_query'     => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
+			\WCB\Core\Blocks::exclude(
+				array(
+					'post_type'      => 'wcb_job',
+					'post_status'    => $post_status,
+					'posts_per_page' => $per_page,
+					'paged'          => $paged,
+					'meta_query'     => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
 						array(
 							'key'     => '_wcb_company_id',
 							'value'   => (int) $company->ID,
 							'compare' => '=',
 							'type'    => 'NUMERIC',
+						),
+					),
 				),
-				),
+				$is_owner || $is_admin ? 0 : get_current_user_id()
 			)
 		);
 
