@@ -94,6 +94,8 @@ foreach ( $wcb_apps as $wcb_i => $wcb_app ) {
 }
 $wcb_meta( $wpdb->postmeta, 'post_id', $wcb_rows );
 $wcb_meta( $wpdb->usermeta, 'user_id', array_map( static fn( int $job ): array => array( $wcb_cand, '_wcb_bookmark', $job ), $wcb_jobs ) );
+// Fresh bulk rows leave MySQL guessing, and the timings below would measure the guess.
+$wpdb->query( "ANALYZE TABLE {$wpdb->posts}, {$wpdb->postmeta}" ); // phpcs:ignore WordPress.DB.PreparedSQL
 wp_cache_flush();
 wp_set_current_user( $wcb_cand );
 

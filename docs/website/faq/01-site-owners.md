@@ -28,6 +28,14 @@ No. By default any signed-in member can apply, save jobs and keep a resume, whic
 
 Yes, unless you turn on **Require login to apply** under **Settings > Sign-ups**. Guests give a name and email and get a confirmation and status emails. The site limits how many guest applications one connection can send per hour. If a guest later registers with the same email and confirms it, their earlier applications move to the new account. A guest whose email already has an account is asked to sign in. See [Apply as a Guest](../for-candidates/09-guest-apply.md).
 
+## Can only members see the job board?
+
+Yes, with BuddyNext. While its **Private Community** setting is on, visitors who are not signed in cannot see jobs, companies or resumes. A job link asks them to sign in and then opens the job. Jobs also leave the site search, the sitemap, feeds and Google. Your registration pages stay open. If you use a page cache, clear it after you change the setting.
+
+To keep the job board public on a private community, add this to a small plugin or your child theme's `functions.php`:
+
+`add_filter( 'wcb_require_login_for_content', '__return_false', 99 );`
+
 ## How do I change the sender of Career Board emails?
 
 Set **From Name**, **From Email** and **Admin Notification Email** in the **Sender** card under **Settings > Emails**. Use an address on your own domain and an SMTP plugin for reliable delivery. See [Email Notifications](../admin-guide/02-email-notifications.md).

@@ -175,6 +175,9 @@ final class Plugin {
 		// every editor and import, not only the plugin's own forms.
 		\WCB\Core\RequiredTitle::boot();
 
+		// A private community (BuddyNext) can put jobs, companies and resumes behind a login.
+		\WCB\Core\ContentWall::boot();
+
 		// Candidate files (resumes, generated CVs) live in private storage and
 		// download only through the gated handler.
 		\WCB\Core\PrivateFiles::boot();

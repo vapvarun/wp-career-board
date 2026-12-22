@@ -65,6 +65,7 @@ Go to Career Board → Settings → Import and use the built-in migration tool. 
 = 1.8.7 - December 2026 =
 
 * New      - The mobile app can filter applications by status and load saved jobs page by page.
+* New      - A private BuddyNext community also hides jobs, companies and resumes from visitors who are not signed in. To keep the board public, return false from the wcb_require_login_for_content filter.
 * Improve  - The withdraw dialog now says you can apply again while the job is open.
 * Improve  - The new job alert form says where matching jobs will reach you.
 * Improve  - The app sign-in shows the site's logo and colour, and names the phone in Application Passwords.

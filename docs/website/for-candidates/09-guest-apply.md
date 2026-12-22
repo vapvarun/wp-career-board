@@ -24,6 +24,7 @@ It depends on the site. By default a resume is required, and you cannot submit w
 
 ## Limits
 
+- On a private community you need an account to see jobs and to apply.
 - Applying to the same job again with the same email within 24 hours does not create a second application; you see the same confirmation as before.
 - If your email already belongs to an account, the form asks you to sign in instead (**Sign in to apply**), so the application lands on your account.
 - One connection can send 10 guest applications an hour.

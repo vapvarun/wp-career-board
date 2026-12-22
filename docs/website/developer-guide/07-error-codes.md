@@ -18,7 +18,8 @@ Branch on `code` and `data.status`, never on `message`: messages are translated 
 |---|---|---|
 | `wcb_unauthorized` | 401 | The route needs a signed-in user and the request has none |
 | `wcb_forbidden` | 403 | The user is signed in but lacks the ability the route checks. See [Capabilities and roles](../admin-guide/14-capabilities-and-roles.md) |
-| `wcb_login_required` | 401 | A guest tried to apply while **Require login to apply** is on |
+| `wcb_login_required` | 401 | A guest tried to apply while **Require login to apply** is on, or asked for jobs, companies or resumes on a private community |
+| `wcb_login_required` | 403 | The same, for a signed-in member the community does not let in |
 | `wcb_login_failed` | 401 | Wrong username or password on `POST /auth/app-password` |
 | `wcb_too_many_attempts` | 429 | Too many failed app sign-ins from one address or for one account |
 | `wcb_app_passwords_off` | 403 | App sign-in is off, the site is not on HTTPS, or the account cannot use it |

@@ -294,6 +294,18 @@ the folder directly (nginx ignores its .htaccess).
 
 Job listing sidebar chips for custom fields toggle `meta_<key>` in the listing's `activeFilters` (`actions.toggleMetaChip` with context `{ metaKey, metaValue }`); a `meta_<key>` URL param is applied on first paint. Pro handles its "Filterable" fields through `wcb_job_search_args`.
 
+## Login wall for a private community (1.8.7)
+
+`WCB\Core\ContentWall` puts jobs, companies and resumes behind a login: pages, archives, feeds, blocks, REST, search, sitemaps and link previews. It guards requests, never the shared queries, so expiry, reminders and member alerts are not affected. Same two-filter contract as Eventonomy, Learnomy and MediaVerse.
+
+| Filter | Args | Purpose |
+|---|---|---|
+| `wcb_require_login_for_content` | `bool $required` | Turn the wall on (default false). Return false at a late priority to keep the board public on a private community. |
+| `wcb_content_can_access` | `bool $allowed, int $user_id` | Who gets through (default: signed in). |
+| `wcb_walled_blocks` | `array $blocks` | Block name => true for the sign-in card, false for nothing. Any new block that shows jobs, companies or resumes goes here. |
+
+A new public REST route is refused by `tests/test-content-wall.php` until it is behind the wall or named there as open.
+
 ## Job search (1.8.0)
 
 `WCB\Modules\Jobs\JobSearch` builds every job list query: GET /jobs and /search, the job listings block's first paint, the `/jobs/` archive and alert keyword matching. Keyword: every word must appear in the title, description or company name; title matches rank first. Filters take one slug or a comma list (any of). `sort`: `relevance` (default with a keyword), `newest` (featured first), `oldest`, `salary`, `closing`; the default without a keyword is Settings > Jobs "Default order".
