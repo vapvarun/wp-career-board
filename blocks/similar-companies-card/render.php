@@ -62,6 +62,7 @@ if ( '' !== $wcb_industry ) {
 $wcb_companies = get_posts( \WCB\Core\Blocks::exclude( $wcb_query_args, get_current_user_id() ) );
 shuffle( $wcb_companies );
 $wcb_companies = array_slice( $wcb_companies, 0, $wcb_count );
+\WCB\Core\CompanyMetaShape::prime_logos( wp_list_pluck( $wcb_companies, 'ID' ) );
 
 // Empty state: keep the sidebar slot visible for admins (so they know the
 // block rendered and can fix the lack of matching companies). Front-end

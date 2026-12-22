@@ -659,7 +659,8 @@ final class CandidatesEndpoint extends RestController {
 			$resume_ids = array_map( 'intval', (array) $raw_ids );
 
 			if ( ! empty( $resume_ids ) ) {
-				update_meta_cache( 'post', $resume_ids );
+				\WCB\Modules\Candidates\CandidatesModule::prime_photos( $resume_ids );
+				cache_users( array_unique( array_map( static fn( int $id ): int => (int) get_post_field( 'post_author', $id ), $resume_ids ) ) );
 			}
 
 			foreach ( $resume_ids as $resume_id ) {

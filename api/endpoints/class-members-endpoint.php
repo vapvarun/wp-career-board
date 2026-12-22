@@ -225,7 +225,9 @@ class MembersEndpoint extends RestController {
 			return rest_ensure_response( array() );
 		}
 
-		// Batch-load the users so the map below is not N+1.
+		// Batch-load the users so the map below is not N+1. get_users() keeps only the
+		// two fields asked for; the avatar reads the whole user.
+		cache_users( $ids );
 		$users = get_users(
 			array(
 				'include' => $ids,

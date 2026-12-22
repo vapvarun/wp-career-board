@@ -70,6 +70,7 @@ Go to Career Board → Settings → Import and use the built-in migration tool. 
 * Improve  - The withdraw dialog now says you can apply again while the job is open.
 * Improve  - The new job alert form says where matching jobs will reach you.
 * Improve  - The app sign-in shows the site's logo and colour, and names the phone in Application Passwords.
+* Improve  - Company, applicant, saved candidate and blocked member lists, and the Recent Jobs and Similar Companies blocks, load with far fewer database queries.
 * Fix      - Closed and expired jobs can be opened in the mobile app, marked as no longer taking applications.
 * Fix      - Signing in to the mobile app before confirming your email now says so.
 * Fix      - A wrong number, email or date in a custom field is refused with the question named, instead of being saved empty.

@@ -353,8 +353,7 @@ final class CandidatesModule {
 	 * Resume each card takes its photo from, batched for the whole page.
 	 *
 	 * The resume sent with the application, else the candidate's latest public
-	 * resume. One query for the fallback and one cache prime each for resume
-	 * meta and photo attachments, so photo_url() runs no query per card.
+	 * resume. One query for the fallback, then prime_photos().
 	 *
 	 * @since 1.8.5
 	 *
@@ -399,21 +398,32 @@ final class CandidatesModule {
 			}
 		}
 
-		if ( $map ) {
-			update_postmeta_cache( array_values( array_unique( $map ) ) );
-			$photos = array();
-			foreach ( array_unique( $map ) as $resume_id ) {
-				$photo = (int) get_post_meta( $resume_id, '_wcb_resume_photo_id', true );
-				if ( $photo > 0 ) {
-					$photos[] = $photo;
-				}
-			}
-			if ( $photos ) {
-				_prime_post_caches( $photos, false, true );
-			}
-		}
+		// The CV sent with each application is loaded with the photos: the rows link to it.
+		$files = array_map( static fn ( $app ): int => (int) get_post_meta( $app->ID, '_wcb_resume_attachment_id', true ), $posts );
+		self::prime_photos( $map, $files );
 
 		return $map;
+	}
+
+	/**
+	 * Load the resumes of one page and their photos in a few queries, so
+	 * photo_url() runs none per row. Loads only: what a viewer may see is
+	 * still decided per row.
+	 *
+	 * @since 1.8.7
+	 *
+	 * @param int[] $resume_ids Resume post IDs (repeats and zeros are fine).
+	 * @param int[] $files      Other attachments the rows need.
+	 * @return void
+	 */
+	public static function prime_photos( array $resume_ids, array $files = array() ): void {
+		$clean = static fn ( array $ids ): array => array_values( array_unique( array_filter( array_map( 'intval', $ids ) ) ) );
+		$ids   = $clean( $resume_ids );
+		_prime_post_caches( $ids, false, true );
+		foreach ( $ids as $id ) {
+			$files[] = (int) get_post_meta( $id, '_wcb_resume_photo_id', true );
+		}
+		_prime_post_caches( $clean( $files ), false, true );
 	}
 
 	/**

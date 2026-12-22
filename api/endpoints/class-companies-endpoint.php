@@ -303,6 +303,7 @@ final class CompaniesEndpoint extends RestController {
 			)
 		);
 		$job_counts      = \WCB\Core\CompanyMetaShape::open_job_counts( $wcb_company_ids );
+		\WCB\Core\CompanyMetaShape::prime_logos( $wcb_company_ids );
 
 		$companies = array_map(
 			function ( \WP_Post $post ) use ( $job_counts ): array {
