@@ -83,6 +83,8 @@ a paid board through the `wcb_job_payment` filter, and fires
 
 Every job card returned by `GET /jobs` and `GET /jobs/{id}` carries viewer-relative fields: `is_bookmarked`, `has_applied`, `application_status` and `viewer_can_apply`. They are computed per request, so they stay correct for each requester. A guest gets `is_bookmarked: false`, `has_applied: false`, `application_status: null` and `viewer_can_apply: true`, or `viewer_can_apply: false` when **Require login to apply** is on under Settings > Sign-ups.
 
+`company_id` is the id to open with `GET /employers/{id}`, or `0` when the company has no page to open.
+
 ### Applications
 
 | Method | Route | Auth | Purpose |

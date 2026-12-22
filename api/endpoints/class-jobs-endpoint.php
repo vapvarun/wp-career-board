@@ -1854,7 +1854,9 @@ final class JobsEndpoint extends RestController {
 			'date'                   => \WCB\Core\Time::rest_datetime( $wcb_created_gmt ),
 			'permalink'              => get_permalink( $post->ID ),
 			'rejection_reason'       => $rejection_reason,
-			// Company fields.
+			// Company fields. `company_id` opens GET /employers/{id}; 0 when there
+			// is no company page to open.
+			'company_id'             => in_array( get_post_status( $company_id ), \WCB\Modules\Employers\EmployersModule::LIVE_COMPANY, true ) ? $company_id : 0,
 			'company'                => $company_name,
 			'initials'               => \WCB\Core\CompanyMetaShape::initials( $company_name, $post->post_title ),
 			'company_logo'           => \WCB\Core\CompanyMetaShape::logo_url( $company_id ),

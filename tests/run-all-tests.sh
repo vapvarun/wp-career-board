@@ -176,4 +176,5 @@ wp eval-file wp-content/plugins/wp-career-board/tests/test-write-validation.php
 wp eval-file wp-content/plugins/wp-career-board/tests/test-ended-job-readable.php
 wp eval-file wp-content/plugins/wp-career-board/tests/test-application-candidate-view.php
 wp eval-file wp-content/plugins/wp-career-board/tests/test-app-login-unverified-email.php
+wp eval-file wp-content/plugins/wp-career-board/tests/test-job-company-id.php
 echo ""
