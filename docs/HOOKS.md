@@ -122,8 +122,9 @@ sponsors, brands, etc.):
 | Hook | Purpose |
 |---|---|
 | `wcb_jobs_allowed_meta_filters` | Allowlist post-meta keys for `?meta_<key>=<value>` REST query params on `/wcb/v1/jobs`. Since 1.8.1 the default `meta__wcb_*` path on the REST route accepts only `_wcb_*` keys registered for `wcb_job` with `show_in_rest` (private keys such as the apply email are ignored); this filter is for opting in custom or non-WCB meta keys. |
-| `wcb_jobs_post_filter` | Post-process the prepared job array before REST response |
-| `wcb_job_response` | Shape an individual job's REST response (legacy alias; prefer `wcb_rest_prepare_job`) |
+| `wcb_jobs_post_filter` | Post-process the prepared job rows before they are stored. The stored rows are served to every visitor: add public data only |
+| `wcb_jobs_viewer_rows` | `(array $jobs, int $viewer)`. Since 1.8.7. Add data only this viewer may see to a list page; runs on every request and is never stored |
+| `wcb_job_response` | Shape an individual job's REST response (legacy alias; prefer `wcb_rest_prepare_job`). Since 1.8.7 the third argument `$shared` is true for a row that is stored for every visitor: add public data only |
 | `wcb_job_listings_query_args` | Modify the listings block's initial query |
 | `wcb_job_listings_board_options` | Add custom chips to the listings filter bar |
 | `wcb_job_listing_data` | Shape per-card data on the listings block |

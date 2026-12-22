@@ -282,7 +282,21 @@ final class JobsEndpoint extends RestController {
 		}
 
 		\WCB\Core\CompanyMetaShape::prime_for_jobs( $query->posts );
-		$jobs = array_map( array( $this, 'prepare_item_for_response_array' ), $query->posts );
+		$jobs = array_map( fn( \WP_Post $post ): array => $this->prepare_item_for_response_array( $post, true ), $query->posts );
+
+		/**
+		 * Filter the job rows of a list page before they are stored.
+		 *
+		 * The stored rows are served to every visitor for up to 5 minutes, so
+		 * add nothing here that only this viewer may see. Use
+		 * wcb_jobs_viewer_rows for that.
+		 *
+		 * @since 1.0.0
+		 *
+		 * @param array<int, array<string, mixed>> $jobs    Prepared job rows.
+		 * @param \WP_Query                        $query   The jobs query.
+		 * @param \WP_REST_Request                 $request Full request object.
+		 */
 		$jobs = (array) apply_filters( 'wcb_jobs_post_filter', $jobs, $query, $request );
 
 		set_transient(
@@ -313,7 +327,20 @@ final class JobsEndpoint extends RestController {
 	 * @return \WP_REST_Response
 	 */
 	private function build_jobs_response( array $jobs, int $total, int $pages, int $paged ): \WP_REST_Response {
-		$jobs     = $this->enrich_viewer_state( $jobs );
+		$jobs = $this->enrich_viewer_state( $jobs );
+
+		/**
+		 * Filter the job rows of a list page for the person asking.
+		 *
+		 * Runs on every request, after the shared rows are read, and its result
+		 * is never stored: the place for anything only this viewer may see.
+		 *
+		 * @since 1.8.7
+		 *
+		 * @param array<int, array<string, mixed>> $jobs   Prepared job rows.
+		 * @param int                              $viewer User asking, 0 for a guest.
+		 */
+		$jobs     = (array) apply_filters( 'wcb_jobs_viewer_rows', $jobs, $this->current_user_id() );
 		$response = rest_ensure_response(
 			array(
 				'jobs'          => $jobs,
@@ -482,7 +509,8 @@ final class JobsEndpoint extends RestController {
 		// en_US request for the lifetime of the transient.
 		$locale = determine_locale();
 
-		return 'wcb_jobs_' . $version . '_' . $locale . '_' . md5( (string) wp_json_encode( $args ) );
+		// 'list': before 1.8.7 the stored rows could hold one viewer's private answers; those are never read again.
+		return 'wcb_jobs_list_' . $version . '_' . $locale . '_' . md5( (string) wp_json_encode( $args ) );
 	}
 
 	/**
@@ -1786,11 +1814,13 @@ final class JobsEndpoint extends RestController {
 	 *
 	 * @since 1.0.0
 	 * @since 1.8.0 Public (SeoModule builds JobPosting from it).
+	 * @since 1.8.7 Added $shared.
 	 *
-	 * @param \WP_Post $post Job post object.
+	 * @param \WP_Post $post   Job post object.
+	 * @param bool     $shared Whether the row is stored and served to every visitor.
 	 * @return array<string, mixed>
 	 */
-	public function prepare_item_for_response_array( \WP_Post $post ): array {
+	public function prepare_item_for_response_array( \WP_Post $post, bool $shared = false ): array {
 		$currency     = (string) get_post_meta( $post->ID, '_wcb_salary_currency', true );
 		$currency     = '' !== $currency ? $currency : \WCB\Modules\Jobs\JobsMeta::default_currency();
 		$salary_min   = (string) get_post_meta( $post->ID, '_wcb_salary_min', true );
@@ -1941,11 +1971,13 @@ final class JobsEndpoint extends RestController {
 		 * custom field values without touching the Free codebase.
 		 *
 		 * @since 1.0.0
+		 * @since 1.8.7 Added $shared.
 		 *
-		 * @param array    $data Job response array.
-		 * @param \WP_Post $post The job post object.
+		 * @param array    $data   Job response array.
+		 * @param \WP_Post $post   The job post object.
+		 * @param bool     $shared True for a row that is stored and served to every visitor: add public data only.
 		 */
-		$data = (array) apply_filters( 'wcb_job_response', $data, $post );
+		$data = (array) apply_filters( 'wcb_job_response', $data, $post, $shared );
 
 		/**
 		 * Canonical wcb_rest_prepare_* filter — fires on every prepared resource.

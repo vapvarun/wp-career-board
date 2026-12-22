@@ -75,6 +75,8 @@ Go to Career Board → Settings → Import and use the built-in migration tool. 
 * Fix      - When an application is refused, the job page shows and reads out the reason instead of leaving it above the screen.
 * Fix      - A job linked to a company shows that company's name in lists, feeds and the mobile app, as the job page does.
 * Fix      - Saved jobs in the mobile app show the company logo and whether you applied.
+* Security - Job lists keep answers meant for employers or administrators out of the copy shared with visitors. Install the Pro update too.
+* Dev      - The wcb_jobs_viewer_rows filter adds data for the person asking to a job list; rows changed through wcb_jobs_post_filter are shared by everyone.
 * Dev      - Settings for the mobile app include the largest resume file, as apply_resume_max_mb.
 * Dev      - The wcb_hold_page_url filter names the page where a member finishes account setup before seeing the job board.
 

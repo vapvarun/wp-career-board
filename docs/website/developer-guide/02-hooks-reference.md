@@ -41,7 +41,8 @@ Use these actions and filters to change how WP Career Board behaves, react to ev
 | Hook | Type | Use it to |
 |---|---|---|
 | `wcb_job_search_args` | Filter | Change the `WP_Query` arguments of every job search (REST, the listing's first paint, alerts). Put every value that changes the result in `$args`, because the REST cache key is built from them. Args: `$args, $params`. |
-| `wcb_jobs_post_filter` | Filter | Change the list of prepared job rows that `GET /jobs` returns, before it is cached. Args: `$jobs, $query, $request`. |
+| `wcb_jobs_post_filter` | Filter | Change the list of prepared job rows that `GET /jobs` returns, before it is cached. Every visitor gets the cached rows, so add public data only. Args: `$jobs, $query, $request`. |
+| `wcb_jobs_viewer_rows` | Filter | Add data only the person asking may see to the rows of `GET /jobs`. Runs on every request and is never cached. Since 1.8.7. Args: `$jobs, $viewer`. |
 | `wcb_jobs_collection_params` | Filter | Change the query parameters `GET /jobs` accepts. |
 | `wcb_jobs_allowed_meta_filters` | Filter | The meta keys the `metaFilter` block attribute may query. |
 | `wcb_job_listings_query_args` | Filter | Change the `WP_Query` arguments of the listings block's first paint. |
@@ -200,7 +201,7 @@ The `wcb_rest_prepare_*` filters run after the controller builds a row and befor
 | `wcb_rest_prepare_application` | An application | `$data, $post, $request, $viewer_role` |
 | `wcb_rest_prepare_candidate` | A candidate profile | `$data, $user, null` |
 | `wcb_rest_prepare_company` | A company profile | `$data, $post, null` |
-| `wcb_job_response` | A job, fired just before `wcb_rest_prepare_job` | `$data, $post` |
+| `wcb_job_response` | A job, fired just before `wcb_rest_prepare_job`. `$shared` (since 1.8.7) is true for a row that is cached for every visitor: add public data only | `$data, $post, $shared` |
 
 - For `wcb_rest_prepare_candidate` the second argument is a `WP_User`.
 - The third argument is `null` on the job, candidate and company filters; do not rely on it.
