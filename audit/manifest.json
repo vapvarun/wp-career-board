@@ -4063,7 +4063,7 @@
       "type": "filter",
       "args_count": 1,
       "args_signature": [],
-      "where": "core/class-content-wall.php:123",
+      "where": "core/class-content-wall.php:126",
       "consumed_by": []
     },
     {
@@ -4071,7 +4071,7 @@
       "type": "filter",
       "args_count": 2,
       "args_signature": [],
-      "where": "core/class-content-wall.php:133",
+      "where": "core/class-content-wall.php:136",
       "consumed_by": []
     },
     {
@@ -4079,7 +4079,7 @@
       "type": "filter",
       "args_count": 1,
       "args_signature": [],
-      "where": "core/class-content-wall.php:301",
+      "where": "core/class-content-wall.php:368",
       "consumed_by": [
         {
           "plugin": "wp-career-board-pro",
@@ -4704,7 +4704,7 @@
     }
   ],
   "notes": {
-    "1.8.7-content-wall": "2026-12-22 targeted delta, branch 1.8.7, card 10628765764. New WCB\\Core\\ContentWall (core/class-content-wall.php, booted in Plugin): jobs, companies, resumes and their terms behind a login when wcb_require_login_for_content is true (BuddyNext PrivateCommunity already hooks it). Request guards only: template_redirect 0, pre_render_block, rest_request_before_callbacks, rest_post_dispatch (Cache-Control), REST search, oEmbed, sitemaps, main-query search. filters +3. No new route, table or option.",
+    "1.8.7-content-wall": "2026-12-22 targeted delta, branch 1.8.7, card 10628765764. New WCB\\Core\\ContentWall (core/class-content-wall.php, booted in Plugin): jobs, companies, resumes and their terms behind a login when wcb_require_login_for_content is true (BuddyNext PrivateCommunity already hooks it). Request guards only: template_redirect 0, pre_render_block, rest_request_before_callbacks, rest_post_dispatch (Cache-Control), REST search, oEmbed, sitemaps, main-query search. filters +3. No new route, table or option. Cards 10629035019 and 10629072794: a post is walled by its type, or its parent's for an attachment (is_walled_post()). Added redirect_canonical (no guessed names), rest_attachment_query + posts_where (media list), GET /wp/v2/media/{id} answers 404, ?p=/?page_id=/?attachment_id= numbers in guard_page().",
     "ajax": "Plugin is Interactivity-API + REST only. There are zero plugin-own admin-ajax actions. The 'ajax' baseline grep returned 0, matching the manifest's empty array — coverage 100% by the rule that 0/0 is exact.",
     "hooks_fired": "70 unique hook names (28 do_action + 42 apply_filters), exhaustively enumerated via xargs grep. Wrapper-style hooks (e.g., wcb_settings_tab_{slug}) are listed once with the dynamic suffix. Filter call-sites that re-fire the same hook in different files are deduped on hook name.",
     "wp_cli": "Baseline counts WP_CLI::add_command calls (4); manifest groups subcommands under each top-level command, so the four manifest entries map 1:1 to the four registrations.",

@@ -87,6 +87,7 @@ final class ContentWall {
 	public static function boot(): void {
 		// Before redirect_canonical(), whose redirect would name the job.
 		add_action( 'template_redirect', array( self::class, 'guard_page' ), 0 );
+		add_filter( 'redirect_canonical', array( self::class, 'guard_canonical' ) );
 		add_action( 'pre_get_posts', array( self::class, 'guard_search' ) );
 		add_filter( 'pre_render_block', array( self::class, 'guard_block' ), 10, 2 );
 		add_filter( 'query_loop_block_query_vars', array( self::class, 'guard_query' ) );
@@ -94,6 +95,8 @@ final class ContentWall {
 		add_filter( 'rest_post_dispatch', array( self::class, 'rest_cache_rule' ), 10, 3 );
 		add_filter( 'rest_post_search_query', array( self::class, 'guard_query' ) );
 		add_filter( 'rest_term_search_query', array( self::class, 'guard_term_query' ) );
+		add_filter( 'rest_attachment_query', array( self::class, 'guard_media' ) );
+		add_filter( 'posts_where', array( self::class, 'without_walled_media' ), 10, 2 );
 		add_filter( 'oembed_request_post_id', array( self::class, 'guard_oembed' ) );
 		add_filter( 'wp_sitemaps_post_types', array( self::class, 'guard_sitemap' ) );
 		add_filter( 'wp_sitemaps_taxonomies', array( self::class, 'guard_sitemap' ) );
@@ -156,6 +159,20 @@ final class ContentWall {
 	}
 
 	/**
+	 * Whether this is a job, company or resume, or a file attached to one: its
+	 * address starts with the name of what it is attached to.
+	 *
+	 * @param int $post_id Post ID.
+	 * @return bool
+	 */
+	private static function is_walled_post( int $post_id ): bool {
+		if ( 'attachment' === get_post_type( $post_id ) ) {
+			$post_id = (int) wp_get_post_parent_id( $post_id );
+		}
+		return $post_id > 0 && in_array( get_post_type( $post_id ), self::POST_TYPES, true );
+	}
+
+	/**
 	 * Job, company and resume pages, archives, embeds and feeds: a guest signs
 	 * in and comes back; a member the site refused is told so.
 	 *
@@ -163,12 +180,28 @@ final class ContentWall {
 	 * @return void
 	 */
 	public static function guard_page(): void {
-		if ( ! is_singular( self::POST_TYPES ) && ! is_tax( self::taxonomies() ) && ! array_intersect( (array) get_query_var( 'post_type' ), self::POST_TYPES ) ) {
+		// WordPress answers ?p=<number> of a job with "not found", then redirects to its address, which holds its name.
+		$named = (int) max( get_query_var( 'p' ), get_query_var( 'page_id' ), get_query_var( 'attachment_id' ) );
+		if ( ! self::is_walled_post( $named ) && ! ( is_singular() && self::is_walled_post( get_queried_object_id() ) ) && ! is_tax( self::taxonomies() ) && ! array_intersect( (array) get_query_var( 'post_type' ), self::POST_TYPES ) ) {
 			return;
 		}
 		if ( self::walled() ) {
 			self::refuse_page();
 		}
+	}
+
+	/**
+	 * Do not complete part of a name into the address of what is behind the wall.
+	 * The visitor gets the plain "not found": a sign-in page would confirm that
+	 * the name exists.
+	 *
+	 * @since 1.8.7
+	 *
+	 * @param string|false $url Where WordPress is about to redirect.
+	 * @return string|false
+	 */
+	public static function guard_canonical( $url ) {
+		return $url && self::walled() && self::is_walled_post( url_to_postid( $url ) ) ? false : $url;
 	}
 
 	/**
@@ -249,6 +282,40 @@ final class ContentWall {
 	}
 
 	/**
+	 * The media list leaves out what is attached to a job, company or resume:
+	 * its link holds the name.
+	 *
+	 * @since 1.8.7
+	 *
+	 * @param array<string, mixed> $args Media query arguments.
+	 * @return array<string, mixed>
+	 */
+	public static function guard_media( array $args ): array {
+		if ( self::walled() ) {
+			$args['wcb_walled_media'] = true;
+		}
+		return $args;
+	}
+
+	/**
+	 * The SQL half of guard_media(): in the query, so the page count stays right.
+	 *
+	 * @since 1.8.7
+	 *
+	 * @param string    $where WHERE clause.
+	 * @param \WP_Query $query Query.
+	 * @return string
+	 */
+	public static function without_walled_media( $where, $query ) {
+		if ( ! $query->get( 'wcb_walled_media' ) ) {
+			return $where;
+		}
+		global $wpdb;
+		$types = "'" . implode( "','", self::POST_TYPES ) . "'";
+		return $where . " AND NOT EXISTS ( SELECT 1 FROM {$wpdb->posts} wcb_parent WHERE wcb_parent.ID = {$wpdb->posts}.post_parent AND wcb_parent.post_type IN ( {$types} ) )";
+	}
+
+	/**
 	 * No link preview for a page behind the wall. Not 0: get_post( 0 ) is
 	 * whichever post is loaded at the time.
 	 *
@@ -258,7 +325,7 @@ final class ContentWall {
 	 * @return int
 	 */
 	public static function guard_oembed( $post_id ): int {
-		return in_array( get_post_type( (int) $post_id ), self::POST_TYPES, true ) && self::walled() ? -1 : (int) $post_id;
+		return self::is_walled_post( (int) $post_id ) && self::walled() ? -1 : (int) $post_id;
 	}
 
 	/**
@@ -379,6 +446,10 @@ final class ContentWall {
 	 * @return mixed
 	 */
 	public static function guard_rest( $response, $handler, $request ) {
+		// A file attached to a job, company or resume is answered like one that does not exist.
+		if ( ! is_wp_error( $response ) && preg_match( '#^/wp/v2/media/\d+/?$#i', $request->get_route() ) && self::is_walled_post( (int) $request['id'] ) && self::walled() ) {
+			return new \WP_Error( 'rest_post_invalid_id', __( 'Invalid post ID.' ), array( 'status' => 404 ) ); // phpcs:ignore WordPress.WP.I18n.MissingArgDomain -- WordPress's own words, so it reads the same.
+		}
 		if ( is_wp_error( $response ) || ! self::covers( $request ) || ! self::walled() || self::is_own( $request ) ) {
 			return $response;
 		}

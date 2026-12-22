@@ -135,6 +135,53 @@ foreach ( WP_Block_Type_Registry::get_instance()->get_all_registered() as $name 
 }
 $ok( ! $leaks && ! $unlisted, 'every block is either behind the wall or a member\'s own screen (' . implode( ', ', array_merge( $leaks, $unlisted ) ) . ')' );
 
+WP_CLI::log( '=== Names in addresses, and attached images ===' );
+$pics = array();
+foreach ( array( $job, $firm, $cv, $other ) as $id ) {
+	$pics[ $id ] = (int) wp_insert_attachment( array( 'post_mime_type' => 'image/png', 'post_title' => "Pic {$word}", 'post_status' => 'inherit' ), "cw-{$s}-{$id}.png", $id );
+}
+// Where a page request ends: the address it is sent to, the refusal, or '' when the page is let through.
+$page = static function ( array $query ): string {
+	global $wp_query;
+	$before   = $wp_query;
+	$wp_query = new WP_Query( $query ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- a page request, put back below.
+	$sent     = static function ( $to ) {
+		throw new RuntimeException( (string) $to );
+	};
+	$died     = static fn() => static function ( $message, $title, $args ) {
+		throw new RuntimeException( 'refused ' . $args['response'] );
+	};
+	add_filter( 'wp_redirect', $sent );
+	add_filter( 'wp_die_handler', $died );
+	try {
+		\WCB\Core\ContentWall::guard_page();
+		$end = '';
+	} catch ( RuntimeException $e ) {
+		$end = $e->getMessage();
+	}
+	remove_filter( 'wp_redirect', $sent );
+	remove_filter( 'wp_die_handler', $died );
+	$wp_query = $before; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- as it was.
+	return $end;
+};
+$found = static fn(): array => wp_list_pluck( $get( '/wp/v2/media', array( 'include' => array_values( $pics ), 'per_page' => 100 ) )->get_data(), 'id' );
+foreach ( array( 'job' => $job, 'company' => $firm, 'resume' => $cv ) as $what => $id ) {
+	foreach ( array( 'p' => $id, 'page_id' => $id, 'attachment_id' => $pics[ $id ] ) as $var => $number ) {
+		$ok( str_contains( $page( array( $var => $number ) ), 'wp-login.php' ), "a {$what} by ?{$var}= asks for a login" );
+	}
+	$ok( false === \WCB\Core\ContentWall::guard_canonical( get_permalink( $id ) ), "a guessed name is not completed into the {$what}'s address" );
+	$ok( 404 === $get( "/wp/v2/media/{$pics[ $id ]}" )->get_status(), "the {$what}'s image is not found over REST" );
+	$ok( 404 === $get( '/oembed/1.0/embed', array( 'url' => home_url( "/?p={$pics[ $id ]}" ) ) )->get_status(), 'and has no link preview' );
+}
+$ok( array( $pics[ $other ] ) === $found(), 'the media list has the news image only' );
+$ok( '' === $page( array( 'p' => $other ) ) && get_permalink( $other ) === \WCB\Core\ContentWall::guard_canonical( get_permalink( $other ) ) && 200 === $get( "/wp/v2/media/{$pics[ $other ]}" )->get_status(), 'an ordinary post and its image stay open' );
+$as( $held, true );
+$ok( 'refused 403' === $page( array( 'p' => $job ) ) && 404 === $get( "/wp/v2/media/{$pics[ $job ]}" )->get_status(), 'a member the site refuses gets no name either' );
+foreach ( array( 'a member' => array( $cand, true ), 'a guest without the wall' => array( 0, false ) ) as $who => $state ) {
+	$as( ...$state );
+	$ok( '' === $page( array( 'p' => $job ) ) && get_permalink( $job ) === \WCB\Core\ContentWall::guard_canonical( get_permalink( $job ) ) && 200 === $get( "/wp/v2/media/{$pics[ $job ]}" )->get_status() && 4 === count( $found() ), "{$who} sees everything as before" );
+}
+
 WP_CLI::log( '=== Members ===' );
 $as( $cand, true );
 $r = $get( "/wcb/v1/jobs/{$job}" );
@@ -170,7 +217,7 @@ do_action( 'wcb_check_job_expiry' );
 clean_post_cache( $job );
 $ok( 'publish' !== get_post_status( $job ), 'the hourly expiry run still ends a job (' . get_post_status( $job ) . ')' );
 
-foreach ( array( $job, $firm, $cv, $heldj, $other ) as $id ) {
+foreach ( array( ...array_values( $pics ), $job, $firm, $cv, $heldj, $other ) as $id ) {
 	wp_delete_post( $id, true );
 }
 wp_delete_term( (int) $term['term_id'], 'wcb_category' );
