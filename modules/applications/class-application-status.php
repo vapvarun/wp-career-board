@@ -145,6 +145,19 @@ final class ApplicationStatus {
 	}
 
 	/**
+	 * What a candidate is asked before withdrawing, on the website and in apps.
+	 *
+	 * @since 1.8.7
+	 * @return array{title:string,message:string}
+	 */
+	public static function withdraw_confirm(): array {
+		return array(
+			'title'   => __( 'Withdraw this application?', 'wp-career-board' ),
+			'message' => __( 'You can apply again while the job is open.', 'wp-career-board' ),
+		);
+	}
+
+	/**
 	 * Statuses that represent end-of-pipeline states (no further employer action expected).
 	 *
 	 * @since 1.1.2

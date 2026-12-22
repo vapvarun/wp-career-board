@@ -1340,8 +1340,8 @@ const { state, actions } = store( 'wcb-candidate-dashboard', {
 
 			try {
 				yield window.wcbConfirm( {
-					title:       t( 'confirmWithdrawTitle', 'Withdraw application?' ),
-					message:     t( 'confirmWithdrawMsg', 'Are you sure you want to withdraw this application? This cannot be undone.' ),
+					title:       t( 'confirmWithdrawTitle', 'Withdraw this application?' ),
+					message:     t( 'confirmWithdrawMsg', 'You can apply again while the job is open.' ),
 					confirmText: t( 'withdraw', 'Withdraw' ),
 					destructive: true,
 				} );

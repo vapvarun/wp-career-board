@@ -689,37 +689,8 @@ final class ApplicationsEndpoint extends RestController {
 		}
 
 		foreach ( $query->posts as $app ) {
-			$job_id      = (int) get_post_meta( $app->ID, '_wcb_job_id', true );
-			$job         = $job_id ? get_post( $job_id ) : null;
-			$status      = \WCB\Modules\Applications\ApplicationLifecycle::current_status( $app->ID );
-			$job_removed = \WCB\Modules\Applications\ApplicationStatus::JOB_REMOVED === $status;
-
-			// Snapshot meta (saved at apply-time) preserves the title/company
-			// when the job post is no longer fetchable. The endpoint prefers
-			// the live job, then the snapshot, then a translated fallback so
-			// pre-snapshot rows still render readably.
-			$title_snapshot   = (string) get_post_meta( $app->ID, '_wcb_job_title_snapshot', true );
-			$company_snapshot = (string) get_post_meta( $app->ID, '_wcb_company_name_snapshot', true );
-			$job_exists       = $job instanceof \WP_Post;
-
-			$row = self::with_snake_keys(
-				array(
-					'id'           => $app->ID,
-					// 0 when the job no longer exists: there is nothing to open.
-					'jobId'        => $job_exists ? $job_id : 0,
-					'jobTitle'     => $job_exists ? $job->post_title : ( $title_snapshot ? $title_snapshot : __( 'Job no longer available', 'wp-career-board' ) ),
-					'jobPermalink' => $job_exists ? (string) get_permalink( $job_id ) : '',
-					'company'      => $job_exists ? (string) get_post_meta( $job_id, '_wcb_company_name', true ) : $company_snapshot,
-					'jobRemoved'   => $job_removed || ! $job_exists,
-					// Withdraw is offered until the application has an outcome.
-					'canWithdraw'  => $job_exists && ! in_array( $status, \WCB\Modules\Applications\ApplicationStatus::terminal(), true ),
-					'created_at'   => $app->post_date_gmt,
-					'updated_at'   => $app->post_modified_gmt,
-					// Legacy `date` key, still rendered by the candidate dashboard.
-					'date'         => \WCB\Core\Time::date_label( $app->post_date_gmt ),
-					'timeline'     => self::candidate_timeline( $app ),
-				) + \WCB\Modules\Applications\ApplicationStatus::payload( $status, \WCB\Modules\Applications\ApplicationStatus::AUDIENCE_CANDIDATE )
-			);
+			$row  = $this->candidate_row( $app );
+			$row += \WCB\Modules\Applications\ApplicationStatus::payload( \WCB\Modules\Applications\ApplicationLifecycle::current_status( $app->ID ), \WCB\Modules\Applications\ApplicationStatus::AUDIENCE_CANDIDATE );
 
 			/** This filter is documented in api/endpoints/class-applications-endpoint.php */
 			$items[] = (array) apply_filters( 'wcb_rest_prepare_application', $row, $app, $request, 'candidate' );
@@ -1193,7 +1164,8 @@ final class ApplicationsEndpoint extends RestController {
 				$data        = $this->prepare_for_employer( $post );
 				$viewer_role = 'employer';
 			} elseif ( $is_owner ) {
-				$data = $this->prepare_for_candidate( $post );
+				// The row wins: its job id is 0 once the job no longer exists.
+				$data = $this->candidate_row( $post ) + $this->prepare_for_candidate( $post );
 			} else {
 				// Permission_callback already gated; defensive fallback to the
 				// most-redacted shape rather than leaking the audit trail.
@@ -1222,6 +1194,57 @@ final class ApplicationsEndpoint extends RestController {
 		 * @param string                $viewer_role 'candidate' | 'employer' | 'admin'.
 		 */
 		return (array) apply_filters( 'wcb_rest_prepare_application', $data, $post, $request, $viewer_role );
+	}
+
+	/**
+	 * The job, dates, timeline and withdraw answer of a candidate's own
+	 * application: the same in their list and on the single one.
+	 *
+	 * Kept out of prepare_for_candidate(), which the employer and admin views
+	 * build on.
+	 *
+	 * @since 1.8.7
+	 *
+	 * @param  \WP_Post $app Application post object.
+	 * @return array<string, mixed>
+	 */
+	private function candidate_row( \WP_Post $app ): array {
+		$job_id     = (int) get_post_meta( $app->ID, '_wcb_job_id', true );
+		$job        = $job_id ? get_post( $job_id ) : null;
+		$job_exists = $job instanceof \WP_Post;
+		$status     = \WCB\Modules\Applications\ApplicationLifecycle::current_status( $app->ID );
+
+		// Snapshot meta (saved at apply-time) preserves the title/company
+		// when the job post is no longer fetchable. The endpoint prefers
+		// the live job, then the snapshot, then a translated fallback so
+		// pre-snapshot rows still render readably.
+		$title_snapshot = (string) get_post_meta( $app->ID, '_wcb_job_title_snapshot', true );
+
+		// Offered until the application has an outcome, and only where the
+		// withdraw route would accept it.
+		$can_withdraw = $job_exists
+			&& ! in_array( $status, \WCB\Modules\Applications\ApplicationStatus::terminal(), true )
+			&& \WCB\Admin\Settings::bool( 'allow_withdraw', true )
+			&& $this->check_ability( 'wcb/withdraw-application' );
+
+		return self::with_snake_keys(
+			array(
+				'id'               => $app->ID,
+				// 0 when the job no longer exists: there is nothing to open.
+				'jobId'            => $job_exists ? $job_id : 0,
+				'jobTitle'         => $job_exists ? $job->post_title : ( $title_snapshot ? $title_snapshot : __( 'Job no longer available', 'wp-career-board' ) ),
+				'jobPermalink'     => $job_exists ? (string) get_permalink( $job_id ) : '',
+				'company'          => (string) ( $job_exists ? get_post_meta( $job_id, '_wcb_company_name', true ) : get_post_meta( $app->ID, '_wcb_company_name_snapshot', true ) ),
+				'jobRemoved'       => \WCB\Modules\Applications\ApplicationStatus::JOB_REMOVED === $status || ! $job_exists,
+				'canWithdraw'      => $can_withdraw,
+				'withdraw_confirm' => $can_withdraw ? \WCB\Modules\Applications\ApplicationStatus::withdraw_confirm() : null,
+				'created_at'       => $app->post_date_gmt,
+				'updated_at'       => $app->post_modified_gmt,
+				// Legacy `date` key, still rendered by the candidate dashboard.
+				'date'             => \WCB\Core\Time::date_label( $app->post_date_gmt ),
+				'timeline'         => self::candidate_timeline( $app ),
+			)
+		);
 	}
 
 	/**

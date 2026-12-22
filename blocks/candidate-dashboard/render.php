@@ -245,8 +245,8 @@ wp_interactivity_state(
 					'errConnectionFull'        => __( 'Connection error. Please check your network and try again.', 'wp-career-board' ),
 					'errConnectionRetry'       => __( 'Connection error. Please try again.', 'wp-career-board' ),
 					'errConnectionShort'       => __( 'Connection error.', 'wp-career-board' ),
-					'confirmWithdrawTitle'     => __( 'Withdraw application?', 'wp-career-board' ),
-					'confirmWithdrawMsg'       => __( 'Are you sure you want to withdraw this application? This cannot be undone.', 'wp-career-board' ),
+					'confirmWithdrawTitle'     => \WCB\Modules\Applications\ApplicationStatus::withdraw_confirm()['title'],
+					'confirmWithdrawMsg'       => \WCB\Modules\Applications\ApplicationStatus::withdraw_confirm()['message'],
 					'withdraw'                 => __( 'Withdraw', 'wp-career-board' ),
 					/* translators: %s: name of the item the menu acts on (a job, resume or company). */
 					'moreActionsFor'           => __( 'More actions for %s', 'wp-career-board' ),
