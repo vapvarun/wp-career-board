@@ -281,7 +281,7 @@ final class JobsEndpoint extends RestController {
 			);
 		}
 
-		\WCB\Core\CompanyMetaShape::prime_logos( array_map( array( \WCB\Core\CompanyMetaShape::class, 'for_job' ), $query->posts ) );
+		\WCB\Core\CompanyMetaShape::prime_for_jobs( $query->posts );
 		$jobs = array_map( array( $this, 'prepare_item_for_response_array' ), $query->posts );
 		$jobs = (array) apply_filters( 'wcb_jobs_post_filter', $jobs, $query, $request );
 
@@ -353,10 +353,12 @@ final class JobsEndpoint extends RestController {
 	 *
 	 * @since 1.7.0
 	 *
-	 * @param array<int, array<string, mixed>> $jobs Prepared job cards.
+	 * @since 1.8.7 Public (saved jobs use it), and sends the status label and tone.
+	 *
+	 * @param array<int, array<string, mixed>> $jobs Prepared job cards; `id`, `author` and `accepting_applications` are read.
 	 * @return array<int, array<string, mixed>>
 	 */
-	private function enrich_viewer_state( array $jobs ): array {
+	public function enrich_viewer_state( array $jobs ): array {
 		$uid = $this->current_user_id();
 
 		$job_ids = array();
@@ -372,6 +374,9 @@ final class JobsEndpoint extends RestController {
 				$job['is_bookmarked']      = false;
 				$job['has_applied']        = false;
 				$job['application_status'] = null;
+
+				$job['application_status_label'] = null;
+				$job['application_status_tone']  = null;
 				// An ended job refuses everyone, the same answer POST /apply gives.
 				$job['viewer_can_apply'] = $guest_can_apply && ! empty( $job['accepting_applications'] );
 			}
@@ -390,6 +395,11 @@ final class JobsEndpoint extends RestController {
 			$job['is_bookmarked']      = isset( $bookmarked[ $id ] );
 			$job['has_applied']        = null !== $status;
 			$job['application_status'] = $status;
+
+			// The candidate's own words for it, so a client never makes up its own.
+			$words                           = null === $status ? array() : \WCB\Modules\Applications\ApplicationStatus::payload( $status, \WCB\Modules\Applications\ApplicationStatus::AUDIENCE_CANDIDATE );
+			$job['application_status_label'] = $words['status_label'] ?? null;
+			$job['application_status_tone']  = $words['status_tone'] ?? null;
 			$job['viewer_can_apply']   = $can_apply && ! $is_owner && null === $status && ! empty( $job['accepting_applications'] );
 		}
 		unset( $job );
@@ -1787,7 +1797,7 @@ final class JobsEndpoint extends RestController {
 		$salary_max   = (string) get_post_meta( $post->ID, '_wcb_salary_max', true );
 		$salary_type  = (string) get_post_meta( $post->ID, '_wcb_salary_type', true );
 		$salary_type  = in_array( $salary_type, array( 'yearly', 'monthly', 'hourly' ), true ) ? $salary_type : 'yearly';
-		$company_name = (string) get_post_meta( $post->ID, '_wcb_company_name', true );
+		$company_name = \WCB\Core\CompanyMetaShape::name_for_job( $post );
 		$author_id    = (int) $post->post_author;
 		$company_id   = \WCB\Core\CompanyMetaShape::for_job( $post );
 		$trust        = $company_id ? sanitize_key( (string) get_post_meta( $company_id, '_wcb_trust_level', true ) ) : '';

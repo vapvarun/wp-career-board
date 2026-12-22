@@ -91,14 +91,10 @@ $wcb_salary_str = \WCB\Core\SalaryFormat::format(
 );
 
 // ── Company ───────────────────────────────────────────────────────────────────
-$wcb_company_name = (string) get_post_meta( $wcb_job_id, '_wcb_company_name', true );
+$wcb_company_name = \WCB\Core\CompanyMetaShape::name_for_job( $wcb_job );
 // The job's own company, else the employer's; a trashed or deleted one counts as none.
 $wcb_company_id   = \WCB\Core\CompanyMetaShape::for_job( $wcb_job );
 $wcb_company_post = $wcb_company_id ? get_post( $wcb_company_id ) : null;
-
-if ( ! $wcb_company_name && $wcb_company_post instanceof \WP_Post ) {
-	$wcb_company_name = $wcb_company_post->post_title;
-}
 
 // A draft or trashed company has no public page to link to.
 $wcb_company_url = ( $wcb_company_post instanceof \WP_Post && in_array( $wcb_company_post->post_status, \WCB\Modules\Employers\EmployersModule::LIVE_COMPANY, true ) ) ? (string) get_permalink( $wcb_company_id ) : '';
@@ -308,7 +304,7 @@ if ( $wcb_resumes_enabled ) {
 // Mirror the server-side default in ApplicationsEndpoint::resume_required():
 // resume is required out-of-the-box; only an explicit "off" disables it.
 $wcb_resume_required = \WCB\Admin\Settings::bool( 'apply_resume_required', true );
-$wcb_resume_max_mb   = max( 1, min( 20, \WCB\Admin\Settings::int( 'apply_resume_max_mb', 5 ) ) );
+$wcb_resume_max_mb   = \WCB\Api\Endpoints\ApplicationsEndpoint::resume_max_mb();
 
 // ── Report this job (anti-spam) — logged-in visitors who aren't the owner ─────
 $wcb_can_report       = is_user_logged_in() && ! $wcb_is_job_owner;
@@ -709,11 +705,12 @@ wp_interactivity_state(
 			<?php endif; ?>
 
 			<?php if ( $wcb_similar_jobs ) : ?>
+				<?php \WCB\Core\CompanyMetaShape::prime_for_jobs( $wcb_similar_jobs ); ?>
 				<section class="wcb-similar-jobs" aria-labelledby="wcb-similar-jobs-heading">
 					<h2 id="wcb-similar-jobs-heading" class="wcb-section-heading"><?php esc_html_e( 'Open roles you might like', 'wp-career-board' ); ?></h2>
 					<ul class="wcb-similar-jobs__list">
 						<?php foreach ( $wcb_similar_jobs as $wcb_similar ) : ?>
-							<?php $wcb_similar_company = (string) get_post_meta( $wcb_similar->ID, '_wcb_company_name', true ); ?>
+							<?php $wcb_similar_company = \WCB\Core\CompanyMetaShape::name_for_job( $wcb_similar ); ?>
 							<li>
 								<a href="<?php echo esc_url( (string) get_permalink( $wcb_similar ) ); ?>"><?php echo esc_html( get_the_title( $wcb_similar ) ); ?></a>
 								<?php if ( '' !== $wcb_similar_company ) : ?>

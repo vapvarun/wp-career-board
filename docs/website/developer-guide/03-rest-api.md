@@ -83,9 +83,9 @@ update, not a dedicated route: `PATCH /jobs/{id}` with
 a paid board through the `wcb_job_payment` filter, and fires
 `wcb_job_republished`.
 
-Every job card returned by `GET /jobs` and `GET /jobs/{id}` carries viewer-relative fields: `is_bookmarked`, `has_applied`, `application_status` and `viewer_can_apply`. They are computed per request, so they stay correct for each requester. A guest gets `is_bookmarked: false`, `has_applied: false`, `application_status: null` and `viewer_can_apply: true`, or `viewer_can_apply: false` when **Require login to apply** is on under Settings > Sign-ups.
+Every job card returned by `GET /jobs`, `GET /jobs/{id}` and `GET /candidates/{id}/bookmarks` carries viewer-relative fields: `is_bookmarked`, `has_applied`, `application_status` (with `application_status_label` and `application_status_tone` for display) and `viewer_can_apply`. They are computed per request, so they stay correct for each requester. A guest gets `is_bookmarked: false`, `has_applied: false`, `application_status: null` and `viewer_can_apply: true`, or `viewer_can_apply: false` when **Require login to apply** is on under Settings > Sign-ups.
 
-`company_id` is the id to open with `GET /employers/{id}`, or `0` when the company has no page to open.
+`company_id` is the id to open with `GET /employers/{id}`, or `0` when the company has no page to open. `company` is the job's own company name, else the name of its linked public company.
 
 ### Applications
 
@@ -165,7 +165,7 @@ reference.
 |---|---|---|---|
 | `POST` | `/employers/register` | guest | Register a new employer |
 | `POST` | `/employers` | `wcb/manage-company` | Create a company directly (not self-registration) |
-| `GET` | `/employers/{id}` | guest OK | Employer detail. `{id}` is the company ID |
+| `GET` | `/employers/{id}` | guest OK | Employer detail, with `logo` and `initials`. `{id}` is the company ID |
 | `PUT` | `/employers/{id}` | the company's author with `wcb/manage-company`, or `wcb/manage-settings` | Update an employer profile |
 | `GET` | `/employers/{id}/jobs` | guest OK | Employer's job postings. `appCount` and `appLabel` are included only for the company's owner and administrators |
 | `GET` | `/employers/{id}/applications` | the company's author or a co-owner, with `wcb/view-applications`, or `wcb/manage-settings` | Applications across the employer's jobs |
@@ -192,7 +192,7 @@ There is no `GET /employers` list route. An employer's profile is the same `wcb_
 Plugin settings are saved through the admin Settings page (the
 WordPress Settings API), not a REST write route.
 
-`GET /settings/app-config` returns the boot config for the blocks and the mobile app, including `feature_toggles` (such as `reporting`, `blocking`, `account_deletion` and the Pro-gated flags; also sent as `features`), `report_reasons` (what the report routes accept, as `value` and `label`, for `job` and `member`), `time` (`site_timezone`, `gmt_offset`, `server_utc`), a `legal` object (`privacy_policy_url`, `terms_url`, `eula_url`, `community_guidelines_url`, `abuse_contact_email`), branding fields (`accent_color`, `logo_url`, `login_bg_url`, `dark_mode_default`; the first two also as `branding`), `min_app_version` (filter `wcb_min_app_version`), `contract_version` and `app_enabled` (filter `wcb_app_enabled`, defaults to whether Pro is active). When the app is off, `disabled` gives the reason: `code` (`pro_inactive` or `licence_inactive`) and a `message` for the member. The whole payload passes through `wcb_rest_app_config` before it is returned; see the [hooks reference](02-hooks-reference.md).
+`GET /settings/app-config` returns the boot config for the blocks and the mobile app, including `feature_toggles` (such as `reporting`, `blocking`, `account_deletion` and the Pro-gated flags; also sent as `features`), `apply_resume_max_mb` (the largest resume file, 1 to 20, 5 when never set), `report_reasons` (what the report routes accept, as `value` and `label`, for `job` and `member`), `time` (`site_timezone`, `gmt_offset`, `server_utc`), a `legal` object (`privacy_policy_url`, `terms_url`, `eula_url`, `community_guidelines_url`, `abuse_contact_email`), branding fields (`accent_color`, `logo_url`, `login_bg_url`, `dark_mode_default`; the first two also as `branding`), `min_app_version` (filter `wcb_min_app_version`), `contract_version` and `app_enabled` (filter `wcb_app_enabled`, defaults to whether Pro is active). When the app is off, `disabled` gives the reason: `code` (`pro_inactive` or `licence_inactive`) and a `message` for the member. The whole payload passes through `wcb_rest_app_config` before it is returned; see the [hooks reference](02-hooks-reference.md).
 
 ### Admin
 

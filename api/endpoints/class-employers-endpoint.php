@@ -1758,6 +1758,7 @@ final class EmployersEndpoint extends RestController {
 			'name'           => $post->post_title,
 			'description'    => $post->post_content,
 			'logo'           => $logo ? $logo : '',
+			'initials'       => \WCB\Core\CompanyMetaShape::initials( $post->post_title ),
 			'tagline'        => $shape['tagline'],
 			'website'        => \WCB\Core\Text::web_url( (string) get_post_meta( $post->ID, '_wcb_website', true ) ),
 			'industry'       => $shape['industry'],

@@ -64,6 +64,54 @@ final class CompanyMetaShape {
 	}
 
 	/**
+	 * The company name a job shows: its own, else its linked company's.
+	 *
+	 * A linked company that is not public, or that this visitor must sign in
+	 * to see, is not named.
+	 *
+	 * @since 1.8.7
+	 *
+	 * @param \WP_Post $job Job post.
+	 * @return string Empty when the job names no company.
+	 */
+	public static function name_for_job( \WP_Post $job ): string {
+		$name = (string) get_post_meta( $job->ID, '_wcb_company_name', true );
+		if ( '' !== $name || ContentWall::walled() ) {
+			return $name;
+		}
+		$company_id = self::for_job( $job );
+		return $company_id && in_array( get_post_status( $company_id ), \WCB\Modules\Employers\EmployersModule::LIVE_COMPANY, true ) ? (string) get_post_field( 'post_title', $company_id, 'raw' ) : '';
+	}
+
+	/**
+	 * Load the companies of a page of jobs, with their logos, in a few queries
+	 * instead of a few per job. Call it before for_job(), name_for_job() or
+	 * logo_url() in a loop.
+	 *
+	 * @since 1.8.7
+	 *
+	 * @param \WP_Post[] $jobs Job posts.
+	 * @return void
+	 */
+	public static function prime_for_jobs( array $jobs ): void {
+		$linked  = array();
+		$authors = array();
+		update_meta_cache( 'post', wp_list_pluck( $jobs, 'ID' ) );
+		foreach ( $jobs as $job ) {
+			$company_id = (int) get_post_meta( $job->ID, '_wcb_company_id', true );
+			$linked[]   = $company_id;
+			if ( ! $company_id ) {
+				$authors[] = (int) $job->post_author;
+			}
+		}
+		update_meta_cache( 'user', array_unique( $authors ) );
+		foreach ( array_unique( $authors ) as $author ) {
+			$linked[] = (int) get_user_meta( $author, '_wcb_company_id', true );
+		}
+		self::prime_logos( $linked );
+	}
+
+	/**
 	 * Serialize a company's brand meta for a REST response.
 	 *
 	 * @since 1.2.1

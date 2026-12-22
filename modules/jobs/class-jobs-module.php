@@ -240,7 +240,7 @@ final class JobsModule {
 		$id   = get_the_ID();
 		$meta = array();
 
-		$company = (string) get_post_meta( $id, '_wcb_company_name', true );
+		$company = \WCB\Core\CompanyMetaShape::name_for_job( get_post() );
 		if ( $company ) {
 			$meta[] = esc_html__( 'Company', 'wp-career-board' ) . ': ' . esc_html( $company );
 		}

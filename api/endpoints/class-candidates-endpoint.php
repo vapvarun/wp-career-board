@@ -555,8 +555,11 @@ final class CandidatesEndpoint extends RestController {
 		$pages    = $per_page ? (int) ceil( $total / $per_page ) : (int) ( $total > 0 );
 		$job_ids  = $per_page ? array_slice( $job_ids, ( $page - 1 ) * $per_page, $per_page ) : $job_ids;
 		_prime_post_caches( $job_ids );
+		$jobs = array_filter( array_map( 'get_post', $job_ids ) );
+		\WCB\Core\CompanyMetaShape::prime_for_jobs( $jobs );
 
-		foreach ( array_filter( array_map( 'get_post', $job_ids ) ) as $post ) {
+		foreach ( $jobs as $post ) {
+			$company        = \WCB\Core\CompanyMetaShape::name_for_job( $post );
 			$loc_term_objs  = get_the_terms( $post->ID, 'wcb_location' );
 			$type_term_objs = get_the_terms( $post->ID, 'wcb_job_type' );
 			$loc_names      = \WCB\Core\Locations::place_names( $loc_term_objs );
@@ -566,7 +569,10 @@ final class CandidatesEndpoint extends RestController {
 				'id'                     => $post->ID,
 				'title'                  => $post->post_title,
 				'permalink'              => get_permalink( $post->ID ),
-				'company'                => (string) get_post_meta( $post->ID, '_wcb_company_name', true ),
+				'author'                 => (int) $post->post_author,
+				'company'                => $company,
+				'initials'               => \WCB\Core\CompanyMetaShape::initials( $company, $post->post_title ),
+				'company_logo'           => \WCB\Core\CompanyMetaShape::logo_url( \WCB\Core\CompanyMetaShape::for_job( $post ) ),
 				'location'               => implode( ', ', $loc_names ),
 				'type'                   => implode( ', ', $type_names ),
 				// Match the jobs-list card so a saved job reads as richly as the
@@ -589,7 +595,8 @@ final class CandidatesEndpoint extends RestController {
 
 		$response = rest_ensure_response(
 			array(
-				'bookmarks' => $items,
+				// The same viewer fields as the jobs list: applied, its status, can apply.
+				'bookmarks' => ( new JobsEndpoint() )->enrich_viewer_state( $items ),
 				'total'     => $total,
 				'pages'     => $pages,
 				'has_more'  => $per_page && $page < $pages,

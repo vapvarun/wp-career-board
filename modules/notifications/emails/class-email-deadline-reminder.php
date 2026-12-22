@@ -144,7 +144,7 @@ class EmailDeadlineReminder extends AbstractEmail {
 				'days_left'     => $days_left,
 				'deadline_iso'  => \WCB\Core\Time::date_input( $deadline_raw ),
 				'deadline_date' => \WCB\Core\Time::date_label( $deadline_raw, '', null, $user_id ),
-				'company_name'  => (string) get_post_meta( $job_id, '_wcb_company_name', true ),
+				'company_name'  => \WCB\Core\CompanyMetaShape::name_for_job( $job ),
 			),
 			$user->ID,
 			array(

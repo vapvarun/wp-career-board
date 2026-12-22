@@ -460,7 +460,7 @@ final class ApplicationsEndpoint extends RestController {
 			$snapshot_job = get_post( $job_id );
 			if ( $snapshot_job instanceof \WP_Post ) {
 				update_post_meta( $app_id, '_wcb_job_title_snapshot', (string) $snapshot_job->post_title );
-				update_post_meta( $app_id, '_wcb_company_name_snapshot', (string) get_post_meta( $job_id, '_wcb_company_name', true ) );
+				update_post_meta( $app_id, '_wcb_company_name_snapshot', \WCB\Core\CompanyMetaShape::name_for_job( $snapshot_job ) );
 			}
 			update_post_meta(
 				$app_id,
@@ -718,6 +718,9 @@ final class ApplicationsEndpoint extends RestController {
 		$wcb_app_ids = wp_list_pluck( $query->posts, 'ID' );
 		if ( ! empty( $wcb_app_ids ) ) {
 			update_meta_cache( 'post', $wcb_app_ids );
+			$wcb_job_ids = array_map( static fn ( int $id ): int => (int) get_post_meta( $id, '_wcb_job_id', true ), $wcb_app_ids );
+			_prime_post_caches( array_values( array_unique( array_filter( $wcb_job_ids ) ) ), false );
+			\WCB\Core\CompanyMetaShape::prime_for_jobs( array_filter( array_map( 'get_post', array_filter( $wcb_job_ids ) ) ) );
 		}
 
 		foreach ( $query->posts as $app ) {
@@ -919,7 +922,7 @@ final class ApplicationsEndpoint extends RestController {
 		$file     = $_FILES['resume_file'];
 		$mime     = isset( $file['type'] ) ? (string) $file['type'] : '';
 		$size     = isset( $file['size'] ) ? (int) $file['size'] : 0;
-		$max_mb   = $this->resume_max_mb();
+		$max_mb   = self::resume_max_mb();
 		$max_size = $max_mb * MB_IN_BYTES;
 
 		if ( ! in_array( $mime, \WCB\Core\PrivateFiles::CV_MIMES, true ) ) {
@@ -993,10 +996,13 @@ final class ApplicationsEndpoint extends RestController {
 	/**
 	 * Maximum resume size in megabytes (defaults to 5 MB).
 	 *
+	 * The one reader: the apply route, the website's form and the app config.
+	 *
 	 * @since  1.1.0
+	 * @since  1.8.7 Public.
 	 * @return int
 	 */
-	private function resume_max_mb(): int {
+	public static function resume_max_mb(): int {
 		$mb = \WCB\Admin\Settings::int( 'apply_resume_max_mb', 5 );
 		return max( 1, min( 20, $mb ) );
 	}
@@ -1266,7 +1272,7 @@ final class ApplicationsEndpoint extends RestController {
 				'jobId'            => $job_exists ? $job_id : 0,
 				'jobTitle'         => $job_exists ? $job->post_title : ( $title_snapshot ? $title_snapshot : __( 'Job no longer available', 'wp-career-board' ) ),
 				'jobPermalink'     => $job_exists ? (string) get_permalink( $job_id ) : '',
-				'company'          => (string) ( $job_exists ? get_post_meta( $job_id, '_wcb_company_name', true ) : get_post_meta( $app->ID, '_wcb_company_name_snapshot', true ) ),
+				'company'          => (string) ( $job_exists ? \WCB\Core\CompanyMetaShape::name_for_job( $job ) : get_post_meta( $app->ID, '_wcb_company_name_snapshot', true ) ),
 				'jobRemoved'       => \WCB\Modules\Applications\ApplicationStatus::JOB_REMOVED === $status || ! $job_exists,
 				'canWithdraw'      => $can_withdraw,
 				'withdraw_confirm' => $can_withdraw ? \WCB\Modules\Applications\ApplicationStatus::withdraw_confirm() : null,

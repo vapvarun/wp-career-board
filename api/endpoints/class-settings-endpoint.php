@@ -105,6 +105,8 @@ final class SettingsEndpoint extends RestController {
 			// So the app can require a resume BEFORE the apply POST instead of
 			// letting the candidate submit and hit a 400.
 			'apply_resume_required' => \WCB\Admin\Settings::bool( 'apply_resume_required', true ),
+			// Megabytes, so the app can refuse a large file before the upload.
+			'apply_resume_max_mb'   => ApplicationsEndpoint::resume_max_mb(),
 			'feature_toggles'       => array(
 				// Mirrors the apply permission check: guests may apply unless
 				// Settings > Applications requires an account.

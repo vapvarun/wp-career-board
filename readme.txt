@@ -71,6 +71,11 @@ Go to Career Board → Settings → Import and use the built-in migration tool. 
 * Improve  - The app sign-in shows the site's logo and colour, and names the phone in Application Passwords.
 * Fix      - Closed and expired jobs can be opened in the mobile app, marked as no longer taking applications.
 * Fix      - Signing in to the mobile app before confirming your email now says so.
+* Fix      - A wrong number, email or date in a custom field is refused with the question named, instead of being saved empty.
+* Fix      - A job linked to a company shows that company's name in lists, feeds and the mobile app, as the job page does.
+* Fix      - Saved jobs in the mobile app show the company logo and whether you applied.
+* Dev      - Settings for the mobile app include the largest resume file, as apply_resume_max_mb.
+* Dev      - The wcb_hold_page_url filter names the page where a member finishes account setup before seeing the job board.
 
 = 1.8.6 - November 2026 =
 

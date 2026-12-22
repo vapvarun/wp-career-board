@@ -216,6 +216,7 @@ Two more filters shape API output: `wcb_admin_email_log_response` (`$response, $
 |---|---|---|
 | `wcb_require_login_for_content` | Filter | Return `true` to put jobs, companies and resumes behind a login; `false` at a late priority keeps them public. Default `false`. BuddyNext returns `true` while its Private Community setting is on. |
 | `wcb_content_can_access` | Filter | Who gets through that login. Args: `$allowed` (default: signed in), `$user_id` (`0` for a guest). |
+| `wcb_hold_page_url` | Filter | The page on your site where a signed-in member who is refused can fix it, such as confirming an email address. They are sent there instead of seeing "no access". Args: `$url` (default empty). Never return a login page. |
 | `wcb_walled_blocks` | Filter | The blocks that login covers. Args: `$blocks`, block name => `true` to show a sign-in card in its place, `false` to show nothing. |
 | `wcb_module_renders` | Filter | Let an add-on supply dashboard modules. Args: `$renders` (empty array, keyed by module name, values are markup) and `$context` (`candidate-dashboard`, `employer-dashboard` or `archive-toolbar`). Pro supplies its notification bell this way. |
 | `wcb_candidate_resumes_state` | Filter | Add resume-limit keys (such as `maxResumes` and `resumeCount`) to the candidate dashboard's Interactivity state. Args: `$state, $candidate_user_id`. |

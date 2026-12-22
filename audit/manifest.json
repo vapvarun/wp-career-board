@@ -25,8 +25,8 @@
     "tables": 3,
     "capabilities": 13,
     "services": 47,
-    "hooks_fired": 281,
-    "hooks_unique": 192,
+    "hooks_fired": 282,
+    "hooks_unique": 193,
     "cron": 12,
     "wp_cli": 6
   },
@@ -4075,11 +4075,19 @@
       "consumed_by": []
     },
     {
+      "name": "wcb_hold_page_url",
+      "type": "filter",
+      "args_count": 1,
+      "args_signature": [],
+      "where": "core/class-content-wall.php:175",
+      "consumed_by": []
+    },
+    {
       "name": "wcb_walled_blocks",
       "type": "filter",
       "args_count": 1,
       "args_signature": [],
-      "where": "core/class-content-wall.php:368",
+      "where": "core/class-content-wall.php:402",
       "consumed_by": [
         {
           "plugin": "wp-career-board-pro",
@@ -4729,6 +4737,9 @@
     "1.8.7-list-filters": "2026-12-22 targeted delta, branch 1.8.7, card 10628762823. GET /candidates/{id}/applications takes status (a status, active, finished; else 400): ApplicationStatus::FILTER_ACTIVE and FILTER_FINISHED. GET /candidates/{id}/bookmarks takes page and per_page. No new route, hook, table or option. Test: tests/test-candidate-list-filters.php.",
     "1.8.7-app-sign-in-shape": "2026-12-22 targeted delta, branch 1.8.7, card 10628830810. POST /auth/app-password also returns app_password {username, password} and takes device_name when app_name is missing. app-config also sends auth.password (= password_login) and branding {logo_url, accent_color}, both after wcb_rest_app_config. No key removed. No new route, hook, table or option. Test: tests/test-app-auth.php.",
     "1.8.7-app-contract": "2026-12-22 targeted delta, branch 1.8.7, card 10628682474. services +1 (ConditionalGet, core/class-conditional-get.php, rest_request_after_callbacks at 20, after Time): ETag and 304 for GET routes that set wcb_etag (app-config, jobs, jobs/{id}, companies, candidates/{id}/applications, candidates/{id}/bookmarks). app-config adds features (= feature_toggles), time, and disabled {code, message} when the app is off. Candidate application rows add jobId. No new routes, fired hooks, tables or settings.",
+    "1.8.7-wall-search-hold": "2026-12-22 targeted delta, branch 1.8.7, cards 10628984552 and 10628987374. guard_search() runs last on pre_get_posts and takes walled types out of any main-query list that also names others. New filter wcb_hold_page_url (string, default empty, same-site only): refuse_page() and the block card send a refused signed-in member there; BuddyNext 1.3.5 answers it. filters +1.",
+    "1.8.7-refused-answers": "2026-12-22 targeted delta, branch 1.8.7, card 10629378495. FormCustomFields::refused_link() became refused_answer(): link, number, email, date and both halves of a range answer 400 rest_invalid_param with data.fields, through required_error(). number() reads 1,5 as 1.5. Tests: tests/test-refused-answers.php, tests/helper-answers.php.",
+    "1.8.7-company-name-saved-jobs": "2026-12-22 targeted delta, branch 1.8.7, cards 10629381318, 10629001546, 10629197859, 10629104605. CompanyMetaShape::name_for_job() is the one reader of a job's company name; prime_for_jobs() before any list loop. GET /candidates/{id}/bookmarks rows add author, initials, company_logo and the viewer fields (JobsEndpoint::enrich_viewer_state(), now public); job rows add application_status_label and application_status_tone; GET /employers/{id} adds initials; app-config adds apply_resume_max_mb (ApplicationsEndpoint::resume_max_mb(), now public static). Test: tests/test-saved-jobs-and-company-name.php.",
     "1.8.7-apply-questions": "2026-12-20 targeted delta, branch 1.8.7, card 10624355243. GET /wcb/v1/jobs/{id} (JobsEndpoint::get_item only, not the list) adds apply_questions_required (bool: FormCustomFields::missing_required() over wcb_application_form_fields_groups with no answers, the same groups ApplicationsEndpoint::create_item checks via required_error) and apply_questions (normalise_field() rows the web apply form shows). New private JobsEndpoint::apply_questions(). No new route, hook, table or option. Test: tests/test-apply-questions-required.php.",
     "1.8.6-release-tail": "Post-6790af6e (2026-11-27): add_company_owner() returns bool|WP_Error (PHP 8.1); CI gains php-floor (bin/php-floor-lint.sh: composer php-floor first in ci:no-journeys, and package-dist on the built zip); Install::seed_terms_after_activation() on init 25; the 1.5.0 upgrade deletes _transient(_timeout)_wcb_job_view_*; company routes answer 404 wcb_company_not_found for non-company IDs; RestController::trashed_application_error() (409 wcb_application_trashed) on status changes; DELETE owners refuses the creator (409 wcb_owner_is_creator); days_ago uses Time::post_date_utc(). G3 fixes: WITHDRAWN_HIDDEN_FIELDS adds ai_summary, ai_reason, resume_id; owners/search excludes wcb_manage_settings roles (role__not_in). QA RC fixes: Time::post_modified_utc() (zero GMT modified date falls back to the local one) used by the My Jobs submitted note and GET /jobs/{id} updated_at; WITHDRAWN_HIDDEN_FIELDS adds ai_score."
   },

@@ -47,6 +47,8 @@ The group `label` shows as a heading above its fields. `options` applies to `sel
 | `checkbox` | One on/off checkbox |
 | `repeater` | Text box with one entry per line |
 
+A number, email, date or web address that is not valid is refused, and the message names the question. `1,5` is read as 1.5. `1,500` is refused, because it can mean 1500 or 1.5.
+
 ## Example: add a portfolio link to the candidate profile
 
 ```php

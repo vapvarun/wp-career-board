@@ -59,6 +59,7 @@ if ( empty( $wcb_featured_posts ) ) {
 	</h2>
 
 	<div class="wcb-featured-grid">
+		<?php \WCB\Core\CompanyMetaShape::prime_for_jobs( $wcb_featured_posts ); ?>
 		<?php foreach ( $wcb_featured_posts as $wcb_post ) : ?>
 			<article class="wcb-featured-card">
 				<h3 class="wcb-featured-card-title">
@@ -68,7 +69,7 @@ if ( empty( $wcb_featured_posts ) ) {
 				</h3>
 
 				<?php
-				$wcb_feat_company = (string) get_post_meta( $wcb_post->ID, '_wcb_company_name', true );
+				$wcb_feat_company = \WCB\Core\CompanyMetaShape::name_for_job( $wcb_post );
 				if ( $wcb_feat_company ) :
 					?>
 					<p class="wcb-featured-company"><?php echo esc_html( $wcb_feat_company ); ?></p>
