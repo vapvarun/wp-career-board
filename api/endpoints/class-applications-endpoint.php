@@ -169,6 +169,15 @@ final class ApplicationsEndpoint extends RestController {
 				'callback'            => array( $this, 'get_candidate_applications' ),
 				'permission_callback' => array( $this, 'candidate_permissions_check' ),
 				'wcb_etag'            => true,
+				'args'                => array(
+					'status' => array(
+						'description'       => __( 'Only applications with this status, or `active` / `finished` for a group.', 'wp-career-board' ),
+						'type'              => 'string',
+						'enum'              => array_merge( \WCB\Modules\Applications\ApplicationStatus::all(), array( \WCB\Modules\Applications\ApplicationStatus::FILTER_ACTIVE, \WCB\Modules\Applications\ApplicationStatus::FILTER_FINISHED ) ),
+						'sanitize_callback' => 'sanitize_key',
+						'validate_callback' => 'rest_validate_request_arg',
+					),
+				),
 			)
 		);
 
@@ -664,18 +673,41 @@ final class ApplicationsEndpoint extends RestController {
 		$per_page     = min( (int) ( $request->get_param( 'per_page' ) ?? 20 ), 100 );
 		$paged        = max( (int) ( $request->get_param( 'page' ) ?? 1 ), 1 );
 
+		$meta_query = array(
+			array(
+				'key'   => '_wcb_candidate_id',
+				'value' => $candidate_id,
+			),
+		);
+		$filter     = (string) $request->get_param( 'status' );
+		if ( '' !== $filter ) {
+			$statuses = \WCB\Modules\Applications\ApplicationStatus::filter_statuses( $filter );
+			// An application with no stored status, or an empty one, reads as submitted.
+			$unset   = in_array( \WCB\Modules\Applications\ApplicationStatus::SUBMITTED, $statuses, true );
+			$matches = array(
+				'relation' => 'OR',
+				array(
+					'key'     => '_wcb_status',
+					'value'   => $unset ? array_merge( $statuses, array( '' ) ) : $statuses,
+					'compare' => 'IN',
+				),
+			);
+			if ( $unset ) {
+				$matches[] = array(
+					'key'     => '_wcb_status',
+					'compare' => 'NOT EXISTS',
+				);
+			}
+			$meta_query[] = $matches;
+		}
+
 		$query = new \WP_Query(
 			array(
 				'post_type'      => 'wcb_application',
 				'post_status'    => 'any',
 				'posts_per_page' => $per_page,
 				'paged'          => $paged,
-				'meta_query'     => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
-				array(
-				'key'   => '_wcb_candidate_id',
-				'value' => $candidate_id,
-						),
-				),
+				'meta_query'     => $meta_query, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
 			)
 		);
 

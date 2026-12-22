@@ -178,4 +178,5 @@ wp eval-file wp-content/plugins/wp-career-board/tests/test-application-candidate
 wp eval-file wp-content/plugins/wp-career-board/tests/test-app-login-unverified-email.php
 wp eval-file wp-content/plugins/wp-career-board/tests/test-job-company-id.php
 wp eval-file wp-content/plugins/wp-career-board/tests/test-app-choice-lists.php
+wp eval-file wp-content/plugins/wp-career-board/tests/test-candidate-list-filters.php
 echo ""

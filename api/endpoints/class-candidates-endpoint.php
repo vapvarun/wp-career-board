@@ -66,6 +66,22 @@ final class CandidatesEndpoint extends RestController {
 				'callback'            => array( $this, 'get_bookmarks' ),
 				'permission_callback' => array( $this, 'self_permissions_check' ),
 				'wcb_etag'            => true,
+				'args'                => array(
+					'page'     => array(
+						'type'              => 'integer',
+						'minimum'           => 1,
+						'sanitize_callback' => 'absint',
+						'validate_callback' => 'rest_validate_request_arg',
+					),
+					'per_page' => array(
+						'description'       => __( 'Jobs per page. Without it, every saved job is sent.', 'wp-career-board' ),
+						'type'              => 'integer',
+						'minimum'           => 1,
+						'maximum'           => 100,
+						'sanitize_callback' => 'absint',
+						'validate_callback' => 'rest_validate_request_arg',
+					),
+				),
 			)
 		);
 
@@ -518,22 +534,29 @@ final class CandidatesEndpoint extends RestController {
 		$raw_bookmarks = get_user_meta( (int) $request['id'], '_wcb_bookmark', false );
 		$bookmark_ids  = array_map( 'intval', (array) $raw_bookmarks );
 
-		$items = array();
+		$items    = array();
+		$per_page = (int) $request->get_param( 'per_page' );
+		$page     = max( 1, (int) $request->get_param( 'page' ) );
 
-		// Prime caches once for every bookmarked job before the loop.
-		if ( ! empty( $bookmark_ids ) ) {
-			update_meta_cache( 'post', $bookmark_ids );
-			update_object_term_cache( $bookmark_ids, array( 'wcb_location', 'wcb_job_type' ) );
-		}
+		// A job that went back to pending (or was rejected) has no page to open, so
+		// it is left out until it is live again. Ordered and paged here, not in SQL,
+		// so 2,000 saved jobs do not become a 2,000-part ORDER BY.
+		$viewable = $bookmark_ids ? get_posts(
+			array(
+				'post_type'   => 'wcb_job',
+				'post_status' => \WCB\Modules\Jobs\JobsMeta::VIEWABLE_STATUSES,
+				'include'     => $bookmark_ids,
+				'fields'      => 'ids',
+				'orderby'     => 'none',
+			)
+		) : array();
+		$job_ids  = array_values( array_intersect( array_unique( $bookmark_ids ), $viewable ) );
+		$total    = count( $job_ids );
+		$pages    = $per_page ? (int) ceil( $total / $per_page ) : (int) ( $total > 0 );
+		$job_ids  = $per_page ? array_slice( $job_ids, ( $page - 1 ) * $per_page, $per_page ) : $job_ids;
+		_prime_post_caches( $job_ids );
 
-		foreach ( $bookmark_ids as $job_id ) {
-			$post = get_post( $job_id );
-			// A job that went back to pending (or was rejected) has no page to open,
-			// so it is left out of the list until it is live again.
-			if ( ! $post instanceof \WP_Post || 'wcb_job' !== $post->post_type || ! in_array( $post->post_status, \WCB\Modules\Jobs\JobsMeta::VIEWABLE_STATUSES, true ) ) {
-				continue;
-			}
-
+		foreach ( array_filter( array_map( 'get_post', $job_ids ) ) as $post ) {
 			$loc_term_objs  = get_the_terms( $post->ID, 'wcb_location' );
 			$type_term_objs = get_the_terms( $post->ID, 'wcb_job_type' );
 			$loc_names      = \WCB\Core\Locations::place_names( $loc_term_objs );
@@ -564,19 +587,15 @@ final class CandidatesEndpoint extends RestController {
 			);
 		}
 
-		// Bookmarks aren't paginated server-side — surface the total + pages
-		// fields anyway so the envelope shape stays consistent with paged
-		// list endpoints (callers can rely on response.bookmarks etc).
-		$count    = count( $items );
 		$response = rest_ensure_response(
 			array(
 				'bookmarks' => $items,
-				'total'     => $count,
-				'pages'     => $count > 0 ? 1 : 0,
-				'has_more'  => false,
+				'total'     => $total,
+				'pages'     => $pages,
+				'has_more'  => $per_page && $page < $pages,
 			)
 		);
-		$this->with_paging( $response, $count, $count > 0 ? 1 : 0 );
+		$this->with_paging( $response, $total, $pages );
 		return $response;
 	}
 

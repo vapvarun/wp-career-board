@@ -93,7 +93,7 @@ Every job card returned by `GET /jobs` and `GET /jobs/{id}` carries viewer-relat
 | `GET` | `/applications/{id}` | the candidate, the job's author, or `wcb/manage-settings` | Single application detail. A trashed application answers the same as a missing one for everyone but `wcb/manage-settings`. The candidate also gets the fields of their list row (job, company, dates, `timeline`, `can_withdraw`) and `withdraw_confirm` (`title`, `message`: what to ask before withdrawing, `null` when it cannot be withdrawn). `job_id` is `0` when the job no longer exists |
 | `DELETE` | `/applications/{id}` | candidate owner or `wcb/manage-settings`; needs `wcb/withdraw-application` and **Allow Withdraw** on (Settings > Applications) | Withdraw: keeps the application as `withdrawn` (409 once it has an outcome) |
 | `PUT` | `/applications/{id}/status` | `wcb/view-applications` and the job's author, or `wcb/manage-settings` | Change status (`submitted`, `reviewing`, `shortlisted`, `rejected`, `hired`). Returns `changed` (false for a same-status save) and `notified`; 409 on an application that already has an outcome |
-| `GET` | `/candidates/{id}/applications` | that candidate or `wcb/manage-settings` | Candidate's application history, paginated, with `counts` for all of them. `jobId` is `0` when the job no longer exists. |
+| `GET` | `/candidates/{id}/applications` | that candidate or `wcb/manage-settings` | Candidate's application history, paginated, with `counts` for all of them. `jobId` is `0` when the job no longer exists. Optional `status`: one status, `active` (no outcome yet) or `finished`; anything else answers 400. |
 | `PUT` | `/applications/{id}/rating` | same as status | Set a 1-5 rating (0 clears it). Never shown to candidates |
 | `GET` `POST` | `/applications/{id}/notes` | same as status | List or add private hiring notes |
 | `DELETE` | `/applications/{id}/notes/{note}` | same as status | Delete a note |
@@ -107,7 +107,7 @@ Every job card returned by `GET /jobs` and `GET /jobs/{id}` carries viewer-relat
 | `POST` | `/candidates/register` | guest | Register a new candidate |
 | `GET` | `/candidates/{id}` | guest OK | Candidate profile. A private profile answers `404 wcb_not_found` for everyone but the owner and administrators, exactly like a missing user. The `wcb_can_view_candidate_profile` filter can refuse a viewer the same way (Pro uses it for **Single resume visibility**); the candidate, administrators and an employer or company co-owner the candidate applied to always pass. A withdrawn or trashed application does not count |
 | `PUT` | `/candidates/{id}` | self or admin | Update profile |
-| `GET` | `/candidates/{id}/bookmarks` | self or admin | List saved jobs (read-only - toggle via `POST /jobs/{id}/bookmark`) |
+| `GET` | `/candidates/{id}/bookmarks` | self or admin | List saved jobs (read-only - toggle via `POST /jobs/{id}/bookmark`). `page` and `per_page` (max 100); without `per_page` every saved job is sent. An ended job stays in the list: read `status` and `accepting_applications` |
 | `GET` | `/candidates/{id}/saved-companies` | self or admin | List saved companies (read-only - toggle via `POST /companies/{id}/bookmark`) |
 | `GET` | `/candidates/{id}/saved-resumes` | self or admin | List saved resumes (read-only) |
 | `POST` | `/candidates/me/privacy/{action}` | logged-in | Personal data self-service: `export` or `erase` |

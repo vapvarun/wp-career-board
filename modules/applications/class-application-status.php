@@ -132,16 +132,30 @@ final class ApplicationStatus {
 	public const FILTER_CLOSED = 'closed';
 
 	/**
-	 * Statuses an applicant-list `status` filter matches: one status, or every
-	 * closed one for FILTER_CLOSED.
+	 * The candidate's list filters: still running, or with an outcome.
+	 *
+	 * @since 1.8.7
+	 */
+	public const FILTER_ACTIVE   = 'active';
+	public const FILTER_FINISHED = 'finished';
+
+	/**
+	 * Statuses an application-list `status` filter matches: one status, or a
+	 * group for one of the FILTER_* values.
 	 *
 	 * @since 1.8.6
+	 * @since 1.8.7 FILTER_ACTIVE and FILTER_FINISHED.
 	 *
-	 * @param string $filter A status slug or FILTER_CLOSED.
+	 * @param string $filter A status slug or a FILTER_* value.
 	 * @return array<int,string>
 	 */
 	public static function filter_statuses( string $filter ): array {
-		return self::FILTER_CLOSED === $filter ? self::closed() : array( $filter );
+		return match ( $filter ) {
+			self::FILTER_CLOSED   => self::closed(),
+			self::FILTER_ACTIVE   => array_values( array_diff( self::all(), self::terminal() ) ),
+			self::FILTER_FINISHED => self::terminal(),
+			default               => array( $filter ),
+		};
 	}
 
 	/**
