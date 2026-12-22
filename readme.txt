@@ -77,10 +77,14 @@ Go to Career Board → Settings → Import and use the built-in migration tool. 
 * Fix      - Saved jobs in the mobile app show the company logo and whether you applied.
 * Fix      - An account whose deletion date has passed is deleted on time, even when many others wait for a later date.
 * Fix      - Blocking an employer also hides their companies, and their jobs in Saved, Recent, Featured and Similar jobs. Saves return after an unblock.
+* Fix      - A block in BuddyNext also hides that member's jobs, companies and resumes, and a block in the mobile app can be shared back. Needs a BuddyNext Pro version with this support.
+* Fix      - A company with a formatted description no longer shows its code in the mobile app.
+* Fix      - My Jobs says why an approved job still waits when its closing date has passed.
 * Fix      - A notice about an application names its job, and opens the job when no dashboard page is set.
 * Security - Erasing a person's data, or deleting their account, also covers applications in the Trash and the name in an application's address.
 * Security - Job lists keep answers meant for employers or administrators out of the copy shared with visitors.
-* Dev      - A single job in the REST API includes description_html, the description as the job page shows it.
+* Dev      - A single job or company in the REST API includes description_html, the description as its page shows it.
+* Dev      - A community plugin can share its block list through the wcb_hidden_author_ids, wcb_blocked_member_ids and wcb_block_member_message filters.
 * Dev      - The wcb_jobs_viewer_rows filter adds data for the person asking to a job list; rows changed through wcb_jobs_post_filter are shared by everyone.
 * Dev      - Settings for the mobile app include the largest resume file, as apply_resume_max_mb.
 * Dev      - The wcb_hold_page_url filter names the page where a member finishes account setup before seeing the job board.

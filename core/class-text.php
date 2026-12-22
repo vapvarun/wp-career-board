@@ -145,6 +145,26 @@ final class Text {
 	}
 
 	/**
+	 * A company's description as the company page shows it: safe HTML with its
+	 * paragraphs and lists. '' when the company has none.
+	 *
+	 * The company page and GET /employers/{id} both use it, so they never disagree.
+	 *
+	 * @since 1.8.7
+	 *
+	 * @param \WP_Post $company Company post.
+	 * @return string
+	 */
+	public static function company_description( \WP_Post $company ): string {
+		// Block-editor text carries <!-- wp:* --> comments; wpautop turns each into an empty paragraph.
+		$html = (string) preg_replace( '/<!--\s*\/?wp:.*?-->\s*/s', '', $company->post_content );
+		if ( '' === trim( wp_strip_all_tags( $html ) ) && ! preg_match( '/<(?:img|video|audio)\b/i', $html ) ) {
+			return '';
+		}
+		return trim( wp_kses_post( self::dash_lists( wpautop( $html ) ) ) );
+	}
+
+	/**
 	 * Editor output for a plain-text field, with its paragraphs and lists kept.
 	 *
 	 * The cover letter and the candidate bio are plain text: the bio is the

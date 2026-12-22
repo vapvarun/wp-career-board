@@ -44,7 +44,7 @@ if (
 
 // ── Meta fields ───────────────────────────────────────────────────────────────
 $wcb_name     = $wcb_company->post_title;
-$wcb_desc     = $wcb_company->post_content;
+$wcb_desc     = \WCB\Core\Text::company_description( $wcb_company );
 $wcb_tagline  = (string) get_post_meta( $wcb_company_id, '_wcb_tagline', true );
 $wcb_website  = \WCB\Core\Text::web_url( (string) get_post_meta( $wcb_company_id, '_wcb_website', true ) );
 $wcb_linkedin = \WCB\Core\Text::web_url( (string) get_post_meta( $wcb_company_id, '_wcb_linkedin', true ) );
@@ -252,7 +252,7 @@ wp_interactivity_state(
 			<section class="wcb-cp-section wcb-detail-section">
 				<h2 class="wcb-cp-section-title"><?php esc_html_e( 'About', 'wp-career-board' ); ?></h2>
 				<div class="wcb-cp-desc">
-					<?php echo wp_kses_post( \WCB\Core\Text::dash_lists( wpautop( $wcb_desc ) ) ); ?>
+					<?php echo wp_kses_post( $wcb_desc ); ?>
 				</div>
 			</section>
 		<?php endif; ?>

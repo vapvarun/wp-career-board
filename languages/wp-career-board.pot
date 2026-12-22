@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-22T15:34:52+00:00\n"
+"POT-Creation-Date: 2026-12-22T16:00:32+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: wp-career-board\n"
@@ -415,7 +415,7 @@ msgid "Public"
 msgstr ""
 
 #: admin/class-admin-candidates.php:433
-#: api/endpoints/class-employers-endpoint.php:1801
+#: api/endpoints/class-employers-endpoint.php:1803
 #: blocks/candidate-dashboard/render.php:986
 msgid "Private"
 msgstr ""
@@ -496,7 +496,7 @@ msgstr ""
 #: admin/class-admin-companies.php:524
 #: admin/class-admin-jobs.php:320
 #: admin/class-admin-jobs.php:705
-#: api/endpoints/class-employers-endpoint.php:1798
+#: api/endpoints/class-employers-endpoint.php:1800
 #: blocks/employer-dashboard/render.php:480
 msgid "Published"
 msgstr ""
@@ -505,7 +505,7 @@ msgstr ""
 #: admin/class-admin-companies.php:525
 #: admin/class-admin-jobs.php:322
 #: admin/class-admin-jobs.php:707
-#: api/endpoints/class-employers-endpoint.php:1799
+#: api/endpoints/class-employers-endpoint.php:1801
 #: blocks/employer-dashboard/render.php:481
 #: blocks/employer-dashboard/render.php:837
 msgid "Draft"
@@ -1041,14 +1041,14 @@ msgstr ""
 
 #: admin/class-admin-jobs.php:323
 #: admin/class-admin-jobs.php:708
-#: api/endpoints/class-employers-endpoint.php:1803
+#: api/endpoints/class-employers-endpoint.php:1805
 #: blocks/employer-dashboard/render.php:482
 msgid "Expired"
 msgstr ""
 
 #: admin/class-admin-jobs.php:324
 #: admin/class-admin-jobs.php:709
-#: api/endpoints/class-employers-endpoint.php:1802
+#: api/endpoints/class-employers-endpoint.php:1804
 #: blocks/employer-dashboard/render.php:478
 #: blocks/employer-dashboard/render.php:839
 #: blocks/employer-dashboard/render.php:1000
@@ -1125,7 +1125,7 @@ msgid "Filter"
 msgstr ""
 
 #: admin/class-admin-jobs.php:706
-#: api/endpoints/class-employers-endpoint.php:1800
+#: api/endpoints/class-employers-endpoint.php:1802
 #: blocks/employer-dashboard/render.php:479
 #: blocks/employer-dashboard/render.php:838
 msgid "Pending"
@@ -3629,9 +3629,9 @@ msgstr ""
 #: api/endpoints/class-companies-endpoint.php:168
 #: api/endpoints/class-employers-endpoint.php:611
 #: api/endpoints/class-employers-endpoint.php:631
-#: api/endpoints/class-employers-endpoint.php:1015
-#: api/endpoints/class-employers-endpoint.php:1140
-#: api/endpoints/class-employers-endpoint.php:1501
+#: api/endpoints/class-employers-endpoint.php:1016
+#: api/endpoints/class-employers-endpoint.php:1141
+#: api/endpoints/class-employers-endpoint.php:1502
 #: modules/employers/class-employers-module.php:322
 msgid "Company not found."
 msgstr ""
@@ -3686,7 +3686,7 @@ msgid "Back to draft because its company was removed. Edit it to choose another 
 msgstr ""
 
 #: api/endpoints/class-employers-endpoint.php:951
-#: api/endpoints/class-employers-endpoint.php:1091
+#: api/endpoints/class-employers-endpoint.php:1092
 #: blocks/employer-dashboard/render.php:475
 #: blocks/employer-dashboard/render.php:483
 #: blocks/employer-dashboard/render.php:840
@@ -3706,7 +3706,7 @@ msgstr ""
 
 #. translators: %s: number of applicants, already localised.
 #: api/endpoints/class-employers-endpoint.php:966
-#: api/endpoints/class-employers-endpoint.php:1104
+#: api/endpoints/class-employers-endpoint.php:1105
 #, php-format
 msgid "%s applicant"
 msgid_plural "%s applicants"
@@ -3714,7 +3714,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: api/endpoints/class-employers-endpoint.php:969
-#: api/endpoints/class-employers-endpoint.php:1107
+#: api/endpoints/class-employers-endpoint.php:1108
 msgid "No applicants"
 msgstr ""
 
@@ -3734,41 +3734,45 @@ msgstr ""
 msgid "Not submitted yet"
 msgstr ""
 
+#: api/endpoints/class-employers-endpoint.php:980
+msgid "The closing date has passed. Set a new date so the job can go live."
+msgstr ""
+
 #. translators: %s: the date the job was submitted, already formatted for the site.
-#: api/endpoints/class-employers-endpoint.php:982
+#: api/endpoints/class-employers-endpoint.php:983
 #, php-format
 msgid "Waiting for review · submitted %s"
 msgstr ""
 
-#: api/endpoints/class-employers-endpoint.php:1408
+#: api/endpoints/class-employers-endpoint.php:1409
 msgid "You do not manage this company."
 msgstr ""
 
-#: api/endpoints/class-employers-endpoint.php:1510
+#: api/endpoints/class-employers-endpoint.php:1511
 msgid "No file uploaded."
 msgstr ""
 
-#: api/endpoints/class-employers-endpoint.php:1570
+#: api/endpoints/class-employers-endpoint.php:1571
 msgid "No company found with that ID."
 msgstr ""
 
-#: api/endpoints/class-employers-endpoint.php:1638
+#: api/endpoints/class-employers-endpoint.php:1639
 msgid "The person who created the company cannot be removed from it."
 msgstr ""
 
-#: api/endpoints/class-employers-endpoint.php:1641
+#: api/endpoints/class-employers-endpoint.php:1642
 msgid "That person is not a co-owner of this company, or was already removed."
 msgstr ""
 
-#: api/endpoints/class-employers-endpoint.php:1671
+#: api/endpoints/class-employers-endpoint.php:1672
 msgid "You can only choose a company you run."
 msgstr ""
 
-#: api/endpoints/class-employers-endpoint.php:1674
+#: api/endpoints/class-employers-endpoint.php:1675
 msgid "This company is not published, so it can't be your main company."
 msgstr ""
 
-#: api/endpoints/class-employers-endpoint.php:1694
+#: api/endpoints/class-employers-endpoint.php:1695
 msgid "The company could not be removed. Please try again."
 msgstr ""
 
@@ -3937,19 +3941,19 @@ msgstr ""
 msgid "Offensive or inappropriate"
 msgstr ""
 
-#: api/endpoints/class-members-endpoint.php:143
+#: api/endpoints/class-members-endpoint.php:128
 msgid "You cannot report yourself."
 msgstr ""
 
-#: api/endpoints/class-members-endpoint.php:199
+#: api/endpoints/class-members-endpoint.php:184
 msgid "You cannot block yourself."
 msgstr ""
 
-#: api/endpoints/class-members-endpoint.php:276
+#: api/endpoints/class-members-endpoint.php:260
 msgid "Member not found."
 msgstr ""
 
-#: api/endpoints/class-settings-endpoint.php:220
+#: api/endpoints/class-settings-endpoint.php:222
 msgid "The app is not available for this site yet. You can use the website."
 msgstr ""
 
@@ -4883,7 +4887,7 @@ msgstr ""
 #: blocks/employer-dashboard/render.php:1351
 #: blocks/employer-dashboard/render.php:1356
 #: core/class-form-custom-fields.php:778
-#: core/class-text.php:231
+#: core/class-text.php:251
 msgid "Enter a full web address, like https://example.com"
 msgstr ""
 
@@ -6874,6 +6878,10 @@ msgstr ""
 msgid "Screening Answers"
 msgstr ""
 
+#: core/class-blocks.php:182
+msgid "You will not see each other's jobs, companies or resumes. You can unblock them in Settings."
+msgstr ""
+
 #: core/class-company-meta-shape.php:201
 msgid "Public Company"
 msgstr ""
@@ -7494,7 +7502,7 @@ msgstr ""
 msgid "Your theme has its own copy of the following WP Career Board templates, and they are older than the version the plugin now ships. Compare each copy with the plugin file listed under it and bring your copy up to date, so those pages keep working as intended."
 msgstr ""
 
-#: core/class-text.php:230
+#: core/class-text.php:250
 msgid "Enter a web address, like https://example.com/apply. For an email address, use Apply Email."
 msgstr ""
 

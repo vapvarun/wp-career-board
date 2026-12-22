@@ -25,7 +25,7 @@
     "tables": 3,
     "capabilities": 13,
     "services": 47,
-    "hooks_fired": 283,
+    "hooks_fired": 286,
     "hooks_unique": 193,
     "cron": 12,
     "wp_cli": 6
@@ -2435,6 +2435,30 @@
       "consumed_by": []
     },
     {
+      "name": "wcb_hidden_author_ids",
+      "type": "filter",
+      "args_count": 1,
+      "args_signature": [],
+      "where": "core/class-blocks.php",
+      "consumed_by": ["BuddyNext Pro CareerBoardBridge"]
+    },
+    {
+      "name": "wcb_blocked_member_ids",
+      "type": "filter",
+      "args_count": 2,
+      "args_signature": [],
+      "where": "core/class-blocks.php",
+      "consumed_by": ["BuddyNext Pro CareerBoardBridge"]
+    },
+    {
+      "name": "wcb_block_member_message",
+      "type": "filter",
+      "args_count": 1,
+      "args_signature": [],
+      "where": "core/class-blocks.php",
+      "consumed_by": ["BuddyNext Pro CareerBoardBridge"]
+    },
+    {
       "name": "wcb_member_reported",
       "type": "action",
       "args_count": 3,
@@ -2455,7 +2479,7 @@
       "type": "action",
       "args_count": 2,
       "args_signature": [],
-      "where": "api/endpoints/class-members-endpoint.php:225",
+      "where": "core/class-blocks.php (Blocks::unblock())",
       "consumed_by": []
     },
     {
@@ -4728,6 +4752,8 @@
   "notes": {
     "1.8.7-erase-trash-due-deletions": "2026-12-22 targeted delta, branch 1.8.7, cards 10598126032, 10598099077. GdprModule::application_ids() covers every post status; anonymise_applications() also clears post_name, _wp_old_slug and guid, and keeps the Trash dates. AccountDeletionService::process_due() asks only for dates that have passed, oldest first, 100 per run; a full run plans CRON_HOOK once more with the argument next-batch.",
     "1.8.7-blocked-employer": "2026-12-22 targeted delta, branch 1.8.7, card 10629982956. Blocks::exclude( $args, $viewer ) adds author__not_in to any job or company query; Blocks::saved_ids( $user, $type ) is the one source of saved jobs and saved companies, lists and counts. EmployersModule::is_hidden_company( $company, $viewer ) guards GET /employers/{id}, /employers/{id}/jobs, the company page and the profile block; JobsModule::guard_hidden_single() (was guard_hidden_single_job) covers both post types.",
+    "1.8.7-community-blocks": "2026-12-22 targeted delta, branch 1.8.7, card 10630533942. Blocks::prime() is the one reader of blocks and asks wcb_hidden_author_ids; Blocks::blocked_by() (was MembersEndpoint::blocked_ids()) asks wcb_blocked_member_ids; Blocks::unblock() is public for BuddyNext; app-config sends block_message. My Jobs statusNote explains a waiting job past its date (10598099217). tests/test-community-blocks.php.",
+    "1.8.7-company-description": "2026-12-22 targeted delta, branch 1.8.7, card 10630564683. Text::company_description( $company ) holds the company page's description steps; the company-profile block and GET /employers/{id} (description_html) use it.",
     "1.8.7-description-notices-choices": "2026-12-22 targeted delta, branch 1.8.7, cards 10629874884, 10630274988, 10629728905. Text::job_description( $job ) holds the job page's description steps; the block and GET /jobs/{id} (description_html, single job only) use it. CommunityNotificationContract::build() adds context (type job, id, label) for an application whose job exists, and links to the job when the recipient's dashboard page is not set. FormCustomFields::unknown_choices( $groups, $key, $value ) names the parts of an answer that are not choices (Pro CSV import).",
     "1.8.7-private-list-answers": "2026-12-22 targeted delta, branch 1.8.7, card 10629714258. JobsEndpoint stores list rows with public data only: prepare_item_for_response_array( $post, $shared ) passes $shared as the third argument of wcb_job_response. New filter wcb_jobs_viewer_rows( $jobs, $viewer ) runs in build_jobs_response() on every request, never stored. Transient prefix is wcb_jobs_list_. Used by Pro FieldsModule::add_private_answers().",
     "1.8.7-apply-refusal-in-view": "2026-12-22 targeted delta, branch 1.8.7, cards 10629667777, 10629390908, 10629667905. The job page apply message is an alert that takes focus when it appears (callbacks.focusError in blocks/job-single/view.js). FormCustomFields::refused_answer() is public for the Pro CSV import. EmployersModule::owns_job() reads the companies of a user once per request, keyed by the posts and users last_changed. No new route, hook, table or option.",
