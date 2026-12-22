@@ -1087,7 +1087,7 @@ wp_interactivity_state(
 					<p class="wcb-panel-company"><?php echo esc_html( $wcb_company_name ); ?></p>
 		<?php endif; ?>
 
-				<p class="wcb-apply-error" data-wp-class--wcb-shown="state.error" data-wp-text="state.error"></p>
+				<p class="wcb-apply-error" role="alert" tabindex="-1" data-wp-class--wcb-shown="state.error" data-wp-text="state.error" data-wp-watch="callbacks.focusError"></p>
 		<?php if ( ! is_user_logged_in() ) : ?>
 				<a class="wcb-btn wcb-btn--primary wcb-apply-login" href="<?php echo esc_url( wp_login_url( (string) get_permalink( $wcb_job_id ) ) ); ?>" data-wp-bind--hidden="!state.errorNeedsLogin" hidden><?php esc_html_e( 'Sign in to apply', 'wp-career-board' ); ?></a>
 		<?php endif; ?>

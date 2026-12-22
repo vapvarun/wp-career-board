@@ -91,6 +91,13 @@ final class EmployersModule {
 	public const LIVE_COMPANY = array( 'publish' );
 
 	/**
+	 * The companies owns_job() read last, under the user and data they belong to.
+	 *
+	 * @var array<string, array<int, string>>
+	 */
+	private static array $owned = array();
+
+	/**
 	 * A company leaving the site closes its jobs; a job reopened loses its
 	 * "closed because" note.
 	 *
@@ -940,7 +947,12 @@ final class EmployersModule {
 		if ( (int) $job->post_author === $user_id ) {
 			return true;
 		}
-		return isset( self::owned_companies( $user_id )[ (int) get_post_meta( $job->ID, '_wcb_company_id', true ) ] );
+		// Asked once per job in a list: read once per request, and again after any post, meta or user change.
+		$key = $user_id . '|' . wp_cache_get_last_changed( 'posts' ) . '|' . wp_cache_get_last_changed( 'users' );
+		if ( ! isset( self::$owned[ $key ] ) ) {
+			self::$owned = array( $key => self::owned_companies( $user_id ) );
+		}
+		return isset( self::$owned[ $key ][ (int) get_post_meta( $job->ID, '_wcb_company_id', true ) ] );
 	}
 
 	/**

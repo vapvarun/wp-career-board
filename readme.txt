@@ -72,6 +72,7 @@ Go to Career Board → Settings → Import and use the built-in migration tool. 
 * Fix      - Closed and expired jobs can be opened in the mobile app, marked as no longer taking applications.
 * Fix      - Signing in to the mobile app before confirming your email now says so.
 * Fix      - A wrong number, email or date in a custom field is refused with the question named, instead of being saved empty.
+* Fix      - When an application is refused, the job page shows and reads out the reason instead of leaving it above the screen.
 * Fix      - A job linked to a company shows that company's name in lists, feeds and the mobile app, as the job page does.
 * Fix      - Saved jobs in the mobile app show the company logo and whether you applied.
 * Dev      - Settings for the mobile app include the largest resume file, as apply_resume_max_mb.

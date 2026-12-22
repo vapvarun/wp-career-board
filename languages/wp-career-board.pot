@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-22T11:07:39+00:00\n"
+"POT-Creation-Date: 2026-12-22T11:32:17+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: wp-career-board\n"
@@ -435,7 +435,7 @@ msgstr ""
 #: blocks/employer-dashboard/render.php:414
 #: blocks/employer-dashboard/render.php:591
 #: blocks/employer-dashboard/render.php:1173
-#: modules/employers/class-employers-module.php:784
+#: modules/employers/class-employers-module.php:791
 msgid "Companies"
 msgstr ""
 
@@ -616,7 +616,7 @@ msgstr ""
 #: blocks/job-form-simple/render.php:393
 #: blocks/job-form/render.php:605
 #: blocks/job-stats/render.php:51
-#: modules/employers/class-employers-module.php:785
+#: modules/employers/class-employers-module.php:792
 #: modules/jobs/class-jobs-module.php:245
 msgid "Company"
 msgid_plural "Companies"
@@ -660,7 +660,7 @@ msgid "Select employer"
 msgstr ""
 
 #: admin/class-admin-employers.php:564
-#: modules/employers/class-employers-module.php:788
+#: modules/employers/class-employers-module.php:795
 msgid "View company"
 msgstr ""
 
@@ -923,7 +923,7 @@ msgstr[1] ""
 #. translators: %s: number of applications to import.
 #. translators: %s: number of applications, already localised.
 #: admin/class-admin-import.php:380
-#: modules/employers/class-employers-module.php:915
+#: modules/employers/class-employers-module.php:922
 #, php-format
 msgid "%s application"
 msgid_plural "%s applications"
@@ -1488,7 +1488,7 @@ msgstr ""
 
 #. translators: %d: most co-owners a company can have.
 #: admin/class-admin-meta-boxes.php:895
-#: modules/employers/class-employers-module.php:344
+#: modules/employers/class-employers-module.php:351
 #, php-format
 msgid "A company can have up to %d co-owners."
 msgstr ""
@@ -3632,7 +3632,7 @@ msgstr ""
 #: api/endpoints/class-employers-endpoint.php:1014
 #: api/endpoints/class-employers-endpoint.php:1136
 #: api/endpoints/class-employers-endpoint.php:1497
-#: modules/employers/class-employers-module.php:315
+#: modules/employers/class-employers-module.php:322
 msgid "Company not found."
 msgstr ""
 
@@ -4882,7 +4882,7 @@ msgstr ""
 #: blocks/employer-dashboard/render.php:1322
 #: blocks/employer-dashboard/render.php:1351
 #: blocks/employer-dashboard/render.php:1356
-#: core/class-form-custom-fields.php:743
+#: core/class-form-custom-fields.php:744
 #: core/class-text.php:172
 msgid "Enter a full web address, like https://example.com"
 msgstr ""
@@ -5766,7 +5766,7 @@ msgid "Company website"
 msgstr ""
 
 #: blocks/employer-registration/render.php:347
-#: core/class-form-custom-fields.php:623
+#: core/class-form-custom-fields.php:624
 msgid "Select…"
 msgstr ""
 
@@ -6103,13 +6103,13 @@ msgstr ""
 
 #: blocks/job-form-simple/render.php:552
 #: blocks/job-form/render.php:739
-#: core/class-form-custom-fields.php:690
+#: core/class-form-custom-fields.php:691
 msgid "Min"
 msgstr ""
 
 #: blocks/job-form-simple/render.php:553
 #: blocks/job-form/render.php:755
-#: core/class-form-custom-fields.php:691
+#: core/class-form-custom-fields.php:692
 msgid "Max"
 msgstr ""
 
@@ -6946,51 +6946,51 @@ msgid "Please answer: %s"
 msgstr ""
 
 #. translators: 1: field label, 2: the sentence explaining what the answer looks like.
-#: core/class-form-custom-fields.php:376
+#: core/class-form-custom-fields.php:377
 #, php-format
 msgid "%1$s: %2$s"
 msgstr ""
 
-#: core/class-form-custom-fields.php:402
+#: core/class-form-custom-fields.php:403
 msgid "Enter a number, like 1500 or 1.5."
 msgstr ""
 
-#: core/class-form-custom-fields.php:403
+#: core/class-form-custom-fields.php:404
 msgid "Enter an email address, like name@example.com."
 msgstr ""
 
-#: core/class-form-custom-fields.php:404
+#: core/class-form-custom-fields.php:405
 msgid "Enter a date that exists, as year-month-day, like 2027-03-31."
 msgstr ""
 
-#: core/class-form-custom-fields.php:686
+#: core/class-form-custom-fields.php:687
 msgid "From"
 msgstr ""
 
-#: core/class-form-custom-fields.php:687
+#: core/class-form-custom-fields.php:688
 msgid "To"
 msgstr ""
 
-#: core/class-form-custom-fields.php:718
+#: core/class-form-custom-fields.php:719
 msgid "Enter one entry per line."
 msgstr ""
 
-#: core/class-form-custom-fields.php:746
+#: core/class-form-custom-fields.php:747
 msgid "Paste a link to your file."
 msgstr ""
 
 #. translators: 1: start of a date or salary range, 2: end of that range.
-#: core/class-form-custom-fields.php:1074
+#: core/class-form-custom-fields.php:1075
 #, php-format
 msgid "%1$s - %2$s"
 msgstr ""
 
-#: core/class-form-custom-fields.php:1092
+#: core/class-form-custom-fields.php:1093
 msgid "Yes"
 msgstr ""
 
 #. translators: 1: prefix such as "$", 2: the number, 3: unit such as "per year".
-#: core/class-form-custom-fields.php:1097
+#: core/class-form-custom-fields.php:1098
 #, php-format
 msgid "%1$s%2$s %3$s"
 msgstr ""
@@ -7909,55 +7909,55 @@ msgstr ""
 msgid "A candidate"
 msgstr ""
 
-#: modules/employers/class-employers-module.php:319
+#: modules/employers/class-employers-module.php:326
 msgid "No account matches that person."
 msgstr ""
 
 #. translators: %s: person's name.
-#: modules/employers/class-employers-module.php:326
+#: modules/employers/class-employers-module.php:333
 #, php-format
 msgid "%s is not an Employer account. Only Employer accounts can be co-owners."
 msgstr ""
 
 #. translators: %s: person's name.
-#: modules/employers/class-employers-module.php:335
+#: modules/employers/class-employers-module.php:342
 #, php-format
 msgid "%s already runs this company."
 msgstr ""
 
-#: modules/employers/class-employers-module.php:786
+#: modules/employers/class-employers-module.php:793
 msgid "Add New Company"
 msgstr ""
 
-#: modules/employers/class-employers-module.php:787
+#: modules/employers/class-employers-module.php:794
 msgid "Edit Company"
 msgstr ""
 
-#: modules/employers/class-employers-module.php:789
+#: modules/employers/class-employers-module.php:796
 msgid "No companies found."
 msgstr ""
 
-#: modules/employers/class-employers-module.php:790
+#: modules/employers/class-employers-module.php:797
 msgid "No companies found in Trash."
 msgstr ""
 
-#: modules/employers/class-employers-module.php:891
+#: modules/employers/class-employers-module.php:898
 msgid "Waiting for review"
 msgstr ""
 
-#: modules/employers/class-employers-module.php:892
+#: modules/employers/class-employers-module.php:899
 msgid "Draft, not public"
 msgstr ""
 
 #. translators: 1: the open jobs count, 2: the applications count (each already a phrase).
-#: modules/employers/class-employers-module.php:911
+#: modules/employers/class-employers-module.php:918
 #, php-format
 msgctxt "company card stats"
 msgid "%1$s · %2$s"
 msgstr ""
 
 #. translators: %s: number of open jobs, already localised.
-#: modules/employers/class-employers-module.php:913
+#: modules/employers/class-employers-module.php:920
 #, php-format
 msgid "%s open job"
 msgid_plural "%s open jobs"

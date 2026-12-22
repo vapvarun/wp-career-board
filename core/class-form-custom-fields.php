@@ -348,13 +348,14 @@ final class FormCustomFields {
 	 * Refuse an answer the field cannot hold, instead of saving it empty.
 	 *
 	 * @since 1.8.4
-	 * @since 1.8.7 Numbers, emails and dates too, and both halves of a range.
+	 * @since 1.8.7 Numbers, emails and dates too, and both halves of a range. Public:
+	 *              an import checks one value without asking for the required ones.
 	 *
 	 * @param array<int, array<string, mixed>> $groups    Field groups the form shows.
 	 * @param array<string, mixed>             $submitted Submitted values.
 	 * @return \WP_Error|null
 	 */
-	private static function refused_answer( array $groups, array $submitted ): ?\WP_Error {
+	public static function refused_answer( array $groups, array $submitted ): ?\WP_Error {
 		foreach ( $groups as $group ) {
 			foreach ( (array) ( is_array( $group ) ? ( $group['fields'] ?? array() ) : array() ) as $raw_field ) {
 				if ( ! is_array( $raw_field ) ) {
