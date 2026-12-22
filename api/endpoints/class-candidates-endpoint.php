@@ -65,6 +65,7 @@ final class CandidatesEndpoint extends RestController {
 				'methods'             => \WP_REST_Server::READABLE,
 				'callback'            => array( $this, 'get_bookmarks' ),
 				'permission_callback' => array( $this, 'self_permissions_check' ),
+				'wcb_etag'            => true,
 			)
 		);
 

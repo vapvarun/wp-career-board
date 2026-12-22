@@ -168,6 +168,7 @@ final class ApplicationsEndpoint extends RestController {
 				'methods'             => \WP_REST_Server::READABLE,
 				'callback'            => array( $this, 'get_candidate_applications' ),
 				'permission_callback' => array( $this, 'candidate_permissions_check' ),
+				'wcb_etag'            => true,
 			)
 		);
 
@@ -704,6 +705,8 @@ final class ApplicationsEndpoint extends RestController {
 			$row = self::with_snake_keys(
 				array(
 					'id'           => $app->ID,
+					// 0 when the job no longer exists: there is nothing to open.
+					'jobId'        => $job_exists ? $job_id : 0,
 					'jobTitle'     => $job_exists ? $job->post_title : ( $title_snapshot ? $title_snapshot : __( 'Job no longer available', 'wp-career-board' ) ),
 					'jobPermalink' => $job_exists ? (string) get_permalink( $job_id ) : '',
 					'company'      => $job_exists ? (string) get_post_meta( $job_id, '_wcb_company_name', true ) : $company_snapshot,

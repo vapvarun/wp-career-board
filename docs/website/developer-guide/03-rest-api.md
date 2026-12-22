@@ -91,7 +91,7 @@ Every job card returned by `GET /jobs` and `GET /jobs/{id}` carries viewer-relat
 | `GET` | `/applications/{id}` | the candidate, the job's author, or `wcb/manage-settings` | Single application detail. A trashed application answers the same as a missing one for everyone but `wcb/manage-settings` |
 | `DELETE` | `/applications/{id}` | candidate owner or `wcb/manage-settings`; needs `wcb/withdraw-application` and **Allow Withdraw** on (Settings > Applications) | Withdraw: keeps the application as `withdrawn` (409 once it has an outcome) |
 | `PUT` | `/applications/{id}/status` | `wcb/view-applications` and the job's author, or `wcb/manage-settings` | Change status (`submitted`, `reviewing`, `shortlisted`, `rejected`, `hired`). Returns `changed` (false for a same-status save) and `notified`; 409 on an application that already has an outcome |
-| `GET` | `/candidates/{id}/applications` | that candidate or `wcb/manage-settings` | Candidate's application history, paginated, with `counts` for all of them. |
+| `GET` | `/candidates/{id}/applications` | that candidate or `wcb/manage-settings` | Candidate's application history, paginated, with `counts` for all of them. `jobId` is `0` when the job no longer exists. |
 | `PUT` | `/applications/{id}/rating` | same as status | Set a 1-5 rating (0 clears it). Never shown to candidates |
 | `GET` `POST` | `/applications/{id}/notes` | same as status | List or add private hiring notes |
 | `DELETE` | `/applications/{id}/notes/{note}` | same as status | Delete a note |
@@ -188,7 +188,7 @@ There is no `GET /employers` list route. An employer's profile is the same `wcb_
 Plugin settings are saved through the admin Settings page (the
 WordPress Settings API), not a REST write route.
 
-`GET /settings/app-config` returns the boot config for the blocks and the mobile app, including `feature_toggles` (such as `reporting`, `blocking`, `account_deletion` and the Pro-gated flags), a `legal` object (`privacy_policy_url`, `terms_url`, `eula_url`, `community_guidelines_url`, `abuse_contact_email`), branding fields (`accent_color`, `logo_url`, `login_bg_url`, `dark_mode_default`), `min_app_version` (filter `wcb_min_app_version`), `contract_version` and `app_enabled` (filter `wcb_app_enabled`, defaults to whether Pro is active). The whole payload passes through `wcb_rest_app_config` before it is returned; see the [hooks reference](02-hooks-reference.md).
+`GET /settings/app-config` returns the boot config for the blocks and the mobile app, including `feature_toggles` (such as `reporting`, `blocking`, `account_deletion` and the Pro-gated flags; also sent as `features`), `time` (`site_timezone`, `gmt_offset`, `server_utc`), a `legal` object (`privacy_policy_url`, `terms_url`, `eula_url`, `community_guidelines_url`, `abuse_contact_email`), branding fields (`accent_color`, `logo_url`, `login_bg_url`, `dark_mode_default`), `min_app_version` (filter `wcb_min_app_version`), `contract_version` and `app_enabled` (filter `wcb_app_enabled`, defaults to whether Pro is active). When the app is off, `disabled` gives the reason: `code` (`pro_inactive` or `licence_inactive`) and a `message` for the member. The whole payload passes through `wcb_rest_app_config` before it is returned; see the [hooks reference](02-hooks-reference.md).
 
 ### Admin
 
@@ -210,6 +210,10 @@ WordPress Settings API), not a REST write route.
 | `POST` | `/wizard/sample-data` | admin | Install demo content |
 | `POST` | `/wizard/remove-sample-data` | admin | Remove the demo content |
 | `POST` | `/wizard/complete` | admin | Mark the setup wizard finished |
+
+## Repeat reads (ETag)
+
+These `GET` routes send an `ETag`: `/settings/app-config`, `/jobs`, `/jobs/{id}`, `/companies`, `/candidates/{id}/applications` and `/candidates/{id}/bookmarks`. Send it back in `If-None-Match`: when nothing changed for that member, the answer is `304` with no body. To opt your own `wcb/v1` route in, add `'wcb_etag' => true` to its `GET` handler.
 
 ## Modifying responses
 

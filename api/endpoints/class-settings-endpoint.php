@@ -47,6 +47,7 @@ final class SettingsEndpoint extends RestController {
 				'methods'             => \WP_REST_Server::READABLE,
 				'callback'            => array( $this, 'get_app_config' ),
 				'permission_callback' => '__return_true',
+				'wcb_etag'            => true,
 			)
 		);
 	}
@@ -152,11 +153,17 @@ final class SettingsEndpoint extends RestController {
 			'auth'                  => \WCB\Auth\AppConnect::auth_block(),
 			// May a member sign in by typing their WordPress password
 			// (POST /auth/app-password), or must they go through the
-			// interactive approval flow? Owner switch, default on. The app
+			// interactive approval flow? Owner switch, default off. The app
 			// needs to know BEFORE it renders the control, so it never offers
 			// a path this site will refuse.
 			'password_login'        => \WCB\Auth\AppCredentials::is_enabled(),
 			'timezone'              => (string) wp_timezone_string(),
+			// The shape every Wbcom app reads; `timezone` stays for older clients.
+			'time'                  => array(
+				'site_timezone' => (string) get_option( 'timezone_string', '' ),
+				'gmt_offset'    => (float) get_option( 'gmt_offset', 0 ),
+				'server_utc'    => gmdate( 'Y-m-d\TH:i:s\Z' ),
+			),
 			'locale'                => (string) get_locale(),
 			'rest_namespace'        => 'wcb/v1',
 		);
@@ -172,6 +179,15 @@ final class SettingsEndpoint extends RestController {
 		 * @param array $data App-config response array.
 		 */
 		$data = (array) apply_filters( 'wcb_rest_app_config', $data );
+
+		// After the filter, so both follow what Pro and the site decided.
+		$data['features'] = $data['feature_toggles'] ?? array();
+		if ( empty( $data['app_enabled'] ) && ( empty( $data['is_pro_active'] ) || empty( $data['is_pro_licensed'] ) ) ) {
+			$data['disabled'] = array(
+				'code'    => empty( $data['is_pro_active'] ) ? 'pro_inactive' : 'licence_inactive',
+				'message' => __( 'The app is not available for this site yet. You can use the website.', 'wp-career-board' ),
+			);
+		}
 
 		return rest_ensure_response( $data );
 	}

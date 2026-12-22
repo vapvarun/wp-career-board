@@ -42,6 +42,7 @@ final class JobsEndpoint extends RestController {
 					'methods'             => \WP_REST_Server::READABLE,
 					'callback'            => array( $this, 'get_items' ),
 					'permission_callback' => '__return_true',
+					'wcb_etag'            => true,
 					'args'                => $this->get_collection_params(),
 				),
 				array(
@@ -61,6 +62,7 @@ final class JobsEndpoint extends RestController {
 					'methods'             => \WP_REST_Server::READABLE,
 					'callback'            => array( $this, 'get_item' ),
 					'permission_callback' => '__return_true',
+					'wcb_etag'            => true,
 				),
 				array(
 					'methods'             => \WP_REST_Server::EDITABLE,

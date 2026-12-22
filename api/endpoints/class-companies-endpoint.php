@@ -40,6 +40,7 @@ final class CompaniesEndpoint extends RestController {
 				'methods'             => \WP_REST_Server::READABLE,
 				'callback'            => array( $this, 'get_items' ),
 				'permission_callback' => '__return_true',
+				'wcb_etag'            => true,
 				'args'                => $this->get_collection_params(),
 			)
 		);
