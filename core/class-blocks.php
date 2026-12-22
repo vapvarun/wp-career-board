@@ -76,6 +76,34 @@ class Blocks {
 	}
 
 	/**
+	 * Load many viewers' lists in two queries, for a background batch that
+	 * checks one job against many members.
+	 *
+	 * @since 1.8.7
+	 *
+	 * @param array<int> $viewer_ids Member IDs.
+	 * @return void
+	 */
+	public static function prime( array $viewer_ids ): void {
+		$viewer_ids = array_values( array_unique( array_filter( array_map( 'intval', $viewer_ids ) ) ) );
+		if ( ! $viewer_ids ) {
+			return;
+		}
+
+		global $wpdb;
+		$ids = implode( ',', $viewer_ids );
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- integers only; a batch must see blocks made since the last one.
+		$forward = (array) $wpdb->get_results( "SELECT user_id AS viewer, meta_value AS other FROM {$wpdb->usermeta} WHERE meta_key = '_wcb_blocked' AND user_id IN ( {$ids} )" );
+		$reverse = (array) $wpdb->get_results( "SELECT meta_value AS viewer, user_id AS other FROM {$wpdb->usermeta} WHERE meta_key = '_wcb_blocked' AND meta_value IN ( '" . implode( "','", $viewer_ids ) . "' )" );
+		// phpcs:enable
+		$lists = array_fill_keys( $viewer_ids, array() );
+		foreach ( array_merge( $forward, $reverse ) as $row ) {
+			$lists[ (int) $row->viewer ][ (int) $row->other ] = (int) $row->other;
+		}
+		self::$cache = array_map( 'array_values', $lists ) + self::$cache;
+	}
+
+	/**
 	 * Whether a viewer must not see content authored by a given member.
 	 *
 	 * @since 1.7.0

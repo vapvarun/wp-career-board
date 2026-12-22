@@ -229,7 +229,7 @@ wp_interactivity_state(
 					'errLoadSavedCompanies'    => __( 'Could not load saved companies.', 'wp-career-board' ),
 					'errLoadResumes'           => __( 'Could not load your resumes.', 'wp-career-board' ),
 					'errLoadAlerts'            => __( 'Could not load your alerts.', 'wp-career-board' ),
-					'alertCreated'             => __( 'Alert saved. We will email you when matching jobs are posted.', 'wp-career-board' ),
+					'alertCreated'             => __( 'Alert saved. We will tell you when matching jobs are posted.', 'wp-career-board' ),
 					'errSaveAlert'             => __( 'Could not save the alert. Please try again.', 'wp-career-board' ),
 					'errRemoveBookmark'        => __( 'Could not remove saved job. Please try again.', 'wp-career-board' ),
 					'errCreateResume'          => __( 'Could not create resume. Please try again.', 'wp-career-board' ),
@@ -1098,6 +1098,7 @@ wp_interactivity_config(
 			<?php // Same POST /alerts route and limits as the Alert me button on Find Jobs; a member's alert needs no email confirmation. ?>
 			<form class="wcb-panel wcb-panel--form wcb-shown wcb-cd-alert-form" data-wp-on--submit="actions.createAlert">
 				<h2 class="wcb-cd-alert-form__title"><?php esc_html_e( 'New alert', 'wp-career-board' ); ?></h2>
+				<span class="wcb-field-hint"><?php esc_html_e( 'New matching jobs come by email, in your notifications and to your phone if you use the app.', 'wp-career-board' ); ?></span>
 				<div class="wcb-cd-alert-form__fields">
 					<div class="wcb-form-field wcb-cd-alert-form__keywords">
 						<label class="wcb-form-label" for="wcb-alert-keywords"><?php esc_html_e( 'Keywords', 'wp-career-board' ); ?></label>

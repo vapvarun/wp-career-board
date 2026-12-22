@@ -886,7 +886,7 @@ const { state, actions } = store( 'wcb-candidate-dashboard', {
 				state.newAlertKeywords = '';
 				state.newAlertLocation = '';
 				state.alertMsgType     = 'success';
-				state.alertMsg         = t( 'alertCreated', 'Alert saved. We will email you when matching jobs are posted.' );
+				state.alertMsg         = t( 'alertCreated', 'Alert saved. We will tell you when matching jobs are posted.' );
 				yield actions.loadAlerts();
 			} catch {
 				state.alertMsgType = 'error';
