@@ -34,6 +34,22 @@ final class SearchModule {
 	 */
 	public function boot(): void {
 		add_action( 'pre_get_posts', array( $this, 'filter_job_archive' ) );
+		add_action( 'pre_get_posts', array( $this, 'match_page_size' ) );
+	}
+
+	/**
+	 * Page the job archives by the size the listing block uses, so both agree
+	 * on which /page/N/ exist.
+	 *
+	 * @since 1.8.7
+	 *
+	 * @param \WP_Query $query The current WordPress query object.
+	 * @return void
+	 */
+	public function match_page_size( \WP_Query $query ): void {
+		if ( ! is_admin() && $query->is_main_query() && ! $query->is_feed() && ( $query->is_post_type_archive( 'wcb_job' ) || $query->is_tax( \WCB\Modules\Jobs\JobsModule::TAXONOMIES ) ) ) {
+			$query->set( 'posts_per_page', max( 1, \WCB\Admin\Settings::int( 'jobs_per_page', 12 ) ) );
+		}
 	}
 
 	/**

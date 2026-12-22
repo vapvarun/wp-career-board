@@ -278,6 +278,7 @@ Two more filters shape API output: `wcb_admin_email_log_response` (`$response, $
 | `wcb_community_notification_types` | Filter | `$types` | Free adds the types its emails can fire here: `slug => array( label, description, default_on )`. A notification center applies this filter to list them. |
 | `wcb_community_notification_visible` | Filter | `$visible, $viewer_id, $targets` | Free answers this for `job` and `application` rows. A row is hidden once the object is trashed, for the employer once the candidate withdraws, and for a job that is not yet public when the viewer is not its employer. |
 | `wcb_community_notification_removed` | Action | `$object_type, $object_id` | A job or application was permanently deleted. Not fired on trash. |
+| `wcb_community_notification_read` | Action | `$object_type, $object_id, $user_id` | A member read their Career Board notifications about one job or application (fired by Pro's bell). Since 1.8.7. |
 
 The second argument of `wcb_notification_created` is the contract payload, so a notification center can show one row per event with the plugin's own words and link:
 

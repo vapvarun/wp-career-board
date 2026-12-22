@@ -82,6 +82,12 @@ Go to Career Board → Settings → Import and use the built-in migration tool. 
 * Fix      - A job whose closing date has passed can no longer be approved, which put it live already closed. The bulk action names the jobs it left out.
 * Fix      - My Jobs says why an approved job still waits when its closing date has passed.
 * Fix      - A notice about an application names its job, and opens the job when no dashboard page is set.
+* Fix      - My Applications shows "Job removed" while a job is in the trash, no longer links to a page that is not there, and brings the earlier status back if the job returns.
+* Fix      - Long job titles in My Applications wrap to two lines on phones instead of running past the card.
+* Fix      - Job archives no longer give search engines a "next page" link to a page that does not exist, and use the Jobs per page setting for their page count.
+* Fix      - Selected text in the description editor is readable in dark mode.
+* Fix      - The withdrawal email names the candidate and the job in its subject and opens that job's applications.
+* Fix      - The WP Job Manager import screen says what is not copied, instead of promising that nothing is lost.
 * Security - Erasing a person's data, or deleting their account, also covers applications in the Trash and the name in an application's address.
 * Security - Job lists keep answers meant for employers or administrators out of the copy shared with visitors.
 * Dev      - A single job or company in the REST API includes description_html, the description as its page shows it.

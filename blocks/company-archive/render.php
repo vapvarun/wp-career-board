@@ -91,13 +91,7 @@ foreach ( $wcb_companies_raw as $wcb_co ) {
 	$wcb_initials = \WCB\Core\CompanyMetaShape::initials( $wcb_co_name );
 
 	// Jobs count label, nothing when zero: "No open positions" on every card was noise.
-	$wcb_jobs_label = ( 0 === $wcb_job_cnt )
-		? ''
-		: sprintf(
-			/* translators: %s: number of open positions, already localised. */
-			_n( '%s open position', '%s open positions', $wcb_job_cnt, 'wp-career-board' ),
-			number_format_i18n( $wcb_job_cnt )
-		);
+	$wcb_jobs_label = \WCB\Core\CompanyMetaShape::open_jobs_label( $wcb_job_cnt );
 
 	$wcb_companies_state[] = array(
 		'id'             => $wcb_co_id,

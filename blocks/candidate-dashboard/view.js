@@ -315,6 +315,10 @@ const { state, actions } = store( 'wcb-candidate-dashboard', {
 		get appCanWithdraw() {
 			return state.allowWithdraw && !! getContext().application?.canWithdraw;
 		},
+		// null, not '': an empty href would link to this page.
+		get appJobLink() {
+			return getContext().application?.jobPermalink || null;
+		},
 		get appWithdrawLabel() {
 			return t( 'withdrawFor', 'Withdraw application for %s' ).replace( '%s', getContext().application?.jobTitle || '' );
 		},

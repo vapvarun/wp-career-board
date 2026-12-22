@@ -933,7 +933,8 @@ wp_interactivity_state( 'wcb-job-listings', $wcb_state );
 	<?php
 	$wcb_load_more = array(
 		'label' => __( 'Load more jobs', 'wp-career-board' ),
-		'href'  => get_pagenum_link( $wcb_paged + 1 ),
+		// A link only to a page that exists: crawlers follow it even while it is hidden.
+		'href'  => $wcb_state['hasMore'] ? get_pagenum_link( $wcb_paged + 1 ) : '',
 	);
 	require WCB_DIR . 'templates/parts/archive-load-more.php';
 	?>

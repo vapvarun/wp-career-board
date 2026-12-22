@@ -1765,7 +1765,8 @@ final class EmployersEndpoint extends RestController {
 		// here and "Technology & Software" there. CompanyMetaShape's own
 		// docblock records that fix landing in 1.5.1 — it reached the list
 		// endpoint and never reached this one.
-		$shape = \WCB\Core\CompanyMetaShape::serialize( $post->ID );
+		$shape     = \WCB\Core\CompanyMetaShape::serialize( $post->ID );
+		$job_count = \WCB\Core\CompanyMetaShape::open_job_counts( array( $post->ID ) )[ $post->ID ] ?? 0;
 
 		$data = array(
 			'id'               => $post->ID,
@@ -1790,6 +1791,8 @@ final class EmployersEndpoint extends RestController {
 			'trust_icon'       => $trust_info['icon'] ?? '',
 			'verified'         => null !== $trust_info,
 			'permalink'        => get_permalink( $post->ID ),
+			'job_count'        => $job_count,
+			'jobs_label'       => \WCB\Core\CompanyMetaShape::open_jobs_label( $job_count ),
 		);
 
 		// Employer endpoint shapes a company sub-resource — fires the same

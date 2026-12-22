@@ -232,6 +232,7 @@ when that dashboard page is not set.
 | `wcb_community_notification_types` | `( array $types )` returns `slug => array{label,description,default_on}` | Declares every type Free's emails can fire, for a settings screen with one switch per type. |
 | `wcb_community_notification_visible` | `( array $visible, int $viewer_id, array $targets )` returns `key => bool` | Answers whether the viewer may still see a bell row about a `job` or `application` object - hidden once trashed, or (for the employer's copy only) once the candidate withdraws. |
 | `wcb_community_notification_removed` | `( string $object_type, int $object_id )` | Fires once a `job` or `application` is **permanently** deleted (never on trash/unpublish - that is what `wcb_community_notification_visible` covers). |
+| `wcb_community_notification_read` | `( string $object_type, int $object_id, int $user_id )` | Fired by Pro's bell when a member reads one row, or once per unread object on "mark all read", so a central inbox marks its copy read. Since 1.8.7. |
 
 @since 1.8.0.
 

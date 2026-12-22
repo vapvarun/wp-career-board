@@ -733,7 +733,7 @@ wp_interactivity_config(
 						<div class="wcb-cd-app-main">
 							<h3 class="wcb-cd-app-title">
 								<a
-									data-wp-bind--href="context.application.jobPermalink"
+									data-wp-bind--href="state.appJobLink"
 									data-wp-text="context.application.jobTitle"
 									target="_blank"
 									rel="noopener noreferrer"

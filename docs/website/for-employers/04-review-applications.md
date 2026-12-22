@@ -79,7 +79,7 @@ Use the applicant's email address to reach out from your own mail client. The fr
 
 ## When a candidate withdraws
 
-You get an email, and the application stays in your list with a **Withdrawn** badge, under the **Closed** pill. You cannot change its status.
+You get an email naming the candidate and the job, and the application stays in your list with a **Withdrawn** badge, under the **Closed** pill. You cannot change its status.
 
 Withdrawing takes the candidate's details back: their email, cover letter, answers and resume are no longer shown to you, in the list, the applicant panel or the CSV export, and their CV no longer downloads. The panel says so. Your team's rating and notes stay. Site administrators still see everything.
 

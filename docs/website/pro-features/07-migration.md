@@ -6,7 +6,7 @@ You can import jobs in bulk from a CSV file. This needs WP Career Board Pro.
 
 ## What you can do
 
-- Go to **Career Board > Import** and use the **CSV → Jobs** card.
+- Go to **Career Board > Settings > Import** and use the **CSV → Jobs** card.
 - Download a sample CSV to see the columns.
 
 ## Where to read the full guide

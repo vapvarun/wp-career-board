@@ -134,7 +134,7 @@ html.dark-mode {
 	-webkit-text-fill-color: currentColor !important;
 }
 
-/* #OpenToWork badge shown on BuddyX Pro member profiles — uses the WCB
+/* #OpenToWork badge Pro shows on BuddyX member profiles — uses the WCB
    teal accent family so it reads as a "trust / availability" signal
    rather than competing with the theme's primary brand color. */
 .wcb-open-badge {

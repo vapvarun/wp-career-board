@@ -438,6 +438,25 @@ final class CompanyMetaShape {
 	}
 
 	/**
+	 * "3 open positions", or '' when there are none.
+	 *
+	 * @since 1.8.7
+	 *
+	 * @param int $count Number of open positions.
+	 * @return string
+	 */
+	public static function open_jobs_label( int $count ): string {
+		if ( 0 === $count ) {
+			return '';
+		}
+		return sprintf(
+			/* translators: %s: number of open positions, already localised. */
+			_n( '%s open position', '%s open positions', $count, 'wp-career-board' ),
+			number_format_i18n( $count )
+		);
+	}
+
+	/**
 	 * A company's logo URL for a card ('' when it has none).
 	 *
 	 * @since 1.8.0

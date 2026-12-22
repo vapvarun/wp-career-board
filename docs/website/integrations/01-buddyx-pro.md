@@ -7,7 +7,7 @@ You can run WP Career Board on the BuddyX or BuddyX Pro theme with no setup. The
 - A BuddyX single job template and jobs archive template.
 - Colors that follow the theme. The plugin's primary color reads BuddyX's own color variables, and the components switch with the theme's dark mode.
 - A compatibility stylesheet, `buddyx-compat.css`, loaded wherever Career Board content shows: on job, company, resume and application pages, on the job archive and job taxonomy archives, and wherever a Career Board block renders.
-- An #OpenToWork badge on BuddyX Pro member profiles (see below).
+- With WP Career Board Pro and BuddyPress, an #OpenToWork badge on member profiles (see below).
 
 ## Set up
 
@@ -19,7 +19,7 @@ The plugin's primary color is the CSS variable `--wcb-primary`. To use a differe
 
 ## #OpenToWork badge
 
-On BuddyX Pro member profiles, an "#OpenToWork" badge appears next to the member name when the member's `_wcb_open_to_work` user meta is set. WP Career Board Pro sets it when a candidate ticks open to work on their profile. The badge uses the `buddyx_pro_after_member_name` hook, so it is a BuddyX Pro feature.
+With WP Career Board Pro and BuddyPress active, a member's profile header shows an "#OpenToWork" badge when they ticked open to work on their resume. Only people who can browse candidates on your site see it, and only while the member has a public resume: the same members the candidate directory lists under **Open to Work**.
 
 ## Use your own template
 

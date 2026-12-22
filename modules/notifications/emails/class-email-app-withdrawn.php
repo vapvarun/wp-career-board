@@ -56,7 +56,8 @@ class EmailAppWithdrawn extends AbstractEmail {
 	 * @return string
 	 */
 	public function get_default_subject(): string {
-		return __( 'A candidate withdrew their application', 'wp-career-board' );
+		/* translators: {candidate_name} and {job_title} are merge tags: keep them as they are. */
+		return __( '{candidate_name} withdrew their application for {job_title}', 'wp-career-board' );
 	}
 
 	/**
@@ -112,15 +113,14 @@ class EmailAppWithdrawn extends AbstractEmail {
 			return;
 		}
 
-		$candidate = get_userdata( $candidate_id );
 		$dashboard = \WCB\Admin\Pages::get_id( 'employer_dashboard_page' );
 
 		$this->send(
 			$employer->user_email,
 			static fn(): array => array(
 				'job_title'      => $job->post_title,
-				'candidate_name' => $candidate instanceof \WP_User ? $candidate->display_name : __( 'A candidate', 'wp-career-board' ),
-				'dashboard_url'  => $dashboard > 0 ? (string) get_permalink( $dashboard ) : home_url( '/' ),
+				'candidate_name' => \WCB\Modules\Candidates\CandidatesModule::public_name( $candidate_id ),
+				'dashboard_url'  => $dashboard > 0 ? add_query_arg( 'job_apps', $job_id, (string) get_permalink( $dashboard ) ) : home_url( '/' ),
 			),
 			$employer->ID,
 			array(

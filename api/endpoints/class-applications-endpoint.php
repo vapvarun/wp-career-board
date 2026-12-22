@@ -725,7 +725,7 @@ final class ApplicationsEndpoint extends RestController {
 
 		foreach ( $query->posts as $app ) {
 			$row  = $this->candidate_row( $app );
-			$row += \WCB\Modules\Applications\ApplicationStatus::payload( \WCB\Modules\Applications\ApplicationLifecycle::current_status( $app->ID ), \WCB\Modules\Applications\ApplicationStatus::AUDIENCE_CANDIDATE );
+			$row += \WCB\Modules\Applications\ApplicationStatus::payload( $row['status'], \WCB\Modules\Applications\ApplicationStatus::AUDIENCE_CANDIDATE );
 
 			/** This filter is documented in api/endpoints/class-applications-endpoint.php */
 			$items[] = (array) apply_filters( 'wcb_rest_prepare_application', $row, $app, $request, 'candidate' );
@@ -1202,7 +1202,7 @@ final class ApplicationsEndpoint extends RestController {
 				$data        = $this->prepare_for_employer( $post );
 				$viewer_role = 'employer';
 			} elseif ( $is_owner ) {
-				// The row wins: its job id is 0 once the job no longer exists.
+				// The row wins: its job id is 0 when there is no job page to open.
 				$data = $this->candidate_row( $post ) + $this->prepare_for_candidate( $post );
 			} else {
 				// Permission_callback already gated; defensive fallback to the
@@ -1250,7 +1250,9 @@ final class ApplicationsEndpoint extends RestController {
 		$job_id     = (int) get_post_meta( $app->ID, '_wcb_job_id', true );
 		$job        = $job_id ? get_post( $job_id ) : null;
 		$job_exists = $job instanceof \WP_Post;
-		$status     = \WCB\Modules\Applications\ApplicationLifecycle::current_status( $app->ID );
+		// A job in the trash or not public has no page to open.
+		$job_opens = $job_exists && in_array( $job->post_status, \WCB\Modules\Jobs\JobsExpiry::PAGE_STATUSES, true );
+		$status    = \WCB\Modules\Applications\ApplicationLifecycle::current_status( $app->ID );
 
 		// Snapshot meta (saved at apply-time) preserves the title/company
 		// when the job post is no longer fetchable. The endpoint prefers
@@ -1268,11 +1270,14 @@ final class ApplicationsEndpoint extends RestController {
 		return self::with_snake_keys(
 			array(
 				'id'               => $app->ID,
-				// 0 when the job no longer exists: there is nothing to open.
-				'jobId'            => $job_exists ? $job_id : 0,
+				// Shown only: the stored status stays, so a restored job brings it back.
+				'status'           => $job_exists && 'trash' === $job->post_status && ! in_array( $status, \WCB\Modules\Applications\ApplicationStatus::terminal(), true ) ? \WCB\Modules\Applications\ApplicationStatus::JOB_REMOVED : $status,
+				// 0 when there is no job page to open.
+				'jobId'            => $job_opens ? $job_id : 0,
 				'jobTitle'         => $job_exists ? $job->post_title : ( $title_snapshot ? $title_snapshot : __( 'Job no longer available', 'wp-career-board' ) ),
-				'jobPermalink'     => $job_exists ? (string) get_permalink( $job_id ) : '',
+				'jobPermalink'     => $job_opens ? (string) get_permalink( $job_id ) : '',
 				'company'          => (string) ( $job_exists ? \WCB\Core\CompanyMetaShape::name_for_job( $job ) : get_post_meta( $app->ID, '_wcb_company_name_snapshot', true ) ),
+				// The job is gone for good, so DELETE removes the row. A trashed job can come back: Withdraw stays.
 				'jobRemoved'       => \WCB\Modules\Applications\ApplicationStatus::JOB_REMOVED === $status || ! $job_exists,
 				'canWithdraw'      => $can_withdraw,
 				'withdraw_confirm' => $can_withdraw ? \WCB\Modules\Applications\ApplicationStatus::withdraw_confirm() : null,

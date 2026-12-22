@@ -560,7 +560,8 @@ class WpjmImporter {
 	/**
 	 * Migrate one WPJM resume post to wcb_resume.
 	 *
-	 * All fields are preserved with zero data loss:
+	 * Photo, file, links, video, categories, contact email and expiry are stored
+	 * but nothing reads them yet:
 	 * - Scalar meta → prefixed _wcb_* meta keys on wcb_resume
 	 * - Serialized arrays (education, experience, links) → preserved as-is
 	 * - Photo URL → stored as _wcb_photo_url (attachment ID not available)
