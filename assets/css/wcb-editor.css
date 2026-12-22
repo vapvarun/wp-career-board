@@ -140,9 +140,10 @@
 }
 
 /* Editor.js paints selected text and blocks in a fixed light blue, unreadable
-   under a dark scheme's light text. (0,3,1) beats its own rules, which it adds later. */
+   under a dark scheme's light text. (0,3,1) beats its own rules, which it adds later. The strong brand color is the one
+   our buttons use: white stays readable on it for any theme color. */
 .wcb-editor .wcb-editor-holder .codex-editor ::selection {
-	background-color: var(--wcb-primary, #2563eb);
+	background-color: var(--wcb-primary-strong, var(--wcb-primary, #2563eb));
 	color: var(--wcb-on-primary, #fff);
 }
 

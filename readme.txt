@@ -87,6 +87,8 @@ Go to Career Board → Settings → Import and use the built-in migration tool. 
 * Fix      - Long job titles in My Applications wrap to two lines on phones instead of running past the card.
 * Fix      - Job archives no longer give search engines a "next page" link to a page that does not exist, and use the Jobs per page setting for their page count.
 * Fix      - Selected text in the description editor is readable in dark mode.
+* Fix      - Selected text in the description editor stays readable with any theme color, and so does the #OpenToWork badge on BuddyX.
+* Fix      - A date that is only a year or a month shows as it was typed, never as today's date.
 * Fix      - The withdrawal email names the candidate and the job in its subject and opens that job's applications.
 * Fix      - The WP Job Manager import screen says what is not copied, instead of promising that nothing is lost.
 * Fix      - Resumes imported from WP Job Manager bring their photo and resume file. Run the import again for resumes imported earlier.

@@ -144,8 +144,8 @@ html.dark-mode {
 	padding: 0.2em 0.6em;
 	font-size: var( --wcb-text-xs, 0.75rem );
 	font-weight: var( --wcb-font-semibold, 600 );
-	color: var( --wcb-base, #ffffff );
-	background-color: var( --wcb-teal, #0d9488 );
+	color: var( --wcb-on-primary, #ffffff ); /* White in dark mode too: --wcb-base turns dark there. */
+	background-color: var( --wcb-teal-fg, #0f766e );
 	border-radius: var( --wcb-radius-full, 9999px );
 	vertical-align: middle;
 }
