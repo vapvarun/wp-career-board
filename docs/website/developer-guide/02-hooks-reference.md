@@ -33,6 +33,8 @@ Use these actions and filters to change how WP Career Board behaves, react to ev
 | `wcb_display_timezone` | Filter | The timezone every time is shown in: admin screens, member pages, emails, edit fields and scripts. Default: the site's timezone (Settings > General). Return a member's own timezone to show each member their local time. Args: `DateTimeZone $timezone, int $user_id`. |
 | `wcb_job_board_id` | Filter | Resolve which board a job belongs to. Args: `$board_id, $job_id`. |
 | `wcb_job_allow_new_terms` | Filter | Whether a submission may create new category, type, location or experience terms. Default: moderators only. Tags are always free-form. Args: `$allow, $request`. |
+| `wcb_job_payment_exempt` | Filter | Whether an action on a job is free. Site admins are free by default. The answer an employer gets when posting or resubmitting stays valid when the job is approved. Args: `$exempt, $job_id` |
+| `wcb_job_payment_waived` | Action | A `wcb_job_payment_exempt` rule made an action free. Not fired for site admins. Args: `$job_id, $event` |
 | `wcb_job_payment` | Filter | Return `true` when the job is paid or free, or a `WP_Error` (402) when it is not. `$event` is `create`, `resubmit`, `republish`, `board_change` or `feature`. Pro's credits answer it. Args: `$paid, $job_id, $event`. |
 | `wcb_job_imported` | Action | After a job is imported from WP Job Manager, once its meta and terms are written. Args: `$new_id`. |
 | `wcb_resume_imported` | Action | After a resume is imported from WP Job Manager, once its meta and files are in place. Args: `$new_id, $source_id`. |

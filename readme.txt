@@ -106,6 +106,7 @@ Go to Career Board → Settings → Import and use the built-in migration tool. 
 * Dev      - Settings for the mobile app include the largest resume file, as apply_resume_max_mb.
 * Dev      - The wcb_hold_page_url filter names the page where a member finishes account setup before seeing the job board.
 * Dev      - New actions wcb_job_deadline_passed_in_review and wcb_resume_imported, and an application in the REST API includes resume_file_url.
+* Dev      - New action wcb_job_payment_waived fires when a wcb_job_payment_exempt rule makes an action on a job free.
 * Compat   - Aligned with WP Career Board Pro 1.8.7. Install both updates together.
 
 = 1.8.6 - November 2026 =

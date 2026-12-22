@@ -25,7 +25,7 @@
     "tables": 3,
     "capabilities": 13,
     "services": 47,
-    "hooks_fired": 288,
+    "hooks_fired": 289,
     "hooks_unique": 193,
     "cron": 12,
     "wp_cli": 6
@@ -4095,6 +4095,14 @@
       "consumed_by": []
     },
     {
+      "name": "wcb_job_payment_waived",
+      "type": "action",
+      "args_count": 2,
+      "args_signature": [],
+      "where": "modules/jobs/class-job-payment.php",
+      "consumed_by": ["wp-career-board-pro"]
+    },
+    {
       "name": "wcb_job_payment",
       "type": "filter",
       "args_count": 3,
@@ -4764,6 +4772,7 @@
     }
   ],
   "notes": {
+    "1.8.7-payment-waived": "2026-12-23 targeted delta, branch 1.8.7, card 10631922417. JobPayment::charge() fires the new action wcb_job_payment_waived (job_id, event) when wcb_job_payment_exempt made it free and exempt_by_default() did not. No route, table or option.",
     "1.8.7-saved-resumes-count": "2026-12-23 targeted delta, branch 1.8.7, card 10631566546. Blocks::saved_ids() takes wcb_resume; the employer dashboard badge and GET /candidates/{id}/saved-resumes both use it. New CandidatesModule::readable_resumes( int[] ): resume_is_readable() per row, with has_applied_to() answered by one grouped query (private applied_among()). job-listings and job-single one-tap alerts send no frequency (card 10631366595). No new route, hook, table or option. Test: tests/test-saved-resumes-count.php.",
     "1.8.7-late-review-cv-route-import": "2026-12-22 targeted delta, branch 1.8.7, cards 10631030657, 10631037155, 10630989125, 10552349223. DeadlineReminders::announce_passed_in_review() pages pending jobs whose date passed in the last 7 days and fires wcb_job_deadline_passed_in_review once per date (marker _wcb_expiring_warned = date|review); EmailJobLateReview (job-late-review, optional). Application payload adds resume_file_url: the existing GET /wcb/v1/files/{id}, only for a viewer who may open the file. WpjmImporter::adopt_files() copies a local photo and CV to the member, also for resumes imported earlier; fires wcb_resume_imported. appsBoardColumns is empty until the Board is shown and activeFilterChips until init.",
     "1.8.7-trashed-job-rows": "2026-12-22 targeted delta, branch 1.8.7, card 10551887980. ApplicationsEndpoint::candidate_row() adds status (job_removed while the job is in the trash; stored meta untouched) and returns jobId 0 / empty jobPermalink unless the job is in JobsExpiry::PAGE_STATUSES. jobRemoved still means deleted for good. Test: tests/test-job-gone-and-archive-pages.php.",

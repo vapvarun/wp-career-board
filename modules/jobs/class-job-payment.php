@@ -56,6 +56,21 @@ final class JobPayment {
 			if ( 'feature' === $event && $job_id > 0 ) {
 				update_post_meta( $job_id, '_wcb_featured', '1' );
 			}
+			if ( ! self::exempt_by_default( $job_id ) ) {
+				/**
+				 * Action - a site's own rule (`wcb_job_payment_exempt`) made this
+				 * free. Not fired when a site admin acts, who is free anyway.
+				 *
+				 * Pro keeps the answer with the job, so approving it later costs
+				 * nothing either.
+				 *
+				 * @since 1.8.7
+				 *
+				 * @param int    $job_id Job post ID.
+				 * @param string $event  create | resubmit | republish | board_change | feature.
+				 */
+				do_action( 'wcb_job_payment_waived', $job_id, $event );
+			}
 			return true;
 		}
 		/**
@@ -86,23 +101,32 @@ final class JobPayment {
 	 * @return bool
 	 */
 	public static function is_exempt( int $job_id = 0 ): bool {
-		// phpcs:ignore WordPress.WP.Capabilities.Unknown -- polyfilled in core/abilities-api-polyfill.php.
-		$exempt = wp_is_ability_granted( 'wcb/manage-settings' );
-		if ( ! $exempt && $job_id > 0 && 0 === get_current_user_id() ) {
-			$exempt = self::is_admin_job( $job_id );
-		}
-
 		/**
 		 * Filter - whether a job action costs nothing.
 		 *
-		 * Site admins post, move, republish and feature jobs for free.
+		 * Site admins post, move, republish and feature jobs for free. The
+		 * answer an employer gets when posting or resubmitting stays valid
+		 * when a moderator approves the job; it is not asked again then.
 		 *
 		 * @since 1.8.1
 		 *
 		 * @param bool $exempt True when a site admin acts, or nobody acts on an admin's job.
 		 * @param int  $job_id Job post ID (0 before the job exists).
 		 */
-		return (bool) apply_filters( 'wcb_job_payment_exempt', $exempt, $job_id );
+		return (bool) apply_filters( 'wcb_job_payment_exempt', self::exempt_by_default( $job_id ), $job_id );
+	}
+
+	/**
+	 * Whether the action is free without any rule of the site: see is_exempt().
+	 *
+	 * @since 1.8.7
+	 * @param int $job_id Job post ID, or 0 for a job not created yet.
+	 * @return bool
+	 */
+	private static function exempt_by_default( int $job_id ): bool {
+		// phpcs:ignore WordPress.WP.Capabilities.Unknown -- polyfilled in core/abilities-api-polyfill.php.
+		return wp_is_ability_granted( 'wcb/manage-settings' )
+			|| ( $job_id > 0 && 0 === get_current_user_id() && self::is_admin_job( $job_id ) );
 	}
 
 	/**
