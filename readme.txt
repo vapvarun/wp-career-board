@@ -62,6 +62,13 @@ Go to Career Board → Settings → Import and use the built-in migration tool. 
 
 == Changelog ==
 
+= 1.8.7 - December 2026 =
+
+* New      - The mobile app can filter applications by status and load saved jobs page by page.
+* Improve  - The withdraw dialog now says you can apply again while the job is open.
+* Fix      - Closed and expired jobs can be opened in the mobile app, marked as no longer taking applications.
+* Fix      - Signing in to the mobile app before confirming your email now says so.
+
 = 1.8.6 - November 2026 =
 
 Company co-owners, stronger candidate privacy and tighter permissions.
