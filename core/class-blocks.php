@@ -2,9 +2,10 @@
 /**
  * Member blocking — the read side.
  *
- * MembersEndpoint owns the write side (block/unblock, stored as `_wcb_blocked`
- * user-meta). This is the shared read helper the list endpoints use to hide a
- * blocked member's content from the blocker. Blocking is treated as MUTUAL: if
+ * Blocks are `_wcb_blocked` user-meta, written by MembersEndpoint and undone
+ * by Blocks::unblock(). This is the shared read helper the list endpoints use to
+ * hide a blocked member's content from the blocker. A community plugin adds its
+ * own blocks through two filters (see prime() and blocked_by()). Blocking is treated as MUTUAL: if
  * either party blocked the other, neither sees the other's listings/resumes —
  * the safer reading of a block.
  *
@@ -50,29 +51,10 @@ class Blocks {
 			return array();
 		}
 
-		if ( isset( self::$cache[ $viewer_id ] ) ) {
-			return self::$cache[ $viewer_id ];
+		if ( ! isset( self::$cache[ $viewer_id ] ) ) {
+			self::prime( array( $viewer_id ) );
 		}
-
-		// Forward: members this viewer blocked (cheap — own user-meta). `_wcb_blocked`
-		// is non-unique meta (one row per blocked member), so pass false for all rows.
-		$forward = array_map( 'intval', (array) get_user_meta( $viewer_id, '_wcb_blocked', false ) );
-
-		// Reverse: members who blocked this viewer. One bounded user query on the
-		// indexed meta_key; blocks are rare, so this returns few rows.
-		$reverse = get_users(
-			array(
-				'meta_key'   => '_wcb_blocked', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- indexed key, bounded result.
-				'meta_value' => (string) $viewer_id, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- exact match, bounded.
-				'fields'     => 'ID',
-				'number'     => 500,
-			)
-		);
-
-		$ids = array_values( array_unique( array_filter( array_merge( $forward, array_map( 'intval', $reverse ) ) ) ) );
-
-		self::$cache[ $viewer_id ] = $ids;
-		return $ids;
+		return self::$cache[ $viewer_id ];
 	}
 
 	/**
@@ -98,9 +80,106 @@ class Blocks {
 		// phpcs:enable
 		$lists = array_fill_keys( $viewer_ids, array() );
 		foreach ( array_merge( $forward, $reverse ) as $row ) {
-			$lists[ (int) $row->viewer ][ (int) $row->other ] = (int) $row->other;
+			$lists[ (int) $row->viewer ][] = (int) $row->other;
 		}
-		self::$cache = array_map( 'array_values', $lists ) + self::$cache;
+
+		/**
+		 * Filter who each viewer must not see, and who must not see them.
+		 *
+		 * For a community plugin with its own block list (BuddyNext): add the
+		 * members blocked there, in both directions, so one block hides jobs,
+		 * companies and resumes here too. Called once for all viewers of a batch,
+		 * so answer with one query. Keep the keys.
+		 *
+		 * @since 1.8.7
+		 *
+		 * @param array<int, int[]> $lists Hidden member IDs, keyed by viewer ID.
+		 */
+		$answer = (array) apply_filters( 'wcb_hidden_author_ids', $lists );
+		foreach ( $lists as $viewer => $own ) {
+			$hidden                 = array_map( 'intval', array_filter( (array) ( $answer[ $viewer ] ?? $own ), 'is_numeric' ) );
+			self::$cache[ $viewer ] = array_values( array_diff( array_unique( $hidden ), array( 0, $viewer ) ) );
+		}
+	}
+
+	/**
+	 * The members this member blocked, one way: their own Blocked list. Who
+	 * blocked them is never part of it.
+	 *
+	 * @since 1.8.7
+	 *
+	 * @param int $user_id Member.
+	 * @return int[]
+	 */
+	public static function blocked_by( int $user_id ): array {
+		if ( $user_id <= 0 ) {
+			return array();
+		}
+		$ids = array_map( 'intval', (array) get_user_meta( $user_id, '_wcb_blocked', false ) );
+
+		/**
+		 * Filter the members a member blocked, as their Blocked list shows them.
+		 *
+		 * For a community plugin with its own block list: add the members they
+		 * blocked there, never the ones who blocked them. Deleted accounts are
+		 * left out afterwards.
+		 *
+		 * @since 1.8.7
+		 *
+		 * @param int[] $ids     Members blocked in Career Board.
+		 * @param int   $user_id The member who blocked them.
+		 */
+		$ids = array_map( 'intval', array_filter( (array) apply_filters( 'wcb_blocked_member_ids', $ids, $user_id ), 'is_numeric' ) );
+		$ids = array_diff( array_unique( $ids ), array( 0, $user_id ) );
+		if ( ! $ids ) {
+			return array();
+		}
+		$there = array_map(
+			'intval',
+			get_users(
+				array(
+					'include' => $ids,
+					'fields'  => 'ID',
+				)
+			)
+		);
+		return array_values( array_intersect( $ids, $there ) );
+	}
+
+	/**
+	 * Undo a block. Safe when there is none here: the community plugin may
+	 * hold it, and hears about the unblock through the action.
+	 *
+	 * @since 1.8.7
+	 *
+	 * @param int $blocker_id Member unblocking.
+	 * @param int $blocked_id Member being unblocked.
+	 * @return void
+	 */
+	public static function unblock( int $blocker_id, int $blocked_id ): void {
+		delete_user_meta( $blocker_id, '_wcb_blocked', $blocked_id );
+		unset( self::$cache[ $blocker_id ], self::$cache[ $blocked_id ] );
+		do_action( 'wcb_member_unblocked', $blocker_id, $blocked_id );
+	}
+
+	/**
+	 * What a member reads before they block someone. Plain text.
+	 *
+	 * @since 1.8.7
+	 *
+	 * @return string
+	 */
+	public static function question(): string {
+		/**
+		 * Filter what a member reads before they block someone. Plain text.
+		 *
+		 * For a plugin that makes a block reach further than Career Board.
+		 *
+		 * @since 1.8.7
+		 *
+		 * @param string $message The text.
+		 */
+		return (string) apply_filters( 'wcb_block_member_message', __( "You will not see each other's jobs, companies or resumes. You can unblock them in Settings.", 'wp-career-board' ) );
 	}
 
 	/**

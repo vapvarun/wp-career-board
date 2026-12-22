@@ -82,6 +82,9 @@ Markup printed by the step and extra-field actions is not collected when the for
 | `wcb_member_reported` | Action | A member reports another member. A second report from the same reporter is ignored. Args: `$target_user_id, $reason, $reporter_user_id`. |
 | `wcb_member_blocked` | Action | A member blocks another member. Args: `$blocker_user_id, $blocked_user_id`. |
 | `wcb_member_unblocked` | Action | A member unblocks another member. Args: `$blocker_user_id, $unblocked_user_id`. |
+| `wcb_hidden_author_ids` | Filter | Who each viewer must not see, for a community plugin with its own block list. Args: `$lists` (member IDs keyed by viewer ID, all viewers of a batch at once). Add blocks in both directions and keep the keys. Since 1.8.7. |
+| `wcb_blocked_member_ids` | Filter | The members a member blocked, as their own Blocked list shows them. Add only members they blocked, never who blocked them. Args: `$ids, $user_id`. Since 1.8.7. |
+| `wcb_block_member_message` | Filter | What a member reads before they block someone (plain text, sent to the app as `block_message`). Args: `$message`. Since 1.8.7. |
 | `wcb_member_flags_resolved` | Action | Reports on a member were dismissed from the Candidates or Employers list. Args: `$user_id`. |
 | `wcb_member_suspended` | Action | An admin suspends a member with the Candidates list bulk action. Args: `$user_id`. |
 | `wcb_member_unsuspended` | Action | An admin lifts a suspension from the Candidates list. Args: `$user_id`. |

@@ -159,6 +159,8 @@ final class SettingsEndpoint extends RestController {
 				'job'    => self::options( \WCB\Modules\Moderation\ModerationModule::report_reasons() ),
 				'member' => self::options( MembersEndpoint::report_reasons() ),
 			),
+			// What the app asks before a block, so it says how far the block reaches on this site.
+			'block_message'         => \WCB\Core\Blocks::question(),
 			// Version floor + contract version so a client can force-upgrade and
 			// a strict parser can pin the shape. Additive-only: never rename or
 			// retype an existing key above.

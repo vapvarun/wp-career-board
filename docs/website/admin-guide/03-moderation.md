@@ -91,7 +91,7 @@ Open reports show as a warning badge with the report count on **Career Board →
 
 ### Members blocking members {#members-blocking-members}
 
-A logged-in member can block another member through the REST API, which the companion app uses. Blocking is mutual: once either side blocks the other, neither one sees the other's job listings or single job pages. A member can list and undo their own blocks through the same API.
+A logged-in member can block another member through the REST API, which the companion app uses. Blocking is mutual: once either side blocks the other, neither one sees the other's jobs, companies or resumes. A member can list and undo their own blocks through the same API.
 
 ### Suspending candidates
 
