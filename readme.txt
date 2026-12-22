@@ -64,8 +64,6 @@ Go to Career Board → Settings → Import and use the built-in migration tool. 
 
 = 1.8.7 - December 2026 =
 
-Install the Free and Pro 1.8.7 updates together.
-
 * New      - The mobile app can filter applications by status and load saved jobs page by page.
 * New      - A private BuddyNext community also hides jobs, companies and resumes from visitors who are not signed in. To keep the board public, return false from the wcb_require_login_for_content filter.
 * Improve  - The withdraw dialog now says you can apply again while the job is open.
@@ -84,6 +82,7 @@ Install the Free and Pro 1.8.7 updates together.
 * Dev      - The wcb_jobs_viewer_rows filter adds data for the person asking to a job list; rows changed through wcb_jobs_post_filter are shared by everyone.
 * Dev      - Settings for the mobile app include the largest resume file, as apply_resume_max_mb.
 * Dev      - The wcb_hold_page_url filter names the page where a member finishes account setup before seeing the job board.
+* Compat   - Aligned with WP Career Board Pro 1.8.7. Install both updates together.
 
 = 1.8.6 - November 2026 =
 
