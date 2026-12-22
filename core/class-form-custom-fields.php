@@ -411,6 +411,40 @@ final class FormCustomFields {
 	}
 
 	/**
+	 * The parts of a typed answer that are not choices of its field.
+	 *
+	 * Forms drop such an answer; an import reports it, so a stored answer is
+	 * not emptied without a word. Empty for every other type.
+	 *
+	 * @since 1.8.7
+	 *
+	 * @param array<int, array<string, mixed>> $groups Field groups the form shows.
+	 * @param string                           $key    Field key.
+	 * @param string                           $value  Answer; several choices comma-joined.
+	 * @return array{label:string,unknown:string[]}
+	 */
+	public static function unknown_choices( array $groups, string $key, string $value ): array {
+		foreach ( $groups as $group ) {
+			foreach ( (array) ( is_array( $group ) ? ( $group['fields'] ?? array() ) : array() ) as $raw_field ) {
+				$field = self::normalise_field( (array) $raw_field );
+				if ( sanitize_key( $key ) !== $field['key'] || ! in_array( $field['type'], self::CHOICE_TYPES, true ) || ! $field['options'] ) {
+					continue;
+				}
+				$items = 'multiselect' === $field['type'] ? self::split_choices( $value, $field['options'] ) : array( $value );
+				return array(
+					'label'   => '' !== $field['label'] ? $field['label'] : $field['key'],
+					// Only commas is no choice either.
+					'unknown' => array_values( array_diff( $items ? $items : array( $value ), array_map( 'strval', array_keys( $field['options'] ) ) ) ),
+				);
+			}
+		}
+		return array(
+			'label'   => '',
+			'unknown' => array(),
+		);
+	}
+
+	/**
 	 * Drop answers that are not one of a choice field's options.
 	 *
 	 * Select, radio and multi-choice answers must be one of the field's own

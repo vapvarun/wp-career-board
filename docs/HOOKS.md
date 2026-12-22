@@ -212,7 +212,8 @@ add_action( 'wcb_notification_created', function ( array $legacy, ?array $contra
         return; // A transactional or admin-only email - no community object.
     }
     // $contract: recipient_id, type, actor_id, object_type ('job'|'application'),
-    // object_id, message, url, group_key, notification_id.
+    // object_id, message, url, group_key, notification_id. For an application
+    // whose job still exists (since 1.8.7): context = type 'job', id, label.
 }, 10, 2 );
 ```
 
@@ -222,6 +223,9 @@ site that names an `object_type` in its `$context` argument gets a contract
 payload; a call with no `object_type` (email verification, admin moderation
 alerts, the job-pending-review notice) gets `null` and is skipped, since
 those are not community-facing events.
+
+An application's `url` is the recipient's dashboard. Since 1.8.7 it is the job
+when that dashboard page is not set.
 
 | Filter/action | Args | Purpose |
 |---|---|---|

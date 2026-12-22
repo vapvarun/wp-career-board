@@ -563,7 +563,8 @@ final class JobsEndpoint extends RestController {
 			$this->record_job_view( $post->ID );
 		}
 		$enriched        = $this->enrich_viewer_state( array( $this->prepare_item_for_response_array( $post ) ) );
-		$single_response = rest_ensure_response( $enriched[0] + $this->apply_questions( $post->ID ) );
+		// Single job only: `description` stays the text as stored, for editing.
+		$single_response = rest_ensure_response( $enriched[0] + array( 'description_html' => \WCB\Core\Text::job_description( $post ) ) + $this->apply_questions( $post->ID ) );
 		// Viewer state makes the body user-specific, so it can no longer be
 		// shared. Public callers still get a cacheable response.
 		$single_response->header( 'Vary', 'Cookie, Authorization' );

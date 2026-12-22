@@ -296,7 +296,7 @@ Both sign-up routes also run `wcb_pre_registration` and core's `registration_err
 
 Every job payload carries `accepting_applications` (true only while the job is published and its deadline has not passed) and `closes_at` (the moment applications close, or empty). Use these instead of comparing status and dates in the client.
 
-The single job (`GET /wcb/v1/jobs/{id}`) also carries `apply_questions_required` (true when the apply form has a required question, so `POST /wcb/v1/applications` without `custom_fields` answers would get `400 wcb_required_fields`) and `apply_questions`, the questions the web apply form shows (`key`, `type`, `label`, `required`, `placeholder`, `description`, `options`, `prefix`, `suffix`). Send the answers as `custom_fields[<key>]`. Both come from the `wcb_application_form_fields_groups` filter for that job. The job list does not carry them.
+The single job (`GET /wcb/v1/jobs/{id}`) also carries `description_html` (since 1.8.7): the description as the job page shows it, safe HTML with paragraphs, headings and lists, or an empty string. `description` stays the text as stored. It also carries `apply_questions_required` (true when the apply form has a required question, so `POST /wcb/v1/applications` without `custom_fields` answers would get `400 wcb_required_fields`) and `apply_questions`, the questions the web apply form shows (`key`, `type`, `label`, `required`, `placeholder`, `description`, `options`, `prefix`, `suffix`). Send the answers as `custom_fields[<key>]`. Both come from the `wcb_application_form_fields_groups` filter for that job. The job list does not carry them.
 
 ### Times
 

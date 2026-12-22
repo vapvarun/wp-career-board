@@ -603,66 +603,13 @@ wp_interactivity_state(
 				<h2 class="wcb-section-heading"><?php esc_html_e( 'About This Role', 'wp-career-board' ); ?></h2>
 				<div class="wcb-job-description">
 					<?php
-					// Convert common markdown patterns (bold, italic, headings, lists) that users
-					// naturally type in the frontend textarea to HTML before rendering.
-					// Block-editor descriptions carry <!-- wp:* --> comments; wpautop turns each into an empty paragraph.
-					$wcb_job_desc     = \WCB\Core\Text::dash_lists( (string) preg_replace( '/<!--\s*\/?wp:.*?-->\s*/s', '', (string) $wcb_job->post_content ) );
-					$wcb_job_desc     = (string) preg_replace( '/\*\*(.+?)\*\*/s', '<strong>$1</strong>', $wcb_job_desc );
-					$wcb_job_desc     = (string) preg_replace( '/(?<!\*)\*(?![\*\s])(.+?)(?<!\s)\*(?!\*)/m', '<em>$1</em>', $wcb_job_desc );
-					$wcb_job_desc     = (string) preg_replace( '/^## (.+)$/m', '<h4>$1</h4>', $wcb_job_desc );
-					$wcb_job_desc     = (string) preg_replace( '/^# (.+)$/m', '<h3>$1</h3>', $wcb_job_desc );
-					$wcb_desc_lines   = explode( "\n", $wcb_job_desc );
-					$wcb_desc_out     = array();
-					$wcb_desc_in_list = false;
-					foreach ( $wcb_desc_lines as $wcb_desc_line ) {
-						if ( preg_match( '/^[*-] (.+)$/', $wcb_desc_line, $wcb_desc_m ) ) {
-							if ( ! $wcb_desc_in_list ) {
-										$wcb_desc_out[]   = '<ul>';
-										$wcb_desc_in_list = true;
-							}
-							$wcb_desc_out[] = '<li>' . $wcb_desc_m[1] . '</li>';
-						} else {
-							if ( $wcb_desc_in_list ) {
-									$wcb_desc_out[]   = '</ul>';
-									$wcb_desc_in_list = false;
-							}
-							$wcb_desc_out[] = $wcb_desc_line;
-						}
-					}
-					if ( $wcb_desc_in_list ) {
-						$wcb_desc_out[] = '</ul>';
-					}
-					$wcb_job_desc = implode( "\n", $wcb_desc_out );
-					// Render the description through paragraph wrapping +
-					// shortcode expansion + kses sanitization. Earlier this
-					// block called `apply_filters( 'the_content', $wcb_job_desc )`
-					// for the same goal, but that path is unsafe inside a
-					// block render: when the block itself is emitted via
-					// the_content (e.g. by `Jobs_Module::inject_job_single`)
-					// the recursive filter re-fires this render and the
-					// process spins until PHP runs out of memory (observed
-					// crash: 256MB exhausted at `class-wp-tax-query.php`).
-					// The local pipeline produces the same output for
-					// description content without re-entering the global
-					// content filter chain.
-					if ( '' === trim( wp_strip_all_tags( (string) $wcb_job->post_content ) ) ) {
+					$wcb_desc_html = \WCB\Core\Text::job_description( $wcb_job );
+					if ( '' === $wcb_desc_html ) {
 						// No description yet — an honest fallback instead of a
 						// blank "About This Role" panel that reads as broken.
 						echo '<p class="wcb-empty-state wcb-empty-state--plain wcb-empty-state--compact">' . esc_html__( 'No description has been provided for this role yet.', 'wp-career-board' ) . '</p>';
 					} else {
-						// Shortcodes only for authors trusted with unfiltered HTML
-						// (admins/editors), never once per nested render: an
-						// employer's [wcb_job_single] used to recurse until PHP ran
-						// out of memory.
-						$wcb_author_trusted = user_can( (int) $wcb_job->post_author, 'unfiltered_html' ); // phpcs:ignore WordPress.WP.Capabilities -- a property of the author, not a permission gate for the viewer.
-						if ( $wcb_author_trusted && empty( $GLOBALS['wcb_rendering_job_desc'] ) ) {
-							$GLOBALS['wcb_rendering_job_desc'] = true; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- request-scoped recursion guard.
-							$wcb_desc_html                     = do_shortcode( $wcb_job_desc );
-							$GLOBALS['wcb_rendering_job_desc'] = false; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
-						} else {
-							$wcb_desc_html = strip_shortcodes( $wcb_job_desc );
-						}
-						echo wp_kses_post( wpautop( $wcb_desc_html ) );
+						echo $wcb_desc_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_kses_post() inside helper.
 					}
 					?>
 				</div>
