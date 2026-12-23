@@ -119,6 +119,62 @@ $declared = CommunityNotificationContract::filter_types( array() );
 wcb_cnc_assert( array() === array_diff( array_keys( $declared ), array_values( CommunityNotificationContract::EMAIL_EVENTS ) ), 'every declared type is an event name from EMAIL_EVENTS' );
 wcb_cnc_assert( ! isset( $declared['application-confirmation'] ), 'the candidate\'s own confirmation is not a declared type' );
 
+// 3c. An application's notice names its job, and opens it when there is no
+// dashboard page to open (1.8.7, card 10630274988).
+$home    = home_url( '/' );
+$about   = array( 'object_type' => 'application', 'object_id' => $app );
+$pages   = static function ( int $employer_page, int $candidate_page ): void {
+	remove_all_filters( 'option_wcb_settings' );
+	add_filter( 'option_wcb_settings', static fn( $s ) => array_merge( (array) $s, array( 'employer_dashboard_page' => $employer_page, 'candidate_dashboard_page' => $candidate_page ) ) );
+	\WCB\Admin\Settings::flush_cache();
+};
+$url_for = static fn( int $who, string $type, string $url ): string => CommunityNotificationContract::build( $who, $type, 'x', $url, $about )['url'];
+wp_update_post( array( 'ID' => $job, 'post_title' => 'R&amp;D <b>lead</b> ' . $suffix ) );
+$job_url = get_permalink( $job );
+$dash    = (int) wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'CNC dash ' . $suffix ) );
+
+$pages( $dash, $dash );
+$built = CommunityNotificationContract::build( $employer, 'application-received', 'x', (string) get_permalink( $dash ), $about );
+wcb_cnc_assert( array( 'type' => 'job', 'id' => $job, 'label' => 'R&D lead ' . $suffix ) === ( $built['context'] ?? null ), 'the notice names its job, title as plain text' );
+wcb_cnc_assert( get_permalink( $dash ) === $built['url'], 'with a dashboard page the notice still opens it' );
+wcb_cnc_assert( $home === $url_for( $employer, 'application-received', $home ), 'a dashboard that is the home page stays the link' );
+wcb_cnc_assert( ! isset( CommunityNotificationContract::build( $employer, 'job-approved', 'x', $home, array( 'object_type' => 'job', 'object_id' => $job ) )['context'] ), 'a notice about a job itself is unchanged' );
+
+$pages( 0, 0 );
+if ( 0 === \WCB\Admin\Pages::get_id( 'employer_dashboard_page' ) + \WCB\Admin\Pages::get_id( 'candidate_dashboard_page' ) ) {
+	foreach ( array( 'application-received' => $employer, 'application-withdrawn' => $employer, 'application-status-changed' => $candidate ) as $type => $who ) {
+		wcb_cnc_assert( $job_url === $url_for( $who, $type, $home ) && $job_url === $url_for( $who, $type, '' ), "{$type}: without a dashboard page the notice opens the job" );
+	}
+	$captured = array();
+	$listener = static function ( array $legacy, ?array $contract ) use ( &$captured ): void {
+		$captured[] = $contract;
+	};
+	add_action( 'wcb_notification_created', $listener, 10, 2 );
+	update_post_meta( $app, '_wcb_status', 'submitted' );
+	ApplicationLifecycle::transition( $app, 'reviewing', 'test', $employer );
+	do_action( 'wcb_application_withdrawn', $app, $job, $candidate );
+	remove_action( 'wcb_notification_created', $listener, 10 );
+	$sent = array_values( array_filter( $captured ) );
+	wcb_cnc_assert( 2 === count( $sent ) && array( $job_url, $job_url ) === array_column( $sent, 'url' ) && array( $job, $job ) === array_column( array_column( $sent, 'context' ), 'id' ), 'a real status change and a real withdrawal carry the job and its link' );
+	$pages( $dash, 0 );
+	wcb_cnc_assert( $home === $url_for( $employer, 'application-received', $home ) && $job_url === $url_for( $candidate, 'application-status-changed', $home ), 'each side is judged by its own dashboard page' );
+	$pages( 0, 0 );
+} else {
+	WP_CLI::log( '  SKIP: this site has dashboard pages at the standard addresses.' );
+}
+
+wp_trash_post( $job );
+$gone = CommunityNotificationContract::build( $candidate, 'application-status-changed', 'x', $home, $about );
+wcb_cnc_assert( ! isset( $gone['context'] ) && $home === $gone['url'], 'a job in the trash is not named or linked' );
+wp_untrash_post( $job );
+wp_publish_post( $job );
+update_post_meta( $app, '_wcb_job_id', PHP_INT_MAX );
+wcb_cnc_assert( ! isset( CommunityNotificationContract::build( $candidate, 'application-status-changed', 'x', $home, $about )['context'] ), 'a deleted job is not named' );
+update_post_meta( $app, '_wcb_job_id', $job );
+remove_all_filters( 'option_wcb_settings' );
+\WCB\Admin\Settings::flush_cache();
+wp_delete_post( $dash, true );
+
 // 4. Visibility: trashed hides from everyone; withdrawn hides from the
 // employer only, the candidate keeps their own record.
 $targets = array(

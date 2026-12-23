@@ -325,11 +325,12 @@ final class FormCustomFields {
 	 * @return \WP_Error|null
 	 */
 	public static function required_error( array $groups, array $submitted, int $owner_id = 0, string $reader = 'post_meta', string $key_prefix = '' ): ?\WP_Error {
-		$bad_link = self::refused_link( $groups, $submitted );
-		if ( $bad_link ) {
-			return $bad_link;
+		$stored  = self::load_values( $groups, $owner_id, $reader, $key_prefix );
+		$refused = self::refused_answer( $groups, $submitted, $stored );
+		if ( $refused ) {
+			return $refused;
 		}
-		$missing = self::missing_required( $groups, array_merge( self::load_values( $groups, $owner_id, $reader, $key_prefix ), $submitted ) );
+		$missing = self::missing_required( $groups, array_merge( $stored, $submitted ) );
 		if ( ! $missing ) {
 			return null;
 		}
@@ -345,36 +346,143 @@ final class FormCustomFields {
 	}
 
 	/**
-	 * Refuse a link answer that is not a web address, instead of saving it empty.
+	 * Refuse an answer the field cannot hold, instead of saving it empty.
 	 *
 	 * @since 1.8.4
+	 * @since 1.8.7 Numbers, emails and dates too, and both halves of a range. Public:
+	 *              an import checks one value without asking for the required ones.
 	 *
 	 * @param array<int, array<string, mixed>> $groups    Field groups the form shows.
 	 * @param array<string, mixed>             $submitted Submitted values.
+	 * @param array<string, string>            $stored    What is saved now, as load_values() returns it.
 	 * @return \WP_Error|null
 	 */
-	private static function refused_link( array $groups, array $submitted ): ?\WP_Error {
+	public static function refused_answer( array $groups, array $submitted, array $stored = array() ): ?\WP_Error {
 		foreach ( $groups as $group ) {
 			foreach ( (array) ( is_array( $group ) ? ( $group['fields'] ?? array() ) : array() ) as $raw_field ) {
 				if ( ! is_array( $raw_field ) ) {
 					continue;
 				}
 				$field = self::normalise_field( $raw_field );
-				$value = $submitted[ $field['key'] ] ?? null;
-				if ( self::is_link_type( $field['type'] ) && is_string( $value ) && Text::is_refused_url( $value ) ) {
-					return new \WP_Error(
-						'rest_invalid_param',
-						/* translators: 1: field label, 2: the sentence explaining what a web address looks like. */
-						sprintf( __( '%1$s: %2$s', 'wp-career-board' ), $field['label'], Text::web_url_error() ),
-						array(
-							'status' => 400,
-							'fields' => array( $field['key'] ),
-						)
-					);
+				$parts = array( $field['key'] => $field['type'] );
+				if ( 'date_range' === $field['type'] ) {
+					$parts = array_fill_keys( array( $field['key'] . '__from', $field['key'] . '__to' ), 'date' );
+				} elseif ( 'salary_range' === $field['type'] ) {
+					$parts = array_fill_keys( array( $field['key'] . '__min', $field['key'] . '__max' ), 'number' );
+				}
+				$checks = array();
+				foreach ( $parts as $key => $type ) {
+					$checks[] = self::why_refused( $type, $submitted[ $key ] ?? '' );
+				}
+				if ( 2 === count( $parts ) ) {
+					$checks[] = self::why_reversed( $parts, $submitted, $stored );
+				}
+				foreach ( $checks as $why ) {
+					if ( '' !== $why ) {
+						return new \WP_Error(
+							'rest_invalid_param',
+							/* translators: 1: field label, 2: the sentence explaining what the answer looks like. */
+							sprintf( __( '%1$s: %2$s', 'wp-career-board' ), '' !== $field['label'] ? $field['label'] : $field['key'], $why ),
+							array(
+								'status' => 400,
+								'fields' => array( $field['key'] ),
+							)
+						);
+					}
 				}
 			}
 		}
 		return null;
+	}
+
+	/**
+	 * Why a range is refused: its end is before its start, or its top below its bottom.
+	 *
+	 * A half that was not sent is read from what is stored. A range sent back
+	 * unchanged is left alone, so an old one never blocks the rest of the form.
+	 *
+	 * @since 1.8.7
+	 *
+	 * @param array<string, string> $parts     The two sub-keys, first half first, with their type.
+	 * @param array<string, mixed>  $submitted Submitted values.
+	 * @param array<string, string> $stored    What is saved now.
+	 * @return string The reason, or '' when the range is fine.
+	 */
+	private static function why_reversed( array $parts, array $submitted, array $stored ): string {
+		$type   = (string) reset( $parts );
+		$halves = array();
+		$new    = false;
+		foreach ( array_keys( $parts ) as $key ) {
+			$raw      = $submitted[ $key ] ?? '';
+			$was      = (string) ( $stored[ $key ] ?? '' );
+			$half     = array_key_exists( $key, $submitted ) ? self::sanitise_value( $type, is_scalar( $raw ) ? (string) $raw : '' ) : $was;
+			$new      = $new || $half !== $was;
+			$halves[] = $half;
+		}
+		if ( ! $new || '' === $halves[0] || '' === $halves[1] ) {
+			return '';
+		}
+		if ( 'date' === $type ) {
+			return $halves[1] < $halves[0] ? __( 'The end date is before the start date.', 'wp-career-board' ) : '';
+		}
+		return (float) $halves[1] < (float) $halves[0] ? __( 'The highest amount is below the lowest.', 'wp-career-board' ) : '';
+	}
+
+	/**
+	 * What a link, number, email or date answer should look like, when this one
+	 * does not. Empty for a good answer, no answer, and every other type.
+	 *
+	 * @param string $type  Field type.
+	 * @param mixed  $value Submitted value.
+	 * @return string
+	 */
+	private static function why_refused( string $type, mixed $value ): string {
+		if ( self::is_link_type( $type ) ) {
+			return is_string( $value ) && Text::is_refused_url( $value ) ? Text::web_url_error() : '';
+		}
+		$hints = array(
+			'number' => __( 'Enter a number, like 1500 or 1.5.', 'wp-career-board' ),
+			'email'  => __( 'Enter an email address, like name@example.com.', 'wp-career-board' ),
+			'date'   => __( 'Enter a date that exists, as year-month-day, like 2027-03-31.', 'wp-career-board' ),
+		);
+		if ( ! isset( $hints[ $type ] ) || ( is_scalar( $value ) ? '' === trim( (string) $value ) : ! $value ) ) {
+			return '';
+		}
+		return '' === self::sanitise_value( $type, is_scalar( $value ) ? (string) $value : '' ) ? $hints[ $type ] : '';
+	}
+
+	/**
+	 * The parts of a typed answer that are not choices of its field.
+	 *
+	 * Forms drop such an answer; an import reports it, so a stored answer is
+	 * not emptied without a word. Empty for every other type.
+	 *
+	 * @since 1.8.7
+	 *
+	 * @param array<int, array<string, mixed>> $groups Field groups the form shows.
+	 * @param string                           $key    Field key.
+	 * @param string                           $value  Answer; several choices comma-joined.
+	 * @return array{label:string,unknown:string[]}
+	 */
+	public static function unknown_choices( array $groups, string $key, string $value ): array {
+		foreach ( $groups as $group ) {
+			foreach ( (array) ( is_array( $group ) ? ( $group['fields'] ?? array() ) : array() ) as $raw_field ) {
+				$field = self::normalise_field( (array) $raw_field );
+				if ( sanitize_key( $key ) !== $field['key'] || ! in_array( $field['type'], self::CHOICE_TYPES, true ) || ! $field['options'] ) {
+					continue;
+				}
+				$items = 'multiselect' === $field['type'] ? self::split_choices( $value, $field['options'] ) : array( $value );
+				return array(
+					'label'   => '' !== $field['label'] ? $field['label'] : $field['key'],
+					// Only commas is no choice either.
+					'unknown' => array_values( array_diff( $items ? $items : array( $value ), array_map( 'strval', array_keys( $field['options'] ) ) ) ),
+				);
+			}
+		}
+		return array(
+			'label'   => '',
+			'unknown' => array(),
+		);
 	}
 
 	/**
@@ -815,15 +923,17 @@ final class FormCustomFields {
 				continue;
 			}
 			$parts = 'date_range' === $range_type ? array( 'from', 'to' ) : array( 'min', 'max' );
-			$a     = $values[ $range_key . '__' . $parts[0] ] ?? null;
-			$b     = $values[ $range_key . '__' . $parts[1] ] ?? null;
-			if ( null === $a && null === $b ) {
+			$keys  = array( $range_key . '__' . $parts[0], $range_key . '__' . $parts[1] );
+			if ( ! array_key_exists( $keys[0], $values ) && ! array_key_exists( $keys[1], $values ) ) {
 				continue;
 			}
+			// A half that was not sent keeps its stored value; one sent empty is cleared.
+			$halves    = $values + self::load_values( array( array( 'fields' => array( $fields[ $range_key ] ) ) ), $owner_id, $writer, $key_prefix );
+			$part_type = 'date_range' === $range_type ? 'date' : 'number';
 			$combined = (string) wp_json_encode(
 				array(
-					$parts[0] => sanitize_text_field( (string) ( $a ?? '' ) ),
-					$parts[1] => sanitize_text_field( (string) ( $b ?? '' ) ),
+					$parts[0] => self::sanitise_value( $part_type, $halves[ $keys[0] ] ?? '' ),
+					$parts[1] => self::sanitise_value( $part_type, $halves[ $keys[1] ] ?? '' ),
 				)
 			);
 
@@ -909,11 +1019,23 @@ final class FormCustomFields {
 
 		return match ( $type ) {
 			'textarea' => sanitize_textarea_field( $str ),
-			'email'    => sanitize_email( $str ),
-			'number'   => is_numeric( $str ) ? (string) (float) $str : '',
-			'date'     => preg_match( '/^\d{4}-\d{2}-\d{2}$/', $str ) ? $str : '',
+			'email'    => is_email( trim( $str ) ) && sanitize_email( trim( $str ) ) === trim( $str ) ? trim( $str ) : '',
+			'number'   => self::number( $str ),
+			'date'     => preg_match( '/^(\d{4})-(\d{2})-(\d{2})$/D', trim( $str ), $d ) && wp_checkdate( (int) $d[2], (int) $d[3], (int) $d[1], $str ) ? trim( $str ) : '',
 			default    => sanitize_text_field( $str ),
 		};
+	}
+
+	/**
+	 * A number as stored, or empty when it is not one. "1,5" is 1.5, as much of
+	 * the world writes it; "1,500" could mean either, so it is not guessed.
+	 *
+	 * @param string $value Answer.
+	 * @return string
+	 */
+	private static function number( string $value ): string {
+		$value = (string) preg_replace( '/^(-?\d+),(\d{1,2})$/D', '$1.$2', trim( $value ) );
+		return is_numeric( $value ) && is_finite( (float) $value ) ? (string) (float) $value : '';
 	}
 
 	/**

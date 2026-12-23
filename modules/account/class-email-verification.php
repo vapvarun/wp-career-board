@@ -76,6 +76,111 @@ class EmailVerification {
 		add_action( 'template_redirect', array( $this, 'maybe_resend' ), 0 );
 		add_filter( 'wp_authenticate_user', array( $this, 'block_unverified' ), 20, 2 );
 		add_filter( 'login_message', array( $this, 'confirmed_message' ) );
+		add_filter( 'buddynext_member_hold_meta_keys', array( $this, 'hold_in_community' ) );
+		// First, so the account is no longer held when BuddyNext decides on its welcome.
+		add_action( 'buddynext_user_verified', array( $this, 'confirmed_in_community' ), 1 );
+	}
+
+	/**
+	 * Why an account may not sign in now, or null when it may.
+	 *
+	 * Asks core's `wp_authenticate_user`, as a password sign-in does, so an
+	 * account another plugin holds back (BuddyNext's approval, a block list)
+	 * gets no session from a sign-up form or a confirmation link either.
+	 *
+	 * @since 1.8.7
+	 * @param int $user_id Account ID.
+	 * @return \WP_Error|null
+	 */
+	public static function sign_in_refusal( int $user_id ): ?\WP_Error {
+		// Ours first: block_unverified() only answers someone who typed the right password.
+		if ( self::is_required() && self::is_pending( $user_id ) ) {
+			return new \WP_Error( 'wcb_email_unverified', __( 'Please confirm your email address first. We sent you a link when you signed up.', 'wp-career-board' ) );
+		}
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core hook.
+		$checked = apply_filters( 'wp_authenticate_user', get_userdata( $user_id ), '' );
+		return is_wp_error( $checked ) ? $checked : null;
+	}
+
+	/**
+	 * Sign in the member who just registered or confirmed, unless they may not.
+	 *
+	 * @since 1.8.7
+	 * @param int $user_id Account ID.
+	 * @return string Why they are not signed in, as plain text; '' when they are.
+	 */
+	public static function sign_in( int $user_id ): string {
+		$refusal = self::sign_in_refusal( $user_id );
+		if ( $refusal ) {
+			return wp_strip_all_tags( $refusal->get_error_message() );
+		}
+		wp_set_current_user( $user_id );
+		wp_set_auth_cookie( $user_id, false );
+		return '';
+	}
+
+	/**
+	 * BuddyNext's verification service while it sends the confirmation email
+	 * for new accounts; null when Career Board has to send its own.
+	 *
+	 * Only a BuddyNext that drops a link once the address changes (1.3.5)
+	 * counts: before that its link did not prove the current address.
+	 *
+	 * @return object|null
+	 */
+	private static function community_verifier(): ?object {
+		if ( ! class_exists( '\BuddyNext\Auth\VerificationService' ) ) {
+			return null;
+		}
+		$service = new \BuddyNext\Auth\VerificationService();
+		return method_exists( $service, 'drop_tokens' ) && $service::is_required() ? $service : null;
+	}
+
+	/**
+	 * `buddynext_user_verified`: the address is confirmed there, so it is here too.
+	 *
+	 * This action, not `buddynext_email_verified`: it also fires when an
+	 * administrator confirms the member by hand.
+	 *
+	 * @since 1.8.7
+	 * @param mixed $user_id Account ID.
+	 * @return void
+	 */
+	public function confirmed_in_community( $user_id ): void {
+		if ( self::is_pending( (int) $user_id ) && self::community_verifier() ) {
+			self::release( (int) $user_id );
+		}
+	}
+
+	/**
+	 * `buddynext_member_hold_meta_keys`: BuddyNext does not list or welcome an
+	 * account that still has to confirm its email.
+	 *
+	 * Only while verification is on: switching it off lets waiting accounts sign
+	 * in (see block_unverified()), so they are listed again too.
+	 *
+	 * @since 1.8.7
+	 * @param mixed $keys User meta keys that hold a member back.
+	 * @return mixed
+	 */
+	public function hold_in_community( $keys ) {
+		if ( is_array( $keys ) && self::is_required() ) {
+			$keys[] = self::META;
+		}
+		return $keys;
+	}
+
+	/**
+	 * User meta for a new account that must confirm its email, for the
+	 * `meta_input` of wp_insert_user(): the mark has to be there before
+	 * `user_register` fires, or other plugins greet the account as a member.
+	 * start() then puts the link's token in it.
+	 *
+	 * @since 1.8.7
+	 * @return array<string, string>
+	 */
+	public static function signup_meta(): array {
+		return self::is_required() ? array( self::META => '1' ) : array();
 	}
 
 	/**
@@ -125,20 +230,30 @@ class EmailVerification {
 	/**
 	 * Mark an account unverified and send the confirmation link.
 	 *
+	 * While BuddyNext verifies emails too, its link is the one the member gets.
+	 *
 	 * @since 1.8.0
-	 * @param int $user_id New account.
+	 * @param int  $user_id New account.
+	 * @param bool $again   Whether the member asked for a new link; BuddyNext mails the first one at sign-up.
 	 * @return void
 	 */
-	public static function start( int $user_id ): void {
+	public static function start( int $user_id, bool $again = false ): void {
 		$token = wp_generate_password( 32, false, false );
 		update_user_meta(
 			$user_id,
 			self::META,
 			array(
-				'hash' => wp_hash( $token ),
-				'time' => time(),
+				'hash'  => wp_hash( $token ),
+				'time'  => time(),
+				'email' => self::email_hash( $user_id ),
 			)
 		);
+
+		$community = self::community_verifier();
+		// It refuses to send again when the address already counts as confirmed there: ours goes out then.
+		if ( $community && ( ! $again || ! is_wp_error( $community->resend( $user_id ) ) ) ) {
+			return;
+		}
 
 		// Remember the browser that asked, so the link signs in only there
 		// (see maybe_verify()).
@@ -222,11 +337,6 @@ class EmailVerification {
 		$token   = (string) ( $parts[1] ?? '' );
 		$pending = get_user_meta( $user_id, self::META, true );
 
-		$valid = is_array( $pending )
-			&& '' !== $token
-			&& hash_equals( (string) ( $pending['hash'] ?? '' ), wp_hash( $token ) )
-			&& time() - (int) ( $pending['time'] ?? 0 ) < self::TTL;
-
 		// Opened again after it worked (or pre-fetched by a mail scanner): the
 		// account is already confirmed, so send the member on to sign in.
 		if ( ! is_array( $pending ) && get_userdata( $user_id ) ) {
@@ -234,7 +344,7 @@ class EmailVerification {
 			exit;
 		}
 
-		if ( ! $valid ) {
+		if ( ! self::confirm( $user_id, $token ) ) {
 			wp_die(
 				wp_kses( esc_html__( 'This confirmation link is invalid or has expired.', 'wp-career-board' ) . ' ' . self::resend_link( $user_id ), self::LINK_HTML ),
 				esc_html__( 'Link expired', 'wp-career-board' ),
@@ -242,6 +352,78 @@ class EmailVerification {
 			);
 		}
 
+		// Confirmed, but another plugin still holds the account back: say why.
+		$refusal = self::sign_in_refusal( $user_id );
+		if ( $refusal ) {
+			wp_die(
+				esc_html( __( 'Your email address is confirmed.', 'wp-career-board' ) . ' ' . wp_strip_all_tags( $refusal->get_error_message() ) ),
+				esc_html__( 'Email confirmed', 'wp-career-board' ),
+				array(
+					'response'  => 200,
+					'link_url'  => esc_url( home_url( '/' ) ),
+					'link_text' => esc_html( get_bloginfo( 'name' ) ),
+				)
+			);
+		}
+
+		// Sign in only the browser that created the account. Anywhere else the
+		// address is confirmed and the member signs in normally, so opening
+		// someone else's link can never sign you into their account.
+		$browser = isset( $_COOKIE[ self::BROWSER_COOKIE ] ) ? sanitize_text_field( wp_unslash( $_COOKIE[ self::BROWSER_COOKIE ] ) ) : '';
+		if ( '' === $browser || ! hash_equals( wp_hash( $token . '|browser' ), $browser ) ) {
+			wp_safe_redirect( self::confirmed_login_url( $user_id ) );
+			exit;
+		}
+		setcookie( self::BROWSER_COOKIE, '', time() - HOUR_IN_SECONDS, COOKIEPATH, COOKIE_DOMAIN, is_ssl(), true );
+
+		self::sign_in( $user_id );
+
+		wp_safe_redirect( self::dashboard_url( $user_id ) );
+		exit;
+	}
+
+	/**
+	 * Confirm the account's address with the token from its link.
+	 *
+	 * @since 1.8.7
+	 * @param int    $user_id Account ID.
+	 * @param string $token   Token from the link.
+	 * @return bool False when the link is wrong, expired, or was sent to another address than the account has now.
+	 */
+	public static function confirm( int $user_id, string $token ): bool {
+		$pending = get_user_meta( $user_id, self::META, true );
+		// A link sent before 1.8.7 does not say which address it went to.
+		$sent_to = is_array( $pending ) ? (string) ( $pending['email'] ?? '' ) : '';
+		$valid   = is_array( $pending )
+			&& '' !== $token
+			&& hash_equals( (string) ( $pending['hash'] ?? '' ), wp_hash( $token ) )
+			&& time() - (int) ( $pending['time'] ?? 0 ) < self::TTL
+			&& ( '' === $sent_to || hash_equals( $sent_to, self::email_hash( $user_id ) ) );
+		if ( ! $valid ) {
+			return false;
+		}
+
+		self::release( $user_id );
+
+		// One confirmation is enough: BuddyNext marks the address confirmed too,
+		// and sends its welcome from there.
+		if ( '' !== $sent_to && class_exists( '\BuddyNext\Auth\VerificationService' ) ) {
+			$community = new \BuddyNext\Auth\VerificationService();
+			// BuddyNext before 1.1.5 has no such method.
+			if ( method_exists( $community, 'mark_verified' ) ) {
+				$community->mark_verified( $user_id );
+			}
+		}
+		return true;
+	}
+
+	/**
+	 * Let a confirmed account in.
+	 *
+	 * @param int $user_id Account ID.
+	 * @return void
+	 */
+	private static function release( int $user_id ): void {
 		delete_user_meta( $user_id, self::META );
 
 		/**
@@ -254,22 +436,17 @@ class EmailVerification {
 		 * @param int $user_id Account ID.
 		 */
 		do_action( 'wcb_email_verified', $user_id );
+	}
 
-		// Sign in only the browser that created the account. Anywhere else the
-		// address is confirmed and the member signs in normally, so opening
-		// someone else's link can never sign you into their account.
-		$browser = isset( $_COOKIE[ self::BROWSER_COOKIE ] ) ? sanitize_text_field( wp_unslash( $_COOKIE[ self::BROWSER_COOKIE ] ) ) : '';
-		if ( '' === $browser || ! hash_equals( wp_hash( $token . '|browser' ), $browser ) ) {
-			wp_safe_redirect( self::confirmed_login_url( $user_id ) );
-			exit;
-		}
-		setcookie( self::BROWSER_COOKIE, '', time() - HOUR_IN_SECONDS, COOKIEPATH, COOKIE_DOMAIN, is_ssl(), true );
-
-		wp_set_current_user( $user_id );
-		wp_set_auth_cookie( $user_id, false );
-
-		wp_safe_redirect( self::dashboard_url( $user_id ) );
-		exit;
+	/**
+	 * Fingerprint of the address an account has now.
+	 *
+	 * @param int $user_id Account ID.
+	 * @return string
+	 */
+	private static function email_hash( int $user_id ): string {
+		$user = get_userdata( $user_id );
+		return wp_hash( 'wcb_verify_email|' . strtolower( $user ? $user->user_email : '' ) );
 	}
 
 	/**
@@ -334,7 +511,7 @@ class EmailVerification {
 		if ( time() - (int) ( $pending['time'] ?? 0 ) < self::RESEND_EVERY ) {
 			return false;
 		}
-		self::start( $user_id );
+		self::start( $user_id, true );
 		return true;
 	}
 
@@ -374,7 +551,7 @@ class EmailVerification {
 	public static function resend( string $email ): void {
 		$user = get_user_by( 'email', $email );
 		if ( $user instanceof \WP_User && self::is_pending( $user->ID ) ) {
-			self::start( $user->ID );
+			self::start( $user->ID, true );
 		}
 	}
 }

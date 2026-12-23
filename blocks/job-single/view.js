@@ -11,7 +11,7 @@
  *
  * @package WP_Career_Board
  */
-import { store } from '@wordpress/interactivity';
+import { getElement, store } from '@wordpress/interactivity';
 import { wcbFetch } from '@wcb/fetch';
 import { customFieldValue } from '@wcb/fields';
 import { copyText, flushEditors, showError } from '@wcb/ui';
@@ -229,7 +229,7 @@ const { state } = store( 'wcb-job-single', {
 						body: JSON.stringify( {
 							search_query: state.jobTitle,
 							filters,
-							frequency:    'daily',
+							// No frequency: nobody chose one here, so an alert they already have keeps its own.
 						} ),
 					}
 				);
@@ -251,6 +251,9 @@ const { state } = store( 'wcb-job-single', {
 				return;
 			}
 			state.submitting = true;
+			// Cleared first, so the same refusal twice is shown and announced twice.
+			state.error = '';
+			state.errorNeedsLogin = false;
 
 			try {
 				yield flushEditors();
@@ -274,9 +277,6 @@ const { state } = store( 'wcb-job-single', {
 					state.error = t( 'resumeRequiredError', 'Please attach your resume to apply.' );
 					return;
 				}
-
-				state.error = '';
-				state.errorNeedsLogin = false;
 
 				const formData = new FormData();
 				formData.append( 'cover_letter', state.coverLetter );
@@ -442,6 +442,13 @@ const { state } = store( 'wcb-job-single', {
 		},
 	},
 	callbacks: {
+		// The message is above the fields and the button is below them: focus
+		// brings it into view (at once, no animation) and has it read out.
+		focusError() {
+			if ( state.error ) {
+				getElement().ref?.focus();
+			}
+		},
 		// Count the view from the browser, so a cached page still counts it.
 		// A prerendered page waits until the visitor actually opens it.
 		countView() {

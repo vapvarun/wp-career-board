@@ -65,6 +65,23 @@ final class CandidatesEndpoint extends RestController {
 				'methods'             => \WP_REST_Server::READABLE,
 				'callback'            => array( $this, 'get_bookmarks' ),
 				'permission_callback' => array( $this, 'self_permissions_check' ),
+				'wcb_etag'            => true,
+				'args'                => array(
+					'page'     => array(
+						'type'              => 'integer',
+						'minimum'           => 1,
+						'sanitize_callback' => 'absint',
+						'validate_callback' => 'rest_validate_request_arg',
+					),
+					'per_page' => array(
+						'description'       => __( 'Jobs per page. Without it, every saved job is sent.', 'wp-career-board' ),
+						'type'              => 'integer',
+						'minimum'           => 1,
+						'maximum'           => 100,
+						'sanitize_callback' => 'absint',
+						'validate_callback' => 'rest_validate_request_arg',
+					),
+				),
 			)
 		);
 
@@ -267,6 +284,7 @@ final class CandidatesEndpoint extends RestController {
 				'first_name'   => $first_name,
 				'last_name'    => $last_name,
 				'display_name' => trim( $first_name . ' ' . $last_name ),
+				'meta_input'   => \WCB\Modules\Account\EmailVerification::signup_meta(),
 			)
 		);
 
@@ -283,11 +301,11 @@ final class CandidatesEndpoint extends RestController {
 		// With verification on, the account stays signed out until the
 		// emailed link is opened (EmailVerification handles it).
 		$wcb_verify = \WCB\Modules\Account\EmailVerification::is_required();
+		$wcb_note   = '';
 		if ( $wcb_verify ) {
 			\WCB\Modules\Account\EmailVerification::start( (int) $user_id );
 		} else {
-			wp_set_current_user( $user_id );
-			wp_set_auth_cookie( $user_id, false );
+			$wcb_note = \WCB\Modules\Account\EmailVerification::sign_in( (int) $user_id );
 		}
 
 		do_action( 'wcb_candidate_registered', $user_id );
@@ -302,6 +320,8 @@ final class CandidatesEndpoint extends RestController {
 				'user_id'               => $user_id,
 				'dashboard_url'         => $dashboard_url,
 				'verification_required' => $wcb_verify,
+				// Why the new member is not signed in yet (waiting for approval, say); '' when they are.
+				'sign_in_note'          => $wcb_note,
 			)
 		);
 	}
@@ -513,42 +533,39 @@ final class CandidatesEndpoint extends RestController {
 	 * @return \WP_REST_Response
 	 */
 	public function get_bookmarks( \WP_REST_Request $request ): \WP_REST_Response {
-		// Non-unique meta pattern: get_user_meta with $single=false returns all values.
-		$raw_bookmarks = get_user_meta( (int) $request['id'], '_wcb_bookmark', false );
-		$bookmark_ids  = array_map( 'intval', (array) $raw_bookmarks );
+		$items    = array();
+		$per_page = (int) $request->get_param( 'per_page' );
+		$page     = max( 1, (int) $request->get_param( 'page' ) );
 
-		$items = array();
+		$job_ids  = \WCB\Core\Blocks::saved_ids( (int) $request['id'], 'wcb_job' );
+		$total    = count( $job_ids );
+		$pages    = $per_page ? (int) ceil( $total / $per_page ) : (int) ( $total > 0 );
+		$job_ids  = $per_page ? array_slice( $job_ids, ( $page - 1 ) * $per_page, $per_page ) : $job_ids;
+		_prime_post_caches( $job_ids );
+		$jobs = array_filter( array_map( 'get_post', $job_ids ) );
+		\WCB\Core\CompanyMetaShape::prime_for_jobs( $jobs );
 
-		// Prime caches once for every bookmarked job before the loop.
-		if ( ! empty( $bookmark_ids ) ) {
-			update_meta_cache( 'post', $bookmark_ids );
-			update_object_term_cache( $bookmark_ids, array( 'wcb_location', 'wcb_job_type' ) );
-		}
-
-		foreach ( $bookmark_ids as $job_id ) {
-			$post = get_post( $job_id );
-			// A job that went back to pending (or was rejected) has no page to open,
-			// so it is left out of the list until it is live again.
-			if ( ! $post instanceof \WP_Post || 'wcb_job' !== $post->post_type || ! in_array( $post->post_status, \WCB\Modules\Jobs\JobsMeta::VIEWABLE_STATUSES, true ) ) {
-				continue;
-			}
-
+		foreach ( $jobs as $post ) {
+			$company        = \WCB\Core\CompanyMetaShape::name_for_job( $post );
 			$loc_term_objs  = get_the_terms( $post->ID, 'wcb_location' );
 			$type_term_objs = get_the_terms( $post->ID, 'wcb_job_type' );
 			$loc_names      = \WCB\Core\Locations::place_names( $loc_term_objs );
 			$type_names     = \WCB\Core\Taxonomy::names( $type_term_objs );
 
 			$items[] = array(
-				'id'           => $post->ID,
-				'title'        => $post->post_title,
-				'permalink'    => get_permalink( $post->ID ),
-				'company'      => (string) get_post_meta( $post->ID, '_wcb_company_name', true ),
-				'location'     => implode( ', ', $loc_names ),
-				'type'         => implode( ', ', $type_names ),
+				'id'                     => $post->ID,
+				'title'                  => $post->post_title,
+				'permalink'              => get_permalink( $post->ID ),
+				'author'                 => (int) $post->post_author,
+				'company'                => $company,
+				'initials'               => \WCB\Core\CompanyMetaShape::initials( $company, $post->post_title ),
+				'company_logo'           => \WCB\Core\CompanyMetaShape::logo_url( \WCB\Core\CompanyMetaShape::for_job( $post ) ),
+				'location'               => implode( ', ', $loc_names ),
+				'type'                   => implode( ', ', $type_names ),
 				// Match the jobs-list card so a saved job reads as richly as the
 				// same job in the main list (no more "Salary not disclosed" when
 				// the job actually has a salary).
-				'salary_label' => \WCB\Core\SalaryFormat::format(
+				'salary_label'           => \WCB\Core\SalaryFormat::format(
 					(string) get_post_meta( $post->ID, '_wcb_salary_min', true ),
 					(string) get_post_meta( $post->ID, '_wcb_salary_max', true ),
 					// Default currency to USD when unset, exactly as the jobs list
@@ -556,23 +573,23 @@ final class CandidatesEndpoint extends RestController {
 					(string) ( get_post_meta( $post->ID, '_wcb_salary_currency', true ) ?: \WCB\Modules\Jobs\JobsMeta::default_currency() ),
 					(string) ( get_post_meta( $post->ID, '_wcb_salary_type', true ) ?: 'yearly' )
 				),
-				'remote'       => '1' === (string) get_post_meta( $post->ID, '_wcb_remote', true ),
+				'remote'                 => '1' === (string) get_post_meta( $post->ID, '_wcb_remote', true ),
+				// An ended job stays in the list; these say so (1.8.7).
+				'status'                 => 'wcb_closed' === $post->post_status ? 'closed' : $post->post_status,
+				'accepting_applications' => \WCB\Core\JobDeadline::accepts_applications( $post->ID ),
 			);
 		}
 
-		// Bookmarks aren't paginated server-side — surface the total + pages
-		// fields anyway so the envelope shape stays consistent with paged
-		// list endpoints (callers can rely on response.bookmarks etc).
-		$count    = count( $items );
 		$response = rest_ensure_response(
 			array(
-				'bookmarks' => $items,
-				'total'     => $count,
-				'pages'     => $count > 0 ? 1 : 0,
-				'has_more'  => false,
+				// The same viewer fields as the jobs list: applied, its status, can apply.
+				'bookmarks' => ( new JobsEndpoint() )->enrich_viewer_state( $items ),
+				'total'     => $total,
+				'pages'     => $pages,
+				'has_more'  => $per_page && $page < $pages,
 			)
 		);
-		$this->with_paging( $response, $count, $count > 0 ? 1 : 0 );
+		$this->with_paging( $response, $total, $pages );
 		return $response;
 	}
 
@@ -588,17 +605,17 @@ final class CandidatesEndpoint extends RestController {
 	 * @return \WP_REST_Response
 	 */
 	public function get_saved_companies( \WP_REST_Request $request ): \WP_REST_Response {
-		$raw_ids     = get_user_meta( (int) $request['id'], '_wcb_company_bookmark', false );
-		$company_ids = array_map( 'intval', (array) $raw_ids );
+		$company_ids = \WCB\Core\Blocks::saved_ids( (int) $request['id'], 'wcb_company' );
 		$items       = array();
 
 		if ( ! empty( $company_ids ) ) {
+			_prime_post_caches( $company_ids );
 			\WCB\Core\CompanyMetaShape::prime_logos( $company_ids );
 		}
 
 		foreach ( $company_ids as $company_id ) {
 			$post = get_post( $company_id );
-			if ( ! $post instanceof \WP_Post || 'wcb_company' !== $post->post_type ) {
+			if ( ! $post instanceof \WP_Post ) {
 				continue;
 			}
 
@@ -641,22 +658,17 @@ final class CandidatesEndpoint extends RestController {
 		$items = array();
 
 		if ( post_type_exists( 'wcb_resume' ) ) {
-			$raw_ids    = get_user_meta( (int) $request['id'], '_wcb_resume_bookmark', false );
-			$resume_ids = array_map( 'intval', (array) $raw_ids );
+			// A bookmark keeps no right to a resume that has since gone private:
+			// only what this viewer could open, the same count as the badge.
+			$resume_ids = \WCB\Core\Blocks::saved_ids( (int) $request['id'], 'wcb_resume' );
 
 			if ( ! empty( $resume_ids ) ) {
-				update_meta_cache( 'post', $resume_ids );
+				\WCB\Modules\Candidates\CandidatesModule::prime_photos( $resume_ids );
+				cache_users( array_unique( array_map( static fn( int $id ): int => (int) get_post_field( 'post_author', $id ), $resume_ids ) ) );
 			}
 
 			foreach ( $resume_ids as $resume_id ) {
 				$post = get_post( $resume_id );
-				// A bookmark keeps no right to a resume that has since gone
-				// private (or never was readable): show only what this viewer
-				// could open.
-				if ( ! $post instanceof \WP_Post || 'wcb_resume' !== $post->post_type || ! \WCB\Modules\Candidates\CandidatesModule::resume_is_readable( $post->ID ) ) {
-					continue;
-				}
-
 				$candidate_id   = (int) $post->post_author;
 				$candidate_name = $candidate_id ? \WCB\Modules\Candidates\CandidatesModule::public_name( $candidate_id, $post->post_title ) : $post->post_title;
 

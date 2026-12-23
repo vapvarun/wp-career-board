@@ -337,7 +337,7 @@ class SeoModule {
 	 * @return string
 	 */
 	private static function plain( string $text ): string {
-		return trim( html_entity_decode( html_entity_decode( $text, ENT_QUOTES, 'UTF-8' ), ENT_QUOTES, 'UTF-8' ) );
+		return trim( html_entity_decode( html_entity_decode( $text, ENT_QUOTES, 'UTF-8' ), ENT_QUOTES, 'UTF-8' ) ); // decode-ok: JSON-LD data, printed through wp_json_encode().
 	}
 
 	/**

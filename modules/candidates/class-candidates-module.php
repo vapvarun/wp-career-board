@@ -22,6 +22,20 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class CandidatesModule {
 
 	/**
+	 * Candidates readable_resumes() is deciding on, so has_applied_to() asks once for all.
+	 *
+	 * @var int[]
+	 */
+	private static array $applied_batch = array();
+
+	/**
+	 * The answer for that batch, by employer.
+	 *
+	 * @var array<int, int[]>
+	 */
+	private static array $applied_found = array();
+
+	/**
 	 * Boot the module.
 	 *
 	 * @since 1.0.0
@@ -353,8 +367,7 @@ final class CandidatesModule {
 	 * Resume each card takes its photo from, batched for the whole page.
 	 *
 	 * The resume sent with the application, else the candidate's latest public
-	 * resume. One query for the fallback and one cache prime each for resume
-	 * meta and photo attachments, so photo_url() runs no query per card.
+	 * resume. One query for the fallback, then prime_photos().
 	 *
 	 * @since 1.8.5
 	 *
@@ -399,21 +412,32 @@ final class CandidatesModule {
 			}
 		}
 
-		if ( $map ) {
-			update_postmeta_cache( array_values( array_unique( $map ) ) );
-			$photos = array();
-			foreach ( array_unique( $map ) as $resume_id ) {
-				$photo = (int) get_post_meta( $resume_id, '_wcb_resume_photo_id', true );
-				if ( $photo > 0 ) {
-					$photos[] = $photo;
-				}
-			}
-			if ( $photos ) {
-				_prime_post_caches( $photos, false, true );
-			}
-		}
+		// The CV sent with each application is loaded with the photos: the rows link to it.
+		$files = array_map( static fn ( $app ): int => (int) get_post_meta( $app->ID, '_wcb_resume_attachment_id', true ), $posts );
+		self::prime_photos( $map, $files );
 
 		return $map;
+	}
+
+	/**
+	 * Load the resumes of one page and their photos in a few queries, so
+	 * photo_url() runs none per row. Loads only: what a viewer may see is
+	 * still decided per row.
+	 *
+	 * @since 1.8.7
+	 *
+	 * @param int[] $resume_ids Resume post IDs (repeats and zeros are fine).
+	 * @param int[] $files      Other attachments the rows need.
+	 * @return void
+	 */
+	public static function prime_photos( array $resume_ids, array $files = array() ): void {
+		$clean = static fn ( array $ids ): array => array_values( array_unique( array_filter( array_map( 'intval', $ids ) ) ) );
+		$ids   = $clean( $resume_ids );
+		_prime_post_caches( $ids, false, true );
+		foreach ( $ids as $id ) {
+			$files[] = (int) get_post_meta( $id, '_wcb_resume_photo_id', true );
+		}
+		_prime_post_caches( $clean( $files ), false, true );
 	}
 
 	/**
@@ -509,6 +533,30 @@ final class CandidatesModule {
 	}
 
 	/**
+	 * The resumes among these the current user may read, in the same order.
+	 *
+	 * resume_is_readable() decides each one; the posts, and "did this person
+	 * apply to me?", are read once for all of them.
+	 *
+	 * @since 1.8.7
+	 *
+	 * @param int[] $ids Resume post IDs.
+	 * @return int[]
+	 */
+	public static function readable_resumes( array $ids ): array {
+		_prime_post_caches( $ids, false, true );
+		$ids = array_filter( $ids, static fn( int $id ): bool => 'wcb_resume' === get_post_type( $id ) );
+
+		self::$applied_batch = array_values( array_unique( array_map( static fn( int $id ): int => (int) get_post_field( 'post_author', $id ), $ids ) ) );
+		try {
+			return array_values( array_filter( $ids, array( self::class, 'resume_is_readable' ) ) );
+		} finally {
+			self::$applied_batch = array();
+			self::$applied_found = array();
+		}
+	}
+
+	/**
 	 * Whether the candidate listed this resume as Public (the owner's toggle).
 	 *
 	 * The toggle only: post status, moderation, blocks and the viewer are
@@ -552,7 +600,7 @@ final class CandidatesModule {
 	 *
 	 * @since 1.8.6
 	 */
-	public const WITHDRAWN_HIDDEN_FIELDS = array( 'applicant_email', 'cover_letter', 'custom_fields', 'resume_url', 'resume_permalink', 'resume_id', 'ai_score', 'ai_summary', 'ai_reason' );
+	public const WITHDRAWN_HIDDEN_FIELDS = array( 'applicant_email', 'cover_letter', 'custom_fields', 'resume_url', 'resume_file_url', 'resume_permalink', 'resume_id', 'ai_score', 'ai_summary', 'ai_reason' );
 
 	/**
 	 * Whether the viewer may see the candidate's data on an application with
@@ -609,27 +657,45 @@ final class CandidatesModule {
 		if ( $candidate_id <= 0 || $employer_id <= 0 ) {
 			return false;
 		}
+		if ( in_array( $candidate_id, self::$applied_batch, true ) ) {
+			self::$applied_found[ $employer_id ] ??= self::applied_among( self::$applied_batch, $employer_id );
+			return in_array( $candidate_id, self::$applied_found[ $employer_id ], true );
+		}
+		return (bool) self::applied_among( array( $candidate_id ), $employer_id );
+	}
+
+	/**
+	 * Which of these candidates have applied to this employer (one query).
+	 *
+	 * @since 1.8.7
+	 *
+	 * @param int[] $candidate_ids Candidate user IDs, not empty.
+	 * @param int   $employer_id   Employer user ID.
+	 * @return int[]
+	 */
+	private static function applied_among( array $candidate_ids, int $employer_id ): array {
 		global $wpdb;
 		$scope = \WCB\Modules\Employers\EmployersModule::job_scope_sql( $employer_id, 'job' );
+		$in    = implode( ',', array_fill( 0, count( $candidate_ids ), '%s' ) );
 
 		// A withdrawn or trashed application is no longer an application to this employer.
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- indexed existence check.
-		return (bool) $wpdb->get_var(
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- indexed existence check; $in holds only placeholders.
+		$found = $wpdb->get_col(
 			$wpdb->prepare(
-				"SELECT 1 FROM {$wpdb->postmeta} cand
+				"SELECT DISTINCT cand.meta_value FROM {$wpdb->postmeta} cand
 				INNER JOIN {$wpdb->posts} app ON app.ID = cand.post_id AND app.post_type = 'wcb_application' AND app.post_status NOT IN ( 'trash', 'auto-draft' )
 				INNER JOIN {$wpdb->postmeta} jm ON jm.post_id = app.ID AND jm.meta_key = '_wcb_job_id'
 				INNER JOIN {$wpdb->posts} job ON job.ID = CAST( jm.meta_value AS UNSIGNED ) AND job.post_type = 'wcb_job'
 				LEFT JOIN {$wpdb->postmeta} st ON st.post_id = app.ID AND st.meta_key = '_wcb_status'
-				WHERE cand.meta_key = '_wcb_candidate_id' AND cand.meta_value = %s
+				WHERE cand.meta_key = '_wcb_candidate_id' AND cand.meta_value IN ( {$in} )
 				AND ( st.meta_value IS NULL OR st.meta_value <> %s )
 				AND {$scope}
-				LIMIT 1",
-				(string) $candidate_id,
-				\WCB\Modules\Applications\ApplicationStatus::WITHDRAWN
+				LIMIT %d",
+				array_merge( array_map( 'strval', $candidate_ids ), array( \WCB\Modules\Applications\ApplicationStatus::WITHDRAWN, count( $candidate_ids ) ) )
 			)
 		);
 		// phpcs:enable
+		return array_map( 'intval', $found );
 	}
 
 	/**

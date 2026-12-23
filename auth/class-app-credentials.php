@@ -149,7 +149,7 @@ final class AppCredentials {
 	 * @param string $app_name Label shown in the member's profile.
 	 * @param string $app_id   Stable per-install id; `AppConnect`'s pruner
 	 *                         keys reconnect-replacement on it.
-	 * @return array|WP_Error { user_login, password, app_id } or an error.
+	 * @return array|WP_Error { user_login, password, app_id, app_password: { username, password } } or an error.
 	 */
 	public static function exchange( string $username, string $password, string $app_name, string $app_id ) {
 		if ( ! self::is_enabled() ) {
@@ -171,7 +171,12 @@ final class AppCredentials {
 			);
 		}
 
+		// The password field takes the account password only, as wp-login.php does. On a REST
+		// request core would also accept an application password here, so a leaked, revocable
+		// app credential could be exchanged for a fresh one that outlives its revoke.
+		add_filter( 'application_password_is_api_request', '__return_false', PHP_INT_MAX );
 		$user = wp_authenticate( $username, $password );
+		remove_filter( 'application_password_is_api_request', '__return_false', PHP_INT_MAX );
 
 		if ( is_wp_error( $user ) ) {
 			return self::translate_auth_error( $user );
@@ -206,9 +211,9 @@ final class AppCredentials {
 			);
 		}
 
-		// No pre-prune needed: AppConnect::forget_older_installs() runs on
-		// core's wp_create_application_password action and replaces older rows
-		// for this app_id, whichever door minted the new one.
+		// This door is ours, so the mint replaces the install's older rows:
+		// AppConnect::forget_older_installs() acts only on a marked mint.
+		AppConnect::note_own_connect( (int) $user->ID, (string) $app_id );
 		$created = \WP_Application_Passwords::create_new_application_password(
 			$user->ID,
 			array(
@@ -240,9 +245,14 @@ final class AppCredentials {
 		do_action( 'wcb_app_credential_issued', $user->ID, $app_id, $app_name );
 
 		return array(
-			'user_login' => $user->user_login,
-			'password'   => $created[0],
-			'app_id'     => $app_id,
+			'user_login'   => $user->user_login,
+			'password'     => $created[0],
+			'app_id'       => $app_id,
+			// The shape the shared app sign-in screen reads. The keys above stay for apps already installed.
+			'app_password' => array(
+				'username' => $user->user_login,
+				'password' => $created[0],
+			),
 		);
 	}
 
@@ -551,6 +561,17 @@ final class AppCredentials {
 					array( 'status' => 401 )
 				);
 			}
+		}
+
+		// Only reached with the right password (EmailVerification::block_unverified),
+		// so it tells a stranger nothing. No link in the text: an app shows it as is
+		// and offers POST /auth/verify-email/resend.
+		if ( in_array( 'wcb_email_unverified', $error->get_error_codes(), true ) ) {
+			return new WP_Error(
+				'wcb_email_unverified',
+				__( 'Please confirm your email address first. We sent you a link when you signed up.', 'wp-career-board' ),
+				array( 'status' => 403 )
+			);
 		}
 
 		return new WP_Error(

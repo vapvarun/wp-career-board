@@ -315,6 +315,10 @@ const { state, actions } = store( 'wcb-candidate-dashboard', {
 		get appCanWithdraw() {
 			return state.allowWithdraw && !! getContext().application?.canWithdraw;
 		},
+		// null, not '': an empty href would link to this page.
+		get appJobLink() {
+			return getContext().application?.jobPermalink || null;
+		},
 		get appWithdrawLabel() {
 			return t( 'withdrawFor', 'Withdraw application for %s' ).replace( '%s', getContext().application?.jobTitle || '' );
 		},
@@ -886,7 +890,7 @@ const { state, actions } = store( 'wcb-candidate-dashboard', {
 				state.newAlertKeywords = '';
 				state.newAlertLocation = '';
 				state.alertMsgType     = 'success';
-				state.alertMsg         = t( 'alertCreated', 'Alert saved. We will email you when matching jobs are posted.' );
+				state.alertMsg         = t( 'alertCreated', 'Alert saved. We will tell you when matching jobs are posted.' );
 				yield actions.loadAlerts();
 			} catch {
 				state.alertMsgType = 'error';
@@ -1340,8 +1344,8 @@ const { state, actions } = store( 'wcb-candidate-dashboard', {
 
 			try {
 				yield window.wcbConfirm( {
-					title:       t( 'confirmWithdrawTitle', 'Withdraw application?' ),
-					message:     t( 'confirmWithdrawMsg', 'Are you sure you want to withdraw this application? This cannot be undone.' ),
+					title:       t( 'confirmWithdrawTitle', 'Withdraw this application?' ),
+					message:     t( 'confirmWithdrawMsg', 'You can apply again while the job is open.' ),
 					confirmText: t( 'withdraw', 'Withdraw' ),
 					destructive: true,
 				} );

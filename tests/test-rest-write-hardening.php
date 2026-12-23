@@ -92,6 +92,7 @@ $r = $call( 'POST', "/wcb/v1/jobs/{$draft}/bookmark", array(), $user );
 $ok( 200 === $r->get_status() && false === $r->get_data()['bookmarked'] && ! in_array( $draft, array_map( 'intval', (array) get_user_meta( $user, '_wcb_bookmark', false ) ), true ), 'R2: removing a save for a job that is no longer live works' );
 
 // --- 3. register: an existing address counts against the sign-up limit ----------------------------
+add_filter( 'pre_option_users_can_register', static fn() => 1, 99 );
 $limit = (int) apply_filters( 'wcb_registration_rate_limit', 5 );
 foreach ( array( 'candidates', 'employers' ) as $who ) {
 	delete_transient( 'wcb_reg_' . md5( wp_salt() . $ip ) );

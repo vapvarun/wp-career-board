@@ -151,13 +151,28 @@ class SetupWizard extends \WCB\Api\RestController {
 	}
 
 	/**
+	 * Whether this request is an admin screen opened by someone who can run the wizard.
+	 *
+	 * `admin_init` also runs for AJAX and WP-CLI, where a redirect
+	 * ends the request: `wp plugin install` stopped without installing anything.
+	 *
+	 * @since  1.8.7
+	 * @return bool
+	 */
+	public static function can_redirect(): bool {
+		return ! wp_doing_ajax()
+			&& ! ( defined( 'WP_CLI' ) && WP_CLI )
+			&& wp_is_ability_granted( 'wcb/manage-settings' ); // phpcs:ignore WordPress.WP.Capabilities.Unknown -- polyfilled in core/abilities-api-polyfill.php.
+	}
+
+	/**
 	 * Redirect to the wizard page on first activation.
 	 *
 	 * @since  1.0.0
 	 * @return void
 	 */
 	public function maybe_redirect(): void {
-		if ( ! get_transient( 'wcb_activation_redirect' ) ) {
+		if ( ! self::can_redirect() || ! get_transient( 'wcb_activation_redirect' ) ) {
 			return;
 		}
 
@@ -1207,7 +1222,7 @@ class SetupWizard extends \WCB\Api\RestController {
 		$kept = array_unique( $kept );
 		if ( $kept ) {
 			// The notice is plain text: the stored title, not get_the_title(), which encodes & and curls quotes.
-			$titles = array_map( static fn( $id ) => wp_specialchars_decode( (string) get_post_field( 'post_title', $id ), ENT_QUOTES ), array_slice( $kept, 0, 3 ) );
+			$titles = array_map( static fn( $id ) => wp_specialchars_decode( (string) get_post_field( 'post_title', $id ), ENT_QUOTES ), array_slice( $kept, 0, 3 ) ); // decode-ok: the notice is written with textContent.
 			if ( count( $kept ) > 3 ) {
 				/* translators: %d: number of jobs not named in the list */
 				$titles[] = sprintf( __( 'and %d more', 'wp-career-board' ), count( $kept ) - 3 );

@@ -346,6 +346,7 @@ window.addEventListener( 'popstate', () => {
 
 const { state, actions } = store( 'wcb-job-listings', {
 	state: {
+		chipsReady: false,
 		// ── Derived: layout ──────────────────────────────────────────
 		get isGrid() {
 			return state.layout === 'grid';
@@ -439,6 +440,10 @@ const { state, actions } = store( 'wcb-job-listings', {
 
 		/** Array of { key, label } for active filter pills. */
 		get activeFilterChips() {
+			// The server prints no chips, so they wait for the first render to match the page.
+			if ( ! state.chipsReady ) {
+				return [];
+			}
 			const keyword = state.searchQuery
 				? [ { key: 'search', label: wcbFill( t( 'keywordChip', '"%s"' ), '%s', state.searchQuery ), removeLabel: wcbFill( t( 'removeFilter', 'Remove filter: %s' ), '%s', state.searchQuery ) } ]
 				: [];
@@ -559,7 +564,7 @@ const { state, actions } = store( 'wcb-job-listings', {
 							search_query: state.searchQuery || '',
 							filters:      params,
 							board_id:     boardId,
-							frequency:    'daily',
+							// No frequency: nobody chose one here, so an alert they already have keeps its own.
 							email:        emailInput ? emailInput.value.trim() : '',
 						} ),
 					}
@@ -927,6 +932,7 @@ const { state, actions } = store( 'wcb-job-listings', {
 
 	callbacks: {
 		init() {
+			state.chipsReady = true;
 			try {
 				// Unified key shared across Jobs, Companies, Find Candidates so
 				// a user's list/grid preference syncs across the 3 archives.

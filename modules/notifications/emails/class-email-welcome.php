@@ -107,6 +107,10 @@ class EmailWelcome extends AbstractEmail {
 		if ( ! $user instanceof \WP_User ) {
 			return;
 		}
+		// Not in yet (waiting for approval, say): the plugin that holds the account writes when it lets them in.
+		if ( \WCB\Modules\Account\EmailVerification::sign_in_refusal( $user_id ) ) {
+			return;
+		}
 		$this->send(
 			$user->user_email,
 			array(

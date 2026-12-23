@@ -89,6 +89,7 @@ class AdminJobs extends \WP_List_Table {
 				</div>
 			</div>
 
+			<?php $this->late_notice(); ?>
 			<?php $this->views(); ?>
 
 			<?php if ( $this->author_filter() > 0 ) : ?>
@@ -971,6 +972,7 @@ class AdminJobs extends \WP_List_Table {
 		// wcb_manage_settings — only admins clear pending submissions.
 		$can_approve = wp_is_ability_granted( 'wcb/moderate-jobs' ); // phpcs:ignore -- ability polyfill, see core/abilities-api-polyfill.php
 		$can_trash   = wp_is_ability_granted( 'wcb/manage-settings' ); // phpcs:ignore -- ability polyfill, see core/abilities-api-polyfill.php
+		$late        = array();
 		foreach ( $job_ids as $job_id ) {
 			// The IDs come from the request: a moderator's approve used to
 			// publish any post on the site, not only jobs.
@@ -979,6 +981,11 @@ class AdminJobs extends \WP_List_Table {
 			}
 			if ( 'approve' === $action ) {
 				if ( ! $can_approve ) {
+					continue;
+				}
+				// Same rule as the Approve button: published now it would be closed at once.
+				if ( 'publish' !== get_post_status( $job_id ) && \WCB\Core\JobDeadline::has_passed( $job_id ) ) {
+					$late[] = $job_id;
 					continue;
 				}
 				// wcb_job_approved fires via EmailJobApproved::on_status_transition()
@@ -1014,8 +1021,41 @@ class AdminJobs extends \WP_List_Table {
 
 		// Back to the view the action ran on, so a Trash cleanup stays in Trash.
 		$args = $this->view_args();
+		if ( $late ) {
+			$args['wcb_late'] = implode( ',', $late );
+		}
 		wp_safe_redirect( add_query_arg( $args, admin_url( 'admin.php?page=wcb-jobs' ) ) );
 		exit;
+	}
+
+	/**
+	 * Name the jobs a bulk approve left out because their closing date has passed.
+	 *
+	 * @since 1.8.7
+	 * @return void
+	 */
+	private function late_notice(): void {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only: names jobs this moderator can already see.
+		$ids = isset( $_GET['wcb_late'] ) ? wp_parse_id_list( sanitize_text_field( wp_unslash( $_GET['wcb_late'] ) ) ) : array();
+		if ( ! $ids || ! wp_is_ability_granted( 'wcb/moderate-jobs' ) ) { // phpcs:ignore -- ability polyfill, see core/abilities-api-polyfill.php
+			return;
+		}
+		_prime_post_caches( $ids, false, false );
+		$ids = array_filter( $ids, static fn( int $id ): bool => 'wcb_job' === get_post_type( $id ) );
+		if ( ! $ids ) {
+			return;
+		}
+		?>
+		<div class="notice wcb-notice notice-warning">
+			<p><?php esc_html_e( 'Not approved, because the closing date has passed. The employer needs to set a new date first:', 'wp-career-board' ); ?></p>
+			<ul class="ul-disc">
+				<?php foreach ( $ids as $id ) : ?>
+					<?php $edit = get_edit_post_link( $id ); ?>
+					<li><?php echo $edit ? '<a href="' . esc_url( $edit ) . '">' . esc_html( get_the_title( $id ) ) . '</a>' : esc_html( get_the_title( $id ) ); ?></li>
+				<?php endforeach; ?>
+			</ul>
+		</div>
+		<?php
 	}
 
 	/**

@@ -64,6 +64,54 @@ final class CompanyMetaShape {
 	}
 
 	/**
+	 * The company name a job shows: its own, else its linked company's.
+	 *
+	 * A linked company that is not public, or that this visitor must sign in
+	 * to see, is not named.
+	 *
+	 * @since 1.8.7
+	 *
+	 * @param \WP_Post $job Job post.
+	 * @return string Empty when the job names no company.
+	 */
+	public static function name_for_job( \WP_Post $job ): string {
+		$name = (string) get_post_meta( $job->ID, '_wcb_company_name', true );
+		if ( '' !== $name || ContentWall::walled() ) {
+			return $name;
+		}
+		$company_id = self::for_job( $job );
+		return $company_id && in_array( get_post_status( $company_id ), \WCB\Modules\Employers\EmployersModule::LIVE_COMPANY, true ) ? (string) get_post_field( 'post_title', $company_id, 'raw' ) : '';
+	}
+
+	/**
+	 * Load the companies of a page of jobs, with their logos, in a few queries
+	 * instead of a few per job. Call it before for_job(), name_for_job() or
+	 * logo_url() in a loop.
+	 *
+	 * @since 1.8.7
+	 *
+	 * @param \WP_Post[] $jobs Job posts.
+	 * @return void
+	 */
+	public static function prime_for_jobs( array $jobs ): void {
+		$linked  = array();
+		$authors = array();
+		update_meta_cache( 'post', wp_list_pluck( $jobs, 'ID' ) );
+		foreach ( $jobs as $job ) {
+			$company_id = (int) get_post_meta( $job->ID, '_wcb_company_id', true );
+			$linked[]   = $company_id;
+			if ( ! $company_id ) {
+				$authors[] = (int) $job->post_author;
+			}
+		}
+		update_meta_cache( 'user', array_unique( $authors ) );
+		foreach ( array_unique( $authors ) as $author ) {
+			$linked[] = (int) get_user_meta( $author, '_wcb_company_id', true );
+		}
+		self::prime_logos( $linked );
+	}
+
+	/**
 	 * Serialize a company's brand meta for a REST response.
 	 *
 	 * @since 1.2.1
@@ -184,6 +232,34 @@ final class CompanyMetaShape {
 			}
 		}
 		return '';
+	}
+
+	/**
+	 * The earliest and latest year a company can say it was founded in.
+	 *
+	 * @since 1.8.7
+	 * @return array{0: int, 1: int}
+	 */
+	public static function founded_years(): array {
+		return array( 1800, (int) substr( Time::today(), 0, 4 ) );
+	}
+
+	/**
+	 * Why a founding year is refused, or '' when it can be saved.
+	 *
+	 * @since 1.8.7
+	 *
+	 * @param string $year       Year as sent. Empty clears it.
+	 * @param int    $company_id Company being edited. The year it already has is left alone, so an old wrong one never blocks the form.
+	 * @return string
+	 */
+	public static function founded_error( string $year, int $company_id = 0 ): string {
+		list( $first, $last ) = self::founded_years();
+		if ( '' === $year || ( $company_id > 0 && get_post_meta( $company_id, '_wcb_founded', true ) === $year ) || ( preg_match( '/^\d{4}$/D', $year ) && (int) $year >= $first && (int) $year <= $last ) ) {
+			return '';
+		}
+		/* translators: 1: earliest year, 2: this year. */
+		return sprintf( __( 'Founded year: enter a year from %1$s to %2$s.', 'wp-career-board' ), (string) $first, (string) $last );
 	}
 
 	/**
@@ -359,6 +435,25 @@ final class CompanyMetaShape {
 		}
 		wp_cache_set( $cache_key, $counts, 'wcb_companies', 5 * MINUTE_IN_SECONDS );
 		return $counts;
+	}
+
+	/**
+	 * "3 open positions", or '' when there are none.
+	 *
+	 * @since 1.8.7
+	 *
+	 * @param int $count Number of open positions.
+	 * @return string
+	 */
+	public static function open_jobs_label( int $count ): string {
+		if ( 0 === $count ) {
+			return '';
+		}
+		return sprintf(
+			/* translators: %s: number of open positions, already localised. */
+			_n( '%s open position', '%s open positions', $count, 'wp-career-board' ),
+			number_format_i18n( $count )
+		);
 	}
 
 	/**

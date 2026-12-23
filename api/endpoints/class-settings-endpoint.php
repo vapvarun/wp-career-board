@@ -47,7 +47,27 @@ final class SettingsEndpoint extends RestController {
 				'methods'             => \WP_REST_Server::READABLE,
 				'callback'            => array( $this, 'get_app_config' ),
 				'permission_callback' => '__return_true',
+				'wcb_etag'            => true,
 			)
+		);
+	}
+
+	/**
+	 * A value => label map as a list, so its order survives JSON.
+	 *
+	 * @since 1.8.7
+	 *
+	 * @param array<string, string> $map Value => translated label.
+	 * @return array<int, array{value:string,label:string}>
+	 */
+	private static function options( array $map ): array {
+		return array_map(
+			static fn( string $value, string $label ): array => array(
+				'value' => $value,
+				'label' => $label,
+			),
+			array_keys( $map ),
+			$map
 		);
 	}
 
@@ -85,6 +105,8 @@ final class SettingsEndpoint extends RestController {
 			// So the app can require a resume BEFORE the apply POST instead of
 			// letting the candidate submit and hit a 400.
 			'apply_resume_required' => \WCB\Admin\Settings::bool( 'apply_resume_required', true ),
+			// Megabytes, so the app can refuse a large file before the upload.
+			'apply_resume_max_mb'   => ApplicationsEndpoint::resume_max_mb(),
 			'feature_toggles'       => array(
 				// Mirrors the apply permission check: guests may apply unless
 				// Settings > Applications requires an account.
@@ -132,6 +154,13 @@ final class SettingsEndpoint extends RestController {
 			// same set ApplicationsEndpoint validates against, so a status added
 			// to one reaches clients without a second edit.
 			'application_statuses'  => \WCB\Modules\Applications\ApplicationStatus::employer_actionable_options(),
+			// The reasons the report routes accept, with the site's labels.
+			'report_reasons'        => array(
+				'job'    => self::options( \WCB\Modules\Moderation\ModerationModule::report_reasons() ),
+				'member' => self::options( MembersEndpoint::report_reasons() ),
+			),
+			// What the app asks before a block, so it says how far the block reaches on this site.
+			'block_message'         => \WCB\Core\Blocks::question(),
 			// Version floor + contract version so a client can force-upgrade and
 			// a strict parser can pin the shape. Additive-only: never rename or
 			// retype an existing key above.
@@ -152,11 +181,17 @@ final class SettingsEndpoint extends RestController {
 			'auth'                  => \WCB\Auth\AppConnect::auth_block(),
 			// May a member sign in by typing their WordPress password
 			// (POST /auth/app-password), or must they go through the
-			// interactive approval flow? Owner switch, default on. The app
+			// interactive approval flow? Owner switch, default off. The app
 			// needs to know BEFORE it renders the control, so it never offers
 			// a path this site will refuse.
 			'password_login'        => \WCB\Auth\AppCredentials::is_enabled(),
 			'timezone'              => (string) wp_timezone_string(),
+			// The shape every Wbcom app reads; `timezone` stays for older clients.
+			'time'                  => array(
+				'site_timezone' => (string) get_option( 'timezone_string', '' ),
+				'gmt_offset'    => (float) get_option( 'gmt_offset', 0 ),
+				'server_utc'    => gmdate( 'Y-m-d\TH:i:s\Z' ),
+			),
 			'locale'                => (string) get_locale(),
 			'rest_namespace'        => 'wcb/v1',
 		);
@@ -172,6 +207,21 @@ final class SettingsEndpoint extends RestController {
 		 * @param array $data App-config response array.
 		 */
 		$data = (array) apply_filters( 'wcb_rest_app_config', $data );
+
+		// After the filter, so all of these follow what Pro and the site decided.
+		$data['features'] = $data['feature_toggles'] ?? array();
+		// The same answers again, where the shared app sign-in screen reads them.
+		$data['auth']['password'] = ! empty( $data['password_login'] );
+		$data['branding']         = array(
+			'logo_url'     => (string) ( $data['logo_url'] ?? '' ),
+			'accent_color' => (string) ( $data['accent_color'] ?? '' ),
+		);
+		if ( empty( $data['app_enabled'] ) && ( empty( $data['is_pro_active'] ) || empty( $data['is_pro_licensed'] ) ) ) {
+			$data['disabled'] = array(
+				'code'    => empty( $data['is_pro_active'] ) ? 'pro_inactive' : 'licence_inactive',
+				'message' => __( 'The app is not available for this site yet. You can use the website.', 'wp-career-board' ),
+			);
+		}
 
 		return rest_ensure_response( $data );
 	}

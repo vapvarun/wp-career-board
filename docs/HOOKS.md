@@ -122,8 +122,9 @@ sponsors, brands, etc.):
 | Hook | Purpose |
 |---|---|
 | `wcb_jobs_allowed_meta_filters` | Allowlist post-meta keys for `?meta_<key>=<value>` REST query params on `/wcb/v1/jobs`. Since 1.8.1 the default `meta__wcb_*` path on the REST route accepts only `_wcb_*` keys registered for `wcb_job` with `show_in_rest` (private keys such as the apply email are ignored); this filter is for opting in custom or non-WCB meta keys. |
-| `wcb_jobs_post_filter` | Post-process the prepared job array before REST response |
-| `wcb_job_response` | Shape an individual job's REST response (legacy alias; prefer `wcb_rest_prepare_job`) |
+| `wcb_jobs_post_filter` | Post-process the prepared job rows before they are stored. The stored rows are served to every visitor: add public data only |
+| `wcb_jobs_viewer_rows` | `(array $jobs, int $viewer)`. Since 1.8.7. Add data only this viewer may see to a list page; runs on every request and is never stored |
+| `wcb_job_response` | Shape an individual job's REST response (legacy alias; prefer `wcb_rest_prepare_job`). Since 1.8.7 the third argument `$shared` is true for a row that is stored for every visitor: add public data only |
 | `wcb_job_listings_query_args` | Modify the listings block's initial query |
 | `wcb_job_listings_board_options` | Add custom chips to the listings filter bar |
 | `wcb_job_listing_data` | Shape per-card data on the listings block |
@@ -184,13 +185,17 @@ Fire side effects on key plugin events:
 | `wcb_application_deleted` | `(int $app_id, int $job_id)` - fires before an application post is permanently deleted |
 | `wcb_deadline_reminder` | `(int $user_id, int $job_id, int $days_left)` |
 | `wcb_job_expiring_soon` | `(int $job_id, int $days_left)` - once per deadline, 3 days before, for the job's employer (1.8.0) |
+| `wcb_job_deadline_passed_in_review` | `(int $job_id)` - once per closing date, when it passes while the job still waits for review or payment (1.8.7) |
+| `wcb_resume_imported` | `(int $new_id, int $source_id)` - after a WP Job Manager resume is imported, its files included (1.8.7) |
 | `wcb_featured_expired` | `(int $job_id)` |
 | `wcb_logs_pruned` | `(string $cutoff)` - daily, after email history older than the retention setting is deleted; prune your own history with the same UTC cutoff (1.8.0) |
 
 ## One signal per notification
 
 `wcb_notification_created` fires once per notification-worthy event. Free
-fires it when an email is sent; an add-on that records the same event
+fires it when an email is due. With that email switched off, by the owner or
+the member, it still fires for an event about a community object (one with an
+`object_type`), since 1.8.7. An add-on that records the same event
 (Pro's bell) returns false from
 `wcb_email_announces_notification( bool $announce, string $email_id, int $user_id )`
 and fires the signal itself, so push and BuddyNext never receive an event
@@ -211,7 +216,8 @@ add_action( 'wcb_notification_created', function ( array $legacy, ?array $contra
         return; // A transactional or admin-only email - no community object.
     }
     // $contract: recipient_id, type, actor_id, object_type ('job'|'application'),
-    // object_id, message, url, group_key, notification_id.
+    // object_id, message, url, group_key, notification_id. For an application
+    // whose job still exists (since 1.8.7): context = type 'job', id, label.
 }, 10, 2 );
 ```
 
@@ -222,11 +228,15 @@ payload; a call with no `object_type` (email verification, admin moderation
 alerts, the job-pending-review notice) gets `null` and is skipped, since
 those are not community-facing events.
 
+An application's `url` is the recipient's dashboard. Since 1.8.7 it is the job
+when that dashboard page is not set.
+
 | Filter/action | Args | Purpose |
 |---|---|---|
 | `wcb_community_notification_types` | `( array $types )` returns `slug => array{label,description,default_on}` | Declares every type Free's emails can fire, for a settings screen with one switch per type. |
 | `wcb_community_notification_visible` | `( array $visible, int $viewer_id, array $targets )` returns `key => bool` | Answers whether the viewer may still see a bell row about a `job` or `application` object - hidden once trashed, or (for the employer's copy only) once the candidate withdraws. |
 | `wcb_community_notification_removed` | `( string $object_type, int $object_id )` | Fires once a `job` or `application` is **permanently** deleted (never on trash/unpublish - that is what `wcb_community_notification_visible` covers). |
+| `wcb_community_notification_read` | `( string $object_type, int $object_id, int $user_id )` | Fired by Pro's bell when a member reads one row, or once per unread object on "mark all read", so a central inbox marks its copy read. Since 1.8.7. |
 
 @since 1.8.0.
 
@@ -294,6 +304,18 @@ the folder directly (nginx ignores its .htaccess).
 
 Job listing sidebar chips for custom fields toggle `meta_<key>` in the listing's `activeFilters` (`actions.toggleMetaChip` with context `{ metaKey, metaValue }`); a `meta_<key>` URL param is applied on first paint. Pro handles its "Filterable" fields through `wcb_job_search_args`.
 
+## Login wall for a private community (1.8.7)
+
+`WCB\Core\ContentWall` puts jobs, companies and resumes behind a login: pages, archives, feeds, blocks, REST, search, sitemaps and link previews. It guards requests, never the shared queries, so expiry, reminders and member alerts are not affected. Same two-filter contract as Eventonomy, Learnomy and MediaVerse.
+
+| Filter | Args | Purpose |
+|---|---|---|
+| `wcb_require_login_for_content` | `bool $required` | Turn the wall on (default false). Return false at a late priority to keep the board public on a private community. |
+| `wcb_content_can_access` | `bool $allowed, int $user_id` | Who gets through (default: signed in). |
+| `wcb_walled_blocks` | `array $blocks` | Block name => true for the sign-in card, false for nothing. Any new block that shows jobs, companies or resumes goes here. |
+
+A new public REST route is refused by `tests/test-content-wall.php` until it is behind the wall or named there as open.
+
 ## Job search (1.8.0)
 
 `WCB\Modules\Jobs\JobSearch` builds every job list query: GET /jobs and /search, the job listings block's first paint, the `/jobs/` archive and alert keyword matching. Keyword: every word must appear in the title, description or company name; title matches rank first. Filters take one slug or a comma list (any of). `sort`: `relevance` (default with a keyword), `newest` (featured first), `oldest`, `salary`, `closing`; the default without a keyword is Settings > Jobs "Default order".
@@ -352,6 +374,11 @@ third-party anti-spam plugins see these sign-ups too. When the
 **Email Verification** setting is on (default for new installs), the new
 account stays signed out until the link in the "Confirm your email address"
 email is opened; sign-in is refused with `wcb_email_unverified` until then.
+The mark (`_wcb_email_unverified` user meta) is set before `user_register`
+fires, and is added to BuddyNext's `buddynext_member_hold_meta_keys`, so the
+account is not listed or welcomed there yet. Opening the link also marks the
+address confirmed in BuddyNext. A link counts only for the address it was sent
+to (1.8.7).
 Becoming an employer or candidate adds the member role and keeps every role
 the member already has, including the site's default role (1.8.3).
 
@@ -360,7 +387,7 @@ the member already has, including the site's default role (1.8.3).
 | `wcb_pre_registration` | filter | `$error, $request` | Return a `WP_Error` to refuse a sign-up before the account exists. |
 | `wcb_registration_rate_limit` | filter | `$limit` | Sign-ups one IP may make per hour. Default 5, 0 disables. |
 | `wcb_member_role_replaces_default` | filter | `$replace, $user, $role` | Return true to swap a plain member's default role for the employer or candidate role, as before 1.8.3. Administrators and editors always keep their roles. |
-| `wcb_email_verification_requested` | action | `$user_id, $verify_url` | A new account needs to confirm its email. The confirmation email listens here. |
+| `wcb_email_verification_requested` | action | `$user_id, $verify_url` | A new account needs to confirm its email. The confirmation email listens here. Does not fire while BuddyNext (1.3.5 or later) verifies emails and sends its own link. |
 
 ## Job payment (1.8.0)
 
@@ -479,7 +506,7 @@ hydrated result set (an agency account can hold thousands of listings).
 | `wcb_job_pipeline_url` | `$url, $job_id` | The **Pipeline** link on each My Jobs row. Empty in Free; Pro fills it. |
 | `WCB\Core\Taxonomy::options()` | `string $taxonomy, bool $hide_empty` | Terms of a job taxonomy in the order every filter and form uses: the term's `wcb_order` meta first (lower first), then name, with children under their parent. Experience levels without an order sort by seniority from the slug (`intern`, `entry`, `junior`, `mid`, `senior`, `lead`, `principal`, `staff`, `manager`, `director`, `executive`). Use it instead of `get_terms()` when you list these terms. |
 
-The term meta key is `wcb_order` (integer, `show_in_rest`). It is registered on `wcb_category`, `wcb_job_type`, `wcb_location`, `wcb_experience` and `wcb_tag`, and edited in the **Order** field of each term screen, the term list's Order column and Quick Edit (1.8.2). The list sorts by it from the column header.
+The term meta key is `wcb_order` (integer, `show_in_rest`). It is registered on `wcb_category`, `wcb_job_type`, `wcb_location`, `wcb_experience` and `wcb_tag`, and edited in the **Order** field of each term screen, the term list's Order column and Quick Edit (1.8.2). The list sorts by it from the column header. `GET /wp/v2/{taxonomy}` lists them in the same order when the request names no `orderby` or `order` (1.8.7).
 
 ## Convention
 

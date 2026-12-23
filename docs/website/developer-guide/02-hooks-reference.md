@@ -22,6 +22,7 @@ Use these actions and filters to change how WP Career Board behaves, react to ev
 | `wcb_job_expired` | Action | When a job is set to expired. The hourly sweep fires it only for jobs whose deadline passed in the last 7 days; `wp wcb job expire` always fires it. Args: `$job_id`. |
 | `wcb_check_job_expiry` | Action | The WP-Cron event that runs the job-expiry sweep, scheduled hourly. `wp wcb job run-expiry` fires it too. |
 | `wcb_job_expiring_soon` | Action | Once per deadline, 3 days before a job ends, for its employer. Args: `$job_id, $days_left`. |
+| `wcb_job_deadline_passed_in_review` | Action | Once per closing date, when it passes while the job still waits for review or payment. Args: `$job_id`. |
 | `wcb_deadline_reminder` | Action | Once per candidate who saved a job but has not applied, 3 days and 1 day before the deadline. Args: `$user_id, $job_id, $days_left`. The cron event that drives it is `wcb_send_deadline_reminders`. |
 | `wcb_job_featured_expired` | Action | A job's featured period ended. Args: `$job_id`. |
 | `wcb_featured_expired` | Action | Fires right after `wcb_job_featured_expired`, for the same event. Args: `$job_id`. The daily cron event behind both is `wcb_expire_featured_jobs`. |
@@ -32,8 +33,11 @@ Use these actions and filters to change how WP Career Board behaves, react to ev
 | `wcb_display_timezone` | Filter | The timezone every time is shown in: admin screens, member pages, emails, edit fields and scripts. Default: the site's timezone (Settings > General). Return a member's own timezone to show each member their local time. Args: `DateTimeZone $timezone, int $user_id`. |
 | `wcb_job_board_id` | Filter | Resolve which board a job belongs to. Args: `$board_id, $job_id`. |
 | `wcb_job_allow_new_terms` | Filter | Whether a submission may create new category, type, location or experience terms. Default: moderators only. Tags are always free-form. Args: `$allow, $request`. |
+| `wcb_job_payment_exempt` | Filter | Whether an action on a job is free. Site admins are free by default. The answer an employer gets when posting or resubmitting stays valid when the job is approved. Args: `$exempt, $job_id` |
+| `wcb_job_payment_waived` | Action | A `wcb_job_payment_exempt` rule made an action free. Not fired for site admins. Args: `$job_id, $event` |
 | `wcb_job_payment` | Filter | Return `true` when the job is paid or free, or a `WP_Error` (402) when it is not. `$event` is `create`, `resubmit`, `republish`, `board_change` or `feature`. Pro's credits answer it. Args: `$paid, $job_id, $event`. |
 | `wcb_job_imported` | Action | After a job is imported from WP Job Manager, once its meta and terms are written. Args: `$new_id`. |
+| `wcb_resume_imported` | Action | After a resume is imported from WP Job Manager, once its meta and files are in place. Args: `$new_id, $source_id`. |
 | `wcb_job_pipeline_url` | Filter | The URL of the **Pipeline** link on each row of the employer dashboard's My Jobs list. Free returns an empty string, which hides the link; Pro returns the job's pipeline board. Args: `$url, $job_id`. |
 
 ## Job search and listings
@@ -41,7 +45,8 @@ Use these actions and filters to change how WP Career Board behaves, react to ev
 | Hook | Type | Use it to |
 |---|---|---|
 | `wcb_job_search_args` | Filter | Change the `WP_Query` arguments of every job search (REST, the listing's first paint, alerts). Put every value that changes the result in `$args`, because the REST cache key is built from them. Args: `$args, $params`. |
-| `wcb_jobs_post_filter` | Filter | Change the list of prepared job rows that `GET /jobs` returns, before it is cached. Args: `$jobs, $query, $request`. |
+| `wcb_jobs_post_filter` | Filter | Change the list of prepared job rows that `GET /jobs` returns, before it is cached. Every visitor gets the cached rows, so add public data only. Args: `$jobs, $query, $request`. |
+| `wcb_jobs_viewer_rows` | Filter | Add data only the person asking may see to the rows of `GET /jobs`. Runs on every request and is never cached. Since 1.8.7. Args: `$jobs, $viewer`. |
 | `wcb_jobs_collection_params` | Filter | Change the query parameters `GET /jobs` accepts. |
 | `wcb_jobs_allowed_meta_filters` | Filter | The meta keys the `metaFilter` block attribute may query. |
 | `wcb_job_listings_query_args` | Filter | Change the `WP_Query` arguments of the listings block's first paint. |
@@ -81,6 +86,9 @@ Markup printed by the step and extra-field actions is not collected when the for
 | `wcb_member_reported` | Action | A member reports another member. A second report from the same reporter is ignored. Args: `$target_user_id, $reason, $reporter_user_id`. |
 | `wcb_member_blocked` | Action | A member blocks another member. Args: `$blocker_user_id, $blocked_user_id`. |
 | `wcb_member_unblocked` | Action | A member unblocks another member. Args: `$blocker_user_id, $unblocked_user_id`. |
+| `wcb_hidden_author_ids` | Filter | Who each viewer must not see, for a community plugin with its own block list. Args: `$lists` (member IDs keyed by viewer ID, all viewers of a batch at once). Add blocks in both directions and keep the keys. Since 1.8.7. |
+| `wcb_blocked_member_ids` | Filter | The members a member blocked, as their own Blocked list shows them. Add only members they blocked, never who blocked them. Args: `$ids, $user_id`. Since 1.8.7. |
+| `wcb_block_member_message` | Filter | What a member reads before they block someone (plain text, sent to the app as `block_message`). Args: `$message`. Since 1.8.7. |
 | `wcb_member_flags_resolved` | Action | Reports on a member were dismissed from the Candidates or Employers list. Args: `$user_id`. |
 | `wcb_member_suspended` | Action | An admin suspends a member with the Candidates list bulk action. Args: `$user_id`. |
 | `wcb_member_unsuspended` | Action | An admin lifts a suspension from the Candidates list. Args: `$user_id`. |
@@ -129,8 +137,8 @@ Application statuses are `submitted`, `reviewing`, `shortlisted`, `rejected`, `h
 | `wcb_registration_rate_limit` | Filter | Sign-ups one IP may make per hour. Default `5`; `0` turns the limit off. |
 | `wcb_candidate_registered` | Action | After a candidate signs up. Args: `$user_id`. |
 | `wcb_employer_registered` | Action | After an employer signs up. Args: `$user_id, $company_id`. |
-| `wcb_email_verification_requested` | Action | A new account needs to confirm its email. The confirmation email listens here. Args: `$user_id, $verify_url`. |
-| `wcb_email_verified` | Action | A member confirmed their email address from the link. Guest applications from that address are claimed here. Args: `$user_id`. |
+| `wcb_email_verification_requested` | Action | A new account needs to confirm its email. The confirmation email listens here. Does not fire while BuddyNext sends the confirmation email. Args: `$user_id, $verify_url`. |
+| `wcb_email_verified` | Action | A member confirmed their email address, from Career Board's link or in BuddyNext. Guest applications from that address are claimed here. Args: `$user_id`. |
 | `wcb_employer_login_redirect_enabled` | Filter | Return `false` to stop the redirect to the employer dashboard after login. Args: `$enabled, $user, $redirect_to, $requested_redirect_to`. |
 | `wcb_candidate_requires_role` | Filter | Return `true` to require the `wcb_candidate` capability (or `manage_options`) for candidate actions instead of allowing any logged-in member. Default follows the `candidate_requires_role` setting, which is off. |
 | `wcb_candidate_form_fields` | Filter | Add fields to the candidate profile form. Args: `$fields, $user_id`. |
@@ -200,7 +208,7 @@ The `wcb_rest_prepare_*` filters run after the controller builds a row and befor
 | `wcb_rest_prepare_application` | An application | `$data, $post, $request, $viewer_role` |
 | `wcb_rest_prepare_candidate` | A candidate profile | `$data, $user, null` |
 | `wcb_rest_prepare_company` | A company profile | `$data, $post, null` |
-| `wcb_job_response` | A job, fired just before `wcb_rest_prepare_job` | `$data, $post` |
+| `wcb_job_response` | A job, fired just before `wcb_rest_prepare_job`. `$shared` (since 1.8.7) is true for a row that is cached for every visitor: add public data only | `$data, $post, $shared` |
 
 - For `wcb_rest_prepare_candidate` the second argument is a `WP_User`.
 - The third argument is `null` on the job, candidate and company filters; do not rely on it.
@@ -214,6 +222,10 @@ Two more filters shape API output: `wcb_admin_email_log_response` (`$response, $
 
 | Hook | Type | Use it to |
 |---|---|---|
+| `wcb_require_login_for_content` | Filter | Return `true` to put jobs, companies and resumes behind a login; `false` at a late priority keeps them public. Default `false`. BuddyNext 1.3.5 and later return `true` while its Private Community setting is on. |
+| `wcb_content_can_access` | Filter | Who gets through that login. Args: `$allowed` (default: signed in), `$user_id` (`0` for a guest). |
+| `wcb_hold_page_url` | Filter | The page on your site where a signed-in member who is refused can fix it, such as confirming an email address. They are sent there instead of seeing "no access". Args: `$url` (default empty). Never return a login page. |
+| `wcb_walled_blocks` | Filter | The blocks that login covers. Args: `$blocks`, block name => `true` to show a sign-in card in its place, `false` to show nothing. |
 | `wcb_module_renders` | Filter | Let an add-on supply dashboard modules. Args: `$renders` (empty array, keyed by module name, values are markup) and `$context` (`candidate-dashboard`, `employer-dashboard` or `archive-toolbar`). Pro supplies its notification bell this way. |
 | `wcb_candidate_resumes_state` | Filter | Add resume-limit keys (such as `maxResumes` and `resumeCount`) to the candidate dashboard's Interactivity state. Args: `$state, $candidate_user_id`. |
 | `wcb_company_sidebar_before` | Action | Company profile, before the sidebar cards. Args: `$company_id`. |
@@ -265,11 +277,12 @@ Two more filters shape API output: `wcb_admin_email_log_response` (`$response, $
 
 | Hook | Type | Args | Purpose |
 |---|---|---|---|
-| `wcb_notification_created` | Action | `$notification, $contract` | Fires once per notification-worthy event so a notification center (such as BuddyNext) can mirror it. Free fires it once per real email send; admin test sends are skipped. `$notification` is `array( user_id, event_type, message, link, id )`; `message` is the email subject and `id` is `0` on Free. When Pro's bell records the same event, the bell fires the hook and the email does not. |
+| `wcb_notification_created` | Action | `$notification, $contract` | Fires once per notification-worthy event so a notification center (such as BuddyNext) can mirror it. Free fires it once per real email send; admin test sends are skipped. With that email switched off it still fires for an event about a job or application (1.8.7). `$notification` is `array( user_id, event_type, message, link, id )`; `message` is the email subject and `id` is `0` on Free. When Pro's bell records the same event, the bell fires the hook and the email does not. |
 | `wcb_email_announces_notification` | Filter | `$announce, $email_id, $user_id` | Return `false` when your own channel records the event and fires the signal itself, so listeners get it once. |
 | `wcb_community_notification_types` | Filter | `$types` | Free adds the types its emails can fire here: `slug => array( label, description, default_on )`. A notification center applies this filter to list them. |
 | `wcb_community_notification_visible` | Filter | `$visible, $viewer_id, $targets` | Free answers this for `job` and `application` rows. A row is hidden once the object is trashed, for the employer once the candidate withdraws, and for a job that is not yet public when the viewer is not its employer. |
 | `wcb_community_notification_removed` | Action | `$object_type, $object_id` | A job or application was permanently deleted. Not fired on trash. |
+| `wcb_community_notification_read` | Action | `$object_type, $object_id, $user_id` | A member read their Career Board notifications about one job or application (fired by Pro's bell). Since 1.8.7. |
 
 The second argument of `wcb_notification_created` is the contract payload, so a notification center can show one row per event with the plugin's own words and link:
 
@@ -371,7 +384,7 @@ document.addEventListener( 'wcb:results', ( event ) => {
 | `WCB\Core\JobDeadline::cap()` | `string $date, int $board_id, string $existing` | Caps a requested deadline at the board's listing length. A date the job already had is kept, and moderators are not capped. |
 | `WCB\Core\Taxonomy::options()` | `string $taxonomy, bool $hide_empty` | Terms of a job taxonomy in the order every filter and form uses: the term's `wcb_order` meta first (lower first), then name, with children under their parent. Experience levels without an order sort by seniority from the slug (`intern`, `entry`, `junior`, `mid`, `senior`, `lead`, `principal`, `staff`, `manager`, `director`, `executive`). Use it instead of `get_terms()` when you list these terms. |
 
-The term meta key is `wcb_order` (integer, `show_in_rest`). It is registered on `wcb_category`, `wcb_job_type`, `wcb_location`, `wcb_experience` and `wcb_tag`, and edited in the **Order** field of each term screen.
+The term meta key is `wcb_order` (integer, `show_in_rest`). It is registered on `wcb_category`, `wcb_job_type`, `wcb_location`, `wcb_experience` and `wcb_tag`, and edited in the **Order** field of each term screen. `GET /wp/v2/{taxonomy}` lists them in the same order when the request names no `orderby` or `order` (1.8.7).
 
 ## Listening pattern
 

@@ -69,6 +69,51 @@ final class EmployersModule {
 		add_action( 'updated_post_meta', array( self::class, 'on_company_owner_meta_change' ), 10, 3 );
 		add_action( 'deleted_post_meta', array( self::class, 'on_company_owner_meta_change' ), 10, 3 );
 		add_action( 'delete_user', array( self::class, 'on_company_author_deleted' ), 10, 2 );
+
+		// Each time a hold on a new account may have ended. BuddyNext's two come after EmailVerification's own listener.
+		add_action( 'wcb_email_verified', array( self::class, 'publish_held_company' ) );
+		add_action( 'buddynext_user_verified', array( self::class, 'publish_held_company' ) );
+		add_action( 'buddynext_member_approved', array( self::class, 'publish_held_company' ) );
+		// Any other hold: a first sign-in shows that it is over.
+		add_action(
+			'wp_login',
+			static function ( $login, $user = null ): void {
+				if ( $user instanceof \WP_User ) {
+					self::publish_held_company( $user->ID );
+				}
+			},
+			10,
+			2
+		);
+	}
+
+	/**
+	 * Publish the company of a new employer who was held back at sign-up, once they may sign in.
+	 *
+	 * Only a company that was never public: core leaves `post_date_gmt` empty on
+	 * a draft until its first publish, so one an administrator hid stays hidden.
+	 *
+	 * @since 1.8.7
+	 *
+	 * @param mixed $user_id Account ID.
+	 * @return void
+	 */
+	public static function publish_held_company( $user_id ): void {
+		$user_id = (int) $user_id;
+		$company = get_post( (int) get_user_meta( $user_id, '_wcb_company_id', true ) );
+		if ( ! $company || 'wcb_company' !== $company->post_type || 'draft' !== $company->post_status
+			|| (int) $company->post_author !== $user_id || '0000-00-00 00:00:00' !== $company->post_date_gmt ) {
+			return;
+		}
+		if ( \WCB\Core\Abilities::is_banned( $user_id ) || \WCB\Modules\Account\EmailVerification::sign_in_refusal( $user_id ) ) {
+			return;
+		}
+		wp_update_post(
+			array(
+				'ID'          => $company->ID,
+				'post_status' => 'publish',
+			)
+		);
 	}
 
 	/**
@@ -89,6 +134,13 @@ final class EmployersModule {
 	 * @var string[]
 	 */
 	public const LIVE_COMPANY = array( 'publish' );
+
+	/**
+	 * The companies owns_job() read last, under the user and data they belong to.
+	 *
+	 * @var array<string, array<int, string>>
+	 */
+	private static array $owned = array();
 
 	/**
 	 * A company leaving the site closes its jobs; a job reopened loses its
@@ -849,6 +901,21 @@ final class EmployersModule {
 	}
 
 	/**
+	 * Whether a member must not see a company: they blocked its owner, or its
+	 * owner blocked them. A blocked team member does not hide it, and someone
+	 * who helps run the company keeps access to it.
+	 *
+	 * @since 1.8.7
+	 *
+	 * @param \WP_Post $company Company post.
+	 * @param int      $viewer  Current user ID.
+	 * @return bool
+	 */
+	public static function is_hidden_company( \WP_Post $company, int $viewer ): bool {
+		return \WCB\Core\Blocks::is_hidden( $viewer, (int) $company->post_author ) && ! isset( self::owned_companies( $viewer )[ $company->ID ] );
+	}
+
+	/**
 	 * The companies an employer runs, as dashboard cards: main first, then by
 	 * name, each with its open jobs and applications (two grouped queries).
 	 *
@@ -940,7 +1007,12 @@ final class EmployersModule {
 		if ( (int) $job->post_author === $user_id ) {
 			return true;
 		}
-		return isset( self::owned_companies( $user_id )[ (int) get_post_meta( $job->ID, '_wcb_company_id', true ) ] );
+		// Asked once per job in a list: read once per request, and again after any post, meta or user change.
+		$key = $user_id . '|' . wp_cache_get_last_changed( 'posts' ) . '|' . wp_cache_get_last_changed( 'users' );
+		if ( ! isset( self::$owned[ $key ] ) ) {
+			self::$owned = array( $key => self::owned_companies( $user_id ) );
+		}
+		return isset( self::$owned[ $key ][ (int) get_post_meta( $job->ID, '_wcb_company_id', true ) ] );
 	}
 
 	/**

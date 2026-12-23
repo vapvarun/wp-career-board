@@ -74,7 +74,7 @@ final class JobsModule {
 		// on the server-rendered listings + single job so a blocked employer's
 		// jobs don't leak on the pretty permalink or archive.
 		add_filter( 'wcb_job_listings_query_args', array( $this, 'exclude_blocked_authors' ) );
-		add_action( 'template_redirect', array( $this, 'guard_hidden_single_job' ) );
+		add_action( 'template_redirect', array( $this, 'guard_hidden_single' ) );
 		add_action( 'wp_logout', array( self::class, 'flag_draft_cleanup' ) );
 		add_action( 'login_enqueue_scripts', array( self::class, 'enqueue_draft_cleanup' ) );
 		add_action( 'wp_enqueue_scripts', array( self::class, 'enqueue_draft_cleanup' ) );
@@ -133,28 +133,28 @@ final class JobsModule {
 	 * @return array<string, mixed>
 	 */
 	public function exclude_blocked_authors( array $args ): array {
-		$wcb_hidden = \WCB\Core\Blocks::hidden_author_ids( get_current_user_id() );
-		if ( ! empty( $wcb_hidden ) ) {
-			$wcb_existing           = isset( $args['author__not_in'] ) ? (array) $args['author__not_in'] : array();
-			$args['author__not_in'] = array_values( array_unique( array_merge( $wcb_existing, $wcb_hidden ) ) );
-		}
-		return $args;
+		return \WCB\Core\Blocks::exclude( $args, get_current_user_id() );
 	}
 
 	/**
-	 * 404 a single wcb_job whose author is hidden from the current viewer, so a
-	 * blocked employer's job is not reachable via its pretty permalink. Mirrors
-	 * the REST single 404 (class-jobs-endpoint.php is_hidden guard).
+	 * 404 a single job or company whose owner is hidden from the current viewer,
+	 * so a blocked employer's pages are not reachable via their permalinks.
+	 * Mirrors the REST 404s of GET /jobs/{id} and GET /employers/{id}.
 	 *
 	 * @since 1.7.0
+	 * @since 1.8.7 Companies too.
 	 * @return void
 	 */
-	public function guard_hidden_single_job(): void {
-		if ( ! is_singular( 'wcb_job' ) ) {
+	public function guard_hidden_single(): void {
+		if ( ! is_singular( array( 'wcb_job', 'wcb_company' ) ) ) {
 			return;
 		}
-		$wcb_author_id = (int) get_post_field( 'post_author', get_queried_object_id() );
-		if ( \WCB\Core\Blocks::is_hidden( get_current_user_id(), $wcb_author_id ) ) {
+		$wcb_post   = get_queried_object();
+		$wcb_viewer = get_current_user_id();
+		$wcb_hidden = 'wcb_company' === $wcb_post->post_type
+			? \WCB\Modules\Employers\EmployersModule::is_hidden_company( $wcb_post, $wcb_viewer )
+			: \WCB\Core\Blocks::is_hidden( $wcb_viewer, (int) $wcb_post->post_author );
+		if ( $wcb_hidden ) {
 			global $wp_query;
 			$wp_query->set_404();
 			status_header( 404 );
@@ -240,7 +240,7 @@ final class JobsModule {
 		$id   = get_the_ID();
 		$meta = array();
 
-		$company = (string) get_post_meta( $id, '_wcb_company_name', true );
+		$company = \WCB\Core\CompanyMetaShape::name_for_job( get_post() );
 		if ( $company ) {
 			$meta[] = esc_html__( 'Company', 'wp-career-board' ) . ': ' . esc_html( $company );
 		}

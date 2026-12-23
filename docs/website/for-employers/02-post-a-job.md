@@ -29,7 +29,7 @@ The job form is a 4-step wizard: Basics, Details, Categories and Preview. On a p
 - **Category** - the industry or function.
 - **Job type** and **Experience Level** - pick from the lists your site offers.
 - **Location** - pick a location, or choose **Other (enter manually)** and type one (up to 120 characters). The typed place is added as a location term so the job still appears in location filters, and the job page shows your text. Locations follow the **Order** set under Job Terms. When the site requires a location (the default on new sites), a job needs a location or the Remote option before you can post it.
-- **Skills / Tags** - comma-separated. They help candidates find your job by keyword.
+- **Skills / Tags** - comma-separated. They help candidates find your job by keyword. After two letters, up to eight of the tags on the site appear under the box, most used first. Press one to add it, or keep typing to add a new tag.
 
 ### Step 4 - Preview & Submit
 

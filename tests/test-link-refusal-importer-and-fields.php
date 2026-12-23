@@ -49,7 +49,7 @@ update_post_meta( $src, '_application', 'https://name@company.com' );
 $importer = new \WCB\Import\WpjmImporter();
 $res      = $importer->migrate_jobs_batch( 0, 5 );
 $joined   = implode( ' | ', (array) ( $res['warnings'] ?? array() ) );
-$ok( str_contains( $joined, 'company website' ) && str_contains( $joined, 'application link' ), 'the import result lists both refused links as warnings' );
+$ok( str_contains( $joined, 'Company website' ) && str_contains( $joined, 'application link' ), 'the import result lists both refused links as warnings' );
 $ok( $res['imported'] >= 1 && array() === $res['errors'], 'the job still imports, with no error' );
 $wpdb->query( 'ROLLBACK' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 wp_cache_flush();

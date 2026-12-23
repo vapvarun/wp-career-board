@@ -2,10 +2,10 @@
     "schema_version": "v1",
     "plugin": {
         "slug": "wp-career-board",
-        "version": "1.8.5"
+        "version": "1.8.7"
     },
     "generated": {
-        "at": "2026-11-26T08:30:30+00:00",
+        "at": "2026-12-23T05:22:51+00:00",
         "manifest_at": "2026-10-26T00:00:00Z",
         "manifest_branch": "1.8.3"
     },
@@ -382,10 +382,10 @@
             "skipped": 0
         },
         "hooks_fired": {
-            "total": 93,
-            "covered": 35,
+            "total": 99,
+            "covered": 41,
             "uncovered": 58,
-            "skipped": 185,
+            "skipped": 190,
             "covered_items": [
                 {
                     "name": "wcb_pro_active",
@@ -421,6 +421,22 @@
                 },
                 {
                     "name": "wcb_pro_active",
+                    "consumer_count": 1
+                },
+                {
+                    "name": "wcb_jobs_viewer_rows",
+                    "consumer_count": 1
+                },
+                {
+                    "name": "wcb_hidden_author_ids",
+                    "consumer_count": 1
+                },
+                {
+                    "name": "wcb_blocked_member_ids",
+                    "consumer_count": 1
+                },
+                {
+                    "name": "wcb_block_member_message",
                     "consumer_count": 1
                 },
                 {
@@ -501,6 +517,14 @@
                 },
                 {
                     "name": "wcb_job_expiring_soon",
+                    "consumer_count": 1
+                },
+                {
+                    "name": "wcb_job_payment_waived",
+                    "consumer_count": 1
+                },
+                {
+                    "name": "wcb_walled_blocks",
                     "consumer_count": 1
                 },
                 {
@@ -900,11 +924,11 @@
     },
     "summary": {
         "categories_checked": 5,
-        "items_total": 193,
-        "items_covered": 106,
+        "items_total": 199,
+        "items_covered": 112,
         "items_uncovered": 87,
-        "items_skipped": 185,
-        "coverage_percent": 54.899999999999999
+        "items_skipped": 190,
+        "coverage_percent": 56.3
     },
     "drift": {
         "previous_uncovered": 87,

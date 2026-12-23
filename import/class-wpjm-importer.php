@@ -560,7 +560,9 @@ class WpjmImporter {
 	/**
 	 * Migrate one WPJM resume post to wcb_resume.
 	 *
-	 * All fields are preserved with zero data loss:
+	 * The photo and the first resume file become the member's own files
+	 * (adopt_files()); Pro shows the links and the video. Categories, contact
+	 * email and expiry are stored but nothing reads them:
 	 * - Scalar meta → prefixed _wcb_* meta keys on wcb_resume
 	 * - Serialized arrays (education, experience, links) → preserved as-is
 	 * - Photo URL → stored as _wcb_photo_url (attachment ID not available)
@@ -585,6 +587,8 @@ class WpjmImporter {
 			)
 		);
 		if ( ! empty( $existing ) ) {
+			// Imported before 1.8.7: the photo and file were not copied then.
+			$this->adopt_files( (int) $existing[0] );
 			return 'skipped';
 		}
 
@@ -666,7 +670,111 @@ class WpjmImporter {
 		update_post_meta( $new_id, '_wcb_migrated_from', $source_id );
 		update_post_meta( $new_id, '_wcb_migrated_source', 'wp-job-manager-resumes' );
 
+		$this->adopt_files( (int) $new_id );
+
+		/**
+		 * Fires after a resume is imported, once its meta and files are in place.
+		 *
+		 * @since 1.8.7
+		 *
+		 * @param int $new_id    Imported wcb_resume post ID.
+		 * @param int $source_id WP Job Manager resume post ID.
+		 */
+		do_action( 'wcb_resume_imported', (int) $new_id, $source_id );
+
 		return 'imported';
+	}
+
+	/**
+	 * Give an imported resume its photo and first resume file as the member's
+	 * own files, so the edit form, the erasure and the CV rules treat them like
+	 * uploads. Copies: the old WP Job Manager page keeps its files.
+	 *
+	 * Skips a field the resume already has, even an empty one (the member
+	 * removed it).
+	 *
+	 * @since 1.8.7
+	 *
+	 * @param int $resume_id wcb_resume post ID.
+	 * @return void
+	 */
+	private function adopt_files( int $resume_id ): void {
+		if ( ! metadata_exists( 'post', $resume_id, '_wcb_resume_photo_id' ) ) {
+			$photo = $this->copy_local_file( (string) get_post_meta( $resume_id, '_wcb_photo_url', true ), $resume_id, \WCB\Core\ImageUpload::MIMES, wp_max_upload_size() );
+			if ( $photo > 0 ) {
+				update_post_meta( $resume_id, '_wcb_resume_photo_id', $photo );
+			}
+		}
+		if ( ! metadata_exists( 'post', $resume_id, '_wcb_resume_attachment_id' ) ) {
+			$max = \WCB\Api\Endpoints\ApplicationsEndpoint::resume_max_mb() * MB_IN_BYTES;
+			foreach ( array_filter( (array) get_post_meta( $resume_id, '_wcb_resume_file', true ), 'is_string' ) as $url ) {
+				$file = \WCB\Core\PrivateFiles::in_private_dir(
+					fn (): int => $this->copy_local_file( $url, $resume_id, \WCB\Core\PrivateFiles::CV_MIMES, $max )
+				);
+				if ( $file > 0 ) {
+					\WCB\Core\PrivateFiles::protect( $file );
+					update_post_meta( $resume_id, '_wcb_resume_attachment_id', $file );
+					break;
+				}
+			}
+		}
+	}
+
+	/**
+	 * Copy a file that is already in this site's uploads folder into the media
+	 * library, owned by the resume's member. Nothing is fetched from elsewhere.
+	 *
+	 * @since 1.8.7
+	 *
+	 * @param string                $url       File address stored by WP Job Manager.
+	 * @param int                   $resume_id wcb_resume post ID.
+	 * @param array<string, string> $mimes     Allowed types: extension => MIME.
+	 * @param int                   $max_bytes Size limit.
+	 * @return int Attachment ID, or 0 when the file is missing, elsewhere, too large or of another type.
+	 */
+	private function copy_local_file( string $url, int $resume_id, array $mimes, int $max_bytes ): int {
+		$uploads = wp_get_upload_dir();
+		$strip   = static fn ( string $u ): string => (string) preg_replace( '#^https?:#i', '', $u ); // The site may have moved to https since.
+		$base    = $strip( trailingslashit( (string) $uploads['baseurl'] ) );
+		$address = $strip( strtok( $url, '?#' ) ? strtok( $url, '?#' ) : '' );
+		if ( ! str_starts_with( $address, $base ) ) {
+			return 0;
+		}
+		// Resolved before the check, so neither ../ nor a link leaves the uploads folder.
+		$root = realpath( (string) $uploads['basedir'] );
+		$path = realpath( $uploads['basedir'] . '/' . rawurldecode( substr( $address, strlen( $base ) ) ) );
+		if ( false === $root || false === $path || ! str_starts_with( $path, $root . DIRECTORY_SEPARATOR ) || ! is_file( $path ) || ! is_readable( $path )
+			|| str_contains( $path, DIRECTORY_SEPARATOR . \WCB\Core\PrivateFiles::DIR . DIRECTORY_SEPARATOR ) // Another member's private file.
+			|| filesize( $path ) > $max_bytes ) {
+			return 0;
+		}
+		$type = wp_check_filetype_and_ext( $path, basename( $path ), $mimes );
+		if ( empty( $type['type'] ) ) {
+			return 0;
+		}
+
+		$dir = wp_upload_dir();
+		$to  = ! empty( $dir['error'] ) ? '' : trailingslashit( $dir['path'] ) . wp_unique_filename( $dir['path'], basename( $path ) );
+		if ( '' === $to || ! copy( $path, $to ) ) {
+			return 0;
+		}
+		$id = wp_insert_attachment(
+			array(
+				'post_mime_type' => (string) $type['type'],
+				'post_title'     => pathinfo( $path, PATHINFO_FILENAME ),
+				'post_author'    => (int) get_post_field( 'post_author', $resume_id ),
+				'post_status'    => 'inherit',
+			),
+			$to,
+			$resume_id
+		);
+		if ( ! $id ) {
+			wp_delete_file( $to );
+			return 0;
+		}
+		require_once ABSPATH . 'wp-admin/includes/image.php';
+		wp_update_attachment_metadata( $id, wp_generate_attachment_metadata( $id, $to ) );
+		return $id;
 	}
 
 	// ── Shared helpers ────────────────────────────────────────────────────────

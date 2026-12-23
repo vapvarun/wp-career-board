@@ -65,7 +65,7 @@ class AdminImport {
 				</div>
 
 				<p class="wcb-import-desc">
-		<?php esc_html_e( 'Migrates job_listing posts to wcb_job. No data is lost  -  all fields are preserved.', 'wp-career-board' ); ?>
+		<?php esc_html_e( 'Copies your WP Job Manager jobs. Not copied: salary text that is not one amount (such as a range or "Negotiable"), daily and weekly pay periods, job images and custom fields. The import cannot be undone from here, and old job addresses do not redirect to the new ones.', 'wp-career-board' ); ?>
 				</p>
 
 				<div class="wcb-import-fields">
@@ -77,7 +77,7 @@ class AdminImport {
 				array(
 					__( 'Title & description', 'wp-career-board' ),
 					__( 'Location', 'wp-career-board' ),
-					__( 'Salary', 'wp-career-board' ),
+					__( 'Salary (one amount)', 'wp-career-board' ),
 					__( 'Currency & pay period (hourly, monthly, yearly)', 'wp-career-board' ),
 					__( 'Deadline / duration', 'wp-career-board' ),
 					__( 'Featured flag', 'wp-career-board' ),
@@ -211,7 +211,7 @@ class AdminImport {
 				</div>
 
 				<p class="wcb-import-desc">
-			<?php esc_html_e( 'Migrates resume posts to wcb_resume. All candidate data is preserved  -  nothing is lost.', 'wp-career-board' ); ?>
+			<?php esc_html_e( 'Copies your WP Job Manager resumes. The photo and the first resume file are copied when they are stored on this site, and each imported resume stays private until the member makes it public. Categories, contact email and expiry date are stored but not shown. The import cannot be undone from here, and old resume addresses do not redirect to the new ones.', 'wp-career-board' ); ?>
 				</p>
 
 				<div class="wcb-import-fields">
@@ -223,17 +223,10 @@ class AdminImport {
 					array(
 						__( 'Candidate name & bio', 'wp-career-board' ),
 						__( 'Professional title', 'wp-career-board' ),
-						__( 'Contact email', 'wp-career-board' ),
 						__( 'Location', 'wp-career-board' ),
-						__( 'Photo', 'wp-career-board' ),
-						__( 'Video URL', 'wp-career-board' ),
-						__( 'Resume file', 'wp-career-board' ),
 						__( 'Featured flag', 'wp-career-board' ),
-						__( 'Expiry date', 'wp-career-board' ),
 						__( 'Education history', 'wp-career-board' ),
 						__( 'Work experience', 'wp-career-board' ),
-						__( 'Social / website links', 'wp-career-board' ),
-						__( 'Resume categories', 'wp-career-board' ),
 					)
 				)
 			);
@@ -300,7 +293,7 @@ class AdminImport {
 				</div>
 
 				<p class="wcb-import-desc">
-				<?php esc_html_e( 'Migrates resume posts to wcb_resume. All candidate data is preserved  -  nothing is lost.', 'wp-career-board' ); ?>
+				<?php esc_html_e( 'Copies your WP Job Manager resumes. The photo and the first resume file are copied when they are stored on this site, and each imported resume stays private until the member makes it public. Categories, contact email and expiry date are stored but not shown. The import cannot be undone from here, and old resume addresses do not redirect to the new ones.', 'wp-career-board' ); ?>
 				</p>
 
 				<div class="wcb-import-fields">
@@ -312,17 +305,10 @@ class AdminImport {
 						array(
 							__( 'Candidate name & bio', 'wp-career-board' ),
 							__( 'Professional title', 'wp-career-board' ),
-							__( 'Contact email', 'wp-career-board' ),
 							__( 'Location', 'wp-career-board' ),
-							__( 'Photo', 'wp-career-board' ),
-							__( 'Video URL', 'wp-career-board' ),
-							__( 'Resume file', 'wp-career-board' ),
 							__( 'Featured flag', 'wp-career-board' ),
-							__( 'Expiry date', 'wp-career-board' ),
 							__( 'Education history', 'wp-career-board' ),
 							__( 'Work experience', 'wp-career-board' ),
-							__( 'Social / website links', 'wp-career-board' ),
-							__( 'Resume categories', 'wp-career-board' ),
 						)
 					)
 				);

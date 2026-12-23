@@ -521,6 +521,19 @@
 		gap: var(--wcb-space-sm);
 	}
 
+	/* In a column the block grew to its one-line title and ran past the card. */
+	.wcb-cd-app-main {
+		width: 100%;
+	}
+
+	.wcb-cd-app-title {
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+		white-space: normal;
+		overflow-wrap: anywhere;
+	}
+
 	/* Saved jobs, companies and resumes stay one row: avatar, name over a
 	   one-line meta, menu at the end. Stacked, each row ran 120-190px
 	   (Basecamp 10439832512). */

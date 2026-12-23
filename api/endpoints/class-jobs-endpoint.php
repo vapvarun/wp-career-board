@@ -42,6 +42,7 @@ final class JobsEndpoint extends RestController {
 					'methods'             => \WP_REST_Server::READABLE,
 					'callback'            => array( $this, 'get_items' ),
 					'permission_callback' => '__return_true',
+					'wcb_etag'            => true,
 					'args'                => $this->get_collection_params(),
 				),
 				array(
@@ -61,6 +62,7 @@ final class JobsEndpoint extends RestController {
 					'methods'             => \WP_REST_Server::READABLE,
 					'callback'            => array( $this, 'get_item' ),
 					'permission_callback' => '__return_true',
+					'wcb_etag'            => true,
 				),
 				array(
 					'methods'             => \WP_REST_Server::EDITABLE,
@@ -279,8 +281,22 @@ final class JobsEndpoint extends RestController {
 			);
 		}
 
-		\WCB\Core\CompanyMetaShape::prime_logos( array_map( array( \WCB\Core\CompanyMetaShape::class, 'for_job' ), $query->posts ) );
-		$jobs = array_map( array( $this, 'prepare_item_for_response_array' ), $query->posts );
+		\WCB\Core\CompanyMetaShape::prime_for_jobs( $query->posts );
+		$jobs = array_map( fn( \WP_Post $post ): array => $this->prepare_item_for_response_array( $post, true ), $query->posts );
+
+		/**
+		 * Filter the job rows of a list page before they are stored.
+		 *
+		 * The stored rows are served to every visitor for up to 5 minutes, so
+		 * add nothing here that only this viewer may see. Use
+		 * wcb_jobs_viewer_rows for that.
+		 *
+		 * @since 1.0.0
+		 *
+		 * @param array<int, array<string, mixed>> $jobs    Prepared job rows.
+		 * @param \WP_Query                        $query   The jobs query.
+		 * @param \WP_REST_Request                 $request Full request object.
+		 */
 		$jobs = (array) apply_filters( 'wcb_jobs_post_filter', $jobs, $query, $request );
 
 		set_transient(
@@ -311,7 +327,20 @@ final class JobsEndpoint extends RestController {
 	 * @return \WP_REST_Response
 	 */
 	private function build_jobs_response( array $jobs, int $total, int $pages, int $paged ): \WP_REST_Response {
-		$jobs     = $this->enrich_viewer_state( $jobs );
+		$jobs = $this->enrich_viewer_state( $jobs );
+
+		/**
+		 * Filter the job rows of a list page for the person asking.
+		 *
+		 * Runs on every request, after the shared rows are read, and its result
+		 * is never stored: the place for anything only this viewer may see.
+		 *
+		 * @since 1.8.7
+		 *
+		 * @param array<int, array<string, mixed>> $jobs   Prepared job rows.
+		 * @param int                              $viewer User asking, 0 for a guest.
+		 */
+		$jobs     = (array) apply_filters( 'wcb_jobs_viewer_rows', $jobs, $this->current_user_id() );
 		$response = rest_ensure_response(
 			array(
 				'jobs'          => $jobs,
@@ -351,10 +380,12 @@ final class JobsEndpoint extends RestController {
 	 *
 	 * @since 1.7.0
 	 *
-	 * @param array<int, array<string, mixed>> $jobs Prepared job cards.
+	 * @since 1.8.7 Public (saved jobs use it), and sends the status label and tone.
+	 *
+	 * @param array<int, array<string, mixed>> $jobs Prepared job cards; `id`, `author` and `accepting_applications` are read.
 	 * @return array<int, array<string, mixed>>
 	 */
-	private function enrich_viewer_state( array $jobs ): array {
+	public function enrich_viewer_state( array $jobs ): array {
 		$uid = $this->current_user_id();
 
 		$job_ids = array();
@@ -370,8 +401,11 @@ final class JobsEndpoint extends RestController {
 				$job['is_bookmarked']      = false;
 				$job['has_applied']        = false;
 				$job['application_status'] = null;
-				// A closed deadline refuses everyone, the same answer POST /apply gives.
-				$job['viewer_can_apply'] = $guest_can_apply && empty( $job['deadline_passed'] );
+
+				$job['application_status_label'] = null;
+				$job['application_status_tone']  = null;
+				// An ended job refuses everyone, the same answer POST /apply gives.
+				$job['viewer_can_apply'] = $guest_can_apply && ! empty( $job['accepting_applications'] );
 			}
 			unset( $job );
 			return $jobs;
@@ -388,7 +422,12 @@ final class JobsEndpoint extends RestController {
 			$job['is_bookmarked']      = isset( $bookmarked[ $id ] );
 			$job['has_applied']        = null !== $status;
 			$job['application_status'] = $status;
-			$job['viewer_can_apply']   = $can_apply && ! $is_owner && null === $status && empty( $job['deadline_passed'] );
+
+			// The candidate's own words for it, so a client never makes up its own.
+			$words                           = null === $status ? array() : \WCB\Modules\Applications\ApplicationStatus::payload( $status, \WCB\Modules\Applications\ApplicationStatus::AUDIENCE_CANDIDATE );
+			$job['application_status_label'] = $words['status_label'] ?? null;
+			$job['application_status_tone']  = $words['status_tone'] ?? null;
+			$job['viewer_can_apply']   = $can_apply && ! $is_owner && null === $status && ! empty( $job['accepting_applications'] );
 		}
 		unset( $job );
 
@@ -470,7 +509,8 @@ final class JobsEndpoint extends RestController {
 		// en_US request for the lifetime of the transient.
 		$locale = determine_locale();
 
-		return 'wcb_jobs_' . $version . '_' . $locale . '_' . md5( (string) wp_json_encode( $args ) );
+		// 'list': before 1.8.7 the stored rows could hold one viewer's private answers; those are never read again.
+		return 'wcb_jobs_list_' . $version . '_' . $locale . '_' . md5( (string) wp_json_encode( $args ) );
 	}
 
 	/**
@@ -493,8 +533,9 @@ final class JobsEndpoint extends RestController {
 
 		// A job in moderation (pending) or a rejected draft is not public.
 		// Expose it only to its owner (poster or company owner), a moderator, or
-		// an admin — otherwise a guessed ID leaks unapproved content.
-		if ( 'publish' !== $post->post_status ) {
+		// an admin — otherwise a guessed ID leaks unapproved content. A closed or
+		// expired job stays readable, as its page does (1.8.7).
+		if ( ! in_array( $post->post_status, \WCB\Modules\Jobs\JobsMeta::VIEWABLE_STATUSES, true ) ) {
 			$is_owner = \WCB\Modules\Employers\EmployersModule::owns_job( $this->current_user_id(), $post );
 			if ( ! $is_owner
 				&& ! $this->check_ability( 'wcb/moderate-jobs' )
@@ -517,14 +558,48 @@ final class JobsEndpoint extends RestController {
 			);
 		}
 
-		$this->record_job_view( $post->ID );
+		// The job page counts views of live jobs only.
+		if ( 'publish' === $post->post_status ) {
+			$this->record_job_view( $post->ID );
+		}
 		$enriched        = $this->enrich_viewer_state( array( $this->prepare_item_for_response_array( $post ) ) );
-		$single_response = rest_ensure_response( $enriched[0] );
+		// Single job only: `description` stays the text as stored, for editing.
+		$single_response = rest_ensure_response( $enriched[0] + array( 'description_html' => \WCB\Core\Text::job_description( $post ) ) + $this->apply_questions( $post->ID ) );
 		// Viewer state makes the body user-specific, so it can no longer be
 		// shared. Public callers still get a cacheable response.
 		$single_response->header( 'Vary', 'Cookie, Authorization' );
 		$single_response->header( 'Cache-Control', is_user_logged_in() ? 'private, max-age=300' : 'public, max-age=3600' );
 		return $single_response;
+	}
+
+	/**
+	 * The job's application questions, the ones its web apply form shows.
+	 *
+	 * Read from the same groups POST /applications checks, so
+	 * `apply_questions_required` is true exactly when an apply without
+	 * answers would get 400 wcb_required_fields. Single job only: the list
+	 * does not ask the filter once per row.
+	 *
+	 * @since 1.8.7
+	 *
+	 * @param int $job_id Job post ID.
+	 * @return array{apply_questions_required:bool,apply_questions:array<int,array<string,mixed>>}
+	 */
+	private function apply_questions( int $job_id ): array {
+		$groups    = (array) apply_filters( 'wcb_application_form_fields_groups', array(), $job_id );
+		$questions = array();
+		foreach ( $groups as $group ) {
+			foreach ( (array) ( is_array( $group ) ? ( $group['fields'] ?? array() ) : array() ) as $field ) {
+				$field = is_array( $field ) ? \WCB\Core\FormCustomFields::normalise_field( $field ) : null;
+				if ( $field && '' !== $field['key'] && '' !== $field['type'] ) {
+					$questions[] = $field;
+				}
+			}
+		}
+		return array(
+			'apply_questions_required' => array() !== \WCB\Core\FormCustomFields::missing_required( $groups, array() ),
+			'apply_questions'          => $questions,
+		);
 	}
 
 	/**
@@ -1092,6 +1167,10 @@ final class JobsEndpoint extends RestController {
 			if ( null === $values ) {
 				continue;
 			}
+			if ( 'wcb_tag' === $taxonomy ) {
+				wp_set_object_terms( $job_id, \WCB\Core\Taxonomy::ids_for_words( (array) $values, $taxonomy ), $taxonomy );
+				continue;
+			}
 			$terms = array();
 			foreach ( (array) $values as $value ) {
 				$term = is_numeric( $value )
@@ -1099,7 +1178,7 @@ final class JobsEndpoint extends RestController {
 					: get_term_by( 'slug', sanitize_title( (string) $value ), $taxonomy );
 				if ( $term instanceof \WP_Term ) {
 					$terms[] = $term->term_id;
-				} elseif ( ( $allow_new || 'wcb_tag' === $taxonomy ) && '' !== trim( (string) $value ) ) {
+				} elseif ( $allow_new && '' !== trim( (string) $value ) ) {
 					$terms[] = sanitize_text_field( (string) $value );
 				}
 			}
@@ -1740,18 +1819,20 @@ final class JobsEndpoint extends RestController {
 	 *
 	 * @since 1.0.0
 	 * @since 1.8.0 Public (SeoModule builds JobPosting from it).
+	 * @since 1.8.7 Added $shared.
 	 *
-	 * @param \WP_Post $post Job post object.
+	 * @param \WP_Post $post   Job post object.
+	 * @param bool     $shared Whether the row is stored and served to every visitor.
 	 * @return array<string, mixed>
 	 */
-	public function prepare_item_for_response_array( \WP_Post $post ): array {
+	public function prepare_item_for_response_array( \WP_Post $post, bool $shared = false ): array {
 		$currency     = (string) get_post_meta( $post->ID, '_wcb_salary_currency', true );
 		$currency     = '' !== $currency ? $currency : \WCB\Modules\Jobs\JobsMeta::default_currency();
 		$salary_min   = (string) get_post_meta( $post->ID, '_wcb_salary_min', true );
 		$salary_max   = (string) get_post_meta( $post->ID, '_wcb_salary_max', true );
 		$salary_type  = (string) get_post_meta( $post->ID, '_wcb_salary_type', true );
 		$salary_type  = in_array( $salary_type, array( 'yearly', 'monthly', 'hourly' ), true ) ? $salary_type : 'yearly';
-		$company_name = (string) get_post_meta( $post->ID, '_wcb_company_name', true );
+		$company_name = \WCB\Core\CompanyMetaShape::name_for_job( $post );
 		$author_id    = (int) $post->post_author;
 		$company_id   = \WCB\Core\CompanyMetaShape::for_job( $post );
 		$trust        = $company_id ? sanitize_key( (string) get_post_meta( $company_id, '_wcb_trust_level', true ) ) : '';
@@ -1818,7 +1899,9 @@ final class JobsEndpoint extends RestController {
 			'date'                   => \WCB\Core\Time::rest_datetime( $wcb_created_gmt ),
 			'permalink'              => get_permalink( $post->ID ),
 			'rejection_reason'       => $rejection_reason,
-			// Company fields.
+			// Company fields. `company_id` opens GET /employers/{id}; 0 when there
+			// is no company page to open.
+			'company_id'             => in_array( get_post_status( $company_id ), \WCB\Modules\Employers\EmployersModule::LIVE_COMPANY, true ) ? $company_id : 0,
 			'company'                => $company_name,
 			'initials'               => \WCB\Core\CompanyMetaShape::initials( $company_name, $post->post_title ),
 			'company_logo'           => \WCB\Core\CompanyMetaShape::logo_url( $company_id ),
@@ -1874,6 +1957,7 @@ final class JobsEndpoint extends RestController {
 			'locations'              => $loc_slugs,
 			'experience_slugs'       => $exp_slugs,
 			'tags'                   => $tag_slugs,
+			'tag_names'              => \WCB\Core\Taxonomy::names( $tag_term_objs ),
 			'thumbnail'              => false !== $thumbnail_url ? (string) $thumbnail_url : '',
 			'apply_url'              => \WCB\Core\Text::web_url( (string) get_post_meta( $post->ID, '_wcb_apply_url', true ) ),
 			// apply_email intentionally NOT exposed via REST. Anonymous scrapers
@@ -1893,11 +1977,13 @@ final class JobsEndpoint extends RestController {
 		 * custom field values without touching the Free codebase.
 		 *
 		 * @since 1.0.0
+		 * @since 1.8.7 Added $shared.
 		 *
-		 * @param array    $data Job response array.
-		 * @param \WP_Post $post The job post object.
+		 * @param array    $data   Job response array.
+		 * @param \WP_Post $post   The job post object.
+		 * @param bool     $shared True for a row that is stored and served to every visitor: add public data only.
 		 */
-		$data = (array) apply_filters( 'wcb_job_response', $data, $post );
+		$data = (array) apply_filters( 'wcb_job_response', $data, $post, $shared );
 
 		/**
 		 * Canonical wcb_rest_prepare_* filter — fires on every prepared resource.

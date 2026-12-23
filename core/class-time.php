@@ -136,7 +136,8 @@ final class Time {
 	/**
 	 * A calendar date with no time of day (a resume start date, a custom date
 	 * field), printed as stored: it is not an instant, so it never moves with
-	 * the display timezone.
+	 * the display timezone. Anything else ("1998", "June 2019") gives the fallback:
+	 * PHP reads a lone year as a time of today.
 	 *
 	 * @since 1.8.3
 	 *
@@ -147,7 +148,7 @@ final class Time {
 	 */
 	public static function calendar_date_label( ?string $ymd, string $fallback = '—', ?string $format = null ): string {
 		$ymd       = null === $ymd ? '' : substr( trim( $ymd ), 0, 10 );
-		$timestamp = '' === $ymd || '0000-00-00' === $ymd ? false : strtotime( $ymd . ' 00:00:00 UTC' );
+		$timestamp = '0000-00-00' === $ymd || ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $ymd ) ? false : strtotime( $ymd . ' 00:00:00 UTC' );
 		if ( false === $timestamp ) {
 			return $fallback;
 		}

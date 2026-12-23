@@ -28,7 +28,7 @@ final class ImageUpload {
 	 * @since 1.8.0
 	 * @var array<string,string>
 	 */
-	private const MIMES = array(
+	public const MIMES = array(
 		'jpg|jpeg|jpe' => 'image/jpeg',
 		'png'          => 'image/png',
 		'webp'         => 'image/webp',

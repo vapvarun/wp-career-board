@@ -2,6 +2,19 @@
 
 You can use this page to see recent changes that affect how you set up and run your job board. For the full history, see the changelog in `readme.txt`.
 
+## In 1.8.7
+
+* **Private communities.** When BuddyNext makes your community private, jobs, companies and resumes also need a login. A developer can keep the board public with the `wcb_require_login_for_content` filter.
+* **New accounts.** Accounts from the sign-up forms wait for approval when BuddyNext approves new members, and members get one confirmation email instead of two. Both need BuddyNext 1.3.5. A new employer's company page stays hidden until they have confirmed their email or been approved. See [Emails and accounts](../troubleshooting/03-emails-and-accounts.md).
+* **Closing dates.** Employers get an email when a job's closing date passes before it goes live, with a switch under **Emails**. A job whose closing date has passed can no longer be approved, and **My Jobs** says why it waits. See [Manage jobs](../for-employers/03-manage-jobs.md).
+* **Job tags.** Both job forms suggest the tags your site already uses. Tags such as C++ and C# are saved as typed.
+* **Blocked members.** Blocking an employer also hides their companies and jobs. A block in BuddyNext counts too.
+* **Applications.** When an application is refused, the job page shows the reason. **My Applications** shows **Job removed** while a job is in the trash.
+* **Applications CSV.** The export names the timezone in the **Submitted** heading. See [Review applications](../for-employers/04-review-applications.md).
+* **WP Job Manager import.** Imported resumes bring their photo and resume file. Run the import again for resumes you imported earlier.
+* **Privacy.** Erasing a person's data also covers applications in the Trash.
+* **Large sites.** Company, applicant, saved candidate and blocked member lists load with far fewer database queries.
+
 ## In 1.8.6
 
 * **Company co-owners.** A company owner can add or remove the people who run the company with them, from the employer dashboard, wp-admin, the REST API or WP-CLI. Only Employer accounts can be added, up to 20 per company, and the search never shows email addresses. See [Company profile](../for-employers/05-company-profile.md).

@@ -53,21 +53,6 @@ class MembersEndpoint extends RestController {
 	}
 
 	/**
-	 * The user IDs a member has blocked.
-	 *
-	 * @since 1.7.0
-	 *
-	 * @param int $user_id Blocker user ID.
-	 * @return array<int>
-	 */
-	public static function blocked_ids( int $user_id ): array {
-		if ( $user_id <= 0 ) {
-			return array();
-		}
-		return array_values( array_unique( array_map( 'intval', (array) get_user_meta( $user_id, '_wcb_blocked', false ) ) ) );
-	}
-
-	/**
 	 * Register the routes.
 	 *
 	 * @since 1.7.0
@@ -199,7 +184,7 @@ class MembersEndpoint extends RestController {
 			return new \WP_Error( 'wcb_cannot_block_self', __( 'You cannot block yourself.', 'wp-career-board' ), array( 'status' => 400 ) );
 		}
 
-		if ( ! in_array( $target->ID, self::blocked_ids( $blocker ), true ) ) {
+		if ( ! in_array( (string) $target->ID, (array) get_user_meta( $blocker, '_wcb_blocked', false ), true ) ) {
 			add_user_meta( $blocker, '_wcb_blocked', $target->ID, false );
 			do_action( 'wcb_member_blocked', $blocker, $target->ID );
 		}
@@ -221,8 +206,7 @@ class MembersEndpoint extends RestController {
 			return $target;
 		}
 
-		delete_user_meta( $this->current_user_id(), '_wcb_blocked', $target->ID );
-		do_action( 'wcb_member_unblocked', $this->current_user_id(), $target->ID );
+		\WCB\Core\Blocks::unblock( $this->current_user_id(), $target->ID );
 
 		return rest_ensure_response( array( 'blocked' => false ) );
 	}
@@ -236,12 +220,14 @@ class MembersEndpoint extends RestController {
 	 * @return \WP_REST_Response
 	 */
 	public function list_blocked( \WP_REST_Request $request ): \WP_REST_Response {
-		$ids = self::blocked_ids( $this->current_user_id() );
+		$ids = \WCB\Core\Blocks::blocked_by( $this->current_user_id() );
 		if ( empty( $ids ) ) {
 			return rest_ensure_response( array() );
 		}
 
-		// Batch-load the users so the map below is not N+1.
+		// Batch-load the users so the map below is not N+1. get_users() keeps only the
+		// two fields asked for; the avatar reads the whole user.
+		cache_users( $ids );
 		$users = get_users(
 			array(
 				'include' => $ids,

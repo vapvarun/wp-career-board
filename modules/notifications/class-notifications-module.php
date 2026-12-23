@@ -47,6 +47,7 @@ class NotificationsModule {
 			Emails\EmailJobRejected::class,
 			Emails\EmailJobExpired::class,
 			Emails\EmailJobExpiring::class,
+			Emails\EmailJobLateReview::class,
 			Emails\EmailAppReceived::class,
 			Emails\EmailAppConfirmation::class,
 			Emails\EmailAppGuest::class,

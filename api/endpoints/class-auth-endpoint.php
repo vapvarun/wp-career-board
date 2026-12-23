@@ -60,24 +60,30 @@ final class AuthEndpoint extends RestController {
 				'callback'            => array( $this, 'issue_app_password' ),
 				'permission_callback' => '__return_true',
 				'args'                => array(
-					'username' => array(
+					'username'    => array(
 						'required'          => true,
 						'type'              => 'string',
 						'sanitize_callback' => 'sanitize_text_field',
 						'description'       => __( 'Your email address or username.', 'wp-career-board' ),
 					),
-					'password' => array(
+					'password'    => array(
 						'required'    => true,
 						'type'        => 'string',
 						'description' => __( 'Your account password.', 'wp-career-board' ),
 					),
-					'app_name' => array(
+					'app_name'    => array(
 						'required'          => false,
 						'type'              => 'string',
 						'sanitize_callback' => 'sanitize_text_field',
 						'description'       => __( 'Name shown beside this credential in your profile.', 'wp-career-board' ),
 					),
-					'app_id'   => array(
+					'device_name' => array(
+						'required'          => false,
+						'type'              => 'string',
+						'sanitize_callback' => 'sanitize_text_field',
+						'description'       => __( 'Phone name, shown beside this credential when app_name is not sent.', 'wp-career-board' ),
+					),
+					'app_id'      => array(
 						'required'          => false,
 						'type'              => 'string',
 						'sanitize_callback' => 'sanitize_text_field',
@@ -240,6 +246,7 @@ final class AuthEndpoint extends RestController {
 		}
 
 		$app_name = (string) $request->get_param( 'app_name' );
+		$app_name = '' !== $app_name ? $app_name : (string) $request->get_param( 'device_name' );
 		$app_id   = (string) $request->get_param( 'app_id' );
 
 		$result = AppCredentials::exchange(

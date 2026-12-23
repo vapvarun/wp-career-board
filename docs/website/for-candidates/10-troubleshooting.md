@@ -13,7 +13,7 @@ Open **Candidate Dashboard > My Applications** and check the status:
 - **Not selected** - the employer is no longer considering you.
 - **Withdrawn** - you withdrew it.
 - **Position closed** - the employer closed the job before deciding. You get an email when this happens.
-- **Job removed** - the job was deleted. Your application stays in your history.
+- **Job removed** - the job was taken down. Your application stays in your history.
 
 If a signed-in application is not in the list, it did not submit. Apply again.
 
@@ -57,7 +57,7 @@ Most sites also allow guest applications. See [Apply as a guest](./09-guest-appl
 
 ## One of my applications shows "Job no longer available"
 
-The employer or a site admin deleted the job after you applied. The application stays in your history and its status becomes **Job removed**. Click **Remove** on the row if you want to delete it from your list.
+The employer or a site admin took the job down after you applied. The application stays in your history and shows **Job removed**. If the job was deleted for good, click **Remove** on the row to delete it from your list. Until then you can still withdraw, and if the job comes back your earlier status does too.
 
 ## I get too many job alerts, or too few
 

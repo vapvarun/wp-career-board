@@ -129,6 +129,7 @@ wp_interactivity_state(
 		'fieldError'      => '',
 		'dashboardUrl'    => '',
 		'verifyPending'   => false,
+		'signInNote'      => '',
 		'resendSent'      => false,
 		'resendMessage'   => '',
 		/*
@@ -169,7 +170,8 @@ wp_interactivity_state(
 			</button>
 			<p class="wcb-field-hint" role="status" data-wp-text="state.resendMessage"></p>
 		</div>
-		<div data-wp-class--wcb-hidden="state.verifyPending">
+		<p role="status" data-wp-text="state.signInNote"></p>
+		<div data-wp-class--wcb-hidden="state.notSignedIn">
 		<p data-wp-class--wcb-hidden="state.isCandidate">
 			<?php echo $wcb_user ? esc_html__( 'Your account can now post jobs. Set up your company profile to get started.', 'wp-career-board' ) : esc_html__( 'You are now logged in as an employer. Set up your company profile to start posting jobs.', 'wp-career-board' ); ?>
 		</p>

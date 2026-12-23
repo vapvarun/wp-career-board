@@ -1,17 +1,16 @@
 # App parity — pointer
 
-The parity gate for the Career Board mobile app lives in the **app repo**, at the fleet-wide path:
+The parity gate for the Career Board mobile app lives in the **app repo**:
 
-    careerboard-app/docs/FEATURE-COVERAGE.md
+    careerboard-app/docs/app-plan/CATALOG.md
 
-Every Wbcom app keeps its gate at that exact path, so any app's current status is findable without
-asking which repo or what the file is called. This file is a pointer, not a copy — two copies of a
+This file is a pointer, not a copy — two copies of a
 gate is no gate, and the copy in the plugin is the one that would rot.
 
 ## What it is
 
 Every capability a member has on the Career Board **website**, mapped to its **app** surface, with a
-hard release gate of **zero `❌ Missing`**. The app is a frontend face of this plugin — the website in
+hard release gate of **zero `missing`**. The app is a frontend face of this plugin — the website in
 a member's pocket — so a member-facing plugin change is a change to that table.
 
 ## When plugin work touches it
@@ -26,8 +25,10 @@ a member's pocket — so a member-facing plugin change is a change to that table
 
 ## Status vocabulary
 
-`✅ Done` — the app does the same thing, not merely something ·
-`⚠️ Partial` — works, with the missing piece named ·
-`⚠️ Deferred` — deliberately not built, reason recorded ·
-`❌ Missing` — **blocks release** ·
-`🚫 Web-only` — belongs to the site owner, by decision.
+`built` — the app does the same thing, not merely something ·
+`partial` — works, with the missing piece named ·
+`broken` — there, but wrong ·
+`missing` — **blocks release** ·
+`remove` — an owner-side screen taken out of the app.
+
+Tier `WEB` belongs to the site owner, by decision: the app does not show it.

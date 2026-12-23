@@ -18,13 +18,14 @@ Branch on `code` and `data.status`, never on `message`: messages are translated 
 |---|---|---|
 | `wcb_unauthorized` | 401 | The route needs a signed-in user and the request has none |
 | `wcb_forbidden` | 403 | The user is signed in but lacks the ability the route checks. See [Capabilities and roles](../admin-guide/14-capabilities-and-roles.md) |
-| `wcb_login_required` | 401 | A guest tried to apply while **Require login to apply** is on |
+| `wcb_login_required` | 401 | A guest tried to apply while **Require login to apply** is on, or asked for jobs, companies or resumes on a private community |
+| `wcb_login_required` | 403 | The same, for a signed-in member the community does not let in |
 | `wcb_login_failed` | 401 | Wrong username or password on `POST /auth/app-password` |
 | `wcb_too_many_attempts` | 429 | Too many failed app sign-ins from one address or for one account |
 | `wcb_app_passwords_off` | 403 | App sign-in is off, the site is not on HTTPS, or the account cannot use it |
 | `wcb_second_factor` | 409 | The account needs a second sign-in step; use the WordPress approval screen |
 | `wcb_account_pending_deletion` | 403 | The account is waiting for deletion; cancel it on the website first |
-| `wcb_email_unverified` | none | Returned to the WordPress login when **Email Verification** is on and the member has not confirmed their address. It is a login error, not a REST status |
+| `wcb_email_unverified` | 403 | **Email Verification** is on and the member has not confirmed their address. Sent only after the right password. The WordPress login shows the same error with a link to send the email again; an app calls `POST /auth/verify-email/resend` |
 | `wcb_rate_limited` | 429 | The hourly per-address limit for sign-ups, guest applications or confirmation re-sends. See [Abuse prevention](03-rest-api.md#abuse-prevention) |
 | `wcb_spam` | 400 | The honeypot caught the request |
 | `wcb_registration_rejected` | 400 | A `wcb_pre_registration` or `registration_errors` listener refused the sign-up; the message is theirs |

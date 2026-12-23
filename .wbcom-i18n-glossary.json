@@ -1,0 +1,236 @@
+{
+  "brief": "WP Career Board is a WordPress job board plugin. Employers post jobs, candidates build resumes and apply, and the site owner approves jobs, sets rules and sells credits. Settings and admin screens speak to the site owner; job, company, resume and dashboard screens and emails speak to employers and candidates.",
+  "glossary": {
+    "employer": {
+      "meaning": "the member or company that posts jobs",
+      "de_DE": "Arbeitgeber",
+      "fr_FR": "employeur",
+      "es_ES": "empleador",
+      "nl_NL": "werkgever",
+      "ko_KR": "고용주"
+    },
+    "candidate": {
+      "meaning": "the member who applies for jobs",
+      "de_DE": "Kandidat",
+      "fr_FR": "candidat",
+      "es_ES": "candidato",
+      "nl_NL": "kandidaat"
+    },
+    "company": {
+      "meaning": "the employer's public company page",
+      "de_DE": "Unternehmen",
+      "fr_FR": "entreprise",
+      "es_ES": "empresa",
+      "nl_NL": "bedrijf",
+      "ko_KR": "회사"
+    },
+    "application": {
+      "meaning": "a candidate's application for a job, never software",
+      "de_DE": "Bewerbung",
+      "fr_FR": "candidature",
+      "es_ES": "solicitud",
+      "nl_NL": "sollicitatie",
+      "ko_KR": "지원서"
+    },
+    "resume": {
+      "meaning": "the candidate's CV, a noun, never the verb \"to resume\"",
+      "de_DE": "Lebenslauf",
+      "fr_FR": "CV",
+      "es_ES": "currículum",
+      "nl_NL": "CV",
+      "ko_KR": "이력서"
+    },
+    "cover letter": {
+      "meaning": "the letter sent with an application",
+      "de_DE": "Anschreiben",
+      "fr_FR": "lettre de motivation",
+      "es_ES": "carta de presentación",
+      "nl_NL": "motivatiebrief",
+      "ko_KR": "자기소개서"
+    },
+    "credits": {
+      "meaning": "the site currency an employer buys and spends on job posts",
+      "de_DE": "Credits / Guthaben",
+      "fr_FR": "crédits",
+      "es_ES": "créditos",
+      "nl_NL": "credits / tegoed",
+      "ko_KR": "크레딧"
+    },
+    "featured": {
+      "meaning": "a job or company shown first",
+      "de_DE": "Empfohlen",
+      "fr_FR": "à la une",
+      "es_ES": "destacado",
+      "nl_NL": "uitgelicht",
+      "ko_KR": "추천"
+    },
+    "draft": {
+      "meaning": "a job that is not submitted yet",
+      "de_DE": "Entwurf",
+      "fr_FR": "brouillon",
+      "es_ES": "borrador",
+      "nl_NL": "concept",
+      "ko_KR": "임시저장"
+    },
+    "pending": {
+      "meaning": "waiting for review",
+      "de_DE": "Ausstehend",
+      "fr_FR": "en attente",
+      "es_ES": "pendiente",
+      "nl_NL": "in behandeling",
+      "ko_KR": "대기 중"
+    },
+    "expired": {
+      "meaning": "a job whose closing date has passed",
+      "de_DE": "Abgelaufen",
+      "fr_FR": "expiré",
+      "es_ES": "expirado",
+      "nl_NL": "verlopen",
+      "ko_KR": "만료됨"
+    },
+    "hired": {
+      "meaning": "application status",
+      "de_DE": "Eingestellt",
+      "fr_FR": "embauché",
+      "es_ES": "contratado",
+      "nl_NL": "aangenomen"
+    },
+    "rejected": {
+      "meaning": "application status",
+      "de_DE": "Abgelehnt",
+      "fr_FR": "rejeté",
+      "es_ES": "rechazado",
+      "nl_NL": "afgewezen",
+      "ko_KR": "거절됨"
+    },
+    "shortlisted": {
+      "meaning": "application status",
+      "de_DE": "Ausgewählt",
+      "fr_FR": "pré-sélectionné",
+      "es_ES": "preseleccionado",
+      "nl_NL": "geselecteerd"
+    },
+    "withdrawn": {
+      "meaning": "an application the candidate took back",
+      "de_DE": "Zurückgezogen",
+      "fr_FR": "retiré",
+      "es_ES": "retirado",
+      "nl_NL": "ingetrokken",
+      "ko_KR": "지원 철회"
+    },
+    "salary": {
+      "meaning": "pay for the job",
+      "de_DE": "Gehalt",
+      "fr_FR": "salaire",
+      "es_ES": "salario",
+      "nl_NL": "salaris",
+      "ko_KR": "급여"
+    },
+    "location": {
+      "meaning": "where the job is",
+      "de_DE": "Standort",
+      "fr_FR": "localisation",
+      "es_ES": "ubicación",
+      "nl_NL": "locatie",
+      "ko_KR": "위치"
+    },
+    "skills": {
+      "meaning": "what a candidate can do",
+      "de_DE": "Fähigkeiten",
+      "fr_FR": "compétences",
+      "es_ES": "habilidades",
+      "nl_NL": "vaardigheden",
+      "ko_KR": "기술"
+    },
+    "experience": {
+      "meaning": "work experience",
+      "de_DE": "Erfahrung",
+      "fr_FR": "expérience",
+      "es_ES": "experiencia",
+      "nl_NL": "ervaring",
+      "ko_KR": "경력"
+    },
+    "pipeline": {
+      "meaning": "the board of hiring stages",
+      "de_DE": "Pipeline",
+      "fr_FR": "pipeline",
+      "es_ES": "pipeline",
+      "nl_NL": "pijplijn",
+      "ko_KR": "파이프라인"
+    },
+    "stage": {
+      "meaning": "one column of the hiring pipeline",
+      "de_DE": "Stufe",
+      "fr_FR": "étape",
+      "es_ES": "etapa",
+      "nl_NL": "fase",
+      "ko_KR": "단계"
+    },
+    "provider": {
+      "meaning": "the AI service the site uses",
+      "de_DE": "Anbieter",
+      "fr_FR": "fournisseur",
+      "es_ES": "proveedor",
+      "nl_NL": "aanbieder",
+      "ko_KR": "제공업체"
+    },
+    "notification": {
+      "meaning": "a notice to a member",
+      "de_DE": "Benachrichtigung",
+      "fr_FR": "notification",
+      "es_ES": "notificación",
+      "nl_NL": "melding",
+      "ko_KR": "알림"
+    },
+    "settings": {
+      "meaning": "the plugin's settings screens",
+      "de_DE": "Einstellungen",
+      "fr_FR": "paramètres",
+      "es_ES": "configuración",
+      "nl_NL": "instellingen",
+      "ko_KR": "설정"
+    },
+    "sign in": {
+      "meaning": "to log in to the site",
+      "de_DE": "Anmelden",
+      "fr_FR": "se connecter",
+      "es_ES": "iniciar sesión",
+      "nl_NL": "inloggen",
+      "ko_KR": "로그인"
+    },
+    "account": {
+      "meaning": "the member's account",
+      "de_DE": "Konto",
+      "fr_FR": "compte",
+      "es_ES": "cuenta",
+      "nl_NL": "account",
+      "ko_KR": "계정"
+    },
+    "AI": {
+      "meaning": "artificial intelligence, a common abbreviation, translated",
+      "de_DE": "KI",
+      "fr_FR": "IA",
+      "es_ES": "IA",
+      "nl_NL": "AI",
+      "ko_KR": "AI"
+    },
+    "Settings > Connectors": {
+      "meaning": "a WordPress core menu path; use WordPress core's own words exactly",
+      "de_DE": "Einstellungen > Konnektoren",
+      "fr_FR": "Réglages > Connecteurs",
+      "es_ES": "Ajustes > Conectores"
+    },
+    "Connectors": {
+      "meaning": "the WordPress core screen where AI providers are connected",
+      "de_DE": "Konnektoren",
+      "fr_FR": "Connecteurs",
+      "es_ES": "Conectores"
+    },
+    "Matching (embeddings)": {
+      "meaning": "the label of the switch for the AI matching feature. Wherever a text names this feature as 'matching', use the same noun as this label: de Matching (never Abgleich), fr appariement (never mise en correspondance), es coincidencia (never emparejamiento)",
+      "de_DE": "Matching (Embeddings)",
+      "fr_FR": "Appariement (embeddings)",
+      "es_ES": "Coincidencia (embeddings)"
+    }
+  }
+}

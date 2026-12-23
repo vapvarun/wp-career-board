@@ -1,327 +1,99 @@
 {
-  "release_version": "1.8.6",
-  "pro_version": "1.8.6",
-  "free_version": "1.8.6",
-  "free_commit": "c416f01e",
-  "pro_commit": "ef1a2eb1",
-  "ran_at": "2026-11-26T20:37:38Z",
-  "mode": "combo",
-  "scope": "1.8.6 final re-check (Free c416f01e / Pro ef1a2eb1) from the zips: static checks, F1 submitted date and withdrawn ai_score with negative controls on 60031e02, quick regression, Free-only. Items not re-run carry the 60031e02/ef1a2eb1 result of 2026-11-26.",
+  "release_version": "1.8.7",
+  "pro_version": "1.8.7",
+  "free_version": "1.8.7",
+  "free_commit": "b7ae7da1",
+  "pro_commit": "2fe59b9",
+  "ran_at": "2026-12-23T05:47:30Z",
+  "tester": "qa",
   "env": {
-    "url": "http://localhost:9041 (new zips); http://localhost:9043 (negative control: git archive 60031e02 + Pro ef1a2eb1 zip)",
-    "theme": "reign 8.1.2 (git archive v8.1.2)",
-    "php": "8.1.34 (wordpress:php8.1-apache) on both sites, WP 7.1.5, MySQL 8.0, WP_DEBUG and WP_DEBUG_LOG on",
+    "theme": "BuddyX",
+    "php": "8.5.10, WordPress 7.2, WP_DEBUG log on",
     "zips": {
-      "wp-career-board-1.8.6.zip": "7cc0e380398c431ca6b28210732761ae77d832a06f2eef7c22cedab2b285a2c8",
-      "wp-career-board-pro-1.8.6.zip": "32b04e2ff921d82dec985312ea15eec614d2e7c8484a4089f374951a38d1068f"
+      "wp-career-board-1.8.7.zip": "6a09a226d3f2542b463bba4a7c8c084ff25db38070fa0c3b146f2b74b1008b1c",
+      "wp-career-board-pro-1.8.7.zip": "d55e116b6b1d587aa23e35383ecc96e08a752db41e08c02b2f2c71c83795ca05"
     },
-    "service_worker": "none registered (fresh Playwright context)",
-    "debug_log": "wp site: 0 PHP lines from either plugin. Lines present: 2 CBRC-AI-CALL (QA intercept, ranking of 2 live unscored applications) and 2 'PHP Parse error ... Eval_Command.php' from a malformed QA wp eval (harness, not plugin). wpold: 2 harness parse errors and 1 CBRC-AI-CALL.",
-    "js_console": "16 Playwright console logs across the walk: 0 errors, 0 warnings; info only (JQMIGRATE, editorjs 'Block paragraph skipped')",
-    "stack": "docker project cbfinal (~/work-artifacts/scratch/cbfinal/stack): wp :9041 php8.1 fresh install from zips; wpold :9043 php8.1 60031e02 control; Mailpit :9042; seed = dev-tree ScaleCommand (40 candidates, 8 employers, 8 companies, 44 jobs, 130 applications) + seed-real.php, employers linked to companies",
-    "cleanup": "docker compose down -v (both volumes and network removed); browser closed",
-    "ai_harness": "mu-plugin blocks and counts HTTP to api.openai.com / api.anthropic.com / :11434; dummy OpenAI key so the provider counts as configured"
+    "debug_log": "Only WordPress.org connection warnings (the QA site blocks outgoing calls) and one WP-CLI notice from the tool itself."
   },
-  "sections": {
-    "S_static": {
-      "pass": 8,
-      "fail": 0,
-      "skipped": 0,
-      "note": "all re-run except Pro em-dash (Pro zip unchanged)"
-    },
-    "B_boot_php81": {
-      "pass": 3,
-      "fail": 0,
-      "skipped": 0,
-      "note": "re-run"
-    },
-    "I_install_upgrade": {
-      "pass": 5,
-      "fail": 0,
-      "skipped": 0,
-      "note": "fresh install re-run; upgrade 4 carried from 60031e02 pass 2026-11-26"
-    },
-    "F_new_fixes": {
-      "pass": 10,
-      "fail": 0,
-      "skipped": 0,
-      "note": "2 re-run (FX.submitted-date now pass, FX.withdrawn-ai-score new), 8 carried from 60031e02 pass 2026-11-26"
-    },
-    "C_core_flows": {
-      "pass": 8,
-      "fail": 0,
-      "skipped": 0,
-      "note": "6 re-run, 2 carried (coowners, auto-publish) from 60031e02 pass 2026-11-26"
-    },
-    "R_responsive": {
-      "pass": 1,
-      "fail": 0,
-      "skipped": 0,
-      "note": "re-run"
-    },
-    "E_pro_smoke": {
-      "pass": 11,
-      "fail": 0,
-      "skipped": 0,
-      "note": "see last-smoke-pass-pro.json; 4 re-run, 7 carried"
-    },
-    "G_free_only": {
-      "pass": 7,
-      "fail": 0,
-      "skipped": 0,
-      "note": "see last-smoke-pass-free.json; all re-run"
-    }
-  },
-  "checks": [
-    {
-      "id": "S.sha256",
-      "result": "pass",
-      "observed": "Free 7cc0e380398c431ca6b28210732761ae77d832a06f2eef7c22cedab2b285a2c8 and Pro 32b04e2ff921d82dec985312ea15eec614d2e7c8484a4089f374951a38d1068f match the expected values and SHA256SUMS"
-    },
-    {
-      "id": "S.zip-vs-archive",
-      "result": "pass",
-      "observed": "Free zip vs git archive c416f01e: every common file byte-identical; only-in-zip = 15 generated *-rtl.css; dev files excluded per .distignore"
-    },
-    {
-      "id": "S.changed-files",
-      "result": "pass",
-      "observed": "Free zip vs git archive 60031e02: 5 files differ: core/class-time.php (new Time::post_modified_utc), api/endpoints/class-employers-endpoint.php (status_note uses it), modules/candidates/class-candidates-module.php (ai_score added to WITHDRAWN_HIDDEN_FIELDS), readme.txt (bullet wording), plus api/endpoints/class-jobs-endpoint.php (not in the expected list: updated_at now calls the same helper; identical logic to the inline ternary it replaces). Nothing else."
-    },
-    {
-      "id": "S.php-lint-8.1",
-      "result": "pass",
-      "observed": "258/258 Free PHP files clean on php:8.1-cli 8.1.34"
-    },
-    {
-      "id": "S.php-lint-8.5",
-      "result": "pass",
-      "observed": "258/258 Free PHP files clean on php:8.5-cli 8.5.11"
-    },
-    {
-      "id": "S.versions",
-      "result": "pass",
-      "observed": "Free header Version, WCB_VERSION and Stable tag 1.8.6; Requires PHP 8.1; DB 1.5.0 after activation"
-    },
-    {
-      "id": "S.no-dev-files",
-      "result": "pass",
-      "observed": "no tests/, bin/, docs/, audit/, composer/package files, cli/class-scale-command.php or phpstan/phpcs files in the Free zip"
-    },
-    {
-      "id": "S.emdash",
-      "result": "pass",
-      "observed": "0 em-dashes in Free readme.txt, plugin header and every block.json; Pro zip unchanged (carried from the 60031e02/ef1a2eb1 pass (2026-11-26, walk ended 2026-11-26T20:22:56Z), not re-run in this round)"
-    },
-    {
-      "id": "B.front-php81",
-      "result": "pass",
-      "observed": "20 front URLs (home, 9 plugin pages, sample page, 2 jobs, 2 companies, resume, board, 3 REST) x guest/admin/employer/candidate: 200, no PHP error markup"
-    },
-    {
-      "id": "B.admin-php81",
-      "result": "pass",
-      "observed": "45 admin URLs (all Career Board screens, 21 settings tabs incl. Pro, taxonomies, editors) 200 with no error markup; the very first admin load 302 once to the setup wizard (one-time wcb_activation_redirect), 200 on re-check"
-    },
-    {
-      "id": "B.rest-jobs",
-      "result": "pass",
-      "observed": "/wcb/v1/jobs, /wcb/v1/companies, /wcb/v1/jobs?per_page=50 200 for all four roles; 125 requests, 0 fatals"
-    },
-    {
-      "id": "I.fresh-terms",
-      "result": "pass",
-      "observed": "Post a Job step 3 listed seeded job types and experience levels on the fresh install; full check carried from the 60031e02/ef1a2eb1 pass (2026-11-26, walk ended 2026-11-26T20:22:56Z), not re-run in this round"
-    },
-    {
-      "id": "I.upgrade-db",
-      "result": "pass",
-      "observed": "carried from the 60031e02/ef1a2eb1 pass (2026-11-26, walk ended 2026-11-26T20:22:56Z), not re-run in this round: v1.8.5 -> 1.8.6 DB 1.4.9 -> 1.5.0; fresh install this round also reports 1.5.0"
-    },
-    {
-      "id": "I.upgrade-transients",
-      "result": "pass",
-      "observed": "carried from the 60031e02/ef1a2eb1 pass (2026-11-26, walk ended 2026-11-26T20:22:56Z), not re-run in this round: 40 view transients -> 0"
-    },
-    {
-      "id": "I.upgrade-counts",
-      "result": "pass",
-      "observed": "carried from the 60031e02/ef1a2eb1 pass (2026-11-26, walk ended 2026-11-26T20:22:56Z), not re-run in this round: all row counts and option keys unchanged"
-    },
-    {
-      "id": "I.upgrade-schema",
-      "result": "pass",
-      "observed": "carried from the 60031e02/ef1a2eb1 pass (2026-11-26, walk ended 2026-11-26T20:22:56Z), not re-run in this round: only KEY job_visitor added (no schema file changed since 60031e02)"
-    },
-    {
-      "id": "FX.submitted-date",
-      "result": "pass",
-      "observed": "New build: job 327 posted through the 4-step Post a Job form, job 324 created by employer REST POST /jobs and job 325 inserted as pending by wp_insert_post (all with post_modified_gmt 0000-00-00) read 'Waiting for review · submitted November 26, 2026' in My Jobs and /employers/me/jobs status_note; job 14 resubmitted from draft (dated Nov 4) reads 'submitted November 26, 2026'. Control 60031e02: 324 and 325 read 'submitted' + dash fallback, 14 reads the date. Evidence FINAL-F1-myjobs-submitted-date-NEW-1280.png, FINAL-F1-myjobs-dash-OLD-60031e02-1280.png"
-    },
-    {
-      "id": "FX.withdrawn-ai-score",
-      "result": "pass",
-      "observed": "Withdrawn application 326 (cached score 88): ai_score null, ai_summary '', ai_reason '', resume_id null in GET /applications/326, /jobs/22/applications, /employers/me/applications, /employers/6/applications; live application 77 keeps ai_score 74 in all four. Before withdraw 326 returned 88 (control). Applications list: no % chip on Mei Chen's withdrawn row, '74%' chip on Liam O'Connor's live row. Pro /ai/ranked-applications/22: 326 score null, not_scored true; 77 score 74. Control 60031e02: withdrawn 326 still returns ai_score 88 in all four payloads and the list shows an '88%' chip; Pro ranking null. Evidence FINAL-N1-withdrawn-no-score-chip-live-74-NEW-1280.png"
-    },
-    {
-      "id": "FX.trashed-status-rest",
-      "result": "pass",
-      "observed": "carried from the 60031e02/ef1a2eb1 pass (2026-11-26, walk ended 2026-11-26T20:22:56Z), not re-run in this round"
-    },
-    {
-      "id": "FX.trashed-status-cli",
-      "result": "pass",
-      "observed": "carried from the 60031e02/ef1a2eb1 pass (2026-11-26, walk ended 2026-11-26T20:22:56Z), not re-run in this round"
-    },
-    {
-      "id": "FX.days-ago (re-observed: employer POST /jobs days_ago '1 second ago')",
-      "result": "pass",
-      "observed": "carried from the 60031e02/ef1a2eb1 pass (2026-11-26, walk ended 2026-11-26T20:22:56Z), not re-run in this round"
-    },
-    {
-      "id": "FX.owner-is-creator",
-      "result": "pass",
-      "observed": "carried from the 60031e02/ef1a2eb1 pass (2026-11-26, walk ended 2026-11-26T20:22:56Z), not re-run in this round"
-    },
-    {
-      "id": "FX.company-not-found",
-      "result": "pass",
-      "observed": "carried from the 60031e02/ef1a2eb1 pass (2026-11-26, walk ended 2026-11-26T20:22:56Z), not re-run in this round"
-    },
-    {
-      "id": "FX.similar-companies-copy",
-      "result": "pass",
-      "observed": "carried from the 60031e02/ef1a2eb1 pass (2026-11-26, walk ended 2026-11-26T20:22:56Z), not re-run in this round"
-    },
-    {
-      "id": "FX.withdrawn-ai-fields (summary/reason/resume_id re-observed hidden this round)",
-      "result": "pass",
-      "observed": "carried from the 60031e02/ef1a2eb1 pass (2026-11-26, walk ended 2026-11-26T20:22:56Z), not re-run in this round"
-    },
-    {
-      "id": "FX.coowner-search-staff",
-      "result": "pass",
-      "observed": "carried from the 60031e02/ef1a2eb1 pass (2026-11-26, walk ended 2026-11-26T20:22:56Z), not re-run in this round"
-    },
-    {
-      "id": "C.employer-post-approval",
-      "result": "pass",
-      "observed": "Maria Lopez 4-step form 'Hub Operations Manager (Rotterdam)', EUR 62k-74k, Operations, Full-time, Senior -> 'Job submitted for review', pending, admin emailed '[Action Required] New job pending approval'"
-    },
-    {
-      "id": "C.admin-approve",
-      "result": "pass",
-      "observed": "Career Board > Jobs (pending) > Approve opens 'This job will be published and the employer will be notified.' -> job 327 publish, 'Your job has been approved' emailed"
-    },
-    {
-      "id": "C.apply-with-cv",
-      "result": "pass",
-      "observed": "Daniel Okafor chose upload in the apply modal, PDF CV + cover letter -> application 332 with attachment 333, stage 1, button 'Application submitted', 2 emails"
-    },
-    {
-      "id": "C.shortlist",
-      "result": "pass",
-      "observed": "status select Shortlisted -> DB shortlisted, 'Your application status has been updated' emailed"
-    },
-    {
-      "id": "C.rejected-confirm",
-      "result": "pass",
-      "observed": "Rejected opens 'Mark Daniel Okafor as Rejected? ... You cannot undo this.'; Cancel keeps Shortlisted, 0 emails. Hired confirm carried from the 60031e02/ef1a2eb1 pass (2026-11-26, walk ended 2026-11-26T20:22:56Z), not re-run in this round"
-    },
-    {
-      "id": "C.withdraw-cv-hidden",
-      "result": "pass",
-      "observed": "candidate dashboard Withdraw confirm -> withdrawn; employer ?wcb_file=333 404, candidate own file 200; /applications/332 email, cover letter, resume_url blank, resume_id and ai_score null"
-    },
-    {
-      "id": "C.coowners",
-      "result": "pass",
-      "observed": "carried from the 60031e02/ef1a2eb1 pass (2026-11-26, walk ended 2026-11-26T20:22:56Z), not re-run in this round"
-    },
-    {
-      "id": "C.auto-publish",
-      "result": "pass",
-      "observed": "carried from the 60031e02/ef1a2eb1 pass (2026-11-26, walk ended 2026-11-26T20:22:56Z), not re-run in this round"
-    },
-    {
-      "id": "R.responsive-dark",
-      "result": "pass",
-      "observed": "1280: My Jobs, Applications, Find Jobs (scrollWidth 1265/1280). 390: job single dark, candidate dashboard, employer My Jobs dark, Pro pipeline (scrollWidth 375/390 everywhere, no horizontal scroll). Reign's own dark toggle. Wider 390-light set carried from the 60031e02/ef1a2eb1 pass (2026-11-26, walk ended 2026-11-26T20:22:56Z), not re-run in this round"
-    }
-  ],
   "hard_fails": [],
   "failures": [],
   "debug_log_issues": [],
-  "not_run": [
+  "verdict": "pass",
+  "mode": "combo",
+  "checks": [
     {
-      "check": "wppqa_run_checks",
-      "reason": "qa-config.json personas are plain strings and it defines no live checks; runner returns INCOMPLETE (pre-existing setup gap, unchanged)"
+      "area": "static",
+      "check": "every file equals the commit, no stray files, versions, php -l 8.5, no em dash, Needs BuddyNext 1.3.5 in both changelogs",
+      "result": "pass",
+      "ran_on": "final"
+    },
+    {
+      "area": "install",
+      "check": "Free + Pro, 35 of 35",
+      "result": "pass",
+      "ran_on": "final"
+    },
+    {
+      "area": "install",
+      "check": "with BuddyNext and its Pro 1.3.4, 35 of 35",
+      "result": "pass",
+      "ran_on": "final"
+    },
+    {
+      "area": "update",
+      "check": "from 1.8.6: saved job, application, resume and settings kept, then 35 of 35",
+      "result": "pass",
+      "ran_on": "final"
+    },
+    {
+      "area": "core",
+      "check": "company, co-owner, approval, reject with reason, auto-publish, apply with CV, repeat refused, shortlist, reject, private note, withdraw hides the CV, report, delete, emails",
+      "result": "pass",
+      "ran_on": "final"
+    },
+    {
+      "area": "setup",
+      "check": "setup screen opens once in a real browser",
+      "result": "pass",
+      "ran_on": "final"
+    },
+    {
+      "area": "admin",
+      "check": "16 pages with Pro, no errors; all 21 settings tabs open",
+      "result": "pass",
+      "ran_on": "final"
+    },
+    {
+      "area": "responsive",
+      "check": "390 px: 7 pages light, 10 dark, no sideways scrolling, no weak contrast found",
+      "result": "pass",
+      "ran_on": "final"
+    },
+    {
+      "area": "fixes",
+      "check": "closed community routes 403; cancelled account deletion kept; Draft clears awaiting payment; bell and feed on BuddyNext 1.3.4; translation files",
+      "result": "pass",
+      "ran_on": "earlier zips 6f09d087 / 4ceebb3"
+    },
+    {
+      "area": "setup",
+      "check": "the WP-CLI install command finishes",
+      "result": "pass",
+      "ran_on": "branch e29647eb / 2fe59b9"
     }
   ],
   "untested": [
-    {
-      "id": "php-8.2-8.4",
-      "reason": "lint on 8.1 and 8.5, live on 8.1 only",
-      "needs": "boot on 8.2-8.4"
-    },
-    {
-      "id": "cross-browser",
-      "reason": "Chromium only",
-      "needs": "Firefox, WebKit"
-    },
-    {
-      "id": "rtl",
-      "reason": "not run",
-      "needs": "RTL locale walk"
-    },
-    {
-      "id": "real-ai-provider",
-      "reason": "dummy key, HTTP intercepted",
-      "needs": "live provider key"
-    },
-    {
-      "id": "admin-coowner-metabox",
-      "reason": "covered in pristine-186, not re-walked",
-      "needs": "block editor walk"
-    },
-    {
-      "id": "upgrade-from-1.8.5-on-c416f01e",
-      "reason": "not re-run; no schema, install or migration file changed since 60031e02",
-      "needs": "v1.8.5 -> zip upgrade on c416f01e"
-    },
-    {
-      "id": "hired-confirm-coowners-autopublish",
-      "reason": "not re-run in this round",
-      "needs": "carried from 60031e02 pass"
-    }
+    "PHP 8.1 to 8.4",
+    "other themes",
+    "reject asks first dialog",
+    "delete notice for a board with jobs",
+    "AI ranking of a withdrawn application",
+    "real payments",
+    "real AI answers",
+    "multisite",
+    "phones (10631037155)"
   ],
   "observations": [
-    "F1 (RC blocker) is fixed: every pending job shows its review date, including jobs inserted as pending with a zero GMT date.",
-    "N1 is fixed: a withdrawn application's ai_score is null in every Free employer payload and the Applications list shows no score chip.",
-    "Free zip changes one file more than the expected list: api/endpoints/class-jobs-endpoint.php. It swaps an inline '0000-00-00' fallback for the new Time::post_modified_utc() helper on updated_at; same logic, GET /jobs/324 returns a valid updated_at for a pending job. Not a risk.",
-    "Seed artifacts unchanged from the RC run: 'Harbor &#038; Pine Studio' in candidate My Applications (seed stored get_the_title() as the company snapshot); single-character avatars.",
-    "Screenshots via headless Playwright MCP (Chrome DevTools MCP may only write under the Local doc root)."
-  ],
-  "verdict": "pass",
-  "qa_tooling_log_lines": [
-    {
-      "site": "wp",
-      "line": "CBRC-AI-CALL https://api.openai.com/v1/chat/completions (x2)",
-      "source": "QA AI-intercept mu-plugin",
-      "plugin_issue": false
-    },
-    {
-      "site": "wp",
-      "line": "PHP Parse error: syntax error, unexpected token '{' in Eval_Command.php eval()'d code (x2)",
-      "source": "malformed QA wp eval when the Free-only apply refused a builder resume",
-      "plugin_issue": false
-    },
-    {
-      "site": "wpold",
-      "line": "PHP Parse error in Eval_Command.php eval()'d code (x2), CBRC-AI-CALL (x1)",
-      "source": "QA harness on the control site",
-      "plugin_issue": false
-    }
-  ],
-  "debug_log_note": "No debug.log line came from wp-career-board or wp-career-board-pro. Lines written by the QA harness (AI-intercept mu-plugin, malformed QA wp eval) are listed under qa_tooling_log_lines."
+    "Known and accepted: 10632595478, titles with < in job lists, same in 1.8.6."
+  ]
 }

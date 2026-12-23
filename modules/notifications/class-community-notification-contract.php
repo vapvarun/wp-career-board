@@ -49,6 +49,7 @@ final class CommunityNotificationContract {
 		'job-rejected'               => 'job_rejected',
 		'job-expired'                => 'job_expired',
 		'job-expiring'               => 'job_expiring',
+		'job-late-review'            => 'job_expired',
 	);
 
 	/**
@@ -70,6 +71,8 @@ final class CommunityNotificationContract {
 	 * transactional or admin-only email and nothing is sent.
 	 *
 	 * @since 1.8.0
+	 * @since 1.8.7 An application's payload names its job in `context`, and links
+	 *              to that job when the recipient has no dashboard page to open.
 	 *
 	 * @param int                  $recipient_id WP user ID that should see it.
 	 * @param string               $type         The plugin's own subtype slug (an email id or bell event_type).
@@ -86,18 +89,61 @@ final class CommunityNotificationContract {
 
 		$object_id = (int) ( $context['object_id'] ?? 0 );
 		$actor_id  = (int) ( $context['actor_id'] ?? 0 );
+		$job       = 'application' === $object_type ? self::live_job( $object_id ) : null;
 
-		return array(
+		$payload = array(
 			'recipient_id'    => $recipient_id,
 			'type'            => self::EMAIL_EVENTS[ $type ] ?? $type,
 			'actor_id'        => $actor_id,
 			'object_type'     => $object_type,
 			'object_id'       => $object_id,
 			'message'         => wp_strip_all_tags( $message ),
-			'url'             => $url,
+			'url'             => $job && self::opens_nothing( $url, $object_id, $recipient_id ) ? (string) get_permalink( $job ) : $url,
 			'group_key'       => isset( $context['group_key'] ) ? sanitize_key( (string) $context['group_key'] ) : sanitize_key( self::EMAIL_EVENTS[ $type ] ?? $type ) . '_' . $object_id,
 			'notification_id' => (int) ( $context['notification_id'] ?? 0 ),
 		);
+		if ( $job ) {
+			$payload['context'] = array(
+				'type'  => 'job',
+				'id'    => $job->ID,
+				'label' => html_entity_decode( wp_strip_all_tags( $job->post_title ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ), // decode-ok: a text label; the community plugin sanitises and escapes it.
+			);
+		}
+		return $payload;
+	}
+
+	/**
+	 * The job an application is for, or null once it is deleted or in the trash.
+	 *
+	 * @since 1.8.7
+	 *
+	 * @param int $application_id Application post ID.
+	 * @return \WP_Post|null
+	 */
+	private static function live_job( int $application_id ): ?\WP_Post {
+		$job_id = (int) get_post_meta( $application_id, '_wcb_job_id', true );
+		$job    = $job_id > 0 ? get_post( $job_id ) : null; // get_post( 0 ) is the page being shown.
+		return $job instanceof \WP_Post && 'wcb_job' === $job->post_type && 'trash' !== $job->post_status ? $job : null;
+	}
+
+	/**
+	 * Whether an application's link leads nowhere: Pro's bell sends none, and the
+	 * emails the home page, while the recipient's dashboard page is not set. The
+	 * home page counts only then, since a dashboard can be the home page.
+	 *
+	 * @since 1.8.7
+	 *
+	 * @param string $url            Link the notice was given.
+	 * @param int    $application_id Application post ID.
+	 * @param int    $recipient_id   WP user ID that should see it.
+	 * @return bool
+	 */
+	private static function opens_nothing( string $url, int $application_id, int $recipient_id ): bool {
+		if ( '' === $url ) {
+			return true;
+		}
+		$role = (int) get_post_meta( $application_id, '_wcb_candidate_id', true ) === $recipient_id ? 'candidate' : 'employer';
+		return untrailingslashit( $url ) === untrailingslashit( home_url( '/' ) ) && \WCB\Admin\Pages::get_id( $role . '_dashboard_page' ) <= 0;
 	}
 
 	/**

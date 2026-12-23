@@ -2,7 +2,7 @@
     "openapi": "3.1.0",
     "info": {
         "title": "WP Career Board REST API",
-        "version": "1.8.6",
+        "version": "1.8.7",
         "description": "REST API for WP Career Board (Free). Namespaced under `wcb/v1`. WP Career Board Pro adds its own routes to the same namespace; those are catalogued in the Pro plugin's own spec.\n\nThis document is generated from the live route registrations and scoped to the routes this plugin registers, so it never includes routes from Pro or any other plugin on the same install.",
         "contact": {
             "name": "Wbcom Designs",
@@ -1191,6 +1191,10 @@
                                         "type": "string",
                                         "description": "Name shown beside this credential in your profile."
                                     },
+                                    "device_name": {
+                                        "type": "string",
+                                        "description": "Phone name, shown beside this credential when app_name is not sent."
+                                    },
                                     "app_id": {
                                         "type": "string",
                                         "description": "Stable per-install id, so a repeat sign-in replaces the row instead of adding another."
@@ -1674,6 +1678,27 @@
                             "type": "string"
                         },
                         "description": ""
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "submitted",
+                                "reviewing",
+                                "shortlisted",
+                                "rejected",
+                                "hired",
+                                "withdrawn",
+                                "job_removed",
+                                "position_closed",
+                                "active",
+                                "finished"
+                            ]
+                        },
+                        "description": "Only applications with this status, or `active` / `finished` for a group."
                     }
                 ],
                 "responses": {
@@ -1715,6 +1740,27 @@
                             "type": "string"
                         },
                         "description": ""
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        },
+                        "description": ""
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100
+                        },
+                        "description": "Jobs per page. Without it, every saved job is sent."
                     }
                 ],
                 "responses": {

@@ -179,8 +179,9 @@ class MigrateCommands extends AbstractCliCommand {
 	 * Migrate resumes from WP Job Manager Resumes (resume CPT) into WP Career Board.
 	 *
 	 * Reads every published `resume` post and creates a matching `wcb_resume`.
-	 * All candidate data is preserved: professional title, photo, location,
-	 * video, resume file, education history, work experience, and social links.
+	 * Shown after the import: name, bio, professional title, location, featured
+	 * flag, education and work experience. Photo, video, resume file, links,
+	 * categories, contact email and expiry date are stored but not shown yet.
 	 *
 	 * Already-migrated posts are skipped (tracked via _wcb_migrated_from meta).
 	 *

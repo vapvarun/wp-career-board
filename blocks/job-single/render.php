@@ -91,14 +91,10 @@ $wcb_salary_str = \WCB\Core\SalaryFormat::format(
 );
 
 // ── Company ───────────────────────────────────────────────────────────────────
-$wcb_company_name = (string) get_post_meta( $wcb_job_id, '_wcb_company_name', true );
+$wcb_company_name = \WCB\Core\CompanyMetaShape::name_for_job( $wcb_job );
 // The job's own company, else the employer's; a trashed or deleted one counts as none.
 $wcb_company_id   = \WCB\Core\CompanyMetaShape::for_job( $wcb_job );
 $wcb_company_post = $wcb_company_id ? get_post( $wcb_company_id ) : null;
-
-if ( ! $wcb_company_name && $wcb_company_post instanceof \WP_Post ) {
-	$wcb_company_name = $wcb_company_post->post_title;
-}
 
 // A draft or trashed company has no public page to link to.
 $wcb_company_url = ( $wcb_company_post instanceof \WP_Post && in_array( $wcb_company_post->post_status, \WCB\Modules\Employers\EmployersModule::LIVE_COMPANY, true ) ) ? (string) get_permalink( $wcb_company_id ) : '';
@@ -191,6 +187,7 @@ if ( $wcb_deadline_passed ) {
 		'no_found_rows'  => true,
 		'meta_query'     => \WCB\Core\JobDeadline::open_jobs_meta_query(), // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
 	);
+	$wcb_similar_args = \WCB\Core\Blocks::exclude( $wcb_similar_args, get_current_user_id() );
 	if ( ! is_wp_error( $wcb_category_terms ) && $wcb_category_terms ) {
 		$wcb_similar_jobs = get_posts(
 			$wcb_similar_args + array(
@@ -308,7 +305,7 @@ if ( $wcb_resumes_enabled ) {
 // Mirror the server-side default in ApplicationsEndpoint::resume_required():
 // resume is required out-of-the-box; only an explicit "off" disables it.
 $wcb_resume_required = \WCB\Admin\Settings::bool( 'apply_resume_required', true );
-$wcb_resume_max_mb   = max( 1, min( 20, \WCB\Admin\Settings::int( 'apply_resume_max_mb', 5 ) ) );
+$wcb_resume_max_mb   = \WCB\Api\Endpoints\ApplicationsEndpoint::resume_max_mb();
 
 // ── Report this job (anti-spam) — logged-in visitors who aren't the owner ─────
 $wcb_can_report       = is_user_logged_in() && ! $wcb_is_job_owner;
@@ -607,66 +604,13 @@ wp_interactivity_state(
 				<h2 class="wcb-section-heading"><?php esc_html_e( 'About This Role', 'wp-career-board' ); ?></h2>
 				<div class="wcb-job-description">
 					<?php
-					// Convert common markdown patterns (bold, italic, headings, lists) that users
-					// naturally type in the frontend textarea to HTML before rendering.
-					// Block-editor descriptions carry <!-- wp:* --> comments; wpautop turns each into an empty paragraph.
-					$wcb_job_desc     = \WCB\Core\Text::dash_lists( (string) preg_replace( '/<!--\s*\/?wp:.*?-->\s*/s', '', (string) $wcb_job->post_content ) );
-					$wcb_job_desc     = (string) preg_replace( '/\*\*(.+?)\*\*/s', '<strong>$1</strong>', $wcb_job_desc );
-					$wcb_job_desc     = (string) preg_replace( '/(?<!\*)\*(?![\*\s])(.+?)(?<!\s)\*(?!\*)/m', '<em>$1</em>', $wcb_job_desc );
-					$wcb_job_desc     = (string) preg_replace( '/^## (.+)$/m', '<h4>$1</h4>', $wcb_job_desc );
-					$wcb_job_desc     = (string) preg_replace( '/^# (.+)$/m', '<h3>$1</h3>', $wcb_job_desc );
-					$wcb_desc_lines   = explode( "\n", $wcb_job_desc );
-					$wcb_desc_out     = array();
-					$wcb_desc_in_list = false;
-					foreach ( $wcb_desc_lines as $wcb_desc_line ) {
-						if ( preg_match( '/^[*-] (.+)$/', $wcb_desc_line, $wcb_desc_m ) ) {
-							if ( ! $wcb_desc_in_list ) {
-										$wcb_desc_out[]   = '<ul>';
-										$wcb_desc_in_list = true;
-							}
-							$wcb_desc_out[] = '<li>' . $wcb_desc_m[1] . '</li>';
-						} else {
-							if ( $wcb_desc_in_list ) {
-									$wcb_desc_out[]   = '</ul>';
-									$wcb_desc_in_list = false;
-							}
-							$wcb_desc_out[] = $wcb_desc_line;
-						}
-					}
-					if ( $wcb_desc_in_list ) {
-						$wcb_desc_out[] = '</ul>';
-					}
-					$wcb_job_desc = implode( "\n", $wcb_desc_out );
-					// Render the description through paragraph wrapping +
-					// shortcode expansion + kses sanitization. Earlier this
-					// block called `apply_filters( 'the_content', $wcb_job_desc )`
-					// for the same goal, but that path is unsafe inside a
-					// block render: when the block itself is emitted via
-					// the_content (e.g. by `Jobs_Module::inject_job_single`)
-					// the recursive filter re-fires this render and the
-					// process spins until PHP runs out of memory (observed
-					// crash: 256MB exhausted at `class-wp-tax-query.php`).
-					// The local pipeline produces the same output for
-					// description content without re-entering the global
-					// content filter chain.
-					if ( '' === trim( wp_strip_all_tags( (string) $wcb_job->post_content ) ) ) {
+					$wcb_desc_html = \WCB\Core\Text::job_description( $wcb_job );
+					if ( '' === $wcb_desc_html ) {
 						// No description yet — an honest fallback instead of a
 						// blank "About This Role" panel that reads as broken.
 						echo '<p class="wcb-empty-state wcb-empty-state--plain wcb-empty-state--compact">' . esc_html__( 'No description has been provided for this role yet.', 'wp-career-board' ) . '</p>';
 					} else {
-						// Shortcodes only for authors trusted with unfiltered HTML
-						// (admins/editors), never once per nested render: an
-						// employer's [wcb_job_single] used to recurse until PHP ran
-						// out of memory.
-						$wcb_author_trusted = user_can( (int) $wcb_job->post_author, 'unfiltered_html' ); // phpcs:ignore WordPress.WP.Capabilities -- a property of the author, not a permission gate for the viewer.
-						if ( $wcb_author_trusted && empty( $GLOBALS['wcb_rendering_job_desc'] ) ) {
-							$GLOBALS['wcb_rendering_job_desc'] = true; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- request-scoped recursion guard.
-							$wcb_desc_html                     = do_shortcode( $wcb_job_desc );
-							$GLOBALS['wcb_rendering_job_desc'] = false; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
-						} else {
-							$wcb_desc_html = strip_shortcodes( $wcb_job_desc );
-						}
-						echo wp_kses_post( wpautop( $wcb_desc_html ) );
+						echo $wcb_desc_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_kses_post() inside helper.
 					}
 					?>
 				</div>
@@ -709,11 +653,12 @@ wp_interactivity_state(
 			<?php endif; ?>
 
 			<?php if ( $wcb_similar_jobs ) : ?>
+				<?php \WCB\Core\CompanyMetaShape::prime_for_jobs( $wcb_similar_jobs ); ?>
 				<section class="wcb-similar-jobs" aria-labelledby="wcb-similar-jobs-heading">
 					<h2 id="wcb-similar-jobs-heading" class="wcb-section-heading"><?php esc_html_e( 'Open roles you might like', 'wp-career-board' ); ?></h2>
 					<ul class="wcb-similar-jobs__list">
 						<?php foreach ( $wcb_similar_jobs as $wcb_similar ) : ?>
-							<?php $wcb_similar_company = (string) get_post_meta( $wcb_similar->ID, '_wcb_company_name', true ); ?>
+							<?php $wcb_similar_company = \WCB\Core\CompanyMetaShape::name_for_job( $wcb_similar ); ?>
 							<li>
 								<a href="<?php echo esc_url( (string) get_permalink( $wcb_similar ) ); ?>"><?php echo esc_html( get_the_title( $wcb_similar ) ); ?></a>
 								<?php if ( '' !== $wcb_similar_company ) : ?>
@@ -1090,7 +1035,7 @@ wp_interactivity_state(
 					<p class="wcb-panel-company"><?php echo esc_html( $wcb_company_name ); ?></p>
 		<?php endif; ?>
 
-				<p class="wcb-apply-error" data-wp-class--wcb-shown="state.error" data-wp-text="state.error"></p>
+				<p class="wcb-apply-error" role="alert" tabindex="-1" data-wp-class--wcb-shown="state.error" data-wp-text="state.error" data-wp-watch="callbacks.focusError"></p>
 		<?php if ( ! is_user_logged_in() ) : ?>
 				<a class="wcb-btn wcb-btn--primary wcb-apply-login" href="<?php echo esc_url( wp_login_url( (string) get_permalink( $wcb_job_id ) ) ); ?>" data-wp-bind--hidden="!state.errorNeedsLogin" hidden><?php esc_html_e( 'Sign in to apply', 'wp-career-board' ); ?></a>
 		<?php endif; ?>

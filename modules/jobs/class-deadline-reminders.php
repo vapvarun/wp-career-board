@@ -111,6 +111,70 @@ final class DeadlineReminders {
 				}
 			}
 		}
+
+		$this->announce_passed_in_review();
+	}
+
+	/**
+	 * Tell the employer when a job's closing date passed before it went live,
+	 * once per closing date.
+	 *
+	 * Only dates of the last week, like the "expired" email: an old site must
+	 * not email its whole backlog. Announcing changes no row the query reads,
+	 * so the pages stay stable.
+	 *
+	 * @since 1.8.7
+	 * @return void
+	 */
+	private function announce_passed_in_review(): void {
+		$batch = 200;
+		$range = array( gmdate( 'Y-m-d H:i:s', time() - WEEK_IN_SECONDS ), current_time( 'mysql', true ) );
+		$page  = 1;
+		do {
+			$jobs = get_posts(
+				array(
+					'post_type'      => 'wcb_job',
+					'post_status'    => 'pending',
+					// phpcs:ignore WordPress.WP.PostsPerPage.posts_per_page_posts_per_page -- one page of a paged loop.
+					'posts_per_page' => $batch,
+					'paged'          => $page,
+					'fields'         => 'ids',
+					'orderby'        => 'ID',
+					'order'          => 'ASC',
+					'meta_query'     => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
+						array(
+							'key'     => '_wcb_deadline',
+							'value'   => $range,
+							'compare' => 'BETWEEN',
+						),
+					),
+				)
+			);
+			update_meta_cache( 'post', $jobs );
+
+			foreach ( $jobs as $job_id ) {
+				$job_id = (int) $job_id;
+				// Shares the "ends soon" record, with its own value: a job warned
+				// while it was live and then sent back to review still gets this one.
+				$mark = \WCB\Core\JobDeadline::get( $job_id ) . '|review';
+				if ( ! \WCB\Core\JobDeadline::has_passed( $job_id ) || get_post_meta( $job_id, '_wcb_expiring_warned', true ) === $mark ) {
+					continue;
+				}
+				update_post_meta( $job_id, '_wcb_expiring_warned', $mark );
+
+				/**
+				 * Fires once per closing date when it passes while the job still
+				 * waits to go live (for review, or for payment).
+				 *
+				 * @since 1.8.7
+				 *
+				 * @param int $job_id Job post ID.
+				 */
+				do_action( 'wcb_job_deadline_passed_in_review', $job_id );
+			}
+			++$page;
+			$full = count( $jobs ) === $batch;
+		} while ( $full );
 	}
 
 	/**

@@ -79,6 +79,10 @@ echo "=== App Auth Tests ==="
 wp eval-file wp-content/plugins/wp-career-board/tests/test-app-auth.php
 echo ""
 
+echo "=== App Connect Prune Tests ==="
+wp eval-file wp-content/plugins/wp-career-board/tests/test-app-connect-prune.php
+echo ""
+
 echo "=== Applications Role Split Tests ==="
 wp eval-file wp-content/plugins/wp-career-board/tests/test-applications-role-split.php
 echo ""
@@ -97,6 +101,10 @@ echo ""
 
 echo "=== Community Notification Contract Tests ==="
 wp eval-file wp-content/plugins/wp-career-board/tests/test-community-notification-contract.php
+echo ""
+
+echo "=== Apply Questions Flag Tests ==="
+wp eval-file wp-content/plugins/wp-career-board/tests/test-apply-questions-required.php
 echo ""
 
 echo "=== Job Lifecycle Tests ==="
@@ -162,7 +170,14 @@ wp eval-file wp-content/plugins/wp-career-board/tests/test-company-owners.php
 wp eval-file wp-content/plugins/wp-career-board/tests/test-job-returned-and-review-label.php
 wp eval-file wp-content/plugins/wp-career-board/tests/test-stored-language.php
 wp eval-file wp-content/plugins/wp-career-board/tests/test-term-names.php
+wp eval-file wp-content/plugins/wp-career-board/tests/test-rest-term-order.php
 wp eval-file wp-content/plugins/wp-career-board/tests/test-time.php
 wp eval-file wp-content/plugins/wp-career-board/tests/test-wizard-settings.php
 wp eval-file wp-content/plugins/wp-career-board/tests/test-write-validation.php
+wp eval-file wp-content/plugins/wp-career-board/tests/test-ended-job-readable.php
+wp eval-file wp-content/plugins/wp-career-board/tests/test-application-candidate-view.php
+wp eval-file wp-content/plugins/wp-career-board/tests/test-app-login-unverified-email.php
+wp eval-file wp-content/plugins/wp-career-board/tests/test-job-company-id.php
+wp eval-file wp-content/plugins/wp-career-board/tests/test-app-choice-lists.php
+wp eval-file wp-content/plugins/wp-career-board/tests/test-candidate-list-filters.php
 echo ""

@@ -19,6 +19,8 @@ For server-to-server calls, generate an application password
 
 A small set of endpoints permit guest access: the read-only jobs, companies, candidates, employers and search endpoints, the candidate and employer registration endpoints, and the apply endpoint. A guest can apply unless **Require login to apply** is on under **Settings > Sign-ups**; then a logged-out request gets `401 wcb_login_required`. A logged-in user must hold the `wcb/apply-jobs` ability. A guest whose `guest_email` belongs to an account gets `409 wcb_guest_has_account` (the client should send them to sign in). A repeat guest application for the same job and email within 24 hours returns the same `200` body and application `id` as the first, so the route never reveals whether an email applied.
 
+On a private community (BuddyNext 1.3.5 or later) the read-only endpoints, the apply endpoint, saving a job, company or resume, a member's saved lists, and AI matches and cover letters need a member the community lets in: a guest gets `401 wcb_login_required`, and a member the community does not let in gets `403`. `/settings/app-config`, sign-in and registration stay open.
+
 Abuse prevention on submission endpoints comes from the anti-spam module: an always-on honeypot field. Some public routes also have hourly per-IP limits. See [Abuse prevention](#abuse-prevention).
 
 ## Response envelope
@@ -60,7 +62,7 @@ The key is `jobs` for `GET /jobs` and `GET /employers/{id}/jobs`, `companies` fo
 | Method | Route | Auth | Purpose |
 |---|---|---|---|
 | `GET` | `/jobs` | guest OK | List jobs with filters: `search` (alias `s`), `category`, `location`, `type`, `experience`, `tag` (each takes one slug or a comma list, any of), `remote`, `salary_min`, `salary_max`, `board` (alias `board_id`), `company`, `author`, `open` (only jobs taking applications), `sort` (`relevance`, `newest`, `oldest`, `salary`, `closing`), `per_page` (a value above 100 is clamped to 100; unset uses **Jobs Per Page**), `page` |
-| `GET` | `/jobs/{id}` | guest OK | Single job (full detail) |
+| `GET` | `/jobs/{id}` | guest OK | Single job (full detail). A closed or expired job still answers, with `accepting_applications: false` and `viewer_can_apply: false`; a pending, draft or rejected one answers 404 to everyone but its owner, moderators and administrators |
 | `POST` | `/jobs` | `wcb/post-jobs` | Create a job. Send `featured: true` to ask for featured placement: the job is still created if that charge fails, and the response carries `feature_error`. A 402 `wcb_insufficient_credits` carries `cost`, `balance` and `purchase_url` |
 | `PUT` `PATCH` | `/jobs/{id}` | author or company member with `wcb/post-jobs`, or `wcb/manage-settings` | Update a job. Moderators can set `featured` here. `location_custom` on its own replaces the job's locations; sent with `locations` it is added to them. `remote` takes a boolean or `"true"`/`"false"` |
 | `DELETE` | `/jobs/{id}` | same as update | Move a job to the trash |
@@ -81,17 +83,19 @@ update, not a dedicated route: `PATCH /jobs/{id}` with
 a paid board through the `wcb_job_payment` filter, and fires
 `wcb_job_republished`.
 
-Every job card returned by `GET /jobs` and `GET /jobs/{id}` carries viewer-relative fields: `is_bookmarked`, `has_applied`, `application_status` and `viewer_can_apply`. They are computed per request, so they stay correct for each requester. A guest gets `is_bookmarked: false`, `has_applied: false`, `application_status: null` and `viewer_can_apply: true`, or `viewer_can_apply: false` when **Require login to apply** is on under Settings > Sign-ups.
+Every job card returned by `GET /jobs`, `GET /jobs/{id}` and `GET /candidates/{id}/bookmarks` carries viewer-relative fields: `is_bookmarked`, `has_applied`, `application_status` (with `application_status_label` and `application_status_tone` for display) and `viewer_can_apply`. They are computed per request, so they stay correct for each requester. A guest gets `is_bookmarked: false`, `has_applied: false`, `application_status: null` and `viewer_can_apply: true`, or `viewer_can_apply: false` when **Require login to apply** is on under Settings > Sign-ups. Every job also has `tag_names`, the names of its `tags` in the same order (since 1.8.7). A single company (`GET /employers/{id}`) carries `is_bookmarked` for the signed-in viewer, and `job_count` and `jobs_label` ("3 open positions", empty when there are none) as in the company list (since 1.8.7).
+
+`company_id` is the id to open with `GET /employers/{id}`, or `0` when the company has no page to open. `company` is the job's own company name, else the name of its linked public company.
 
 ### Applications
 
 | Method | Route | Auth | Purpose |
 |---|---|---|---|
 | `POST` | `/jobs/{id}/apply` | guest or `wcb/apply-jobs` | Submit an application. Guests are allowed unless **Require login to apply** is on. You cannot apply to your own job |
-| `GET` | `/applications/{id}` | the candidate, the job's author, or `wcb/manage-settings` | Single application detail. A trashed application answers the same as a missing one for everyone but `wcb/manage-settings` |
+| `GET` | `/applications/{id}` | the candidate, the job's author, or `wcb/manage-settings` | Single application detail. A trashed application answers the same as a missing one for everyone but `wcb/manage-settings`. The candidate also gets the fields of their list row (job, company, dates, `timeline`, `can_withdraw`) and `withdraw_confirm` (`title`, `message`: what to ask before withdrawing, `null` when it cannot be withdrawn). `job_id` is `0` when the job no longer exists. `resume_file_url` is where a signed-in client downloads the CV, and is empty for anyone who may not open it |
 | `DELETE` | `/applications/{id}` | candidate owner or `wcb/manage-settings`; needs `wcb/withdraw-application` and **Allow Withdraw** on (Settings > Applications) | Withdraw: keeps the application as `withdrawn` (409 once it has an outcome) |
 | `PUT` | `/applications/{id}/status` | `wcb/view-applications` and the job's author, or `wcb/manage-settings` | Change status (`submitted`, `reviewing`, `shortlisted`, `rejected`, `hired`). Returns `changed` (false for a same-status save) and `notified`; 409 on an application that already has an outcome |
-| `GET` | `/candidates/{id}/applications` | that candidate or `wcb/manage-settings` | Candidate's application history, paginated, with `counts` for all of them. |
+| `GET` | `/candidates/{id}/applications` | that candidate or `wcb/manage-settings` | Candidate's application history, paginated, with `counts` for all of them. `jobId` is `0` when the job no longer exists. Optional `status`: one status, `active` (no outcome yet) or `finished`; anything else answers 400. |
 | `PUT` | `/applications/{id}/rating` | same as status | Set a 1-5 rating (0 clears it). Never shown to candidates |
 | `GET` `POST` | `/applications/{id}/notes` | same as status | List or add private hiring notes |
 | `DELETE` | `/applications/{id}/notes/{note}` | same as status | Delete a note |
@@ -102,10 +106,10 @@ Every job card returned by `GET /jobs` and `GET /jobs/{id}` carries viewer-relat
 
 | Method | Route | Auth | Purpose |
 |---|---|---|---|
-| `POST` | `/candidates/register` | guest | Register a new candidate |
+| `POST` | `/candidates/register` | guest | Register a new candidate. `sign_in_note` says why the new member is not signed in yet (waiting for approval, say) and is empty when they are; `verification_required` says they must confirm their email first |
 | `GET` | `/candidates/{id}` | guest OK | Candidate profile. A private profile answers `404 wcb_not_found` for everyone but the owner and administrators, exactly like a missing user. The `wcb_can_view_candidate_profile` filter can refuse a viewer the same way (Pro uses it for **Single resume visibility**); the candidate, administrators and an employer or company co-owner the candidate applied to always pass. A withdrawn or trashed application does not count |
 | `PUT` | `/candidates/{id}` | self or admin | Update profile |
-| `GET` | `/candidates/{id}/bookmarks` | self or admin | List saved jobs (read-only - toggle via `POST /jobs/{id}/bookmark`) |
+| `GET` | `/candidates/{id}/bookmarks` | self or admin | List saved jobs (read-only - toggle via `POST /jobs/{id}/bookmark`). `page` and `per_page` (max 100); without `per_page` every saved job is sent. An ended job stays in the list: read `status` and `accepting_applications` |
 | `GET` | `/candidates/{id}/saved-companies` | self or admin | List saved companies (read-only - toggle via `POST /companies/{id}/bookmark`) |
 | `GET` | `/candidates/{id}/saved-resumes` | self or admin | List saved resumes (read-only) |
 | `POST` | `/candidates/me/privacy/{action}` | logged-in | Personal data self-service: `export` or `erase` |
@@ -114,7 +118,7 @@ Every job card returned by `GET /jobs` and `GET /jobs/{id}` carries viewer-relat
 
 | Method | Route | Auth | Purpose |
 |---|---|---|---|
-| `POST` | `/auth/app-password` | guest | Trade a website login for a WordPress Application Password. Send `username` (email or login) and `password`; `app_name` and `app_id` are optional, and a repeat sign-in with the same `app_id` replaces the credential instead of adding another. Returns `user_login`, `password` and `app_id`, with `no-store` caching. Off unless **App Password Sign-In** is on; requires HTTPS. A site with two-factor sign-in answers `409 wcb_second_factor`; an account waiting for deletion answers `403 wcb_account_pending_deletion` |
+| `POST` | `/auth/app-password` | guest | Trade a website login for a WordPress Application Password. Send `username` (email or login) and `password`; `app_name` (or `device_name`) and `app_id` are optional, and a repeat sign-in with the same `app_id` replaces the credential instead of adding another. Returns `user_login`, `password`, `app_id` and the same pair again as `app_password` (`username`, `password`), with `no-store` caching. Off unless **App Password Sign-In** is on; requires HTTPS. A site with two-factor sign-in answers `409 wcb_second_factor`; an account waiting for deletion answers `403 wcb_account_pending_deletion`; an account that has not confirmed its email answers `403 wcb_email_unverified` |
 | `DELETE` | `/auth/app-password` | logged-in | Revoke the credential making the request (app sign-out). Returns `revoked` (true or false) |
 | `POST` | `/auth/verify-email/resend` | guest | Send a new confirmation link to an unconfirmed account (5 an hour per IP) |
 
@@ -122,7 +126,7 @@ Every job card returned by `GET /jobs` and `GET /jobs/{id}` carries viewer-relat
 
 | Method | Route | Auth | Purpose |
 |---|---|---|---|
-| `GET` | `/account` | logged-in | Read `display_name`, `email` and `email_optout` (the optional emails the member turned off) |
+| `GET` | `/account` | logged-in | Read `display_name`, `email` and `email_optout` (the optional emails the member turned off) and `email_choices` (the emails that can be turned off, as `id` and `title`, for `candidate` and `employer`) |
 | `PUT` | `/account` | logged-in | Update `display_name`, `email`, `new_password` and `email_optout`. Changing the email or the password needs `current_password` |
 
 ### Account deletion
@@ -149,6 +153,8 @@ Members can report and block other members.
 | `DELETE` | `/users/{id}/block` | logged-in | Unblock a member |
 | `GET` | `/me/blocked` | logged-in | The caller's blocked-members list (batch-loaded, no N+1) |
 
+A block works both ways: neither side sees the other's jobs, companies or resumes, in lists, counts, saved items or on the page itself (404). A company is hidden by its owner, not by a team member. Saves are kept and return after an unblock (companies and saved items since 1.8.7).
+
 A member cannot report or block themself (`wcb_cannot_report_self` /
 `wcb_cannot_block_self`, 400). A site owner suspends a member from
 the admin Candidates screen bulk action, which fires
@@ -159,9 +165,9 @@ reference.
 
 | Method | Route | Auth | Purpose |
 |---|---|---|---|
-| `POST` | `/employers/register` | guest | Register a new employer |
+| `POST` | `/employers/register` | guest | Register a new employer. Same `sign_in_note` and `verification_required` as for candidates |
 | `POST` | `/employers` | `wcb/manage-company` | Create a company directly (not self-registration) |
-| `GET` | `/employers/{id}` | guest OK | Employer detail. `{id}` is the company ID |
+| `GET` | `/employers/{id}` | guest OK | Employer detail, with `logo` and `initials`. `{id}` is the company ID |
 | `PUT` | `/employers/{id}` | the company's author with `wcb/manage-company`, or `wcb/manage-settings` | Update an employer profile |
 | `GET` | `/employers/{id}/jobs` | guest OK | Employer's job postings. `appCount` and `appLabel` are included only for the company's owner and administrators |
 | `GET` | `/employers/{id}/applications` | the company's author or a co-owner, with `wcb/view-applications`, or `wcb/manage-settings` | Applications across the employer's jobs |
@@ -188,7 +194,7 @@ There is no `GET /employers` list route. An employer's profile is the same `wcb_
 Plugin settings are saved through the admin Settings page (the
 WordPress Settings API), not a REST write route.
 
-`GET /settings/app-config` returns the boot config for the blocks and the mobile app, including `feature_toggles` (such as `reporting`, `blocking`, `account_deletion` and the Pro-gated flags), a `legal` object (`privacy_policy_url`, `terms_url`, `eula_url`, `community_guidelines_url`, `abuse_contact_email`), branding fields (`accent_color`, `logo_url`, `login_bg_url`, `dark_mode_default`), `min_app_version` (filter `wcb_min_app_version`), `contract_version` and `app_enabled` (filter `wcb_app_enabled`, defaults to whether Pro is active). The whole payload passes through `wcb_rest_app_config` before it is returned; see the [hooks reference](02-hooks-reference.md).
+`GET /settings/app-config` returns the boot config for the blocks and the mobile app, including `feature_toggles` (such as `reporting`, `blocking`, `account_deletion` and the Pro-gated flags; also sent as `features`), `apply_resume_max_mb` (the largest resume file, 1 to 20, 5 when never set), `report_reasons` (what the report routes accept, as `value` and `label`, for `job` and `member`), `time` (`site_timezone`, `gmt_offset`, `server_utc`), a `legal` object (`privacy_policy_url`, `terms_url`, `eula_url`, `community_guidelines_url`, `abuse_contact_email`), branding fields (`accent_color`, `logo_url`, `login_bg_url`, `dark_mode_default`; the first two also as `branding`), `min_app_version` (filter `wcb_min_app_version`), `contract_version` and `app_enabled` (filter `wcb_app_enabled`, defaults to whether Pro is active). When the app is off, `disabled` gives the reason: `code` (`pro_inactive` or `licence_inactive`) and a `message` for the member. The whole payload passes through `wcb_rest_app_config` before it is returned; see the [hooks reference](02-hooks-reference.md). `block_message` (since 1.8.7) is the text to show before a member blocks someone.
 
 ### Admin
 
@@ -210,6 +216,10 @@ WordPress Settings API), not a REST write route.
 | `POST` | `/wizard/sample-data` | admin | Install demo content |
 | `POST` | `/wizard/remove-sample-data` | admin | Remove the demo content |
 | `POST` | `/wizard/complete` | admin | Mark the setup wizard finished |
+
+## Repeat reads (ETag)
+
+These `GET` routes send an `ETag`: `/settings/app-config`, `/jobs`, `/jobs/{id}`, `/companies`, `/candidates/{id}/applications` and `/candidates/{id}/bookmarks`. Send it back in `If-None-Match`: when nothing changed for that member, the answer is `304` with no body. To opt your own `wcb/v1` route in, add `'wcb_etag' => true` to its `GET` handler.
 
 ## Modifying responses
 
@@ -287,6 +297,10 @@ Both sign-up routes also run `wcb_pre_registration` and core's `registration_err
 ## Job lifecycle fields
 
 Every job payload carries `accepting_applications` (true only while the job is published and its deadline has not passed) and `closes_at` (the moment applications close, or empty). Use these instead of comparing status and dates in the client.
+
+The single job (`GET /wcb/v1/jobs/{id}`) also carries `description_html` (since 1.8.7): the description as the job page shows it, safe HTML with paragraphs, headings and lists, or an empty string. `description` stays the text as stored. It also carries `apply_questions_required` (true when the apply form has a required question, so `POST /wcb/v1/applications` without `custom_fields` answers would get `400 wcb_required_fields`) and `apply_questions`, the questions the web apply form shows (`key`, `type`, `label`, `required`, `placeholder`, `description`, `options`, `prefix`, `suffix`). Send the answers as `custom_fields[<key>]`. Both come from the `wcb_application_form_fields_groups` filter for that job. The job list does not carry them.
+
+The single company (`GET /wcb/v1/employers/{id}`) also carries `description_html` (since 1.8.7): the description as the company page shows it, safe HTML with paragraphs and lists, or an empty string. `description` stays the text as stored. The company list carries neither.
 
 ### Times
 

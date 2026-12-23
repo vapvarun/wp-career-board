@@ -21,8 +21,9 @@
  *      member whose account is scheduled for deletion — the grace window
  *      revokes credentials, so an exchange that ignored it would hand back a
  *      fresh working one and undo the revocation.
- *   6. Reconnect replaces on EVERY door: two mints with one app_id leave one
- *      row; a hand-made row (no app_id) is never touched.
+ *   6. Reconnect replaces on OUR doors only: a marked mint leaves one row per
+ *      app_id, an unmarked (third-party) mint keeps the older row, and a
+ *      hand-made row (no app_id) is never touched.
  *
  * Exits non-zero if any case fails, so it is CI-friendly.
  *
@@ -157,6 +158,24 @@ if ( is_array( $wcb_auth_block ) ) {
 	);
 }
 
+// The shared sign-in screen reads these two objects; installed apps read the older keys. One answer carries both.
+wcb_auth_check( 'config.auth.password-on', true === ( $wcb_auth_block['password'] ?? null ) );
+wcb_auth_check(
+	'config.branding-same-values',
+	array(
+		'logo_url'     => $wcb_config['logo_url'] ?? null,
+		'accent_color' => $wcb_config['accent_color'] ?? null,
+	) === ( $wcb_config['branding'] ?? null )
+);
+$wcb_white_label = static function ( $data ) {
+	$data['accent_color'] = '#123456';
+	return $data;
+};
+add_filter( 'wcb_rest_app_config', $wcb_white_label );
+$wcb_filtered = rest_do_request( new WP_REST_Request( 'GET', '/wcb/v1/settings/app-config' ) )->get_data();
+remove_filter( 'wcb_rest_app_config', $wcb_white_label );
+wcb_auth_check( 'config.branding-follows-filter', '#123456' === ( $wcb_filtered['branding']['accent_color'] ?? '' ) );
+
 // ── 2. Scheme seams ──────────────────────────────────────────────────────
 wcb_auth_check( 'schemes.own', in_array( 'careerboardapp', AppConnect::schemes(), true ) );
 
@@ -252,6 +271,42 @@ if ( is_wp_error( $wcb_user_id ) ) {
 	$wcb_minted                    = (string) ( $wcb_body['password'] ?? '' );
 
 	wcb_auth_check( 'exchange.mints', 200 === $wcb_status && '' !== $wcb_minted, "status {$wcb_status}" );
+	wcb_auth_check(
+		'exchange.both-shapes',
+		$wcb_login === ( $wcb_body['user_login'] ?? '' ) && $wcb_app_id === ( $wcb_body['app_id'] ?? '' )
+			&& array(
+				'username' => $wcb_login,
+				'password' => $wcb_minted,
+			) === ( $wcb_body['app_password'] ?? null )
+	);
+
+	foreach (
+		array(
+			'Maya Phone'  => array( 'device_name' => 'Maya Phone' ),
+			'Named first' => array(
+				'app_name'    => 'Named first',
+				'device_name' => 'Maya Phone',
+			),
+		) as $wcb_label => $wcb_sent
+	) {
+		wcb_auth_request(
+			'POST',
+			'/auth/app-password',
+			$wcb_sent + array(
+				'username' => $wcb_login,
+				'password' => $wcb_password,
+			)
+		);
+		// The other request wrote the row, so read past this process's cache.
+		wp_cache_delete( $wcb_user_id, 'user_meta' );
+		$wcb_names = wp_list_pluck( \WP_Application_Passwords::get_user_application_passwords( $wcb_user_id ), 'name' );
+		wcb_auth_check( "exchange.label.{$wcb_label}", end( $wcb_names ) === $wcb_label, implode( ', ', $wcb_names ) );
+	}
+	foreach ( \WP_Application_Passwords::get_user_application_passwords( $wcb_user_id ) as $wcb_row ) {
+		if ( $wcb_app_id !== ( $wcb_row['app_id'] ?? '' ) ) {
+			\WP_Application_Passwords::delete_application_password( $wcb_user_id, $wcb_row['uuid'] );
+		}
+	}
 
 	if ( '' !== $wcb_minted ) {
 		list( $wcb_status ) = wcb_auth_request( 'GET', '/settings/app-config', array(), $wcb_login . ':' . $wcb_minted );
@@ -269,6 +324,24 @@ if ( is_wp_error( $wcb_user_id ) ) {
 	wcb_auth_check(
 		'exchange.wrong-password-401',
 		401 === $wcb_status && 'wcb_login_failed' === ( $wcb_body['code'] ?? '' ),
+		"status {$wcb_status} code " . ( $wcb_body['code'] ?? '-' )
+	);
+
+	// The password field takes the account password only: an app password typed
+	// there (a real REST request, where core would accept it) mints nothing.
+	$wcb_rows_before               = count( \WP_Application_Passwords::get_user_application_passwords( $wcb_user_id ) );
+	list( $wcb_status, $wcb_body ) = wcb_auth_request(
+		'POST',
+		'/auth/app-password',
+		array(
+			'username' => $wcb_login,
+			'password' => $wcb_minted,
+		)
+	);
+	wcb_auth_check(
+		'exchange.app-password-in-password-field-401',
+		'' !== $wcb_minted && 401 === $wcb_status && 'wcb_login_failed' === ( $wcb_body['code'] ?? '' )
+			&& count( \WP_Application_Passwords::get_user_application_passwords( $wcb_user_id ) ) === $wcb_rows_before,
 		"status {$wcb_status} code " . ( $wcb_body['code'] ?? '-' )
 	);
 
@@ -290,7 +363,8 @@ if ( is_wp_error( $wcb_user_id ) ) {
 	);
 	delete_user_meta( $wcb_user_id, AccountDeletionService::META_SCHEDULED );
 
-	// ── 6. Reconnect replaces, on EVERY door ─────────────────────────────
+	// ── 6. Reconnect replaces, on OUR doors only ─────────────────────────
+	AppConnect::note_own_connect( $wcb_user_id, $wcb_app_id );
 	\WP_Application_Passwords::create_new_application_password(
 		$wcb_user_id,
 		array(
@@ -308,6 +382,7 @@ if ( is_wp_error( $wcb_user_id ) ) {
 	wcb_auth_check( 'replace.one-row-per-install', 1 === count( $wcb_rows ), count( $wcb_rows ) . ' rows for one app_id' );
 
 	\WP_Application_Passwords::create_new_application_password( $wcb_user_id, array( 'name' => 'Hand-made' ) );
+	AppConnect::note_own_connect( $wcb_user_id, $wcb_app_id );
 	\WP_Application_Passwords::create_new_application_password(
 		$wcb_user_id,
 		array(
@@ -317,6 +392,36 @@ if ( is_wp_error( $wcb_user_id ) ) {
 	);
 	$wcb_all = \WP_Application_Passwords::get_user_application_passwords( $wcb_user_id );
 	wcb_auth_check( 'replace.handmade-untouched', 2 === count( $wcb_all ), count( $wcb_all ) . ' rows total (want hand-made + one app row)' );
+
+	// A third-party app sending the same app_id from another device is not ours: both rows stay.
+	\WP_Application_Passwords::create_new_application_password(
+		$wcb_user_id,
+		array(
+			'name'   => 'Other app',
+			'app_id' => $wcb_app_id,
+		)
+	);
+	$wcb_all = \WP_Application_Passwords::get_user_application_passwords( $wcb_user_id );
+	wcb_auth_check( 'replace.third-party-kept', 3 === count( $wcb_all ), count( $wcb_all ) . ' rows total (want the unmarked mint added, nothing pruned)' );
+
+	// Core's authorize screen opened for OUR scheme marks the mint: it replaces every older row of the install.
+	( new AppConnect() )->note_core_connect(
+		new \WP_Error(),
+		array(
+			'app_id'      => $wcb_app_id,
+			'success_url' => AppConnect::schemes()[0] . '://auth',
+		),
+		get_userdata( $wcb_user_id )
+	);
+	\WP_Application_Passwords::create_new_application_password(
+		$wcb_user_id,
+		array(
+			'name'   => 'Career Board',
+			'app_id' => $wcb_app_id,
+		)
+	);
+	$wcb_all = \WP_Application_Passwords::get_user_application_passwords( $wcb_user_id );
+	wcb_auth_check( 'replace.core-screen-our-scheme', 2 === count( $wcb_all ), count( $wcb_all ) . ' rows total (want hand-made + one app row)' );
 
 	wp_delete_user( $wcb_user_id );
 }
@@ -348,6 +453,18 @@ wp_cache_flush();
 		false === AppCredentials::is_enabled(),
 		'a site that never saved the setting must not accept passwords'
 	);
+
+	list( , $wcb_config )          = wcb_auth_request( 'GET', '/settings/app-config' );
+	list( $wcb_status, $wcb_body ) = wcb_auth_request(
+		'POST',
+		'/auth/app-password',
+		array(
+			'username' => 'anyone',
+			'password' => 'anything',
+		)
+	);
+	wcb_auth_check( 'switch.config-says-off', false === ( $wcb_config['auth']['password'] ?? null ) && false === ( $wcb_config['password_login'] ?? null ) );
+	wcb_auth_check( 'switch.route-403-while-off', 403 === $wcb_status && 'wcb_app_passwords_off' === ( $wcb_body['code'] ?? '' ), "status {$wcb_status}" );
 
 	$wcb_user_id = wp_insert_user(
 		array(

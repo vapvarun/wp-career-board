@@ -23,7 +23,7 @@ Go to **Career Board > Applications** in wp-admin.
 1. Tick the row checkboxes.
 2. Choose **Export to CSV** from **Bulk actions** and click **Apply**.
 
-The browser downloads a file named `wcb-applications-YYYY-MM-DD-HHMMSS.csv`.
+The browser downloads a file named `wcb-applications-YYYY-MM-DD-HHMMSS.csv`, with the date and time in your site's timezone.
 
 ## Columns
 
@@ -37,7 +37,7 @@ Employers and admins get the same columns, in this order.
 | `Applicant name` | The candidate's display name, or the guest name for a guest application |
 | `Applicant Email` | The candidate's email, or the guest email |
 | `Status` | The application status: Submitted, Reviewing, Shortlisted, Rejected, Hired, Withdrawn, Closed or Job removed |
-| `Submitted` | The date and time the application was submitted |
+| `Submitted (timezone)` | The date and time the application was submitted, in your site's timezone. The heading names it, for example `Submitted (Asia/Kolkata)` |
 | `Cover letter` | The cover letter text. Line breaks are kept |
 | `Resume URL` | A link to the uploaded resume file, when one was attached. The link works only for people allowed to open the file |
 | `Screening Answers` | The applicant's answers to the job's screening questions, one `Question: answer` per line |

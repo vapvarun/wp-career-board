@@ -242,16 +242,16 @@ wp_interactivity_state(
 		'savedJobs'             => array(),
 		'savedJobsLoading'      => false,
 		'savedJobsError'        => '',
-		'savedJobsCount'        => (int) count( (array) get_user_meta( get_current_user_id(), '_wcb_bookmark', false ) ),
+		'savedJobsCount'        => count( \WCB\Core\Blocks::saved_ids( get_current_user_id(), 'wcb_job' ) ),
 		'savedCompanies'        => array(),
 		'savedCompaniesLoading' => false,
 		'savedCompaniesError'   => '',
-		'savedCompaniesCount'   => (int) count( (array) get_user_meta( get_current_user_id(), '_wcb_company_bookmark', false ) ),
+		'savedCompaniesCount'   => count( \WCB\Core\Blocks::saved_ids( get_current_user_id(), 'wcb_company' ) ),
 		'savedResumes'          => array(),
 		'savedResumesLoading'   => false,
 		'savedResumesError'     => '',
 		'savedResumesCount'     => $wcb_saved_resumes_enabled
-			? (int) count( (array) get_user_meta( get_current_user_id(), '_wcb_resume_bookmark', false ) )
+			? count( \WCB\Core\Blocks::saved_ids( get_current_user_id(), 'wcb_resume' ) )
 			: 0,
 		'companyId'             => $wcb_company_id,
 		// Co-owners (1.8.6): listed for everyone who runs the company; managed by its creator or an admin.
@@ -1341,7 +1341,7 @@ wp_interactivity_config( 'wcb-employer-dashboard', array( 'views' => $wcb_views 
 						</div>
 						<div class="wcb-field-group">
 							<label class="wcb-field-label" for="wcb-company-founded"><?php esc_html_e( 'Founded Year', 'wp-career-board' ); ?></label>
-							<input id="wcb-company-founded" type="number" class="wcb-field-input" min="1800" max="<?php echo esc_attr( (string) gmdate( 'Y' ) ); ?>" placeholder="<?php esc_attr_e( 'e.g. 2012', 'wp-career-board' ); ?>" data-wcb-field="companyFounded" data-wp-bind--value="state.companyFounded" data-wp-on--input="actions.updateField" />
+							<input id="wcb-company-founded" type="number" class="wcb-field-input" min="1800" max="<?php echo esc_attr( (string) \WCB\Core\CompanyMetaShape::founded_years()[1] ); ?>" placeholder="<?php esc_attr_e( 'e.g. 2012', 'wp-career-board' ); ?>" data-wcb-field="companyFounded" data-wp-bind--value="state.companyFounded" data-wp-on--input="actions.updateField" />
 						</div>
 					</div>
 					<div class="wcb-field-row">

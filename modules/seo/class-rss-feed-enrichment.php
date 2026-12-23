@@ -72,7 +72,7 @@ final class RssFeedEnrichment {
 			return;
 		}
 
-		$company     = (string) get_post_meta( $post->ID, '_wcb_company_name', true );
+		$company     = \WCB\Core\CompanyMetaShape::name_for_job( $post );
 		$apply_url   = \WCB\Core\Text::web_url( (string) get_post_meta( $post->ID, '_wcb_apply_url', true ) );
 		$apply_email = (string) get_post_meta( $post->ID, '_wcb_apply_email', true );
 		$min         = (string) get_post_meta( $post->ID, '_wcb_salary_min', true );
@@ -168,7 +168,7 @@ final class RssFeedEnrichment {
 		}
 
 		$bits      = array();
-		$company   = (string) get_post_meta( $post->ID, '_wcb_company_name', true );
+		$company   = \WCB\Core\CompanyMetaShape::name_for_job( $post );
 		$min       = (int) get_post_meta( $post->ID, '_wcb_salary_min', true );
 		$max       = (int) get_post_meta( $post->ID, '_wcb_salary_max', true );
 		$currency  = (string) get_post_meta( $post->ID, '_wcb_salary_currency', true );

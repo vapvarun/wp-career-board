@@ -40,6 +40,7 @@ final class CompaniesEndpoint extends RestController {
 				'methods'             => \WP_REST_Server::READABLE,
 				'callback'            => array( $this, 'get_items' ),
 				'permission_callback' => '__return_true',
+				'wcb_etag'            => true,
 				'args'                => $this->get_collection_params(),
 			)
 		);
@@ -248,6 +249,8 @@ final class CompaniesEndpoint extends RestController {
 			}
 		}
 
+		// Before the cache key, so a member with blocks never shares a stored page.
+		$args  = \WCB\Core\Blocks::exclude( $args, get_current_user_id() );
 		$paged = max( (int) $args['paged'], 1 );
 
 		// Version-keyed list cache — mirrors the /jobs endpoint. The Companies
@@ -300,6 +303,7 @@ final class CompaniesEndpoint extends RestController {
 			)
 		);
 		$job_counts      = \WCB\Core\CompanyMetaShape::open_job_counts( $wcb_company_ids );
+		\WCB\Core\CompanyMetaShape::prime_logos( $wcb_company_ids );
 
 		$companies = array_map(
 			function ( \WP_Post $post ) use ( $job_counts ): array {
@@ -468,7 +472,7 @@ final class CompaniesEndpoint extends RestController {
 			'verified'       => null !== $trust_info,
 			'permalink'      => get_permalink( $post->ID ),
 			'job_count'      => $job_count,
-			'jobs_label'     => $this->jobs_label( $job_count ),
+			'jobs_label'     => \WCB\Core\CompanyMetaShape::open_jobs_label( $job_count ),
 		);
 
 		/**
@@ -483,25 +487,6 @@ final class CompaniesEndpoint extends RestController {
 		return (array) apply_filters( 'wcb_rest_prepare_company', $data, $post, null );
 	}
 
-
-	/**
-	 * Plural label for an open positions count, empty when there are none.
-	 *
-	 * @since 1.0.0
-	 *
-	 * @param int $count Number of open positions.
-	 * @return string
-	 */
-	private function jobs_label( int $count ): string {
-		if ( 0 === $count ) {
-			return '';
-		}
-		return sprintf(
-			/* translators: %s: number of open positions, already localised. */
-			_n( '%s open position', '%s open positions', $count, 'wp-career-board' ),
-			number_format_i18n( $count )
-		);
-	}
 
 	/**
 	 * Define query parameters for the company listing endpoint.

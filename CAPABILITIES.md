@@ -1,10 +1,10 @@
 # WP Career Board (Free) — Capabilities
 
-Buyer-level rollup of what the Free plugin does. Verified against code on the `1.8.6` branch.
+Buyer-level rollup of what the Free plugin does. Verified against code on the `1.8.7` branch.
 Status legend: `YES` (shipped, code-verified) · `YES·partial` (works with a named limit) ·
 `PLANNED` (roadmap/card exists, unbuilt) · `NO` (absent, often by design) · `PRO` (delivered by the Pro plugin).
 
-**Last verified against code: 2026-11-27 (branch 1.8.6)**
+**Last verified against code: 2026-12-23 (branch 1.8.7)**
 Positioning: self-hosted, block-native, REST-first jobs + resume board — a next-gen alternative to WP Job Manager-class plugins. See [`wp-career-board-pro/CAPABILITIES.md`](../wp-career-board-pro/CAPABILITIES.md) for the Pro layer.
 
 ## Posting & listing jobs
@@ -63,6 +63,7 @@ Positioning: self-hosted, block-native, REST-first jobs + resume board — a nex
 | Send transactional emails (pending, approved, rejected, received, status, expiry, guest magic-link)? | YES | 18 `AbstractEmail` templates in `modules/notifications/emails/` (adds welcome, rejection, guest status, account deletion, verify account, report received); `wcb_registered_emails` |
 | Let the owner edit email bodies + test-send? | YES | Emails settings tab: one form, one `Save changes` for sender, look and templates; `POST /admin/emails/test` |
 | Send each email in the reader's language? | YES | guests in the language they applied in, accounts in their own or the site language |
+| Tell an employer when a job's closing date passes before it goes live? | YES | email with a switch under Emails; `wcb_job_deadline_passed_in_review` |
 | Let members switch off optional emails? | YES | dashboard Email Notifications preferences |
 | Link to documentation from Settings? | YES | `Help` group with a `Documentation` link; `wcb_docs_url` filter in `admin/class-admin-settings.php` |
 | In-app notifications panel (read/unread, mark-all, delete)? | YES | dashboard panel; `wcb_notification_created`; `wcb_notifications_log` |
@@ -81,6 +82,7 @@ Positioning: self-hosted, block-native, REST-first jobs + resume board — a nex
 | Multilingual (WPML / Polylang)? | YES | documented compat |
 | Run on multisite? | UNVERIFIED | no explicit multisite handling found |
 | Provide WP-CLI tooling? | YES | 6 commands (`wcb`, `job`, `application`, `company`, `migrate`, `scale`) |
+| Follow a private BuddyNext community's login rule and member blocks? | YES | `wcb_require_login_for_content` (BuddyNext 1.3.5), `wcb_hidden_author_ids` |
 | Keep editors, authors and contributors out of Career Board content? | YES | jobs, applications, companies, resumes and boards have their own capability types (`edit_wcb_jobs` and so on); administrators get them, other roles only through a role manager (`core/class-roles.php`) |
 
 ## Developer surface

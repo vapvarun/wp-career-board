@@ -30,12 +30,15 @@ if ( ! $wcb_view_all_url ) {
 }
 
 $wcb_featured_posts = get_posts(
-	array(
-		'post_type'   => 'wcb_job',
-		'post_status' => 'publish',
-		'numberposts' => $wcb_per_page,
-		'meta_key'    => '_wcb_featured', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
-		'meta_value'  => '1',            // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
+	\WCB\Core\Blocks::exclude(
+		array(
+			'post_type'   => 'wcb_job',
+			'post_status' => 'publish',
+			'numberposts' => $wcb_per_page,
+			'meta_key'    => '_wcb_featured', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+			'meta_value'  => '1',            // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
+		),
+		get_current_user_id()
 	)
 );
 
@@ -59,6 +62,7 @@ if ( empty( $wcb_featured_posts ) ) {
 	</h2>
 
 	<div class="wcb-featured-grid">
+		<?php \WCB\Core\CompanyMetaShape::prime_for_jobs( $wcb_featured_posts ); ?>
 		<?php foreach ( $wcb_featured_posts as $wcb_post ) : ?>
 			<article class="wcb-featured-card">
 				<h3 class="wcb-featured-card-title">
@@ -68,7 +72,7 @@ if ( empty( $wcb_featured_posts ) ) {
 				</h3>
 
 				<?php
-				$wcb_feat_company = (string) get_post_meta( $wcb_post->ID, '_wcb_company_name', true );
+				$wcb_feat_company = \WCB\Core\CompanyMetaShape::name_for_job( $wcb_post );
 				if ( $wcb_feat_company ) :
 					?>
 					<p class="wcb-featured-company"><?php echo esc_html( $wcb_feat_company ); ?></p>

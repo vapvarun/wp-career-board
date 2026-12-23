@@ -171,7 +171,7 @@ $wcb_jobs_state    = array();
 $wcb_site_currency = \WCB\Modules\Jobs\JobsMeta::default_currency();
 
 // One query for the page's company logos, not a few per card.
-\WCB\Core\CompanyMetaShape::prime_logos( array_map( static fn ( $wcb_p ): int => (int) get_post_meta( $wcb_p->ID, '_wcb_company_id', true ), $wcb_jobs_raw ) );
+\WCB\Core\CompanyMetaShape::prime_for_jobs( $wcb_jobs_raw );
 
 foreach ( $wcb_jobs_raw as $wcb_job_post ) {
 	$wcb_location_terms   = \WCB\Core\Locations::place_names( get_the_terms( $wcb_job_post->ID, 'wcb_location' ) );
@@ -183,7 +183,7 @@ foreach ( $wcb_jobs_raw as $wcb_job_post ) {
 	$wcb_salary_currency  = (string) get_post_meta( $wcb_job_post->ID, '_wcb_salary_currency', true );
 	$wcb_salary_type_raw  = (string) get_post_meta( $wcb_job_post->ID, '_wcb_salary_type', true );
 	$wcb_salary_type      = in_array( $wcb_salary_type_raw, array( 'yearly', 'monthly', 'hourly' ), true ) ? $wcb_salary_type_raw : 'yearly';
-	$wcb_company_name_val = (string) get_post_meta( $wcb_job_post->ID, '_wcb_company_name', true );
+	$wcb_company_name_val = \WCB\Core\CompanyMetaShape::name_for_job( $wcb_job_post );
 	$wcb_author_id        = (int) $wcb_job_post->post_author;
 	// Prefer the job's own link — the author's user meta shows the poster's
 	// company, which is the wrong badge when an admin posts on an employer's
@@ -933,7 +933,8 @@ wp_interactivity_state( 'wcb-job-listings', $wcb_state );
 	<?php
 	$wcb_load_more = array(
 		'label' => __( 'Load more jobs', 'wp-career-board' ),
-		'href'  => get_pagenum_link( $wcb_paged + 1 ),
+		// A link only to a page that exists: crawlers follow it even while it is hidden.
+		'href'  => $wcb_state['hasMore'] ? get_pagenum_link( $wcb_paged + 1 ) : '',
 	);
 	require WCB_DIR . 'templates/parts/archive-load-more.php';
 	?>

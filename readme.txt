@@ -3,7 +3,7 @@ Contributors: wbcomdesigns
 Tags: job board, jobs, employment, career, gutenberg
 Requires at least: 6.9
 Tested up to: 7.1
-Stable tag: 1.8.6
+Stable tag: 1.8.7
 Requires PHP: 8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -62,6 +62,64 @@ Go to Career Board → Settings → Import and use the built-in migration tool. 
 
 == Changelog ==
 
+= 1.8.7 - December 2026 =
+
+* New      - The mobile app can filter applications by status and load saved jobs page by page.
+* New      - A private BuddyNext community also hides jobs, companies and resumes from visitors who are not signed in. To keep the board public, return false from the wcb_require_login_for_content filter. Needs BuddyNext 1.3.5.
+* New      - Employers get an email when a job's closing date passes before it goes live, with a switch under Emails.
+* New      - Both job forms suggest the site's existing tags while an employer types, most used first.
+* Improve  - The withdraw dialog now says you can apply again while the job is open.
+* Improve  - The new job alert form says where matching jobs will reach you.
+* Improve  - The app sign-in shows the site's logo and colour, and names the phone in Application Passwords.
+* Improve  - Company, applicant, saved candidate and blocked member lists, and the Recent Jobs and Similar Companies blocks, load with far fewer database queries.
+* Fix      - The mobile app lists experience levels by seniority, and job types, categories and locations in the order you set, as the website does.
+* Fix      - A new account that has not confirmed its email is no longer listed or welcomed as a BuddyNext member, and confirming once is enough for both plugins.
+* Fix      - Accounts from the sign-up forms wait for approval when BuddyNext approves new members, instead of being signed in and welcomed. Needs BuddyNext 1.3.5.
+* Fix      - A new employer's company page is not public until they have confirmed their email or been approved.
+* Fix      - New members get one confirmation email, not two, when BuddyNext verifies emails too. Needs BuddyNext 1.3.5.
+* Fix      - An email confirmation link no longer confirms an address the account was changed to after the link was sent.
+* Fix      - Switching an email off no longer removes the notice from the BuddyNext notifications.
+* Fix      - The applications CSV names the timezone in the Submitted heading, e.g. "Submitted (Asia/Kolkata)", and its file name uses the site's time.
+* Fix      - Closed and expired jobs can be opened in the mobile app, marked as no longer taking applications.
+* Fix      - Signing in to the mobile app before confirming your email now says so.
+* Fix      - A wrong number, email or date in a custom field is refused with the question named, instead of being saved empty.
+* Fix      - When an application is refused, the job page shows and reads out the reason instead of leaving it above the screen.
+* Fix      - A job linked to a company shows that company's name in lists, feeds and the mobile app, as the job page does.
+* Fix      - Saved jobs in the mobile app show the company logo and whether you applied.
+* Fix      - An account whose deletion date has passed is deleted on time, even when many others wait for a later date. A cancellation made while the job runs is respected.
+* Fix      - Blocking an employer also hides their companies, and their jobs in Saved, Recent, Featured and Similar jobs. Saves return after an unblock.
+* Fix      - A block in BuddyNext also hides that member's jobs, companies and resumes, and a block in the mobile app can be shared back. Needs a BuddyNext Pro version with this support.
+* Fix      - A company with a formatted description no longer shows its code in the mobile app.
+* Fix      - A job whose closing date has passed can no longer be approved, which put it live already closed. The bulk action names the jobs it left out.
+* Fix      - My Jobs says why an approved job still waits when its closing date has passed.
+* Fix      - A notice about an application names its job, and opens the job when no dashboard page is set.
+* Fix      - My Applications shows "Job removed" while a job is in the trash, no longer links to a page that is not there, and brings the earlier status back if the job returns.
+* Fix      - Long job titles in My Applications wrap to two lines on phones instead of running past the card.
+* Fix      - Job archives no longer give search engines a "next page" link to a page that does not exist, and use the Jobs per page setting for their page count.
+* Fix      - Selected text in the description editor is readable in dark mode.
+* Fix      - Selected text in the description editor stays readable with any theme color, and so does the #OpenToWork badge on BuddyX.
+* Fix      - A date that is only a year or a month shows as it was typed, never as today's date.
+* Fix      - The withdrawal email names the candidate and the job in its subject and opens that job's applications.
+* Fix      - The WP Job Manager import screen says what is not copied, instead of promising that nothing is lost.
+* Fix      - Resumes imported from WP Job Manager bring their photo and resume file. Run the import again for resumes imported earlier.
+* Fix      - The job list and employer dashboard no longer log errors in the browser console when SCRIPT_DEBUG is on.
+* Fix      - The Saved resumes badge on the employer dashboard counts only the resumes the list shows.
+* Fix      - Saving a job alert with one tap no longer changes how often an alert you already have is sent.
+* Fix      - The Saved jobs, Saved companies and Saved resumes numbers in the employer dashboard go down when you remove one.
+* Fix      - Installing another plugin with WP-CLI right after activating Career Board no longer stops without installing it.
+* Fix      - A job tag such as C++ or C# is saved as typed instead of as C, a number typed as a tag stays a tag, and editing a job shows tag names.
+* Security - Erasing a person's data, or deleting their account, also covers applications in the Trash and the name in an application's address.
+* Security - Job lists keep answers meant for employers or administrators out of the copy shared with visitors.
+* Dev      - A single job or company in the REST API includes description_html, the description as its page shows it.
+* Dev      - Jobs in the REST API include tag_names, and a single company includes is_bookmarked.
+* Dev      - A community plugin can share its block list through the wcb_hidden_author_ids, wcb_blocked_member_ids and wcb_block_member_message filters.
+* Dev      - The wcb_jobs_viewer_rows filter adds data for the person asking to a job list; rows changed through wcb_jobs_post_filter are shared by everyone.
+* Dev      - Settings for the mobile app include the largest resume file, as apply_resume_max_mb.
+* Dev      - The wcb_hold_page_url filter names the page where a member finishes account setup before seeing the job board.
+* Dev      - New actions wcb_job_deadline_passed_in_review and wcb_resume_imported, and an application in the REST API includes resume_file_url.
+* Dev      - New action wcb_job_payment_waived fires when a wcb_job_payment_exempt rule makes an action on a job free.
+* Compat   - Aligned with WP Career Board Pro 1.8.7. Install both updates together.
+
 = 1.8.6 - November 2026 =
 
 Company co-owners, stronger candidate privacy and tighter permissions.
@@ -86,6 +144,10 @@ Company co-owners, stronger candidate privacy and tighter permissions.
 * Fix      - A job waiting for review shows the day it was submitted, and a new pending job no longer reads 57 years old in the API.
 * Fix      - The co-owner routes answer No company found for an ID that is not a company, and refuse to remove the company's creator with a clear message.
 * Fix      - The Similar Companies block preview tells the site owner how to set it up.
+* Fix      - My Jobs says when a waiting job's closing date has passed, so the employer knows to set a new date.
+* Fix      - Sending one half of a pay or date range through the API no longer erases the other half, and a range whose end is before its start is refused.
+* Fix      - A company's founded year must be a year from 1800 to this year.
+* Fix      - The company edit screen says why a link, a founded year or a co-owner was not saved, instead of only Post updated.
 * Security - A withdrawn application no longer gives the employer the candidate's CV, email, cover letter or answers, in the dashboard or the CSV export.
 * Security - A trashed application can no longer be changed by the employer (status, notes, rating) or withdrawn, and no status email is sent.
 * Security - Jobs, applications, companies, resumes and boards have their own capabilities, so Editors, Authors and Contributors can no longer write them through the WordPress REST API.

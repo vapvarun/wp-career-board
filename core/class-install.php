@@ -927,7 +927,7 @@ final class Install {
 				// No company to read back from, or it is gone: decode what is
 				// stored so the visitor stops seeing "&#038;" on the page.
 				if ( '' === $repaired ) {
-					$repaired = html_entity_decode( (string) $row->meta_value, ENT_QUOTES, 'UTF-8' );
+					$repaired = html_entity_decode( (string) $row->meta_value, ENT_QUOTES, 'UTF-8' ); // decode-ok: a company name kept as text; every page escapes it.
 				}
 
 				if ( $repaired !== (string) $row->meta_value ) {

@@ -168,6 +168,16 @@ final class ApplicationsEndpoint extends RestController {
 				'methods'             => \WP_REST_Server::READABLE,
 				'callback'            => array( $this, 'get_candidate_applications' ),
 				'permission_callback' => array( $this, 'candidate_permissions_check' ),
+				'wcb_etag'            => true,
+				'args'                => array(
+					'status' => array(
+						'description'       => __( 'Only applications with this status, or `active` / `finished` for a group.', 'wp-career-board' ),
+						'type'              => 'string',
+						'enum'              => array_merge( \WCB\Modules\Applications\ApplicationStatus::all(), array( \WCB\Modules\Applications\ApplicationStatus::FILTER_ACTIVE, \WCB\Modules\Applications\ApplicationStatus::FILTER_FINISHED ) ),
+						'sanitize_callback' => 'sanitize_key',
+						'validate_callback' => 'rest_validate_request_arg',
+					),
+				),
 			)
 		);
 
@@ -450,7 +460,7 @@ final class ApplicationsEndpoint extends RestController {
 			$snapshot_job = get_post( $job_id );
 			if ( $snapshot_job instanceof \WP_Post ) {
 				update_post_meta( $app_id, '_wcb_job_title_snapshot', (string) $snapshot_job->post_title );
-				update_post_meta( $app_id, '_wcb_company_name_snapshot', (string) get_post_meta( $job_id, '_wcb_company_name', true ) );
+				update_post_meta( $app_id, '_wcb_company_name_snapshot', \WCB\Core\CompanyMetaShape::name_for_job( $snapshot_job ) );
 			}
 			update_post_meta(
 				$app_id,
@@ -663,18 +673,41 @@ final class ApplicationsEndpoint extends RestController {
 		$per_page     = min( (int) ( $request->get_param( 'per_page' ) ?? 20 ), 100 );
 		$paged        = max( (int) ( $request->get_param( 'page' ) ?? 1 ), 1 );
 
+		$meta_query = array(
+			array(
+				'key'   => '_wcb_candidate_id',
+				'value' => $candidate_id,
+			),
+		);
+		$filter     = (string) $request->get_param( 'status' );
+		if ( '' !== $filter ) {
+			$statuses = \WCB\Modules\Applications\ApplicationStatus::filter_statuses( $filter );
+			// An application with no stored status, or an empty one, reads as submitted.
+			$unset   = in_array( \WCB\Modules\Applications\ApplicationStatus::SUBMITTED, $statuses, true );
+			$matches = array(
+				'relation' => 'OR',
+				array(
+					'key'     => '_wcb_status',
+					'value'   => $unset ? array_merge( $statuses, array( '' ) ) : $statuses,
+					'compare' => 'IN',
+				),
+			);
+			if ( $unset ) {
+				$matches[] = array(
+					'key'     => '_wcb_status',
+					'compare' => 'NOT EXISTS',
+				);
+			}
+			$meta_query[] = $matches;
+		}
+
 		$query = new \WP_Query(
 			array(
 				'post_type'      => 'wcb_application',
 				'post_status'    => 'any',
 				'posts_per_page' => $per_page,
 				'paged'          => $paged,
-				'meta_query'     => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
-				array(
-				'key'   => '_wcb_candidate_id',
-				'value' => $candidate_id,
-						),
-				),
+				'meta_query'     => $meta_query, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
 			)
 		);
 
@@ -685,38 +718,14 @@ final class ApplicationsEndpoint extends RestController {
 		$wcb_app_ids = wp_list_pluck( $query->posts, 'ID' );
 		if ( ! empty( $wcb_app_ids ) ) {
 			update_meta_cache( 'post', $wcb_app_ids );
+			$wcb_job_ids = array_map( static fn ( int $id ): int => (int) get_post_meta( $id, '_wcb_job_id', true ), $wcb_app_ids );
+			_prime_post_caches( array_values( array_unique( array_filter( $wcb_job_ids ) ) ), false );
+			\WCB\Core\CompanyMetaShape::prime_for_jobs( array_filter( array_map( 'get_post', array_filter( $wcb_job_ids ) ) ) );
 		}
 
 		foreach ( $query->posts as $app ) {
-			$job_id      = (int) get_post_meta( $app->ID, '_wcb_job_id', true );
-			$job         = $job_id ? get_post( $job_id ) : null;
-			$status      = \WCB\Modules\Applications\ApplicationLifecycle::current_status( $app->ID );
-			$job_removed = \WCB\Modules\Applications\ApplicationStatus::JOB_REMOVED === $status;
-
-			// Snapshot meta (saved at apply-time) preserves the title/company
-			// when the job post is no longer fetchable. The endpoint prefers
-			// the live job, then the snapshot, then a translated fallback so
-			// pre-snapshot rows still render readably.
-			$title_snapshot   = (string) get_post_meta( $app->ID, '_wcb_job_title_snapshot', true );
-			$company_snapshot = (string) get_post_meta( $app->ID, '_wcb_company_name_snapshot', true );
-			$job_exists       = $job instanceof \WP_Post;
-
-			$row = self::with_snake_keys(
-				array(
-					'id'           => $app->ID,
-					'jobTitle'     => $job_exists ? $job->post_title : ( $title_snapshot ? $title_snapshot : __( 'Job no longer available', 'wp-career-board' ) ),
-					'jobPermalink' => $job_exists ? (string) get_permalink( $job_id ) : '',
-					'company'      => $job_exists ? (string) get_post_meta( $job_id, '_wcb_company_name', true ) : $company_snapshot,
-					'jobRemoved'   => $job_removed || ! $job_exists,
-					// Withdraw is offered until the application has an outcome.
-					'canWithdraw'  => $job_exists && ! in_array( $status, \WCB\Modules\Applications\ApplicationStatus::terminal(), true ),
-					'created_at'   => $app->post_date_gmt,
-					'updated_at'   => $app->post_modified_gmt,
-					// Legacy `date` key, still rendered by the candidate dashboard.
-					'date'         => \WCB\Core\Time::date_label( $app->post_date_gmt ),
-					'timeline'     => self::candidate_timeline( $app ),
-				) + \WCB\Modules\Applications\ApplicationStatus::payload( $status, \WCB\Modules\Applications\ApplicationStatus::AUDIENCE_CANDIDATE )
-			);
+			$row  = $this->candidate_row( $app );
+			$row += \WCB\Modules\Applications\ApplicationStatus::payload( $row['status'], \WCB\Modules\Applications\ApplicationStatus::AUDIENCE_CANDIDATE );
 
 			/** This filter is documented in api/endpoints/class-applications-endpoint.php */
 			$items[] = (array) apply_filters( 'wcb_rest_prepare_application', $row, $app, $request, 'candidate' );
@@ -913,7 +922,7 @@ final class ApplicationsEndpoint extends RestController {
 		$file     = $_FILES['resume_file'];
 		$mime     = isset( $file['type'] ) ? (string) $file['type'] : '';
 		$size     = isset( $file['size'] ) ? (int) $file['size'] : 0;
-		$max_mb   = $this->resume_max_mb();
+		$max_mb   = self::resume_max_mb();
 		$max_size = $max_mb * MB_IN_BYTES;
 
 		if ( ! in_array( $mime, \WCB\Core\PrivateFiles::CV_MIMES, true ) ) {
@@ -987,10 +996,13 @@ final class ApplicationsEndpoint extends RestController {
 	/**
 	 * Maximum resume size in megabytes (defaults to 5 MB).
 	 *
+	 * The one reader: the apply route, the website's form and the app config.
+	 *
 	 * @since  1.1.0
+	 * @since  1.8.7 Public.
 	 * @return int
 	 */
-	private function resume_max_mb(): int {
+	public static function resume_max_mb(): int {
 		$mb = \WCB\Admin\Settings::int( 'apply_resume_max_mb', 5 );
 		return max( 1, min( 20, $mb ) );
 	}
@@ -1190,7 +1202,8 @@ final class ApplicationsEndpoint extends RestController {
 				$data        = $this->prepare_for_employer( $post );
 				$viewer_role = 'employer';
 			} elseif ( $is_owner ) {
-				$data = $this->prepare_for_candidate( $post );
+				// The row wins: its job id is 0 when there is no job page to open.
+				$data = $this->candidate_row( $post ) + $this->prepare_for_candidate( $post );
 			} else {
 				// Permission_callback already gated; defensive fallback to the
 				// most-redacted shape rather than leaking the audit trail.
@@ -1219,6 +1232,62 @@ final class ApplicationsEndpoint extends RestController {
 		 * @param string                $viewer_role 'candidate' | 'employer' | 'admin'.
 		 */
 		return (array) apply_filters( 'wcb_rest_prepare_application', $data, $post, $request, $viewer_role );
+	}
+
+	/**
+	 * The job, dates, timeline and withdraw answer of a candidate's own
+	 * application: the same in their list and on the single one.
+	 *
+	 * Kept out of prepare_for_candidate(), which the employer and admin views
+	 * build on.
+	 *
+	 * @since 1.8.7
+	 *
+	 * @param  \WP_Post $app Application post object.
+	 * @return array<string, mixed>
+	 */
+	private function candidate_row( \WP_Post $app ): array {
+		$job_id     = (int) get_post_meta( $app->ID, '_wcb_job_id', true );
+		$job        = $job_id ? get_post( $job_id ) : null;
+		$job_exists = $job instanceof \WP_Post;
+		// A job in the trash or not public has no page to open.
+		$job_opens = $job_exists && in_array( $job->post_status, \WCB\Modules\Jobs\JobsExpiry::PAGE_STATUSES, true );
+		$status    = \WCB\Modules\Applications\ApplicationLifecycle::current_status( $app->ID );
+
+		// Snapshot meta (saved at apply-time) preserves the title/company
+		// when the job post is no longer fetchable. The endpoint prefers
+		// the live job, then the snapshot, then a translated fallback so
+		// pre-snapshot rows still render readably.
+		$title_snapshot = (string) get_post_meta( $app->ID, '_wcb_job_title_snapshot', true );
+
+		// Offered until the application has an outcome, and only where the
+		// withdraw route would accept it.
+		$can_withdraw = $job_exists
+			&& ! in_array( $status, \WCB\Modules\Applications\ApplicationStatus::terminal(), true )
+			&& \WCB\Admin\Settings::bool( 'allow_withdraw', true )
+			&& $this->check_ability( 'wcb/withdraw-application' );
+
+		return self::with_snake_keys(
+			array(
+				'id'               => $app->ID,
+				// Shown only: the stored status stays, so a restored job brings it back.
+				'status'           => $job_exists && 'trash' === $job->post_status && ! in_array( $status, \WCB\Modules\Applications\ApplicationStatus::terminal(), true ) ? \WCB\Modules\Applications\ApplicationStatus::JOB_REMOVED : $status,
+				// 0 when there is no job page to open.
+				'jobId'            => $job_opens ? $job_id : 0,
+				'jobTitle'         => $job_exists ? $job->post_title : ( $title_snapshot ? $title_snapshot : __( 'Job no longer available', 'wp-career-board' ) ),
+				'jobPermalink'     => $job_opens ? (string) get_permalink( $job_id ) : '',
+				'company'          => (string) ( $job_exists ? \WCB\Core\CompanyMetaShape::name_for_job( $job ) : get_post_meta( $app->ID, '_wcb_company_name_snapshot', true ) ),
+				// The job is gone for good, so DELETE removes the row. A trashed job can come back: Withdraw stays.
+				'jobRemoved'       => \WCB\Modules\Applications\ApplicationStatus::JOB_REMOVED === $status || ! $job_exists,
+				'canWithdraw'      => $can_withdraw,
+				'withdraw_confirm' => $can_withdraw ? \WCB\Modules\Applications\ApplicationStatus::withdraw_confirm() : null,
+				'created_at'       => $app->post_date_gmt,
+				'updated_at'       => $app->post_modified_gmt,
+				// Legacy `date` key, still rendered by the candidate dashboard.
+				'date'             => \WCB\Core\Time::date_label( $app->post_date_gmt ),
+				'timeline'         => self::candidate_timeline( $app ),
+			)
+		);
 	}
 
 	/**
@@ -1256,6 +1325,8 @@ final class ApplicationsEndpoint extends RestController {
 			),
 			'resume_id'        => $resume_id,
 			'resume_url'       => $resume_attachment_id ? \WCB\Core\PrivateFiles::url( (int) $resume_attachment_id ) : '',
+			// Where the app downloads the file signed in; only for a viewer who may open it.
+			'resume_file_url'  => \WCB\Core\PrivateFiles::can_download( $resume_attachment_id ) ? rest_url( $this->namespace . '/files/' . $resume_attachment_id ) : '',
 			'resume_permalink' => $resume_permalink,
 			'status'           => '' !== $status ? $status : 'submitted',
 			'submitted_at'     => $post->post_date_gmt,

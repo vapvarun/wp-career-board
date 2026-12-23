@@ -31,6 +31,11 @@ final class Taxonomy {
 	public const ORDER_META = 'wcb_order';
 
 	/**
+	 * Term query argument: sort in the order of the website's own lists.
+	 */
+	private const SITE_ORDER = 'wcb_site_order';
+
+	/**
 	 * Taxonomies that get an Order field.
 	 */
 	public const TAXONOMIES = array( 'wcb_category', 'wcb_job_type', 'wcb_location', 'wcb_experience', 'wcb_tag' );
@@ -81,6 +86,7 @@ final class Taxonomy {
 					add_filter( 'manage_edit-' . $taxonomy . '_columns', array( self::class, 'add_order_column' ) );
 					add_filter( 'manage_edit-' . $taxonomy . '_sortable_columns', array( self::class, 'add_order_column_sort' ) );
 					add_filter( 'manage_' . $taxonomy . '_custom_column', array( self::class, 'render_order_column' ), 10, 3 );
+					add_filter( 'rest_' . $taxonomy . '_query', array( self::class, 'rest_site_order' ), 10, 2 );
 				}
 			},
 			20
@@ -88,6 +94,7 @@ final class Taxonomy {
 		add_action( 'quick_edit_custom_box', array( self::class, 'render_quick_edit_field' ), 10, 3 );
 		add_action( 'pre_get_terms', array( self::class, 'sort_by_order' ) );
 		add_filter( 'terms_clauses', array( self::class, 'order_ties_by_name' ), 10, 3 );
+		add_filter( 'terms_clauses', array( self::class, 'site_order_clauses' ), 10, 3 );
 		add_action( 'admin_enqueue_scripts', array( self::class, 'enqueue_term_list_script' ) );
 	}
 
@@ -202,6 +209,55 @@ final class Taxonomy {
 	}
 
 	/**
+	 * A REST list that names no sort comes in the website's order, so an app
+	 * needs no rule of its own.
+	 *
+	 * @since 1.8.7
+	 * @param array<string, mixed> $args    Term query arguments.
+	 * @param \WP_REST_Request     $request Request.
+	 * @return array<string, mixed>
+	 */
+	public static function rest_site_order( array $args, \WP_REST_Request $request ): array {
+		// Not get_param(): that also returns the route's default, "name".
+		$asked = $request->get_query_params();
+		if ( ! isset( $asked['orderby'] ) && ! isset( $asked['order'] ) ) {
+			$args[ self::SITE_ORDER ] = true;
+		}
+		return $args;
+	}
+
+	/**
+	 * Sort a term query by position(), then by name. In SQL, because a page of
+	 * terms sorted after the read would hold the wrong terms.
+	 *
+	 * @since 1.8.7
+	 * @param array<string, string> $clauses    Query clauses.
+	 * @param string[]              $taxonomies Taxonomies queried.
+	 * @param array<string, mixed>  $args       Query args.
+	 * @return array<string, string>
+	 */
+	public static function site_order_clauses( array $clauses, array $taxonomies, array $args ): array {
+		// A count has no ORDER BY.
+		if ( empty( $args[ self::SITE_ORDER ] ) || '' === $clauses['orderby'] ) {
+			return $clauses;
+		}
+		global $wpdb;
+		// A subquery and not a join: a term with two order rows stays one row.
+		$position = $wpdb->prepare( "SELECT MIN( CAST( wcb_o.meta_value AS SIGNED ) ) FROM {$wpdb->termmeta} wcb_o WHERE wcb_o.term_id = t.term_id AND wcb_o.meta_key = %s AND wcb_o.meta_value <> ''", self::ORDER_META );
+		$default  = (string) PHP_INT_MAX;
+		if ( array( 'wcb_experience' ) === array_values( $taxonomies ) ) {
+			$levels = '';
+			foreach ( self::SENIORITY as $word => $place ) {
+				$levels .= $wpdb->prepare( " WHEN CONCAT( '-', t.slug, '-' ) LIKE %s THEN %d", '%-' . $wpdb->esc_like( $word ) . '-%', $place );
+			}
+			$default = "CASE{$levels} ELSE {$default} END";
+		}
+		$clauses['orderby'] = "ORDER BY COALESCE( ( {$position} ), {$default} ) ASC, t.name";
+		$clauses['order']   = 'ASC';
+		return $clauses;
+	}
+
+	/**
 	 * Quick Edit prefill script on the five term lists.
 	 *
 	 * @param string $hook Admin page hook.
@@ -277,7 +333,7 @@ final class Taxonomy {
 	 * @return string
 	 */
 	public static function plain( string $name ): string {
-		return html_entity_decode( $name, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+		return html_entity_decode( $name, ENT_QUOTES | ENT_HTML5, 'UTF-8' ); // decode-ok: returns text; PHP escapes it, scripts write it as text.
 	}
 
 	/**
@@ -292,6 +348,57 @@ final class Taxonomy {
 			return array();
 		}
 		return array_map( static fn( $t ): string => self::plain( $t instanceof \WP_Term ? $t->name : (string) $t ), array_values( $terms ) );
+	}
+
+	/**
+	 * Term IDs for typed words, creating the ones that do not exist yet.
+	 *
+	 * For free-form taxonomies (job tags, resume skills). WordPress matches words
+	 * by slug, and "C", "C++" and "C#" share the slug "c", so all three became
+	 * "C". Here the name decides first, in any letter case. The slug still joins
+	 * spellings ("node js" and "Node.js"), unless the + and # signs differ.
+	 *
+	 * @since 1.8.7
+	 * @param array  $words    Typed words. An integer is a term ID; text never is, so "2026" is a word.
+	 * @param string $taxonomy Taxonomy slug.
+	 * @return int[] Each term once, in the order typed.
+	 */
+	public static function ids_for_words( array $words, string $taxonomy ): array {
+		$signs = static fn( string $text ): string => (string) preg_replace( '/[^+#]/', '', $text );
+		$ids   = array();
+		foreach ( $words as $word ) {
+			if ( is_int( $word ) ) {
+				$term = get_term( $word, $taxonomy );
+				if ( $term instanceof \WP_Term ) {
+					$ids[] = $term->term_id;
+				}
+				continue;
+			}
+			$word = is_scalar( $word ) ? trim( sanitize_text_field( (string) $word ) ) : '';
+			if ( '' === $word ) {
+				continue;
+			}
+			$term = get_term_by( 'name', $word, $taxonomy );
+			if ( ! $term ) {
+				$term = get_term_by( 'slug', sanitize_title( $word ), $taxonomy );
+				if ( $term && $signs( $word ) !== $signs( self::plain( $term->name ) ) ) {
+					// Not the same word: "go" is not "Go++", which may hold the slug "go". A slug nobody would
+					// type still counts, for forms and API clients that send back what they read: a numbered
+					// one ("c-2" for "C#"), or one whose name has a comma (the job form splits at commas).
+					$sent_back = $word === $term->slug && ( sanitize_title( $term->name ) !== $term->slug || str_contains( $term->name, ',' ) );
+					$term      = $sent_back ? $term : false;
+				}
+			}
+			if ( $term instanceof \WP_Term ) {
+				$ids[] = $term->term_id;
+				continue;
+			}
+			$new = wp_insert_term( wp_slash( $word ), $taxonomy );
+			if ( ! is_wp_error( $new ) ) {
+				$ids[] = (int) $new['term_id'];
+			}
+		}
+		return array_values( array_unique( $ids ) );
 	}
 
 	/**

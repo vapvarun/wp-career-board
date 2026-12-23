@@ -41,7 +41,7 @@ final class ApplicationsCsv {
 	 */
 	public static function stream( array $query_args, ?callable $can_export = null ): void {
 		$can_export = $can_export ?? static fn ( int $app_id ): bool => current_user_can( 'edit_post', $app_id ); // phpcs:ignore WordPress.WP.Capabilities -- admin screen default, as before.
-		$filename   = 'wcb-applications-' . gmdate( 'Y-m-d-His' ) . '.csv';
+		$filename   = 'wcb-applications-' . Time::date_label( time(), '', 'Y-m-d-His' ) . '.csv';
 		nocache_headers();
 		header( 'Content-Type: text/csv; charset=utf-8' );
 		header( 'Content-Disposition: attachment; filename="' . $filename . '"' );
@@ -59,7 +59,8 @@ final class ApplicationsCsv {
 				__( 'Applicant name', 'wp-career-board' ),
 				__( 'Applicant Email', 'wp-career-board' ),
 				__( 'Status', 'wp-career-board' ),
-				__( 'Submitted', 'wp-career-board' ),
+				/* translators: %s: timezone the times are shown in, e.g. Asia/Kolkata */
+				sprintf( __( 'Submitted (%s)', 'wp-career-board' ), Time::display_timezone()->getName() ),
 				__( 'Cover letter', 'wp-career-board' ),
 				__( 'Resume URL', 'wp-career-board' ),
 				__( 'Screening Answers', 'wp-career-board' ),
@@ -108,7 +109,7 @@ final class ApplicationsCsv {
 						$user instanceof \WP_User ? \WCB\Modules\Candidates\CandidatesModule::public_name( $user->ID ) : (string) get_post_meta( $app_id, '_wcb_guest_name', true ),
 						$shows ? ( $user instanceof \WP_User ? $user->user_email : (string) get_post_meta( $app_id, '_wcb_guest_email', true ) ) : '',
 						\WCB\Modules\Applications\ApplicationStatus::label( $status, \WCB\Modules\Applications\ApplicationStatus::AUDIENCE_ADMIN ),
-						(string) get_post_field( 'post_date', $app_id ),
+						Time::date_label( Time::post_date_utc( get_post( $app_id ) ), '', 'Y-m-d H:i:s' ),
 						$shows ? (string) get_post_meta( $app_id, '_wcb_cover_letter', true ) : '',
 						$shows && $attachment_id > 0 ? \WCB\Core\PrivateFiles::url( $attachment_id ) : '',
 						$shows ? implode(

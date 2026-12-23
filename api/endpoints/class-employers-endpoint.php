@@ -273,7 +273,7 @@ final class EmployersEndpoint extends RestController {
 	 * @return \WP_REST_Response|\WP_Error
 	 */
 	public function register_employer( \WP_REST_Request $request ): \WP_REST_Response|\WP_Error {
-		$refused = $this->refused_link( $request );
+		$refused = $this->refused_value( $request );
 		if ( $refused ) {
 			return $refused;
 		}
@@ -425,6 +425,7 @@ final class EmployersEndpoint extends RestController {
 				'first_name'   => $first_name,
 				'last_name'    => $last_name,
 				'display_name' => trim( $first_name . ' ' . $last_name ),
+				'meta_input'   => \WCB\Modules\Account\EmailVerification::signup_meta(),
 			)
 		);
 
@@ -438,12 +439,13 @@ final class EmployersEndpoint extends RestController {
 		// Created on the site's default role, then given ours on top of it.
 		\WCB\Core\Roles::grant_member_role( new \WP_User( (int) $user_id ), 'wcb_employer' );
 
-		// Create the employer's company profile and link it to the user.
+		// Create the employer's company profile and link it to the user. Not public while
+		// the account is held back: EmployersModule::publish_held_company() does that later.
 		$company_id = wp_insert_post(
 			array(
 				'post_type'   => 'wcb_company',
 				'post_title'  => $company_name,
-				'post_status' => 'publish',
+				'post_status' => \WCB\Modules\Account\EmailVerification::sign_in_refusal( (int) $user_id ) ? 'draft' : 'publish',
 				'post_author' => $user_id,
 			)
 		);
@@ -470,11 +472,11 @@ final class EmployersEndpoint extends RestController {
 		// With verification on, the account stays signed out until the
 		// emailed link is opened (EmailVerification handles it).
 		$wcb_verify = \WCB\Modules\Account\EmailVerification::is_required();
+		$wcb_note   = '';
 		if ( $wcb_verify ) {
 			\WCB\Modules\Account\EmailVerification::start( (int) $user_id );
 		} else {
-			wp_set_current_user( $user_id );
-			wp_set_auth_cookie( $user_id, false );
+			$wcb_note = \WCB\Modules\Account\EmailVerification::sign_in( (int) $user_id );
 		}
 
 		$resolved_company_id = ( $company_id && ! is_wp_error( $company_id ) ) ? (int) $company_id : 0;
@@ -491,25 +493,33 @@ final class EmployersEndpoint extends RestController {
 				'company_id'            => $resolved_company_id,
 				'dashboard_url'         => $dashboard_url,
 				'verification_required' => $wcb_verify,
+				// Why the new member is not signed in yet (waiting for approval, say); '' when they are.
+				'sign_in_note'          => $wcb_note,
 			)
 		);
 	}
 
 	/**
-	 * A 400 when a company link was typed but is not a web address, so the stored
-	 * value is kept and the caller is told instead of the link being cleared.
+	 * Refuse a link that is not a web address, or a founding year that is not one,
+	 * before anything is saved.
 	 *
-	 * @since 1.8.4
+	 * @since 1.8.7
 	 *
-	 * @param \WP_REST_Request $request Request.
+	 * @param \WP_REST_Request $request    Request.
+	 * @param int              $company_id Company being edited, 0 for a new one.
 	 * @return \WP_Error|null
 	 */
-	private function refused_link( \WP_REST_Request $request ): ?\WP_Error {
+	private function refused_value( \WP_REST_Request $request, int $company_id = 0 ): ?\WP_Error {
 		foreach ( self::LINK_PARAMS as $param ) {
 			$value = $request->get_param( $param );
 			if ( is_string( $value ) && \WCB\Core\Text::is_refused_url( $value ) ) {
 				return new \WP_Error( 'rest_invalid_param', \WCB\Core\Text::web_url_error(), array( 'status' => 400 ) );
 			}
+		}
+		$founded = $request->get_param( 'founded' );
+		$why     = null === $founded ? '' : \WCB\Core\CompanyMetaShape::founded_error( is_scalar( $founded ) ? sanitize_text_field( (string) $founded ) : 'x', $company_id );
+		if ( '' !== $why ) {
+			return new \WP_Error( 'rest_invalid_param', $why, array( 'status' => 400 ) );
 		}
 		return null;
 	}
@@ -523,9 +533,9 @@ final class EmployersEndpoint extends RestController {
 	 * @return \WP_REST_Response|\WP_Error
 	 */
 	public function create_item( $request ): \WP_REST_Response|\WP_Error {
-		$link_error = $this->refused_link( $request );
-		if ( $link_error ) {
-			return $link_error;
+		$refused = $this->refused_value( $request );
+		if ( $refused ) {
+			return $refused;
 		}
 		$name = sanitize_text_field( (string) $request->get_param( 'name' ) );
 		if ( empty( $name ) ) {
@@ -604,14 +614,18 @@ final class EmployersEndpoint extends RestController {
 		$post = get_post( (int) $request['id'] );
 		// A company that is not published (a draft, or hidden by a ban) is its owner's and the admin's only.
 		if ( ! $post || 'wcb_company' !== $post->post_type
-			|| ( 'publish' !== $post->post_status && get_current_user_id() !== (int) $post->post_author && ! $this->check_ability( 'wcb/manage-settings' ) ) ) {
+			|| ( 'publish' !== $post->post_status && get_current_user_id() !== (int) $post->post_author && ! $this->check_ability( 'wcb/manage-settings' ) )
+			|| \WCB\Modules\Employers\EmployersModule::is_hidden_company( $post, get_current_user_id() ) ) {
 			return new \WP_Error(
 				'wcb_not_found',
 				__( 'Company not found.', 'wp-career-board' ),
 				array( 'status' => 404 )
 			);
 		}
-		return rest_ensure_response( $this->prepare_company( $post ) );
+		$data = $this->prepare_company( $post );
+		// Per viewer, so read here and never stored with the company.
+		$data['is_bookmarked'] = in_array( (string) $post->ID, (array) get_user_meta( get_current_user_id(), '_wcb_company_bookmark', false ), true );
+		return rest_ensure_response( $data );
 	}
 
 	/**
@@ -632,9 +646,9 @@ final class EmployersEndpoint extends RestController {
 			);
 		}
 
-		$link_error = $this->refused_link( $request );
-		if ( $link_error ) {
-			return $link_error;
+		$refused = $this->refused_value( $request, (int) $post->ID );
+		if ( $refused ) {
+			return $refused;
 		}
 
 		$data = array( 'ID' => $post->ID );
@@ -976,6 +990,7 @@ final class EmployersEndpoint extends RestController {
 							$rejected                       => '',
 							'draft' === $p->post_status && metadata_exists( 'post', $p->ID, \WCB\Modules\Moderation\ModerationModule::RETURNED ) => __( 'Returned by the site. Edit it and submit again.', 'wp-career-board' ),
 							'draft' === $p->post_status     => __( 'Not submitted yet', 'wp-career-board' ),
+							'pending' === $p->post_status && \WCB\Core\JobDeadline::has_passed( $p->ID ) => __( 'The closing date has passed. Set a new date so the job can go live.', 'wp-career-board' ),
 							'pending' === $p->post_status && ! \WCB\Modules\Jobs\JobPayment::is_awaiting( $p->ID ) => sprintf(
 								/* translators: %s: the date the job was submitted, already formatted for the site. */
 								__( 'Waiting for review · submitted %s', 'wp-career-board' ),
@@ -1008,7 +1023,7 @@ final class EmployersEndpoint extends RestController {
 	 */
 	public function get_jobs( \WP_REST_Request $request ): \WP_REST_Response|\WP_Error {
 		$company = get_post( (int) $request['id'] );
-		if ( ! $company || 'wcb_company' !== $company->post_type ) {
+		if ( ! $company || 'wcb_company' !== $company->post_type || \WCB\Modules\Employers\EmployersModule::is_hidden_company( $company, get_current_user_id() ) ) {
 			return new \WP_Error(
 				'wcb_not_found',
 				__( 'Company not found.', 'wp-career-board' ),
@@ -1025,19 +1040,22 @@ final class EmployersEndpoint extends RestController {
 		$paged    = max( (int) ( $request->get_param( 'page' ) ?? 1 ), 1 );
 
 		$query = new \WP_Query(
-			array(
-				'post_type'      => 'wcb_job',
-				'post_status'    => $post_status,
-				'posts_per_page' => $per_page,
-				'paged'          => $paged,
-				'meta_query'     => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
+			\WCB\Core\Blocks::exclude(
+				array(
+					'post_type'      => 'wcb_job',
+					'post_status'    => $post_status,
+					'posts_per_page' => $per_page,
+					'paged'          => $paged,
+					'meta_query'     => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
 						array(
 							'key'     => '_wcb_company_id',
 							'value'   => (int) $company->ID,
 							'compare' => '=',
 							'type'    => 'NUMERIC',
+						),
+					),
 				),
-				),
+				$is_owner || $is_admin ? 0 : get_current_user_id()
 			)
 		);
 
@@ -1751,29 +1769,34 @@ final class EmployersEndpoint extends RestController {
 		// here and "Technology & Software" there. CompanyMetaShape's own
 		// docblock records that fix landing in 1.5.1 — it reached the list
 		// endpoint and never reached this one.
-		$shape = \WCB\Core\CompanyMetaShape::serialize( $post->ID );
+		$shape     = \WCB\Core\CompanyMetaShape::serialize( $post->ID );
+		$job_count = \WCB\Core\CompanyMetaShape::open_job_counts( array( $post->ID ) )[ $post->ID ] ?? 0;
 
 		$data = array(
-			'id'             => $post->ID,
-			'name'           => $post->post_title,
-			'description'    => $post->post_content,
-			'logo'           => $logo ? $logo : '',
-			'tagline'        => $shape['tagline'],
-			'website'        => \WCB\Core\Text::web_url( (string) get_post_meta( $post->ID, '_wcb_website', true ) ),
-			'industry'       => $shape['industry'],
-			'industry_label' => $shape['industry_label'],
-			'size'           => $shape['size'],
-			'size_label'     => $shape['size_label'],
-			'hq'             => $shape['hq'],
-			'company_type'   => \WCB\Core\CompanyMetaShape::type_slug( (string) get_post_meta( $post->ID, '_wcb_company_type', true ) ),
-			'founded'        => (string) get_post_meta( $post->ID, '_wcb_founded', true ),
-			'linkedin'       => \WCB\Core\Text::web_url( (string) get_post_meta( $post->ID, '_wcb_linkedin', true ) ),
-			'twitter'        => \WCB\Core\Text::web_url( (string) get_post_meta( $post->ID, '_wcb_twitter', true ) ),
-			'trust_level'    => $trust_level,
-			'trust_label'    => $trust_info['label'] ?? '',
-			'trust_icon'     => $trust_info['icon'] ?? '',
-			'verified'       => null !== $trust_info,
-			'permalink'      => get_permalink( $post->ID ),
+			'id'               => $post->ID,
+			'name'             => $post->post_title,
+			'description'      => $post->post_content,
+			'description_html' => \WCB\Core\Text::company_description( $post ),
+			'logo'             => $logo ? $logo : '',
+			'initials'         => \WCB\Core\CompanyMetaShape::initials( $post->post_title ),
+			'tagline'          => $shape['tagline'],
+			'website'          => \WCB\Core\Text::web_url( (string) get_post_meta( $post->ID, '_wcb_website', true ) ),
+			'industry'         => $shape['industry'],
+			'industry_label'   => $shape['industry_label'],
+			'size'             => $shape['size'],
+			'size_label'       => $shape['size_label'],
+			'hq'               => $shape['hq'],
+			'company_type'     => \WCB\Core\CompanyMetaShape::type_slug( (string) get_post_meta( $post->ID, '_wcb_company_type', true ) ),
+			'founded'          => (string) get_post_meta( $post->ID, '_wcb_founded', true ),
+			'linkedin'         => \WCB\Core\Text::web_url( (string) get_post_meta( $post->ID, '_wcb_linkedin', true ) ),
+			'twitter'          => \WCB\Core\Text::web_url( (string) get_post_meta( $post->ID, '_wcb_twitter', true ) ),
+			'trust_level'      => $trust_level,
+			'trust_label'      => $trust_info['label'] ?? '',
+			'trust_icon'       => $trust_info['icon'] ?? '',
+			'verified'         => null !== $trust_info,
+			'permalink'        => get_permalink( $post->ID ),
+			'job_count'        => $job_count,
+			'jobs_label'       => \WCB\Core\CompanyMetaShape::open_jobs_label( $job_count ),
 		);
 
 		// Employer endpoint shapes a company sub-resource — fires the same

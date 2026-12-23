@@ -227,7 +227,9 @@ abstract class AbstractEmail {
 	/**
 	 * Sends the email and writes a row to wcb_notifications_log.
 	 *
-	 * No-ops when the template is disabled in settings.
+	 * With the email switched off, by the owner or the member, nothing is mailed
+	 * or logged, but an event for the member's bell is still announced: the
+	 * switch is for the email (Basecamp 10552308996).
 	 *
 	 * @param string                                   $to      Recipient email address.
 	 * @param array<string, mixed>|\Closure            $vars    Template variables passed to render_template(). Pass a closure
@@ -243,7 +245,8 @@ abstract class AbstractEmail {
 	 * @return void
 	 */
 	protected function send( string $to, array|\Closure $vars, int $user_id = 0, array $context = array(), string $locale = '' ): void {
-		if ( ! $this->is_enabled() || ( $user_id > 0 && $this->is_optional() && in_array( $this->get_id(), self::opted_out( $user_id ), true ) ) ) {
+		$mail = $this->is_enabled() && ! ( $user_id > 0 && $this->is_optional() && in_array( $this->get_id(), self::opted_out( $user_id ), true ) );
+		if ( ! $mail && ( $user_id <= 0 || empty( $context['object_type'] ) ) ) {
 			return;
 		}
 		// A member gets the email in their own language, not the language of
@@ -253,7 +256,11 @@ abstract class AbstractEmail {
 		$owner    = $user_id > 0 ? false : get_user_by( 'email', $to );
 		$account  = $owner instanceof \WP_User ? (int) $owner->ID : $user_id;
 		$switched = $account > 0 ? switch_to_user_locale( $account ) : switch_to_locale( '' !== $locale ? $locale : get_locale() );
-		$this->dispatch( $to, $vars instanceof \Closure ? $vars() : $vars, $user_id, false, $context );
+		$vars     = $vars instanceof \Closure ? $vars() : $vars;
+		if ( $mail ) {
+			$this->dispatch( $to, $vars, $user_id );
+		}
+		$this->announce( $vars, $user_id, $context );
 		if ( $switched ) {
 			restore_previous_locale();
 		}
@@ -350,10 +357,9 @@ abstract class AbstractEmail {
 	 *                                       writes a *_test status so admin
 	 *                                       previews don't pollute production
 	 *                                       delivery metrics.
-	 * @param array<string, mixed> $context  Optional community-notification context, see send().
 	 * @return bool True when wp_mail() reported a successful handoff.
 	 */
-	private function dispatch( string $to, array $vars, int $user_id, bool $is_test = false, array $context = array() ): bool {
+	private function dispatch( string $to, array $vars, int $user_id, bool $is_test = false ): bool {
 		// Subject placeholders (both {key} and {{key}} forms) get substituted
 		// from $vars here. The body template already runs through
 		// render_template() which extracts $vars into PHP scope and the
@@ -393,16 +399,25 @@ abstract class AbstractEmail {
 			array( '%d', '%s', '%s', '%s', '%s', '%s' )
 		);
 
-		/*
-		 * Fire the centralised notification signal for real sends only (not admin
-		 * test previews). Free has no in-app bell, so the email-trigger point is
-		 * the notification-worthy moment - this gives BuddyNext parity with Pro's
-		 * bell hook on Free-only sites. Additive: the email itself is unaffected.
-		 *
-		 * One domain event must announce once: when something else (Pro's bell)
-		 * records this event and fires the signal itself, it returns false here,
-		 * otherwise push and BuddyNext received every such event twice.
-		 */
+		return (bool) $sent;
+	}
+
+	/**
+	 * Fire the centralised notification signal, for real events only (never an
+	 * admin test preview). Free has no in-app bell, so the point where the email
+	 * is due is the notification-worthy moment: this gives BuddyNext parity with
+	 * Pro's bell hook on Free-only sites.
+	 *
+	 * One domain event must announce once: when something else (Pro's bell)
+	 * records this event and fires the signal itself, it returns false here,
+	 * otherwise push and BuddyNext received every such event twice.
+	 *
+	 * @param array<string, mixed> $vars    Template variables.
+	 * @param int                  $user_id Recipient, 0 for an address with no account.
+	 * @param array<string, mixed> $context Community-notification context, see send().
+	 * @return void
+	 */
+	private function announce( array $vars, int $user_id, array $context ): void {
 		/**
 		 * Filter whether this email announces `wcb_notification_created`.
 		 *
@@ -412,8 +427,9 @@ abstract class AbstractEmail {
 		 * @param string $email_id Email ID (e.g. application-status-changed).
 		 * @param int    $user_id  Recipient user ID.
 		 */
-		if ( ! $is_test && apply_filters( 'wcb_email_announces_notification', true, $this->get_id(), $user_id ) ) {
-			$link = '';
+		if ( apply_filters( 'wcb_email_announces_notification', true, $this->get_id(), $user_id ) ) {
+			$subject = self::render_string( $this->get_subject(), $vars );
+			$link    = '';
 			foreach ( array( 'dashboard_url', 'job_url', 'approve_url', 'repost_url', 'link' ) as $wcb_link_key ) {
 				if ( ! empty( $vars[ $wcb_link_key ] ) && is_scalar( $vars[ $wcb_link_key ] ) ) {
 					$link = (string) $vars[ $wcb_link_key ];
@@ -450,8 +466,6 @@ abstract class AbstractEmail {
 				CommunityNotificationContract::build( $user_id, $this->get_id(), $subject, $link, $context )
 			);
 		}
-
-		return (bool) $sent;
 	}
 
 	/**

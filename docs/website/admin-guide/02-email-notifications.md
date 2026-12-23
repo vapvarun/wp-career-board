@@ -15,6 +15,7 @@ Free sends these emails. Each one can be switched off and edited under **Career 
 | **Job approved** | Employer | A moderator approves a pending job |
 | **Job Rejected** | Employer | A moderator rejects a pending job |
 | **Job Ending Soon (Employer)** | Employer | 3 days before a job's deadline, once per deadline, with a link to extend it |
+| **Closing Date Passed Before Approval (Employer)** | Employer | A job's closing date passes while it still waits for review or payment, once per closing date, with a link to set a new one (only dates of the last 7 days) |
 | **Job Expired** | Employer | A job passes its deadline (only jobs that ended in the last 7 days, so turning expiry on for an old site does not email a backlog) |
 | **Application Received (Employer)** | Employer | A candidate or guest applies |
 | **Application Withdrawn (Employer)** | Employer | A candidate withdraws an application |
@@ -23,8 +24,8 @@ Free sends these emails. Each one can be switched off and edited under **Career 
 | **Application Status Changed** | Candidate or guest | The employer sets Reviewing, Shortlisted or Hired, or a job closes (Position closed). Saving the same status again sends nothing. |
 | **Application Not Selected** | Candidate or guest | The employer sets Rejected. A gentler message than the generic status email. |
 | **Application Deadline Reminder** | Candidate | 3 days and 1 day before the deadline of a job they saved. See [Deadline reminders](#deadline-reminders). |
-| **Confirm Your Email** | New member | Sign-up while **Email Verification** is on. Also sent again from the sign-in message or the expired-link page (one a minute). |
-| **Welcome** | New member | After sign-up. Skipped when Email Verification is on, because the confirmation email comes first. |
+| **Confirm Your Email** | New member | Sign-up while **Email Verification** is on. Also sent again from the sign-in message or the expired-link page (one a minute). Not sent while BuddyNext (1.3.5 or later) verifies emails: its own email goes out instead. |
+| **Welcome** | New member | After sign-up. Skipped when Email Verification is on, because the confirmation email comes first, and while another plugin holds the account back, for example for approval. |
 | **Account Deletion Requested** | Member | They ask to delete their account. The email states the deletion date. |
 | **Account Deletion Cancelled** | Member | They (or an admin) cancel the deletion |
 | **Account Deleted** | Member | Just before the account is deleted, at the end of the grace period |
@@ -45,7 +46,9 @@ Every email ships with a ready-made body. Leave the **Message body (HTML)** fiel
 
 ### Members can turn off optional emails
 
-Members can switch off the optional emails they receive. In Free these are Application Deadline Reminder (candidates) and Job Ending Soon (employers). A member opens **Settings** in their dashboard and clears the box under **Email Notifications**. Emails about their account and applications always send. WP Career Board Pro adds more optional emails to the same list.
+Members can switch off the optional emails they receive. In Free these are Application Deadline Reminder (candidates), and Job Ending Soon and Closing Date Passed Before Approval (employers). A member opens **Settings** in their dashboard and clears the box under **Email Notifications**. Emails about their account and applications always send. WP Career Board Pro adds more optional emails to the same list.
+
+Switching an email off, here or under **Settings → Emails**, stops only the email. If the site also shows Career Board notices in a bell (BuddyNext or WP Career Board Pro), the notice still arrives there. BuddyNext has its own switch for each kind of notice.
 
 ## Send test email
 
@@ -72,6 +75,7 @@ Use placeholders in subjects and bodies. They are replaced when the email sends.
 | Job Approved | `{job_title}` `{job_url}` |
 | Job Rejected | `{job_title}` `{reason}` |
 | Job Ending Soon | `{job_title}` `{deadline_date}` `{days_left}` `{edit_url}` `{job_url}` |
+| Closing Date Passed Before Approval | `{job_title}` `{deadline_date}` `{edit_url}` |
 | Job Expired | `{job_title}` `{repost_url}` |
 | New Job Pending Review | `{job_title}` `{approve_url}` |
 | Report Received | `{item}` `{reason}` `{report_count}` `{hidden_note}` `{review_url}` |

@@ -2,10 +2,9 @@
 /**
  * BuddyX Pro theme integration for WP Career Board.
  *
- * Activated automatically when the active theme slug is 'buddyx-pro'.
+ * Activated automatically when the active theme is BuddyX or BuddyX Pro.
  * Provides:
  *  - Template overrides for single and archive wcb_job pages
- *  - #OpenToWork badge on candidate BuddyX Pro member profiles
  *  - A lightweight compatibility stylesheet for WCB blocks inside BuddyX Pro
  *
  * @package WP_Career_Board
@@ -44,8 +43,6 @@ class BuddyxProIntegration {
 			WCB_URL . 'integrations/buddyxpro/assets/buddyx-compat.css',
 			array( 'wcb-frontend-tokens' )
 		);
-		// Add job-seeking status badge to BuddyX Pro member profiles.
-		add_action( 'buddyx_pro_after_member_name', array( $this, 'show_job_seeking_badge' ) );
 	}
 
 	/**
@@ -99,21 +96,5 @@ class BuddyxProIntegration {
 
 		$tpl = WCB_DIR . 'integrations/buddyxpro/templates/archive-wcb_job.php';
 		return file_exists( $tpl ) ? $tpl : $template;
-	}
-
-	/**
-	 * Output an #OpenToWork badge on BuddyX Pro member profiles for candidates
-	 * who have opted in to job-seeking visibility.
-	 *
-	 * @since 1.0.0
-	 *
-	 * @param int $user_id The displayed member's user ID.
-	 * @return void
-	 */
-	public function show_job_seeking_badge( int $user_id ): void {
-		$seeking = get_user_meta( $user_id, '_wcb_open_to_work', true );
-		if ( $seeking ) {
-			echo '<span class="wcb-open-badge">' . esc_html__( '#OpenToWork', 'wp-career-board' ) . '</span>';
-		}
 	}
 }

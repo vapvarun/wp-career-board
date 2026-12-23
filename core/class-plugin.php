@@ -155,6 +155,7 @@ final class Plugin {
 		add_action( 'rest_api_init', array( $this, 'register_rest_routes' ) );
 		// Every stored UTC time in a wcb/v1 response goes out as ISO 8601 with offset (Time Standard rule 7).
 		add_filter( 'rest_request_after_callbacks', array( Time::class, 'iso_response_dates' ), 10, 3 );
+		add_filter( 'rest_request_after_callbacks', array( ConditionalGet::class, 'after_callbacks' ), 20, 3 );
 		add_action( 'init', array( $this, 'register_blocks' ) );
 		add_action( 'init', array( $this, 'register_shortcodes' ) );
 		add_action( 'init', array( $this, 'register_block_templates' ) );
@@ -173,6 +174,9 @@ final class Plugin {
 		// Jobs, companies, resumes and boards go live only with a title, from
 		// every editor and import, not only the plugin's own forms.
 		\WCB\Core\RequiredTitle::boot();
+
+		// A private community (BuddyNext) can put jobs, companies and resumes behind a login.
+		\WCB\Core\ContentWall::boot();
 
 		// Candidate files (resumes, generated CVs) live in private storage and
 		// download only through the gated handler.
@@ -391,6 +395,15 @@ final class Plugin {
 				array(
 					array( 'id' => '@wordpress/interactivity' ),
 					array( 'id' => '@wcb/ui' ),
+				),
+				WCB_VERSION
+			);
+			wp_register_script_module(
+				'@wcb/job-tag-field',
+				WCB_URL . 'assets/js/modules/wcb-job-tag-field.js',
+				array(
+					array( 'id' => '@wordpress/interactivity' ),
+					array( 'id' => '@wcb/fetch' ),
 				),
 				WCB_VERSION
 			);

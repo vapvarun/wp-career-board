@@ -48,7 +48,7 @@ final class Text {
 	public static function excerpt( string $html, int $words, string $more = '&hellip;' ): string {
 		// Decode after trimming: authored text keeps entities (&#039;) that would
 		// otherwise show literally once the caller escapes it for output.
-		return html_entity_decode( wp_trim_words( str_replace( '<', ' <', strip_shortcodes( $html ) ), $words, $more ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+		return html_entity_decode( wp_trim_words( str_replace( '<', ' <', strip_shortcodes( $html ) ), $words, $more ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ); // decode-ok: tags are stripped first and callers escape the text.
 	}
 
 	/**
@@ -86,6 +86,85 @@ final class Text {
 	}
 
 	/**
+	 * A job's description as the job page shows it: safe HTML with its
+	 * paragraphs, headings and lists. '' when the job has none.
+	 *
+	 * The job page and GET /jobs/{id} both use it, so they never disagree.
+	 *
+	 * @since 1.8.7
+	 *
+	 * @param \WP_Post $job Job post.
+	 * @return string
+	 */
+	public static function job_description( \WP_Post $job ): string {
+		if ( '' === trim( wp_strip_all_tags( $job->post_content ) ) ) {
+			return '';
+		}
+
+		// Convert common markdown patterns (bold, italic, headings, lists) that users
+		// naturally type in the frontend textarea to HTML.
+		// Block-editor descriptions carry <!-- wp:* --> comments; wpautop turns each into an empty paragraph.
+		$html    = self::dash_lists( (string) preg_replace( '/<!--\s*\/?wp:.*?-->\s*/s', '', $job->post_content ) );
+		$html    = (string) preg_replace( '/\*\*(.+?)\*\*/s', '<strong>$1</strong>', $html );
+		$html    = (string) preg_replace( '/(?<!\*)\*(?![\*\s])(.+?)(?<!\s)\*(?!\*)/m', '<em>$1</em>', $html );
+		$html    = (string) preg_replace( '/^## (.+)$/m', '<h4>$1</h4>', $html );
+		$html    = (string) preg_replace( '/^# (.+)$/m', '<h3>$1</h3>', $html );
+		$out     = array();
+		$in_list = false;
+		foreach ( explode( "\n", $html ) as $line ) {
+			$is_item = 1 === preg_match( '/^[*-] (.+)$/', $line, $item );
+			if ( $is_item !== $in_list ) {
+				$out[]   = $is_item ? '<ul>' : '</ul>';
+				$in_list = $is_item;
+			}
+			$out[] = $is_item ? '<li>' . $item[1] . '</li>' : $line;
+		}
+		if ( $in_list ) {
+			$out[] = '</ul>';
+		}
+		$html = implode( "\n", $out );
+
+		// Not the_content: the job page itself can be printed by that filter, and
+		// running it again here recursed until PHP ran out of memory.
+		//
+		// Shortcodes only for authors trusted with unfiltered HTML
+		// (admins/editors), never once per nested render: an employer's
+		// [wcb_job_single] used to recurse the same way.
+		static $rendering = false;
+		if ( ! $rendering && user_can( (int) $job->post_author, 'unfiltered_html' ) ) { // phpcs:ignore WordPress.WP.Capabilities -- a property of the author, not a permission gate for the viewer.
+			$rendering = true;
+			try {
+				$html = do_shortcode( $html );
+			} finally {
+				$rendering = false;
+			}
+		} else {
+			$html = strip_shortcodes( $html );
+		}
+		return wp_kses_post( wpautop( $html ) );
+	}
+
+	/**
+	 * A company's description as the company page shows it: safe HTML with its
+	 * paragraphs and lists. '' when the company has none.
+	 *
+	 * The company page and GET /employers/{id} both use it, so they never disagree.
+	 *
+	 * @since 1.8.7
+	 *
+	 * @param \WP_Post $company Company post.
+	 * @return string
+	 */
+	public static function company_description( \WP_Post $company ): string {
+		// Block-editor text carries <!-- wp:* --> comments; wpautop turns each into an empty paragraph.
+		$html = (string) preg_replace( '/<!--\s*\/?wp:.*?-->\s*/s', '', $company->post_content );
+		if ( '' === trim( wp_strip_all_tags( $html ) ) && ! preg_match( '/<(?:img|video|audio)\b/i', $html ) ) {
+			return '';
+		}
+		return trim( wp_kses_post( self::dash_lists( wpautop( $html ) ) ) );
+	}
+
+	/**
 	 * Editor output for a plain-text field, with its paragraphs and lists kept.
 	 *
 	 * The cover letter and the candidate bio are plain text: the bio is the
@@ -111,7 +190,7 @@ final class Text {
 		$html = (string) preg_replace( '#<li\b[^>]*>#i', "\n- ", $html );
 		$html = (string) preg_replace( '#<br\s*/?>#i', "\n", $html );
 		$html = (string) preg_replace( '#</(?:p|h[1-6]|ul|ol|blockquote|div)>#i', "\n\n", $html );
-		$text = html_entity_decode( wp_strip_all_tags( $html ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+		$text = html_entity_decode( wp_strip_all_tags( $html ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ); // decode-ok: callers pass it through sanitize_textarea_field().
 		$text = (string) preg_replace( '/[ \t]+\n/', "\n", $text );
 		return trim( (string) preg_replace( "/\n{3,}/", "\n\n", $text ) );
 	}

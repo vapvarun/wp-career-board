@@ -74,6 +74,7 @@ Shipped:
 - `templates/parts/dashboard-gate.php`
 - `templates/parts/email-preferences.php`
 - `templates/parts/job-category-field.php`
+- `templates/parts/job-tag-field.php`
 - `templates/parts/post-job-gate.php`
 - `templates/parts/privacy-settings.php`
 
@@ -293,6 +294,7 @@ BuddyPress notifications: 1 · WooCommerce emails: 0 · mail filters: 7
 - `wcb_application_status_label` — modules/applications/class-application-status.php
 - `wcb_job_payment` — modules/jobs/class-job-payment.php
 - `wcb_job_payment_exempt` — modules/jobs/class-job-payment.php
+- `wcb_job_payment_waived` (action) — modules/jobs/class-job-payment.php
 - `wcb_job_views_retention_days` — modules/jobs/class-job-views-retention.php
 - `wcb_job_search_args` — modules/jobs/class-job-search.php
 - `wcb_account_deletion_grace_days` — modules/account/class-account-deletion-service.php

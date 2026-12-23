@@ -24,6 +24,8 @@ To toggle moderation: **WP Career Board → Settings → Jobs → Auto-Publish J
 
 You can also tick several pending jobs and choose the **Approve** bulk action.
 
+A job whose closing date has passed cannot be approved, because it would go live already closed. It stays pending until the employer sets a new date, and My Jobs tells the employer so. The bulk action approves the others and names the jobs it left out. The closing day itself still counts as open.
+
 **Full review (from the edit screen):**
 1. Open the job in the wp-admin editor
 2. Review all details
@@ -91,7 +93,7 @@ Open reports show as a warning badge with the report count on **Career Board →
 
 ### Members blocking members {#members-blocking-members}
 
-A logged-in member can block another member through the REST API, which the companion app uses. Blocking is mutual: once either side blocks the other, neither one sees the other's job listings or single job pages. A member can list and undo their own blocks through the same API.
+A logged-in member can block another member through the REST API, which the companion app uses. Blocking is mutual: once either side blocks the other, neither one sees the other's jobs, companies or resumes. A member can list and undo their own blocks through the same API.
 
 ### Suspending candidates
 

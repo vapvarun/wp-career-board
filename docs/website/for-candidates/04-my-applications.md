@@ -27,7 +27,7 @@ Each row shows:
 | **Hired** | You got the job |
 | **Withdrawn** | You withdrew this application |
 | **Position closed** | The employer closed the job before deciding |
-| **Job removed** | The job was deleted. Your application stays in your history, and a **Remove** button lets you delete the row |
+| **Job removed** | The job was taken down. Your application stays in your history. If the job was deleted for good, a **Remove** button lets you delete the row; if it comes back, so does your earlier status |
 
 You get an email when the status changes to Reviewing, Shortlisted, Not selected, Hired or Position closed.
 

@@ -13,6 +13,7 @@
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
+require_once __DIR__ . '/helper-answers.php';
 
 $GLOBALS['wcb_test_pass'] = 0;
 $GLOBALS['wcb_test_fail'] = 0;
@@ -363,7 +364,7 @@ if ( $job_id ) {
 	$r            = wcb_rest( 'POST', "/wcb/v1/jobs/{$job_id}/apply", array(
 		'guest_name'    => 'Test Guest',
 		'guest_email'   => $unique_email,
-		'custom_fields' => array_fill_keys( array_keys( \WCB\Core\FormCustomFields::missing_required( $wcb_groups, array() ) ), 'Test answer' ),
+		'custom_fields' => wcb_test_answers( $wcb_groups ),
 	), 0 );
 	wcb_assert( in_array( $r->get_status(), array( 200, 201 ), true ), 'POST /jobs/{id}/apply as guest returns 200/201' );
 	$test_app_id = $r->get_data()['id'] ?? 0;

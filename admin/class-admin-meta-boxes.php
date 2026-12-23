@@ -75,6 +75,14 @@ class AdminMetaBoxes {
 	private array $refused_urls = array();
 
 	/**
+	 * Whether a founding year typed on the company screen was refused.
+	 *
+	 * @since 1.8.7
+	 * @var bool
+	 */
+	private bool $bad_founded = false;
+
+	/**
 	 * Why a co-owner typed on the company screen was not added (a WP_Error code).
 	 *
 	 * @since 1.8.6
@@ -93,6 +101,7 @@ class AdminMetaBoxes {
 		add_action( 'save_post_wcb_job', array( $this, 'save_job_meta' ), 10, 2 );
 		add_filter( 'redirect_post_location', array( $this, 'flag_refused_values' ) );
 		add_action( 'admin_notices', array( $this, 'render_refused_notice' ) );
+		add_action( 'enqueue_block_editor_assets', array( $this, 'show_refused_notice_in_block_editor' ) );
 		add_action( 'save_post_wcb_company', array( $this, 'save_company_meta' ), 10, 2 );
 		add_filter( 'wp_insert_post_data', array( $this, 'keep_company_owner' ), 10, 2 );
 		// wcb_application is managed via REST; no save_post hook needed.
@@ -567,7 +576,7 @@ class AdminMetaBoxes {
 					name="wcb_founded"
 					value="<?php echo esc_attr( $wcb_founded ); ?>"
 					min="1800"
-					max="<?php echo esc_attr( (string) gmdate( 'Y' ) ); ?>"
+					max="<?php echo esc_attr( (string) \WCB\Core\CompanyMetaShape::founded_years()[1] ); ?>"
 					placeholder="e.g. 2012"
 				/>
 			</div>
@@ -692,7 +701,7 @@ class AdminMetaBoxes {
 			<?php foreach ( \WCB\Modules\Employers\EmployersModule::company_owners( $post->ID ) as $wcb_owner ) : ?>
 				<li>
 					<?php if ( $wcb_owner['creator'] ) : ?>
-						<strong><?php echo esc_html( $wcb_owner['name'] ); ?></strong> <span class="description"><?php esc_html_e( 'created the company', 'wp-career-board' ); ?></span>
+						<strong><?php echo esc_html( $wcb_owner['name'] ); ?></strong> <span class="description"><?php esc_html_e( 'Created the company', 'wp-career-board' ); ?></span>
 					<?php else : ?>
 						<label><input type="checkbox" name="wcb_remove_owners[]" value="<?php echo esc_attr( (string) $wcb_owner['id'] ); ?>" /> <?php echo esc_html( $wcb_owner['name'] ); ?> <span class="description"><?php esc_html_e( '(tick to remove)', 'wp-career-board' ); ?></span></label>
 					<?php endif; ?>
@@ -863,10 +872,43 @@ class AdminMetaBoxes {
 		if ( $this->refused_urls ) {
 			$location = add_query_arg( 'wcb_bad_url', implode( ',', $this->refused_urls ), $location );
 		}
+		if ( $this->bad_founded ) {
+			$location = add_query_arg( 'wcb_bad_founded', 1, $location );
+		}
 		if ( '' !== $this->owner_error ) {
 			$location = add_query_arg( 'wcb_owner_error', $this->owner_error, $location );
 		}
 		return $this->past_deadline ? add_query_arg( 'wcb_deadline_past', 1, $location ) : $location;
+	}
+
+	/**
+	 * Show the refusal in the block editor, which saves the boxes in the background
+	 * and drops the page that render_refused_notice() wrote it on.
+	 *
+	 * @since 1.8.7
+	 *
+	 * @return void
+	 */
+	public function show_refused_notice_in_block_editor(): void {
+		$screen = get_current_screen();
+		if ( ! $screen || ! in_array( $screen->post_type, array( 'wcb_job', 'wcb_company' ), true ) ) {
+			return;
+		}
+		wp_enqueue_script( 'wp-notices' );
+		wp_add_inline_script(
+			'wp-api-fetch',
+			"wp.apiFetch.use( ( options, next ) => {
+				const saved = next( options );
+				if ( String( options.url || '' ).includes( 'meta-box-loader' ) ) {
+					saved.then( ( reply ) => reply.clone().text() ).then( ( html ) => {
+						const why = [ ...new DOMParser().parseFromString( html, 'text/html' ).querySelectorAll( '.wcb-refused p' ) ].map( ( p ) => p.textContent.trim() ).join( ' ' );
+						const notices = wp.data.dispatch( 'core/notices' );
+						why ? notices.createWarningNotice( why, { id: 'wcb-refused' } ) : notices.removeNotice( 'wcb-refused' );
+					} ).catch( () => {} );
+				}
+				return saved;
+			} );"
+		);
 	}
 
 	/**
@@ -884,7 +926,10 @@ class AdminMetaBoxes {
 		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- display flags only.
 		if ( isset( $_GET['wcb_bad_url'] ) ) {
 			$wcb_apply = in_array( 'apply_url', explode( ',', sanitize_text_field( wp_unslash( $_GET['wcb_bad_url'] ) ) ), true );
-			echo '<div class="notice notice-warning wcb-notice is-dismissible"><p>' . esc_html__( 'The web address was not saved, so the previous one is kept.', 'wp-career-board' ) . ' ' . esc_html( \WCB\Core\Text::web_url_error( $wcb_apply ) ) . '</p></div>';
+			echo '<div class="notice notice-warning wcb-notice wcb-refused is-dismissible"><p>' . esc_html__( 'The web address was not saved, so the previous one is kept.', 'wp-career-board' ) . ' ' . esc_html( \WCB\Core\Text::web_url_error( $wcb_apply ) ) . '</p></div>';
+		}
+		if ( 'wcb_company' === $screen->post_type && isset( $_GET['wcb_bad_founded'] ) ) {
+			echo '<div class="notice notice-warning wcb-notice wcb-refused is-dismissible"><p>' . esc_html( \WCB\Core\CompanyMetaShape::founded_error( 'x' ) ) . ' ' . esc_html__( 'The previous one is kept.', 'wp-career-board' ) . '</p></div>';
 		}
 		if ( 'wcb_company' === $screen->post_type && isset( $_GET['wcb_owner_error'] ) ) {
 			$wcb_owner_messages = array(
@@ -896,11 +941,11 @@ class AdminMetaBoxes {
 			);
 			$wcb_owner_code     = sanitize_key( wp_unslash( $_GET['wcb_owner_error'] ) );
 			if ( isset( $wcb_owner_messages[ $wcb_owner_code ] ) ) {
-				echo '<div class="notice notice-warning wcb-notice is-dismissible"><p>' . esc_html( $wcb_owner_messages[ $wcb_owner_code ] ) . '</p></div>';
+				echo '<div class="notice notice-warning wcb-notice wcb-refused is-dismissible"><p>' . esc_html( $wcb_owner_messages[ $wcb_owner_code ] ) . '</p></div>';
 			}
 		}
 		if ( 'wcb_job' === $screen->post_type && isset( $_GET['wcb_deadline_past'] ) ) {
-			echo '<div class="notice notice-warning wcb-notice is-dismissible"><p>' . esc_html__( 'The deadline is in the past, so it was not saved. Choose today or a later date.', 'wp-career-board' ) . '</p></div>';
+			echo '<div class="notice notice-warning wcb-notice wcb-refused is-dismissible"><p>' . esc_html__( 'The deadline is in the past, so it was not saved. Choose today or a later date.', 'wp-career-board' ) . '</p></div>';
 		}
 		// phpcs:enable
 	}
@@ -964,6 +1009,10 @@ class AdminMetaBoxes {
 					continue;
 				}
 				$wcb_value = \WCB\Core\Text::web_url( $wcb_value );
+			}
+			if ( 'wcb_founded' === $wcb_post_key && '' !== \WCB\Core\CompanyMetaShape::founded_error( $wcb_value, $post_id ) ) {
+				$this->bad_founded = true;
+				continue;
 			}
 			update_post_meta( $post_id, $wcb_meta_key, $wcb_value );
 		}
