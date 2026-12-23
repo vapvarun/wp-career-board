@@ -45,7 +45,7 @@ $wcb_post = static fn( string $type, string $status, int $author, array $meta = 
 );
 
 global $wpdb;
-$wpdb->query( 'START TRANSACTION' );
+$undo = require __DIR__ . '/rollback.php';
 register_shutdown_function( static fn() => $wpdb->query( 'ROLLBACK' ) );
 
 $wcb_translate = new ReflectionMethod( \WCB\Auth\AppCredentials::class, 'translate_auth_error' );
@@ -78,7 +78,7 @@ $wcb_chk( 401 === $wcb_res->get_status() && 'wcb_login_failed' === ( $wcb_res->g
 delete_user_meta( $wcb_id, \WCB\Modules\Account\EmailVerification::META );
 $wcb_chk( ! empty( $wcb_login( 'right-pass' )->get_data()['password'] ), 'once confirmed, the same sign-in works' );
 
-$wpdb->query( 'ROLLBACK' );
+$undo();
 wp_cache_flush();
 WP_CLI::log( "  Pass: {$wcb_pass}  Fail: {$wcb_fail}" );
 $wcb_fail > 0 ? WP_CLI::error( "{$wcb_fail} test(s) failed." ) : WP_CLI::success( 'The unconfirmed email answer is clear and gives nothing away.' );

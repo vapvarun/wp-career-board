@@ -75,7 +75,7 @@ class ApplicationRestController extends \WP_REST_Posts_Controller {
 	 * @return true|\WP_Error
 	 */
 	private function application_read_gate() {
-		if ( wp_is_ability_granted( 'wcb/manage-settings' ) ) { // phpcs:ignore WordPress.WP.Capabilities.Unknown -- polyfilled in core/abilities-api-polyfill.php.
+		if ( \WCB\Core\Access::can( 'wcb/manage-settings' ) ) {
 			return true;
 		}
 

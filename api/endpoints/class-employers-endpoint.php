@@ -576,7 +576,11 @@ final class EmployersEndpoint extends RestController {
 		foreach ( $meta_map as $param => $meta_key ) {
 			$value = $request->get_param( $param );
 			if ( null !== $value ) {
-				$value = in_array( $param, self::LINK_PARAMS, true ) ? \WCB\Core\Text::web_url( (string) $value ) : sanitize_text_field( (string) $value );
+				$value = match ( true ) {
+					in_array( $param, self::LINK_PARAMS, true ) => \WCB\Core\Text::web_url( (string) $value ),
+					'tagline' === $param                       => \WCB\Core\Text::line_to_save( (string) $value ),
+					default                                    => sanitize_text_field( (string) $value ),
+				};
 				update_post_meta( $company_id, $meta_key, 'company_type' === $param ? \WCB\Core\CompanyMetaShape::type_slug( $value ) : $value );
 			}
 		}
@@ -654,7 +658,7 @@ final class EmployersEndpoint extends RestController {
 		$data = array( 'ID' => $post->ID );
 		$name = $request->get_param( 'name' );
 		if ( null !== $name ) {
-			$data['post_title'] = sanitize_text_field( (string) $name );
+			$data['post_title'] = \WCB\Core\Text::title_to_save( (string) $name, $post->post_title );
 			if ( '' === trim( $data['post_title'] ) ) {
 				return new \WP_Error( 'wcb_missing_name', __( 'Company name is required.', 'wp-career-board' ), array( 'status' => 400 ) );
 			}
@@ -686,7 +690,11 @@ final class EmployersEndpoint extends RestController {
 		foreach ( $meta_map as $param => $meta_key ) {
 			$value = $request->get_param( $param );
 			if ( null !== $value ) {
-				$value = in_array( $param, self::LINK_PARAMS, true ) ? \WCB\Core\Text::web_url( (string) $value ) : sanitize_text_field( (string) $value );
+				$value = match ( true ) {
+					in_array( $param, self::LINK_PARAMS, true ) => \WCB\Core\Text::web_url( (string) $value ),
+					'tagline' === $param                       => \WCB\Core\Text::line_to_save( (string) $value ),
+					default                                    => sanitize_text_field( (string) $value ),
+				};
 				update_post_meta( $post->ID, $meta_key, 'company_type' === $param ? \WCB\Core\CompanyMetaShape::type_slug( $value ) : $value );
 				$changed = true;
 			}
@@ -959,7 +967,7 @@ final class EmployersEndpoint extends RestController {
 				return self::with_snake_keys(
 					array(
 						'id'               => $p->ID,
-						'title'            => $p->post_title,
+						'title'            => \WCB\Core\Text::title( $p->post_title ),
 						'status'           => $rejected ? 'rejected' : $public_status,
 						'statusLabel'      => $rejected ? __( 'Rejected', 'wp-career-board' ) : ( 'expired' === $public_status ? $status_labels['wcb_expired'] : ( $status_labels[ $p->post_status ] ?? ucfirst( $p->post_status ) ) ),
 						'rejected'         => $rejected,
@@ -1100,7 +1108,7 @@ final class EmployersEndpoint extends RestController {
 				return self::with_snake_keys(
 					array(
 						'id'               => $p->ID,
-						'title'            => $p->post_title,
+						'title'            => \WCB\Core\Text::title( $p->post_title ),
 						'status'           => $rejected ? 'rejected' : $public_status,
 						'statusLabel'      => $rejected ? __( 'Rejected', 'wp-career-board' ) : ( 'expired' === $public_status ? $status_labels['wcb_expired'] : ( $status_labels[ $p->post_status ] ?? ucfirst( $p->post_status ) ) ),
 						'rejected'         => $rejected,
@@ -1341,7 +1349,7 @@ final class EmployersEndpoint extends RestController {
 				// Same fields as a job's own list (JobsEndpoint), plus which job it is.
 				$prepared = array(
 					'job_id'    => $job_id,
-					'job_title' => $job_id > 0 ? (string) get_post_field( 'post_title', $job_id ) : '',
+					'job_title' => $job_id > 0 ? \WCB\Core\Text::title( (string) get_post_field( 'post_title', $job_id ) ) : '',
 				) + JobsEndpoint::employer_application_item( get_post( $app_id ), $wcb_groups_memo[ $job_id ], $wcb_photos );
 
 				$application_post = get_post( $app_id );
@@ -1774,7 +1782,7 @@ final class EmployersEndpoint extends RestController {
 
 		$data = array(
 			'id'               => $post->ID,
-			'name'             => $post->post_title,
+			'name'             => \WCB\Core\Text::title( $post->post_title ),
 			'description'      => $post->post_content,
 			'description_html' => \WCB\Core\Text::company_description( $post ),
 			'logo'             => $logo ? $logo : '',

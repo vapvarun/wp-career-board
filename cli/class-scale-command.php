@@ -1048,7 +1048,7 @@ class ScaleCommand extends AbstractCliCommand {
 		// ucwords() still covers the slugs only this harness seeds (london,
 		// tokyo, entry, mid), which the wizard has no opinion about.
 		$canonical = array();
-		foreach ( \WCB\Admin\SetupWizard::sample_terms() as $wizard_taxonomy => $names ) {
+		foreach ( \WCB\Demo\SampleData::terms() as $wizard_taxonomy => $names ) {
 			foreach ( $names as $name ) {
 				$canonical[ $wizard_taxonomy ][ sanitize_title( $name ) ] = $name;
 			}

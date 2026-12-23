@@ -175,7 +175,6 @@ class Cli extends AbstractCliCommand {
 		$abilities = (array) apply_filters( 'wcb_cli_abilities', self::ABILITIES );
 
 		foreach ( $abilities as $slug => $label ) {
-			// phpcs:ignore WordPress.WP.Capabilities.Unknown -- wcb_* abilities double as custom caps; this CLI command checks a target user, not the current user, so the polyfilled wp_is_ability_granted() (current-user-only contract) is not appropriate here.
 			$granted = $has_user ? user_can( $user, $slug ) : null;
 
 			$rows[] = array(

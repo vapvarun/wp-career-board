@@ -267,7 +267,7 @@ class JobDeadline {
 	 * @return array<int, string> `Y-m-d` display-timezone day per board ID, or ''.
 	 */
 	public static function max_days( array $board_ids, string $existing = '' ): array {
-		$uncapped = wp_is_ability_granted( 'wcb/moderate-jobs' ); // phpcs:ignore WordPress.WP.Capabilities.Unknown -- polyfilled in core/abilities-api-polyfill.php.
+		$uncapped = \WCB\Core\Access::can( 'wcb/moderate-jobs' );
 		$days     = array();
 		foreach ( array_unique( array_map( 'intval', $board_ids ) ) as $board_id ) {
 			$days[ $board_id ] = $uncapped ? '' : max( $existing, Time::date_input( self::default_end_for_board( $board_id ) ) );
@@ -291,7 +291,7 @@ class JobDeadline {
 	 */
 	public static function cap( string $date, int $board_id, string $existing = '' ): string {
 		$date = Time::end_of_day_utc( $date );
-		if ( wp_is_ability_granted( 'wcb/moderate-jobs' ) ) { // phpcs:ignore WordPress.WP.Capabilities.Unknown -- polyfilled in core/abilities-api-polyfill.php.
+		if ( \WCB\Core\Access::can( 'wcb/moderate-jobs' ) ) {
 			return $date;
 		}
 		return min( $date, max( Time::end_of_day_utc( $existing ), self::default_end_for_board( $board_id ) ) );

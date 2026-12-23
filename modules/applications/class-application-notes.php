@@ -56,10 +56,11 @@ final class ApplicationNotes {
 		);
 		usort( $notes, static fn ( array $a, array $b ): int => strcmp( (string) $a['at'], (string) $b['at'] ) );
 		$viewer = get_current_user_id();
-		$staff  = wp_is_ability_granted( 'wcb/manage-settings' );
+		$staff  = \WCB\Core\Access::can( 'wcb/manage-settings' );
 		return array_map(
 			static function ( array $note ) use ( $viewer, $staff ): array {
 				$user                = get_userdata( (int) $note['author'] );
+				$note['text']        = \WCB\Core\Text::title( (string) ( $note['text'] ?? '' ) );
 				$note['author_name'] = $user instanceof \WP_User ? $user->display_name : __( 'Former member', 'wp-career-board' );
 				$note['can_delete']  = self::can_delete( $note, $viewer, $staff );
 				return $note;

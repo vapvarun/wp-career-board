@@ -56,22 +56,16 @@ abstract class RestController extends \WP_REST_Controller {
 	}
 
 	/**
-	 * Check an ability via the WordPress Abilities API.
-	 *
-	 * Delegates to wp_is_ability_granted() — provided either by WP core
-	 * (eventually) or by the polyfill at core/abilities-api-polyfill.php,
-	 * which falls back to current_user_can() for ability slugs that double
-	 * as custom caps (Roles::add_admin_caps grants every wcb_* cap to
-	 * administrators, so no manage_options bypass is needed).
+	 * Whether the current user has a job board permission (see Access::can()).
 	 *
 	 * @since 1.0.0
 	 *
-	 * @param string $ability Ability slug.
+	 * @param string $ability Permission name, e.g. `wcb/post-jobs`.
 	 * @param array  $args    Optional context args (e.g. ['board_id' => 3]).
 	 * @return bool
 	 */
 	protected function check_ability( string $ability, array $args = array() ): bool {
-		return wp_is_ability_granted( $ability );
+		return \WCB\Core\Access::can( $ability );
 	}
 
 	/**

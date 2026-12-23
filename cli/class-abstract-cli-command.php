@@ -26,12 +26,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 abstract class AbstractCliCommand extends \WP_CLI_Command {
 
 	/**
-	 * Check an ability via the WordPress Abilities API.
-	 *
-	 * Mirrors WCB\Api\RestController::check_ability() so the same
-	 * permission model applies over REST and WP-CLI. wp_is_ability_granted()
-	 * is provided by WP core (when available) or by the polyfill at
-	 * core/abilities-api-polyfill.php.
+	 * Whether the current user has a job board permission, the same check
+	 * REST uses (see Access::can()).
 	 *
 	 * @since 1.0.0
 	 *
@@ -40,7 +36,7 @@ abstract class AbstractCliCommand extends \WP_CLI_Command {
 	 * @return bool
 	 */
 	protected function check_ability( string $ability, array $args = array() ): bool {
-		return wp_is_ability_granted( $ability );
+		return \WCB\Core\Access::can( $ability );
 	}
 
 	/**

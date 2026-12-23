@@ -59,7 +59,7 @@ final class CompaniesEndpoint extends RestController {
 				),
 				// See the note on /jobs/{id}/bookmark - same ability, same gap.
 				'permission_callback' => static function (): bool {
-					return wp_is_ability_granted( 'wcb/bookmark-jobs' ); // phpcs:ignore WordPress.WP.Capabilities.Unknown -- polyfilled in core/abilities-api-polyfill.php.
+					return \WCB\Core\Access::can( 'wcb/bookmark-jobs' );
 				},
 			)
 		);
@@ -446,7 +446,7 @@ final class CompaniesEndpoint extends RestController {
 		$trust_info   = \WCB\Core\CompanyMetaShape::trust_badge_info( $trust );
 		$company_meta = \WCB\Core\CompanyMetaShape::serialize( $post->ID );
 		$job_count    = $job_counts[ (int) $post->ID ] ?? 0;
-		$name         = $post->post_title;
+		$name         = \WCB\Core\Text::title( $post->post_title );
 
 		$initials = \WCB\Core\CompanyMetaShape::initials( $name );
 

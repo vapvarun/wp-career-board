@@ -77,8 +77,8 @@ Full reference: [`docs/SHORTCODES.md`](SHORTCODES.md).
 
 ### REST Endpoints (13 classes, 56 routes)
 
-All under `/wp-json/wcb/v1/`. Permission via the Abilities API
-(`wp_is_ability_granted()`) - never `current_user_can()`. The full route
+All under `/wp-json/wcb/v1/`. Permission via
+`\WCB\Core\Access::can()` - never `current_user_can()`. The full route
 list is in the [REST API reference](website/developer-guide/03-rest-api.md).
 
 | Class | Routes |

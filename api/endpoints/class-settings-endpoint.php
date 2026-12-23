@@ -84,8 +84,7 @@ final class SettingsEndpoint extends RestController {
 		// Reads use \WCB\Admin\Settings so internal callers and this endpoint
 		// share one source of truth for canonical keys.
 		$is_pro_active = (bool) apply_filters( 'wcb_pro_active', false );
-		// phpcs:ignore WordPress.WP.Capabilities.Unknown -- polyfilled Abilities API check, see core/abilities-api-polyfill.php.
-		$can_manage = wp_is_ability_granted( 'wcb/manage-settings' );
+		$can_manage = \WCB\Core\Access::can( 'wcb/manage-settings' );
 
 		$data = array(
 			'site_name'             => (string) get_bloginfo( 'name' ),

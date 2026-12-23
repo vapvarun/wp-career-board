@@ -23,6 +23,14 @@ On a private community (BuddyNext 1.3.5 or later) the read-only endpoints, the a
 
 Abuse prevention on submission endpoints comes from the anti-spam module: an always-on honeypot field. Some public routes also have hourly per-IP limits. See [Abuse prevention](#abuse-prevention).
 
+## Titles and names are plain text
+
+From 1.8.7, job, company, resume and board titles are plain text in every response, exactly as the person typed them: `QA Tester <3 & more`, not `QA Tester &lt;3 & more`. This covers fields such as `title`, `jobTitle`, `job_title`, `company` and `name`.
+
+Treat them as untrusted text. Write them with `textContent`, or escape them (`esc_html()` in PHP) before you print them as HTML. Never assign them to `innerHTML`. In PHP, `\WCB\Core\Text::title( $post->post_title )` gives the same plain text for your own output. Do not strip tags from the result: that would cut the title at `<`.
+
+The same applies to text people type: cover letters, bios, profile and resume fields, hiring and status notes, text answers to custom fields, company taglines and rejection reasons are plain text, not HTML, and clients must escape them. Send them as plain text too. To store such a value from your own code, use `\WCB\Core\Text::line_to_save()` or `lines_to_save()`: they keep every typed character and store no tags.
+
 ## Response envelope
 
 Every endpoint returns either a `WP_REST_Response` (success) or a

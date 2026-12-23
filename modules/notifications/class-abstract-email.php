@@ -298,7 +298,7 @@ abstract class AbstractEmail {
 	 */
 	public function preview( array $vars, string $subject = '', string $body = '' ): array {
 		return array(
-			'subject' => self::render_string( '' !== trim( $subject ) ? $subject : $this->get_subject(), $vars ),
+			'subject' => $this->subject_line( $vars, $subject ),
 			'html'    => '' !== trim( $body )
 				? self::wrap_body( self::render_string( wp_kses_post( $body ), $this->body_vars( $vars ) ) )
 				: $this->render_body( $vars ),
@@ -367,7 +367,7 @@ abstract class AbstractEmail {
 		// same result. Without this line, subjects like "Application deadline
 		// approaching for {job_title}" reach recipients verbatim, both in
 		// production and via AdminEndpoint::test_send_email (same code path).
-		$subject        = self::render_string( $this->get_subject(), $vars );
+		$subject        = $this->subject_line( $vars );
 		self::$to_guest = ! $is_test && false === get_user_by( 'email', $to );
 		$body           = $this->render_body( $vars );
 		self::$to_guest = false;
@@ -428,7 +428,7 @@ abstract class AbstractEmail {
 		 * @param int    $user_id  Recipient user ID.
 		 */
 		if ( apply_filters( 'wcb_email_announces_notification', true, $this->get_id(), $user_id ) ) {
-			$subject = self::render_string( $this->get_subject(), $vars );
+			$subject = $this->subject_line( $vars );
 			$link    = '';
 			foreach ( array( 'dashboard_url', 'job_url', 'approve_url', 'repost_url', 'link' ) as $wcb_link_key ) {
 				if ( ! empty( $vars[ $wcb_link_key ] ) && is_scalar( $vars[ $wcb_link_key ] ) ) {
@@ -529,6 +529,20 @@ abstract class AbstractEmail {
 			);
 		}
 		return $template;
+	}
+
+	/**
+	 * The subject with its merge tags filled in, as plain text (the body escapes its own values).
+	 *
+	 * @since 1.8.7
+	 *
+	 * @param array<string, mixed> $vars    Merge-tag values.
+	 * @param string               $subject Unsaved subject from the preview, '' for the saved one.
+	 * @return string
+	 */
+	private function subject_line( array $vars, string $subject = '' ): string {
+		$plain = array_map( static fn( $value ) => is_string( $value ) ? \WCB\Core\Text::title( $value ) : $value, $vars );
+		return self::render_string( '' !== trim( $subject ) ? $subject : $this->get_subject(), $plain );
 	}
 
 	/**

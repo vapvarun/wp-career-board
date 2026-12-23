@@ -94,7 +94,8 @@ if [ -n "$PHP_FILES" ]; then
 		case "$f" in
 			vendor/*|node_modules/*|tests/*) continue ;;
 			*api/class-rest-controller.php) continue ;; # documented carve-out
-			*core/abilities-api-polyfill.php) continue ;; # the polyfill IS the chokepoint
+			*core/class-access.php) continue ;; # the permission chokepoint
+			*core/class-abilities.php) continue ;; # administrators only, on purpose not filterable
 			*bin/check-ignore-budget.php) continue ;;   # names the rule in a label + regex; measuring it, not breaking it
 		esac
 		# Match real call sites only. grep -n on a single file outputs
@@ -120,7 +121,7 @@ if [ -n "$PHP_FILES" ]; then
 	done
 	if [ -n "$OFFENDERS" ]; then
 		printf "%b" "$OFFENDERS" | sed 's/^/    /'
-		report "Rule 2: bare current_user_can() — use Abilities API (wp_is_ability_granted) per CLAUDE.md"
+		report "Rule 2: bare current_user_can() — use \WCB\Core\Access::can() per CLAUDE.md"
 	else
 		ok "Rule 2: Abilities API only (no bare current_user_can outside chokepoint)"
 	fi

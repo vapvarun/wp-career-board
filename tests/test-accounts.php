@@ -241,7 +241,7 @@ update_user_meta( $wcb_emp, '_wcb_employer_banned', '1' );
 wcb_rest( 'DELETE', '/wcb/v1/me', array( 'confirm' => 'DELETE', 'password' => $wcb_pw ), $wcb_emp );
 wcb_assert( 200 === wcb_rest( 'DELETE', '/wcb/v1/me/deletion', array(), $wcb_emp )->get_status(), 'cancel succeeds' );
 wcb_assert( '1' === get_user_meta( $wcb_emp, '_wcb_employer_banned', true ), 'ban is still set after cancel' );
-wcb_assert( ! wp_is_ability_granted( 'wcb/post-jobs' ), 'banned employer still cannot post jobs' );
+wcb_assert( ! \WCB\Core\Access::can( 'wcb/post-jobs' ), 'banned employer still cannot post jobs' );
 
 WP_CLI::log( '--- registration spam gate ---' );
 $wcb_ip      = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';

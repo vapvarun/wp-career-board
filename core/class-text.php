@@ -52,6 +52,135 @@ final class Text {
 	}
 
 	/**
+	 * A stored title, name or typed text field as plain text: "&lt;3" is "<3".
+	 *
+	 * A typed "<" is stored encoded (WordPress does it for titles, line_to_save() and
+	 * lines_to_save() for other fields), so no markup can hide in it. Use this where
+	 * the text is data (REST, block state, email subjects, CSV). It only
+	 * decodes: escape the result when you print it as HTML, never strip tags from it.
+	 *
+	 * @since 1.8.7
+	 *
+	 * @param string $stored Title as stored.
+	 * @return string Plain text, not safe as HTML.
+	 */
+	public static function title( string $stored ): string {
+		return html_entity_decode( $stored, ENT_QUOTES | ENT_HTML5, 'UTF-8' ); // decode-ok: returned as text; every caller escapes or writes it as text.
+	}
+
+	/**
+	 * The title to save from an edit form: the stored one when it was not changed.
+	 *
+	 * The form shows title(). Sanitizing that again would remove a typed
+	 * "<b>" that was stored safely as "&lt;b&gt;".
+	 *
+	 * @since 1.8.7
+	 *
+	 * @param string $typed  Title from the request.
+	 * @param string $stored Title as stored.
+	 * @return string
+	 */
+	public static function title_to_save( string $typed, string $stored ): string {
+		return self::title( $stored ) === $typed ? $stored : sanitize_text_field( $typed );
+	}
+
+	/**
+	 * One typed line, ready to store: nothing typed is lost and no tag can hide in it.
+	 *
+	 * sanitize_text_field() alone removes everything between "<" and ">". Read it
+	 * back with title(). The caller passes plain text, never stored text.
+	 *
+	 * @since 1.8.7
+	 *
+	 * @param string $typed Plain text from a request.
+	 * @param int    $max   Longest text kept, in typed characters; 0 for no limit.
+	 * @return string
+	 */
+	public static function line_to_save( string $typed, int $max = 0 ): string {
+		return sanitize_text_field( self::encode( $typed, $max ) );
+	}
+
+	/**
+	 * Typed text with its line breaks, ready to store. See line_to_save().
+	 *
+	 * @since 1.8.7
+	 *
+	 * @param string $typed Plain text from a request.
+	 * @param int    $max   Longest text kept, in typed characters; 0 for no limit.
+	 * @return string
+	 */
+	public static function lines_to_save( string $typed, int $max = 0 ): string {
+		return sanitize_textarea_field( self::encode( $typed, $max ) );
+	}
+
+	/**
+	 * Encode "<", and "&" only where title() would read it as a code ("&lt;").
+	 *
+	 * @param string $typed Plain text.
+	 * @param int    $max   Longest text kept; 0 for no limit.
+	 * @return string
+	 */
+	private static function encode( string $typed, int $max ): string {
+		$typed = $max > 0 ? mb_substr( trim( $typed ), 0, $max ) : $typed;
+		return str_replace( '<', '&lt;', (string) preg_replace( '/&(?=#?[a-z0-9]+;)/i', '&amp;', $typed ) );
+	}
+
+	/**
+	 * A cover letter or bio from a request as plain text.
+	 *
+	 * The website's editor sends its blocks as HTML; every other client sends text,
+	 * where "<p>" is something the person typed. Only a value that is blocks from
+	 * start to end is read as HTML.
+	 *
+	 * @since 1.8.7
+	 *
+	 * @param string $sent Value from the request.
+	 * @return string Plain text; store it with lines_to_save().
+	 */
+	public static function from_request( string $sent ): string {
+		return preg_match( '#^\s*<(p|h[1-6]|ul|ol|blockquote)\b[^>]*>.*</(p|h[1-6]|ul|ol|blockquote)>\s*$#is', $sent ) ? self::from_editor( $sent ) : $sent;
+	}
+
+	/**
+	 * HTML in which a typed "[" is a character, never the start of a shortcode.
+	 *
+	 * Block comments (<!-- wp:... -->) stay as they are: "[" is data in a block's
+	 * settings, and job_description() removes them. Saving the result again
+	 * changes nothing, also after kses, which writes &#91; as &#091;.
+	 *
+	 * @since 1.8.7
+	 *
+	 * @param string $html HTML to store.
+	 * @return string
+	 */
+	public static function literal_brackets( string $html ): string {
+		$parts = preg_split( '/(<!--\s*\/?wp:.*?-->)/s', $html, -1, PREG_SPLIT_DELIM_CAPTURE );
+		foreach ( false === $parts ? array( $html ) : $parts as $i => $part ) {
+			$parts[ $i ] = 1 === $i % 2 ? $part : str_replace( array( '[', '&#091;' ), '&#91;', $part );
+		}
+		return implode( '', $parts );
+	}
+
+	/**
+	 * HTML without block comments (<!-- wp:... -->), so WordPress finds no block to run.
+	 *
+	 * Repeated, because removing one can join the halves of another; whatever is
+	 * then left of one becomes text.
+	 *
+	 * @since 1.8.7
+	 *
+	 * @param string $html HTML.
+	 * @return string
+	 */
+	public static function without_block_comments( string $html ): string {
+		do {
+			$before = $html;
+			$html   = preg_replace( '/<!--\s*\/?wp:.*?-->\s*/s', '', $before ) ?? $before;
+		} while ( $html !== $before );
+		return (string) preg_replace( '/<!--(?=\s*\/?wp:)/', '&lt;!--', $html );
+	}
+
+	/**
 	 * Show dash lists typed in the rich editor as bullet lists.
 	 *
 	 * The job and company editors start a new paragraph on every Enter, so a
@@ -104,7 +233,7 @@ final class Text {
 		// Convert common markdown patterns (bold, italic, headings, lists) that users
 		// naturally type in the frontend textarea to HTML.
 		// Block-editor descriptions carry <!-- wp:* --> comments; wpautop turns each into an empty paragraph.
-		$html    = self::dash_lists( (string) preg_replace( '/<!--\s*\/?wp:.*?-->\s*/s', '', $job->post_content ) );
+		$html    = self::dash_lists( self::without_block_comments( $job->post_content ) );
 		$html    = (string) preg_replace( '/\*\*(.+?)\*\*/s', '<strong>$1</strong>', $html );
 		$html    = (string) preg_replace( '/(?<!\*)\*(?![\*\s])(.+?)(?<!\s)\*(?!\*)/m', '<em>$1</em>', $html );
 		$html    = (string) preg_replace( '/^## (.+)$/m', '<h4>$1</h4>', $html );
@@ -157,7 +286,7 @@ final class Text {
 	 */
 	public static function company_description( \WP_Post $company ): string {
 		// Block-editor text carries <!-- wp:* --> comments; wpautop turns each into an empty paragraph.
-		$html = (string) preg_replace( '/<!--\s*\/?wp:.*?-->\s*/s', '', $company->post_content );
+		$html = self::without_block_comments( $company->post_content );
 		if ( '' === trim( wp_strip_all_tags( $html ) ) && ! preg_match( '/<(?:img|video|audio)\b/i', $html ) ) {
 			return '';
 		}
@@ -190,7 +319,7 @@ final class Text {
 		$html = (string) preg_replace( '#<li\b[^>]*>#i', "\n- ", $html );
 		$html = (string) preg_replace( '#<br\s*/?>#i', "\n", $html );
 		$html = (string) preg_replace( '#</(?:p|h[1-6]|ul|ol|blockquote|div)>#i', "\n\n", $html );
-		$text = html_entity_decode( wp_strip_all_tags( $html ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ); // decode-ok: callers pass it through sanitize_textarea_field().
+		$text = html_entity_decode( wp_strip_all_tags( $html ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ); // decode-ok: callers store it with lines_to_save().
 		$text = (string) preg_replace( '/[ \t]+\n/', "\n", $text );
 		return trim( (string) preg_replace( "/\n{3,}/", "\n\n", $text ) );
 	}

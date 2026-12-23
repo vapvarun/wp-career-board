@@ -115,7 +115,7 @@ class MissingBlockNotice {
 
 		// The page holds only Pro blocks, so no Career Board style is queued yet.
 		wp_enqueue_style( 'wcb-ui' );
-		$is_admin = wp_is_ability_granted( 'wcb/manage-settings' ); // phpcs:ignore WordPress.WP.Capabilities.Unknown -- polyfilled in core/abilities-api-polyfill.php.
+		$is_admin = \WCB\Core\Access::can( 'wcb/manage-settings' );
 		$notice   = '<div class="wcb-empty-state wcb-empty-state--compact wcb-missing-block">'
 			. '<span class="wcb-empty-state__icon" aria-hidden="true">' . \WCB\Core\Icon::svg( 'info' ) . '</span>';
 		if ( $is_admin ) {

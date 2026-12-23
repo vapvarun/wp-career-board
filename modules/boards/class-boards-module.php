@@ -206,7 +206,7 @@ final class BoardsModule {
 			return $default > 0 ? array(
 				array(
 					'id'    => $default,
-					'title' => (string) get_post_field( 'post_title', $default ),
+					'title' => \WCB\Core\Text::title( (string) get_post_field( 'post_title', $default ) ),
 				),
 			) : array();
 		}
@@ -231,7 +231,7 @@ final class BoardsModule {
 			foreach ( $boards as $board ) {
 				$options[] = array(
 					'id'    => (int) $board->ID,
-					'title' => $board->post_title,
+					'title' => \WCB\Core\Text::title( $board->post_title ),
 				);
 			}
 			$full = 100 === count( $boards );

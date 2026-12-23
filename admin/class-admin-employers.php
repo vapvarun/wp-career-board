@@ -182,7 +182,7 @@ class AdminEmployers extends \WP_List_Table {
 			return;
 		}
 
-		if ( ! wp_is_ability_granted( 'wcb/manage-settings' ) ) { // phpcs:ignore -- ability polyfill, see core/abilities-api-polyfill.php
+		if ( ! \WCB\Core\Access::can( 'wcb/manage-settings' ) ) {
 			return;
 		}
 

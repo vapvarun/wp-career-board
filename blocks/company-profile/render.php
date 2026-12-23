@@ -32,7 +32,7 @@ if ( ! $wcb_company instanceof \WP_Post || 'wcb_company' !== $wcb_company->post_
 
 // A company named by attribute renders only once published, unless the viewer
 // is its owner or staff (the attribute is reachable from employer content).
-$wcb_is_staff = wp_is_ability_granted( 'wcb/moderate-jobs' ); // phpcs:ignore WordPress.WP.Capabilities.Unknown -- polyfilled in core/abilities-api-polyfill.php.
+$wcb_is_staff = \WCB\Core\Access::can( 'wcb/moderate-jobs' );
 if (
 	! empty( $attributes['companyId'] )
 	&& 'publish' !== $wcb_company->post_status
@@ -140,7 +140,7 @@ wp_interactivity_state(
 		 * LinkedIn pills below the meta.
 		 */
 		?>
-		<?php if ( wp_is_ability_granted( 'wcb/bookmark-jobs' ) ) : // phpcs:ignore WordPress.WP.Capabilities.Unknown -- polyfilled; same gate as the bookmark route. ?>
+		<?php if ( \WCB\Core\Access::can( 'wcb/bookmark-jobs' ) ) : ?>
 			<button
 				type="button"
 				class="wcb-bookmark-hero-btn wcb-cp-hero-save"
@@ -344,7 +344,7 @@ wp_interactivity_state(
 			$wcb_jtype           = \WCB\Core\Taxonomy::names( get_the_terms( $wcb_jpost->ID, 'wcb_job_type' ) );
 			$wcb_cp_jobs_state[] = array(
 				'id'        => $wcb_jpost->ID,
-				'title'     => $wcb_jpost->post_title,
+				'title'     => \WCB\Core\Text::title( $wcb_jpost->post_title ),
 				'permalink' => (string) get_permalink( $wcb_jpost->ID ),
 				'type'      => implode( ', ', $wcb_jtype ),
 				'location'  => implode( ', ', $wcb_jloc ),

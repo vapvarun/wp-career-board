@@ -190,6 +190,10 @@ final class Plugin {
 		// A page whose blocks are gone (Pro deactivated) says so instead of rendering blank.
 		\WCB\Core\MissingBlockNotice::boot();
 
+		// Text in our blocks is printed as typed.
+		\WCB\Core\BlockOutput::boot();
+		\WCB\Core\MemberText::boot();
+
 		// Mobile-app credential acquisition (Wbcom App Auth standard).
 		// AppAuthorizeAccess keeps core's authorize screen usable — the app's
 		// deep-link scheme survives esc_url() there, and a WooCommerce-style
@@ -1458,6 +1462,7 @@ final class Plugin {
 		\WP_CLI::add_command( 'wcb job', \WCB\Cli\JobCommands::class );
 		\WP_CLI::add_command( 'wcb application', \WCB\Cli\ApplicationCommands::class );
 		\WP_CLI::add_command( 'wcb company', \WCB\Cli\CompanyCommands::class );
+		\WP_CLI::add_command( 'wcb demo', \WCB\Cli\DemoCommands::class );
 		\WP_CLI::add_command( 'wcb migrate', \WCB\Cli\MigrateCommands::class );
 		// The seed and benchmark tool stays in the repo and out of the release zip.
 		if ( class_exists( \WCB\Cli\ScaleCommand::class ) ) {

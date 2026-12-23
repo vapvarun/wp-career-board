@@ -45,7 +45,7 @@ $wcb_post = static fn( string $type, string $status, int $author, array $meta = 
 );
 
 global $wpdb;
-$wpdb->query( 'START TRANSACTION' );
+$undo = require __DIR__ . '/rollback.php';
 register_shutdown_function( static fn() => $wpdb->query( 'ROLLBACK' ) );
 
 $wcb_emp  = $wcb_user( 'wcb_employer' );
@@ -81,7 +81,7 @@ $wcb_ended = $wcb_saved[ $wcb_jobs['wcb_closed'] ] ?? array();
 $wcb_chk( 'publish' === ( $wcb_open['status'] ?? '' ) && true === ( $wcb_open['accepting_applications'] ?? null ), 'saved list: an open job says it takes applications' );
 $wcb_chk( 'closed' === ( $wcb_ended['status'] ?? '' ) && false === ( $wcb_ended['accepting_applications'] ?? null ), 'saved list: a closed job says so' );
 
-$wpdb->query( 'ROLLBACK' );
+$undo();
 wp_cache_flush();
 WP_CLI::log( "  Pass: {$wcb_pass}  Fail: {$wcb_fail}" );
 $wcb_fail > 0 ? WP_CLI::error( "{$wcb_fail} test(s) failed." ) : WP_CLI::success( 'Ended jobs stay readable and take no applications.' );

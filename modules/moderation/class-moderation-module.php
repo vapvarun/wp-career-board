@@ -125,7 +125,7 @@ class ModerationModule extends \WCB\Api\RestController {
 						'description'       => __( 'Rejection reason sent to the employer.', 'wp-career-board' ),
 						'type'              => 'string',
 						'default'           => '',
-						'sanitize_callback' => 'sanitize_textarea_field',
+						'sanitize_callback' => static fn( $value ): string => \WCB\Core\Text::lines_to_save( (string) $value ),
 						'validate_callback' => 'rest_validate_request_arg',
 					),
 				),
@@ -469,7 +469,7 @@ class ModerationModule extends \WCB\Api\RestController {
 			array(
 				'id'     => $job_id,
 				'status' => 'draft',
-				'reason' => $reason,
+				'reason' => \WCB\Core\Text::title( $reason ),
 			)
 		);
 	}

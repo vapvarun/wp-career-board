@@ -63,7 +63,7 @@ final class ApplicationsModule {
 	 * @return void
 	 */
 	public function claim_on_register( int $user_id ): void {
-		if ( wp_is_ability_granted( 'wcb/manage-settings' ) || ( defined( 'WP_CLI' ) && WP_CLI ) ) { // phpcs:ignore WordPress.WP.Capabilities.Unknown -- polyfilled in core/abilities-api-polyfill.php.
+		if ( \WCB\Core\Access::can( 'wcb/manage-settings' ) || ( defined( 'WP_CLI' ) && WP_CLI ) ) {
 			$this->claim_guest_applications( $user_id );
 		}
 	}

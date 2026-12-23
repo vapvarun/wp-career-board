@@ -75,7 +75,7 @@ endif;
 
 // Signed in but not allowed to save (e.g. an employer on Find Jobs): no button,
 // rather than one whose request is refused and silently reverts.
-if ( '' !== (string) $wcb_bookmark['ability'] && ! wp_is_ability_granted( (string) $wcb_bookmark['ability'] ) ) { // phpcs:ignore WordPress.WP.Capabilities.Unknown -- polyfilled; same gate as the save route.
+if ( '' !== (string) $wcb_bookmark['ability'] && ! \WCB\Core\Access::can( (string) $wcb_bookmark['ability'] ) ) {
 	return;
 }
 

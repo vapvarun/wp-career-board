@@ -64,6 +64,8 @@ Go to Career Board → Settings → Import and use the built-in migration tool. 
 
 = 1.8.7 - December 2026 =
 
+* New      - AI tools can read and run the job board for an administrator: jobs, companies, applications, settings, setup and demo content. Works with the MCP Adapter plugin.
+* New      - WP-CLI commands wp wcb demo seed, status and remove.
 * New      - The mobile app can filter applications by status and load saved jobs page by page.
 * New      - A private BuddyNext community also hides jobs, companies and resumes from visitors who are not signed in. To keep the board public, return false from the wcb_require_login_for_content filter. Needs BuddyNext 1.3.5.
 * New      - Employers get an email when a job's closing date passes before it goes live, with a switch under Emails.
@@ -108,16 +110,25 @@ Go to Career Board → Settings → Import and use the built-in migration tool. 
 * Fix      - The Saved jobs, Saved companies and Saved resumes numbers in the employer dashboard go down when you remove one.
 * Fix      - Installing another plugin with WP-CLI right after activating Career Board no longer stops without installing it.
 * Fix      - A job tag such as C++ or C# is saved as typed instead of as C, a number typed as a tag stays a tag, and editing a job shows tag names.
+* Fix      - Job titles and company names with a < or > sign show as typed in job lists, dashboards, forms, email subjects and exports.
+* Fix      - Cover letters, bios, notes, custom field answers and company taglines keep a typed < or >, and the text between them.
+* Fix      - The cover letter is shown as plain text in wp-admin.
+* Fix      - Text in Career Board blocks is printed exactly as it was typed.
 * Security - Erasing a person's data, or deleting their account, also covers applications in the Trash and the name in an application's address.
 * Security - Job lists keep answers meant for employers or administrators out of the copy shared with visitors.
+* Dev      - Permission checks go through WCB\Core\Access::can(). The plugin's wp_is_ability_granted() still works and is deprecated.
+* Dev      - New filters wcb_abilities, wcb_ability_public, wcb_settings_catalog, wcb_demo_content, wcb_setup_steps and wcb_describe.
 * Dev      - A single job or company in the REST API includes description_html, the description as its page shows it.
 * Dev      - Jobs in the REST API include tag_names, and a single company includes is_bookmarked.
 * Dev      - A community plugin can share its block list through the wcb_hidden_author_ids, wcb_blocked_member_ids and wcb_block_member_message filters.
 * Dev      - The wcb_jobs_viewer_rows filter adds data for the person asking to a job list; rows changed through wcb_jobs_post_filter are shared by everyone.
 * Dev      - Settings for the mobile app include the largest resume file, as apply_resume_max_mb.
+* Dev      - POST /wcb/v1/jobs keeps the status draft or closed for people who approve jobs, instead of publishing. An employer who sends one gets a 403.
+* Dev      - The status history in the REST API includes the note saved with each change, for employers and administrators.
 * Dev      - The wcb_hold_page_url filter names the page where a member finishes account setup before seeing the job board.
 * Dev      - New actions wcb_job_deadline_passed_in_review and wcb_resume_imported, and an application in the REST API includes resume_file_url.
 * Dev      - New action wcb_job_payment_waived fires when a wcb_job_payment_exempt rule makes an action on a job free.
+* Dev      - Titles, names and typed text in REST responses are plain text. Escape them before printing them as HTML. New WCB\Core\Text helpers: title(), line_to_save() and lines_to_save().
 * Compat   - Aligned with WP Career Board Pro 1.8.7. Install both updates together.
 
 = 1.8.6 - November 2026 =

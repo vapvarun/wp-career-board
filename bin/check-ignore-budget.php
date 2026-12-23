@@ -50,7 +50,7 @@ $update   = in_array( '--update', array_slice( $argv, 1 ), true );
  */
 $rules = array(
 	'abilities-api' => array(
-		'label'   => 'Rule 2 - bare current_user_can() instead of wp_is_ability_granted()',
+		'label'   => 'Rule 2 - bare current_user_can() instead of Access::can()',
 		'pattern' => '/(?<!bp_)current_user_can\s*\(/',
 	),
 	'prepared-sql'  => array(

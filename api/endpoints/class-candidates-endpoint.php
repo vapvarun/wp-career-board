@@ -431,7 +431,7 @@ final class CandidatesEndpoint extends RestController {
 	private static function resume_value( string $key, mixed $value ): string {
 		return in_array( sanitize_key( $key ), self::LINK_FIELDS, true )
 			? \WCB\Core\Text::web_url( (string) $value )
-			: sanitize_textarea_field( (string) $value );
+			: \WCB\Core\Text::lines_to_save( (string) $value );
 	}
 
 	/**
@@ -475,7 +475,7 @@ final class CandidatesEndpoint extends RestController {
 			wp_update_user(
 				array(
 					'ID'          => $user_id,
-					'description' => sanitize_textarea_field( \WCB\Core\Text::from_editor( (string) $bio ) ),
+					'description' => \WCB\Core\Text::lines_to_save( \WCB\Core\Text::from_request( (string) $bio ) ),
 				)
 			);
 		}
@@ -537,16 +537,16 @@ final class CandidatesEndpoint extends RestController {
 		$per_page = (int) $request->get_param( 'per_page' );
 		$page     = max( 1, (int) $request->get_param( 'page' ) );
 
-		$job_ids  = \WCB\Core\Blocks::saved_ids( (int) $request['id'], 'wcb_job' );
-		$total    = count( $job_ids );
-		$pages    = $per_page ? (int) ceil( $total / $per_page ) : (int) ( $total > 0 );
-		$job_ids  = $per_page ? array_slice( $job_ids, ( $page - 1 ) * $per_page, $per_page ) : $job_ids;
+		$job_ids = \WCB\Core\Blocks::saved_ids( (int) $request['id'], 'wcb_job' );
+		$total   = count( $job_ids );
+		$pages   = $per_page ? (int) ceil( $total / $per_page ) : (int) ( $total > 0 );
+		$job_ids = $per_page ? array_slice( $job_ids, ( $page - 1 ) * $per_page, $per_page ) : $job_ids;
 		_prime_post_caches( $job_ids );
 		$jobs = array_filter( array_map( 'get_post', $job_ids ) );
 		\WCB\Core\CompanyMetaShape::prime_for_jobs( $jobs );
 
 		foreach ( $jobs as $post ) {
-			$company        = \WCB\Core\CompanyMetaShape::name_for_job( $post );
+			$company        = \WCB\Core\Text::title( \WCB\Core\CompanyMetaShape::name_for_job( $post ) );
 			$loc_term_objs  = get_the_terms( $post->ID, 'wcb_location' );
 			$type_term_objs = get_the_terms( $post->ID, 'wcb_job_type' );
 			$loc_names      = \WCB\Core\Locations::place_names( $loc_term_objs );
@@ -554,7 +554,7 @@ final class CandidatesEndpoint extends RestController {
 
 			$items[] = array(
 				'id'                     => $post->ID,
-				'title'                  => $post->post_title,
+				'title'                  => \WCB\Core\Text::title( $post->post_title ),
 				'permalink'              => get_permalink( $post->ID ),
 				'author'                 => (int) $post->post_author,
 				'company'                => $company,
@@ -621,13 +621,13 @@ final class CandidatesEndpoint extends RestController {
 
 			$items[] = array(
 				'id'        => $post->ID,
-				'title'     => $post->post_title,
+				'title'     => \WCB\Core\Text::title( $post->post_title ),
 				'permalink' => get_permalink( $post->ID ),
 				'industry'  => \WCB\Core\Industries::label( (string) get_post_meta( $post->ID, '_wcb_industry', true ) ),
 				'hq'        => (string) get_post_meta( $post->ID, '_wcb_hq_location', true ),
-				'tagline'   => (string) get_post_meta( $post->ID, '_wcb_tagline', true ),
+				'tagline'   => \WCB\Core\Text::title( (string) get_post_meta( $post->ID, '_wcb_tagline', true ) ),
 				'logo'      => \WCB\Core\CompanyMetaShape::logo_url( $post->ID ),
-				'initial'   => mb_strtoupper( mb_substr( $post->post_title, 0, 1 ) ),
+				'initial'   => mb_strtoupper( mb_substr( \WCB\Core\Text::title( $post->post_title ), 0, 1 ) ),
 			);
 		}
 
@@ -668,9 +668,9 @@ final class CandidatesEndpoint extends RestController {
 			}
 
 			foreach ( $resume_ids as $resume_id ) {
-				$post = get_post( $resume_id );
+				$post           = get_post( $resume_id );
 				$candidate_id   = (int) $post->post_author;
-				$candidate_name = $candidate_id ? \WCB\Modules\Candidates\CandidatesModule::public_name( $candidate_id, $post->post_title ) : $post->post_title;
+				$candidate_name = $candidate_id ? \WCB\Modules\Candidates\CandidatesModule::public_name( $candidate_id, \WCB\Core\Text::title( $post->post_title ) ) : \WCB\Core\Text::title( $post->post_title );
 
 				// Job title + location live in `_wcb_resume_experience` (an
 				// array of work entries); the first entry is the most recent
@@ -689,7 +689,7 @@ final class CandidatesEndpoint extends RestController {
 
 				$items[] = array(
 					'id'        => $post->ID,
-					'title'     => $candidate_name ? $candidate_name : $post->post_title,
+					'title'     => $candidate_name,
 					'permalink' => get_permalink( $post->ID ),
 					'role'      => $job_title,
 					'location'  => $location,
@@ -772,10 +772,10 @@ final class CandidatesEndpoint extends RestController {
 		$data            = array(
 			'id'                 => $user->ID,
 			'display_name'       => $user->display_name,
-			'bio'                => $user->description,
+			'bio'                => \WCB\Core\Text::title( $user->description ),
 			'profile_visibility' => $raw_visibility ? $raw_visibility : 'public',
 			'avatar'             => \WCB\Modules\Candidates\CandidatesModule::avatar_url( $user->ID ),
-			'resume_data'        => $raw_resume_data ? $raw_resume_data : array(),
+			'resume_data'        => is_array( $raw_resume_data ) ? array_map( static fn( $value ) => is_string( $value ) ? \WCB\Core\Text::title( $value ) : $value, $raw_resume_data ) : array(),
 		);
 
 		/**

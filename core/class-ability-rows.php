@@ -1,0 +1,951 @@
+<?php
+/**
+ * Free's abilities, one row each.
+ *
+ * @package WP_Career_Board
+ * @since   1.8.7
+ */
+
+declare( strict_types=1 );
+
+namespace WCB\Core;
+
+use WCB\Admin\SettingsCatalog;
+use WCB\Admin\Setup;
+use WCB\Demo\SampleData;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * The table Abilities registers. Row format: see Abilities::rows().
+ *
+ * @since 1.8.7
+ */
+final class AbilityRows {
+
+	/**
+	 * Every Free row, keyed by ability name.
+	 *
+	 * @since 1.8.7
+	 * @return array<string, array<string, mixed>>
+	 */
+	public static function all(): array {
+		return self::jobs() + self::companies() + self::applications() + self::settings() + self::site();
+	}
+
+	/**
+	 * The four annotations, all stated.
+	 *
+	 * @since 1.8.7
+	 *
+	 * @param bool $is_readonly Only reads.
+	 * @param bool $destructive Removes, or replaces without an undo.
+	 * @param bool $idempotent  Running it again changes nothing more.
+	 * @param bool $open_world  Reaches outside the site: an email, a web request, an AI model.
+	 * @return array{readonly: bool, destructive: bool, idempotent: bool, open_world: bool}
+	 */
+	public static function marks( bool $is_readonly, bool $destructive, bool $idempotent, bool $open_world ): array {
+		return array(
+			'readonly'    => $is_readonly,
+			'destructive' => $destructive,
+			'idempotent'  => $idempotent,
+			'open_world'  => $open_world,
+		);
+	}
+
+	/**
+	 * Schema of a required record id.
+	 *
+	 * @since 1.8.7
+	 *
+	 * @param string $description What it identifies.
+	 * @return array<string, mixed>
+	 */
+	public static function id( string $description ): array {
+		return array(
+			'type'        => 'integer',
+			'minimum'     => 1,
+			'description' => $description,
+		);
+	}
+
+	/**
+	 * Input properties every list takes.
+	 *
+	 * @since 1.8.7
+	 * @return array<string, array<string, mixed>>
+	 */
+	public static function paging(): array {
+		return array(
+			'page'     => array(
+				'type'        => 'integer',
+				'minimum'     => 1,
+				'default'     => 1,
+				'description' => __( 'Page of the list, from 1.', 'wp-career-board' ),
+			),
+			'per_page' => array(
+				'type'        => 'integer',
+				'minimum'     => 1,
+				'maximum'     => 100,
+				'default'     => 20,
+				'description' => __( 'How many per page.', 'wp-career-board' ),
+			),
+		);
+	}
+
+	/**
+	 * Output schema of a paged list.
+	 *
+	 * @since 1.8.7
+	 *
+	 * @param string                              $key  Name of the list in the result.
+	 * @param array<string, array<string, mixed>> $item Properties of one entry.
+	 * @return array<string, mixed>
+	 */
+	public static function page_of( string $key, array $item ): array {
+		return Abilities::output(
+			array(
+				$key       => array(
+					'type'  => 'array',
+					'items' => Abilities::output( $item, array( 'id' ) ),
+				),
+				'total'    => array( 'type' => 'integer' ),
+				'pages'    => array( 'type' => 'integer' ),
+				'has_more' => array( 'type' => 'boolean' ),
+			),
+			array( $key, 'total' )
+		);
+	}
+
+	/**
+	 * Properties of the given types: `array( 'id' => 'integer', ... )`.
+	 *
+	 * @since 1.8.7
+	 *
+	 * @param array<string, string|string[]> $types Property => JSON type.
+	 * @return array<string, array<string, mixed>>
+	 */
+	public static function types( array $types ): array {
+		return array_map( static fn( $type ): array => array( 'type' => $type ), $types );
+	}
+
+	/**
+	 * Input properties with their types and what they mean.
+	 *
+	 * @since 1.8.7
+	 *
+	 * @param array<string, array{0: string, 1: string}> $fields Property => JSON type and description.
+	 * @return array<string, array<string, mixed>>
+	 */
+	public static function fields( array $fields ): array {
+		return array_map(
+			static fn( array $field ): array => array(
+				'type'        => $field[0],
+				'description' => $field[1],
+			),
+			$fields
+		);
+	}
+
+	/**
+	 * Fields of a job in results.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	private static function job_fields(): array {
+		return self::types(
+			array(
+				'id'              => 'integer',
+				'title'           => 'string',
+				'status'          => 'string',
+				'company_id'      => 'integer',
+				'company'         => 'string',
+				'permalink'       => 'string',
+				'deadline'        => 'string',
+				'salary_min'      => 'string',
+				'salary_max'      => 'string',
+				'salary_currency' => 'string',
+				'salary_type'     => 'string',
+				'remote'          => 'boolean',
+				'featured'        => 'boolean',
+			)
+		);
+	}
+
+	/**
+	 * What can be written on a job.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	private static function job_input(): array {
+		$terms = static fn( string $text ): array => array(
+			'type'        => 'array',
+			'items'       => array( 'type' => 'string' ),
+			'description' => $text,
+		);
+		return array(
+			'title'           => array(
+				'type'        => 'string',
+				'minLength'   => 1,
+				'description' => __( 'Job title, as plain text.', 'wp-career-board' ),
+			),
+			'description'     => array(
+				'type'        => 'string',
+				'description' => __( 'The job text. Basic HTML is kept.', 'wp-career-board' ),
+			),
+			'status'          => array(
+				'type'        => 'string',
+				'enum'        => array( 'publish', 'draft', 'closed' ),
+				'description' => __( 'publish makes it live, draft keeps it off the site, closed shows it without taking applications.', 'wp-career-board' ),
+			),
+			'company_id'      => self::id( __( 'Company the job belongs to.', 'wp-career-board' ) ),
+			'salary_min'      => array(
+				'type'        => 'number',
+				'minimum'     => 0,
+				'description' => __( 'Lowest pay, for the period in salary_type.', 'wp-career-board' ),
+			),
+			'salary_max'      => array(
+				'type'        => 'number',
+				'minimum'     => 0,
+				'description' => __( 'Highest pay. Not below salary_min.', 'wp-career-board' ),
+			),
+			'salary_currency' => array(
+				'type'        => 'string',
+				'description' => __( 'Currency code, for example USD.', 'wp-career-board' ),
+			),
+			'salary_type'     => array(
+				'type'        => 'string',
+				'enum'        => array( 'yearly', 'monthly', 'hourly' ),
+				'description' => __( 'What the salary is paid per.', 'wp-career-board' ),
+			),
+			'deadline'        => array(
+				'type'        => 'string',
+				'description' => __( 'Last day to apply, YYYY-MM-DD.', 'wp-career-board' ),
+			),
+			'remote'          => array(
+				'type'        => 'boolean',
+				'description' => __( 'The job can be done from anywhere.', 'wp-career-board' ),
+			),
+			'categories'      => $terms( __( 'Category slugs. An unknown one becomes a new category.', 'wp-career-board' ) ),
+			'job_types'       => $terms( __( 'Job type slugs, for example full-time. An unknown one becomes a new job type.', 'wp-career-board' ) ),
+			'locations'       => $terms( __( 'Location slugs. An unknown one becomes a new location.', 'wp-career-board' ) ),
+			'experience'      => $terms( __( 'Experience level slugs. An unknown one becomes a new level.', 'wp-career-board' ) ),
+			'apply_url'       => array(
+				'type'        => 'string',
+				'description' => __( 'Send applicants to this address instead of the form.', 'wp-career-board' ),
+			),
+			'apply_email'     => array(
+				'type'        => 'string',
+				'description' => __( 'Address applications are sent to. It is saved, but never shown in results.', 'wp-career-board' ),
+			),
+		);
+	}
+
+	/**
+	 * Jobs and moderation.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	private static function jobs(): array {
+		$job    = __( 'Job id.', 'wp-career-board' );
+		$status = Abilities::output(
+			self::types(
+				array(
+					'id'     => 'integer',
+					'status' => 'string',
+				)
+			),
+			array( 'id', 'status' )
+		);
+
+		return array(
+			'career-board/list-jobs'        => array(
+				'label'       => __( 'List jobs', 'wp-career-board' ),
+				'description' => __( 'Search the published jobs by keyword, category, type, location, company, salary or remote.', 'wp-career-board' ),
+				'annotations' => self::marks( true, false, true, false ),
+				'input'       => Abilities::input(
+					self::fields(
+						array(
+							'search'     => array( 'string', __( 'Words to look for.', 'wp-career-board' ) ),
+							'category'   => array( 'string', __( 'Category slug.', 'wp-career-board' ) ),
+							'type'       => array( 'string', __( 'Job type slug.', 'wp-career-board' ) ),
+							'location'   => array( 'string', __( 'Location slug.', 'wp-career-board' ) ),
+							'experience' => array( 'string', __( 'Experience level slug.', 'wp-career-board' ) ),
+							'remote'     => array( 'boolean', __( 'Only remote jobs.', 'wp-career-board' ) ),
+							'company'    => array( 'integer', __( 'Company id.', 'wp-career-board' ) ),
+							'salary_min' => array( 'integer', __( 'Pays at least this.', 'wp-career-board' ) ),
+							'salary_max' => array( 'integer', __( 'Pays at most this.', 'wp-career-board' ) ),
+							'open'       => array( 'boolean', __( 'Only jobs that still take applications.', 'wp-career-board' ) ),
+						)
+					) + array(
+						'sort' => array(
+							'type'        => 'string',
+							'enum'        => \WCB\Modules\Jobs\JobSearch::SORTS,
+							'description' => __( 'Order of the list.', 'wp-career-board' ),
+						),
+					) + self::paging()
+				),
+				'output'      => self::page_of( 'jobs', self::job_fields() ),
+				'rest'        => array( 'GET', '/wcb/v1/jobs' ),
+			),
+			'career-board/get-job'          => array(
+				'label'       => __( 'Get a job', 'wp-career-board' ),
+				'description' => __( 'One job with its text, company, salary, deadline and status.', 'wp-career-board' ),
+				'annotations' => self::marks( true, false, true, false ),
+				'input'       => Abilities::input( array( 'id' => self::id( $job ) ), array( 'id' ) ),
+				'output'      => Abilities::output( self::job_fields() + self::types( array( 'description' => 'string' ) ), array( 'id', 'title', 'status' ) ),
+				'rest'        => array( 'GET', '/wcb/v1/jobs/{id}' ),
+			),
+			'career-board/create-job'       => array(
+				'label'       => __( 'Create a job', 'wp-career-board' ),
+				'description' => __( 'Post a job. Send status draft to prepare it without publishing.', 'wp-career-board' ),
+				'annotations' => self::marks( false, false, false, true ),
+				'input'       => Abilities::input( self::job_input(), array( 'title', 'description', 'status' ) ),
+				'output'      => Abilities::output( self::job_fields(), array( 'id' ) ),
+				'rest'        => array( 'POST', '/wcb/v1/jobs' ),
+			),
+			'career-board/update-job'       => array(
+				'label'       => __( 'Update a job', 'wp-career-board' ),
+				'description' => __( 'Change the given fields of a job; the others stay. Returns the values it replaced.', 'wp-career-board' ),
+				// Not idempotent: publishing a closed job again starts a new period.
+				'annotations' => self::marks( false, true, false, true ),
+				'confirm'     => true,
+				'input'       => Abilities::input( array( 'id' => self::id( $job ) ) + self::job_input(), array( 'id' ) ),
+				'output'      => Abilities::output( self::job_fields(), array( 'id' ) ),
+				'rest'        => array( 'PUT', '/wcb/v1/jobs/{id}' ),
+				'previous'    => '/wcb/v1/jobs/{id}',
+			),
+			'career-board/delete-job'       => array(
+				'label'       => __( 'Delete a job', 'wp-career-board' ),
+				'description' => __( 'Move a job to the trash. Its open applications are closed.', 'wp-career-board' ),
+				'annotations' => self::marks( false, true, true, true ),
+				'confirm'     => true,
+				'input'       => Abilities::input( array( 'id' => self::id( $job ) ), array( 'id' ) ),
+				'output'      => Abilities::output(
+					self::types(
+						array(
+							'deleted' => 'boolean',
+							'id'      => 'integer',
+						)
+					),
+					array( 'deleted', 'id' )
+				),
+				'rest'        => array( 'DELETE', '/wcb/v1/jobs/{id}' ),
+			),
+			'career-board/approve-job'      => array(
+				'label'       => __( 'Approve a job', 'wp-career-board' ),
+				'description' => __( 'Publish a job that waits for review. The employer is emailed.', 'wp-career-board' ),
+				'annotations' => self::marks( false, false, true, true ),
+				'input'       => Abilities::input( array( 'id' => self::id( $job ) ), array( 'id' ) ),
+				'output'      => $status,
+				'rest'        => array( 'POST', '/wcb/v1/jobs/{id}/approve' ),
+			),
+			'career-board/reject-job'       => array(
+				'label'       => __( 'Reject a job', 'wp-career-board' ),
+				'description' => __( 'Take a job off the site and email the employer the reason.', 'wp-career-board' ),
+				'annotations' => self::marks( false, true, false, true ),
+				'confirm'     => true,
+				'input'       => Abilities::input(
+					array(
+						'id'     => self::id( $job ),
+						'reason' => array(
+							'type'        => 'string',
+							'description' => __( 'What the employer reads.', 'wp-career-board' ),
+						),
+					),
+					array( 'id' )
+				),
+				'output'      => $status,
+				'rest'        => array( 'POST', '/wcb/v1/jobs/{id}/reject' ),
+			),
+			'career-board/resolve-job-flag' => array(
+				'label'       => __( 'Resolve reports on a job', 'wp-career-board' ),
+				'description' => __( 'Dismiss the reports members made about a job, or take the job off the site.', 'wp-career-board' ),
+				'annotations' => self::marks( false, true, false, true ),
+				'confirm'     => true,
+				'input'       => Abilities::input(
+					array(
+						'id'     => self::id( $job ),
+						'action' => array(
+							'type'        => 'string',
+							'enum'        => array( 'dismiss', 'unpublish' ),
+							'description' => __( 'dismiss clears the reports, unpublish also takes the job off the site.', 'wp-career-board' ),
+						),
+					),
+					array( 'id', 'action' )
+				),
+				'output'      => $status,
+				'rest'        => array( 'POST', '/wcb/v1/jobs/{id}/resolve-flag' ),
+			),
+		);
+	}
+
+	/**
+	 * Companies.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	private static function companies(): array {
+		$company = __( 'Company id.', 'wp-career-board' );
+		$text    = self::types(
+			array_fill_keys( array( 'name', 'description', 'tagline', 'website', 'industry', 'size', 'hq', 'company_type', 'founded', 'linkedin', 'twitter' ), 'string' )
+		);
+		$choice  = static fn( array $values, string $about ): array => array(
+			'type'        => 'string',
+			'enum'        => array_merge( array( '' ), $values ),
+			'description' => $about,
+		);
+		$write   = self::fields(
+			array(
+				'name'        => array( 'string', __( 'Company name, as plain text.', 'wp-career-board' ) ),
+				'description' => array( 'string', __( 'About the company. Basic HTML is kept.', 'wp-career-board' ) ),
+				'tagline'     => array( 'string', __( 'One line under the name.', 'wp-career-board' ) ),
+				'website'     => array( 'string', __( 'Web address.', 'wp-career-board' ) ),
+				'hq'          => array( 'string', __( 'Where the company is based, for example Berlin, Germany.', 'wp-career-board' ) ),
+				'founded'     => array( 'string', __( 'Year it was founded.', 'wp-career-board' ) ),
+				'linkedin'    => array( 'string', __( 'LinkedIn address.', 'wp-career-board' ) ),
+				'twitter'     => array( 'string', __( 'X (Twitter) address.', 'wp-career-board' ) ),
+			)
+		) + array(
+			'industry'     => $choice( Industries::slugs(), __( 'Industry slug.', 'wp-career-board' ) ),
+			'size'         => $choice( CompanyMetaShape::size_keys(), __( 'Number of employees.', 'wp-career-board' ) ),
+			'company_type' => $choice( array_keys( CompanyMetaShape::types() ), __( 'Kind of company.', 'wp-career-board' ) ),
+		);
+		$fields  = self::types(
+			array(
+				'id'          => 'integer',
+				'trust_level' => 'string',
+				'verified'    => 'boolean',
+				'permalink'   => 'string',
+			)
+		);
+
+		return array(
+			'career-board/list-companies'    => array(
+				'label'       => __( 'List companies', 'wp-career-board' ),
+				'description' => __( 'The companies on the job board.', 'wp-career-board' ),
+				'annotations' => self::marks( true, false, true, false ),
+				'input'       => Abilities::input( self::fields( array( 'search' => array( 'string', __( 'Words in the company name.', 'wp-career-board' ) ) ) ) + self::paging() ),
+				'output'      => self::page_of( 'companies', self::types( array( 'id' => 'integer' ) ) ),
+				'rest'        => array( 'GET', '/wcb/v1/companies' ),
+			),
+			'career-board/get-company'       => array(
+				'label'       => __( 'Get a company', 'wp-career-board' ),
+				'description' => __( 'One company with its profile, trust level and number of open jobs.', 'wp-career-board' ),
+				'annotations' => self::marks( true, false, true, false ),
+				'input'       => Abilities::input( array( 'id' => self::id( $company ) ), array( 'id' ) ),
+				'output'      => Abilities::output( $fields + $text, array( 'id', 'name' ) ),
+				'rest'        => array( 'GET', '/wcb/v1/employers/{id}' ),
+			),
+			'career-board/update-company'    => array(
+				'label'       => __( 'Update a company', 'wp-career-board' ),
+				'description' => __( 'Change the given fields of a company; the others stay. Returns the values it replaced.', 'wp-career-board' ),
+				'annotations' => self::marks( false, true, true, false ),
+				'confirm'     => true,
+				'input'       => Abilities::input( array( 'id' => self::id( $company ) ) + $write, array( 'id' ) ),
+				'output'      => Abilities::output( $fields, array( 'id' ) ),
+				'rest'        => array( 'PUT', '/wcb/v1/employers/{id}' ),
+				'previous'    => '/wcb/v1/employers/{id}',
+			),
+			'career-board/set-company-trust' => array(
+				'label'       => __( 'Set the trust level of a company', 'wp-career-board' ),
+				'description' => __( 'Give a company the verified, trusted or premium badge, or take it away with an empty value.', 'wp-career-board' ),
+				'annotations' => self::marks( false, true, true, false ),
+				'confirm'     => true,
+				'input'       => Abilities::input(
+					array(
+						'id'          => self::id( $company ),
+						'trust_level' => array(
+							'type'        => 'string',
+							'enum'        => array( '', 'verified', 'trusted', 'premium' ),
+							'description' => __( 'The badge. It is only shown: it gives no extra access and costs nothing.', 'wp-career-board' ),
+						),
+					),
+					array( 'id', 'trust_level' )
+				),
+				'output'      => Abilities::output(
+					self::types(
+						array(
+							'id'          => 'integer',
+							'trust_level' => 'string',
+						)
+					),
+					array( 'id', 'trust_level' )
+				),
+				'rest'        => array( 'POST', '/wcb/v1/companies/{id}/trust' ),
+				'previous'    => '/wcb/v1/employers/{id}',
+			),
+			'career-board/delete-company'    => array(
+				'label'       => __( 'Delete a company', 'wp-career-board' ),
+				'description' => __( 'Move a company to the trash. Its jobs are closed.', 'wp-career-board' ),
+				'annotations' => self::marks( false, true, true, true ),
+				'confirm'     => true,
+				'input'       => Abilities::input( array( 'id' => self::id( $company ) ), array( 'id' ) ),
+				'output'      => Abilities::output( array( 'companies' => array( 'type' => 'array' ) ) ),
+				'rest'        => array( 'DELETE', '/wcb/v1/employers/{id}' ),
+			),
+		);
+	}
+
+	/**
+	 * Applications.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	private static function applications(): array {
+		$fields = self::types(
+			array(
+				'id'              => 'integer',
+				'status'          => 'string',
+				'applicant_name'  => 'string',
+				'applicant_email' => 'string',
+			)
+		);
+		// Resume file addresses: an upload from before private files is a plain public link.
+		$hide = array( 'resume_url', 'resume_file_url' );
+
+		return array(
+			'career-board/list-applications'         => array(
+				'label'       => __( 'List applications', 'wp-career-board' ),
+				'description' => __( 'The applications a job received, with a count per status.', 'wp-career-board' ),
+				'annotations' => self::marks( true, false, true, false ),
+				'input'       => Abilities::input(
+					array(
+						'id'     => self::id( __( 'Job id.', 'wp-career-board' ) ),
+						'status' => array(
+							'type'        => 'string',
+							'enum'        => array_merge( \WCB\Modules\Applications\ApplicationStatus::all(), array( \WCB\Modules\Applications\ApplicationStatus::FILTER_CLOSED ) ),
+							'description' => __( 'Only applications with this status.', 'wp-career-board' ),
+						),
+					) + self::paging(),
+					array( 'id' )
+				),
+				'output'      => self::page_of( 'applications', $fields ),
+				'rest'        => array( 'GET', '/wcb/v1/jobs/{id}/applications' ),
+				'hide'        => $hide,
+			),
+			'career-board/get-application'           => array(
+				'label'       => __( 'Get an application', 'wp-career-board' ),
+				'description' => __( 'One application with its cover letter, answers, status and history.', 'wp-career-board' ),
+				'annotations' => self::marks( true, false, true, false ),
+				'input'       => Abilities::input( array( 'id' => self::id( __( 'Application id.', 'wp-career-board' ) ) ), array( 'id' ) ),
+				'output'      => Abilities::output( $fields, array( 'id', 'status' ) ),
+				'rest'        => array( 'GET', '/wcb/v1/applications/{id}' ),
+				'hide'        => $hide,
+			),
+			'career-board/update-application-status' => array(
+				'label'       => __( 'Change the status of an application', 'wp-career-board' ),
+				'description' => __( 'Move an application to another status. The candidate is emailed.', 'wp-career-board' ),
+				'annotations' => self::marks( false, true, false, true ),
+				'confirm'     => true,
+				'input'       => Abilities::input(
+					array(
+						'id'     => self::id( __( 'Application id.', 'wp-career-board' ) ),
+						'status' => array(
+							'type'        => 'string',
+							'enum'        => array_values( \WCB\Modules\Applications\ApplicationStatus::employer_actionable() ),
+							'description' => __( 'The new status.', 'wp-career-board' ),
+						),
+						'note'   => array(
+							'type'        => 'string',
+							'description' => __( 'Kept in the history of the application. The candidate does not see it.', 'wp-career-board' ),
+						),
+					),
+					array( 'id', 'status' )
+				),
+				'output'      => Abilities::output(
+					self::types(
+						array(
+							'id'       => 'integer',
+							'changed'  => 'boolean',
+							'notified' => 'boolean',
+						)
+					),
+					array( 'id', 'changed' )
+				),
+				'rest'        => array( 'PUT', '/wcb/v1/applications/{id}/status' ),
+				'previous'    => '/wcb/v1/applications/{id}',
+			),
+		);
+	}
+
+	/**
+	 * Settings.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	private static function settings(): array {
+		$value = array( 'type' => array( 'string', 'integer', 'boolean' ) );
+		return array(
+			'career-board/get-settings'    => array(
+				'label'       => __( 'Get settings', 'wp-career-board' ),
+				'description' => __( 'Settings of the job board with what each one does, its value, its default and what it accepts. Search for a word or give a section; without either, all settings are returned. A saved key is shown as ********.', 'wp-career-board' ),
+				'annotations' => self::marks( true, false, true, false ),
+				'input'       => Abilities::input(
+					array(
+						'search'  => array(
+							'type'        => 'string',
+							'description' => __( 'Words to look for in the name and description.', 'wp-career-board' ),
+						),
+						'section' => array(
+							'type'        => 'string',
+							'description' => __( 'A settings_sections id from describe, for example listings or emails.', 'wp-career-board' ),
+						),
+					)
+				),
+				'output'      => Abilities::output(
+					array(
+						'settings' => array(
+							'type'  => 'array',
+							'items' => Abilities::output(
+								self::types(
+									array(
+										'id'          => 'string',
+										'label'       => 'string',
+										'description' => 'string',
+										'section'     => 'string',
+										'where'       => 'string',
+										'type'        => 'string',
+										'min'         => 'integer',
+										'max'         => 'integer',
+									)
+								) + array(
+									'confirm' => array( 'type' => 'boolean' ),
+									'value'   => $value,
+									'default' => $value,
+									'choices' => array(
+										'type'  => 'array',
+										'items' => Abilities::output(
+											self::types(
+												array(
+													'value' => 'string',
+													'label' => 'string',
+												)
+											)
+										),
+									),
+								),
+								array( 'id', 'label', 'section', 'type', 'value', 'default' )
+							),
+						),
+						'total'    => array( 'type' => 'integer' ),
+					),
+					array( 'settings', 'total' )
+				),
+				'callback'    => static function ( array $input ) {
+					$settings = SettingsCatalog::read( (string) ( $input['section'] ?? '' ), (string) ( $input['search'] ?? '' ) );
+					return array(
+						'settings' => $settings,
+						'total'    => count( $settings ),
+					);
+				},
+			),
+			'career-board/update-settings' => array(
+				'label'       => __( 'Update settings', 'wp-career-board' ),
+				'description' => __( 'Change one or more settings by id. When one value is not accepted, nothing is changed and the reason is returned. The result lists the old and new values, so a change can be put back.', 'wp-career-board' ),
+				'annotations' => self::marks( false, false, true, false ),
+				'input'       => Abilities::input(
+					array(
+						'settings' => array(
+							'type'                 => 'object',
+							'minProperties'        => 1,
+							'additionalProperties' => $value,
+							'description'          => __( 'New values keyed by setting id, for example {"jobs_per_page": 24}. Read ids and accepted values with get-settings.', 'wp-career-board' ),
+						),
+						'dry_run'  => array(
+							'type'        => 'boolean',
+							'default'     => false,
+							'description' => __( 'Check the values and list what would change, without saving.', 'wp-career-board' ),
+						),
+						'confirm'  => array(
+							'type'        => 'boolean',
+							'default'     => false,
+							'description' => __( 'Must be true to change a setting get-settings marks with confirm.', 'wp-career-board' ),
+						),
+					),
+					array( 'settings' )
+				),
+				'output'      => Abilities::output(
+					array(
+						'changed' => array(
+							'type'  => 'array',
+							'items' => Abilities::output(
+								array(
+									'id'  => array( 'type' => 'string' ),
+									'old' => $value,
+									'new' => $value,
+								),
+								array( 'id', 'old', 'new' )
+							),
+						),
+						'dry_run' => array( 'type' => 'boolean' ),
+					),
+					array( 'changed', 'dry_run' )
+				),
+				'callback'    => static function ( array $input ) {
+					$dry_run = ! empty( $input['dry_run'] );
+					$changed = SettingsCatalog::save( $input['settings'], $dry_run, ! empty( $input['confirm'] ) );
+					return is_wp_error( $changed ) ? $changed : array(
+						'changed' => $changed,
+						'dry_run' => $dry_run,
+					);
+				},
+			),
+		);
+	}
+
+	/**
+	 * The product, its setup and its demo.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	private static function site(): array {
+		$texts  = array(
+			'type'  => 'array',
+			'items' => array( 'type' => 'string' ),
+		);
+		$counts = array(
+			'type'                 => 'object',
+			'additionalProperties' => array( 'type' => 'integer' ),
+		);
+		$state  = Abilities::output(
+			array(
+				'complete' => array( 'type' => 'boolean' ),
+				'steps'    => array(
+					'type'  => 'array',
+					'items' => Abilities::output(
+						self::types(
+							array(
+								'id'       => 'string',
+								'label'    => 'string',
+								'done'     => 'boolean',
+								'required' => 'boolean',
+								'where'    => 'string',
+							)
+						) + array( 'missing' => $texts ),
+						array( 'id', 'label', 'done', 'required', 'missing', 'where' )
+					),
+				),
+			),
+			array( 'complete', 'steps' )
+		);
+		$kinds  = array_map(
+			static fn( array $kind ): array => array(
+				'type'    => 'integer',
+				'minimum' => 0,
+				'maximum' => $kind['max'],
+			),
+			SampleData::kinds()
+		);
+
+		return array(
+			'career-board/describe'        => array(
+				'label'       => __( 'Describe the job board', 'wp-career-board' ),
+				'description' => __( 'What this product does, its version and licence, the demo content it can make and the sections of its settings. Read this first.', 'wp-career-board' ),
+				'annotations' => self::marks( true, false, true, false ),
+				'input'       => Abilities::input(),
+				'output'      => Abilities::output(
+					self::types(
+						array(
+							'name'        => 'string',
+							'summary'     => 'string',
+							'version'     => 'string',
+							'pro'         => 'boolean',
+							'pro_version' => 'string',
+							'licence'     => 'string',
+						)
+					) + array(
+						'does'              => $texts,
+						'demo_kinds'        => array(
+							'type'  => 'array',
+							'items' => Abilities::output(
+								self::types(
+									array(
+										'id'      => 'string',
+										'label'   => 'string',
+										'default' => 'integer',
+										'max'     => 'integer',
+										'needs'   => 'string',
+									)
+								),
+								array( 'id', 'label', 'default' )
+							),
+						),
+						'settings_sections' => array(
+							'type'  => 'array',
+							'items' => Abilities::output(
+								self::types(
+									array(
+										'id'    => 'string',
+										'label' => 'string',
+									)
+								),
+								array( 'id', 'label' )
+							),
+						),
+						'needs'             => $texts,
+					),
+					array( 'name', 'summary', 'version', 'pro', 'licence', 'does', 'demo_kinds', 'settings_sections', 'needs' )
+				),
+				'callback'    => static fn(): array => Setup::describe(),
+			),
+			'career-board/get-setup-state' => array(
+				'label'       => __( 'Get setup state', 'wp-career-board' ),
+				'description' => __( 'Which setup steps are done, what is missing and where to fix it.', 'wp-career-board' ),
+				'annotations' => self::marks( true, false, true, false ),
+				'input'       => Abilities::input(),
+				'output'      => $state,
+				'callback'    => static fn(): array => Setup::state(),
+			),
+			'career-board/run-setup'       => array(
+				'label'       => __( 'Run setup', 'wp-career-board' ),
+				'description' => __( 'Create the missing pages and roles and mark setup finished. Pages and settings the owner chose stay as they are.', 'wp-career-board' ),
+				'annotations' => self::marks( false, false, true, false ),
+				'input'       => Abilities::input(
+					array(
+						'dry_run' => array(
+							'type'        => 'boolean',
+							'default'     => false,
+							'description' => __( 'List what would be done, without doing it.', 'wp-career-board' ),
+						),
+					)
+				),
+				'output'      => Abilities::output(
+					array(
+						'done'    => $texts,
+						'pages'   => $counts,
+						'notes'   => $texts,
+						'state'   => $state,
+						'dry_run' => array( 'type' => 'boolean' ),
+					),
+					array( 'done', 'pages', 'notes', 'state', 'dry_run' )
+				),
+				'callback'    => self::maps( static fn( array $input ): array => Setup::run( ! empty( $input['dry_run'] ) ) ),
+			),
+			'career-board/get-demo-state'  => array(
+				'label'       => __( 'Get demo state', 'wp-career-board' ),
+				'description' => __( 'Whether demo content is on the site and how much of each kind.', 'wp-career-board' ),
+				'annotations' => self::marks( true, false, true, false ),
+				'input'       => Abilities::input(),
+				'output'      => Abilities::output(
+					array(
+						'present'  => array( 'type' => 'boolean' ),
+						'complete' => array( 'type' => 'boolean' ),
+						'counts'   => $counts,
+						'build_id' => array( 'type' => 'string' ),
+					),
+					array( 'present', 'complete', 'counts', 'build_id' )
+				),
+				'callback'    => self::maps( static fn(): array => SampleData::state() ),
+			),
+			'career-board/seed-demo'       => array(
+				'label'       => __( 'Add demo content', 'wp-career-board' ),
+				'description' => __( 'Add demo companies and jobs, and applications from the people you pass. Runs in steps: call again with the same input and step set to next_step until next_step is null. No email is sent.', 'wp-career-board' ),
+				'annotations' => self::marks( false, false, true, false ),
+				'input'       => Abilities::input(
+					array(
+						'kinds'      => array(
+							'type'                 => 'object',
+							'properties'           => $kinds,
+							'additionalProperties' => false,
+							'description'          => __( 'How many of each kind. Leave out for the defaults in describe.', 'wp-career-board' ),
+						),
+						'profile'    => array(
+							'type'                 => 'object',
+							'properties'           => self::types(
+								array(
+									'business' => 'string',
+									'audience' => 'string',
+									'tone'     => 'string',
+									'language' => 'string',
+								)
+							),
+							'additionalProperties' => false,
+							'description'          => __( 'What the site is about. Companies closest to the business are chosen first.', 'wp-career-board' ),
+						),
+						'people'     => array(
+							'type'        => 'array',
+							'items'       => array(
+								'type'    => 'integer',
+								'minimum' => 1,
+							),
+							'description' => __( 'User ids of sample members. A third own the companies, the others apply. Needed for applications.', 'wp-career-board' ),
+						),
+						'start_date' => array(
+							'type'        => 'string',
+							'pattern'     => '^\\d{4}-\\d{2}-\\d{2}$',
+							'description' => __( 'Day the demo is dated around, YYYY-MM-DD. Today when left out.', 'wp-career-board' ),
+						),
+						'dry_run'    => array(
+							'type'        => 'boolean',
+							'default'     => false,
+							'description' => __( 'Count what would be made, without making it.', 'wp-career-board' ),
+						),
+						'step'       => array(
+							'type'        => 'string',
+							'pattern'     => '^\\d*$',
+							'description' => __( 'The next_step of the call before.', 'wp-career-board' ),
+						),
+					)
+				),
+				'output'      => Abilities::output(
+					array(
+						'created'   => array(
+							'type'                 => 'object',
+							'additionalProperties' => array(
+								'type'  => 'array',
+								'items' => array( 'type' => 'integer' ),
+							),
+						),
+						'counts'    => $counts,
+						'next_step' => array( 'type' => array( 'string', 'null' ) ),
+						'notes'     => $texts,
+					),
+					array( 'created', 'counts', 'next_step', 'notes' )
+				),
+				'callback'    => self::maps( array( SampleData::class, 'seed' ) ),
+			),
+			'career-board/remove-demo'     => array(
+				'label'       => __( 'Remove demo content', 'wp-career-board' ),
+				'description' => __( 'Delete the demo companies, jobs, applications and logos for good. The site\'s own content stays; its own jobs linked to a demo company are kept without a company and named in notice.', 'wp-career-board' ),
+				'annotations' => self::marks( false, true, true, false ),
+				'confirm'     => true,
+				'input'       => Abilities::input(),
+				'output'      => Abilities::output(
+					self::types(
+						array(
+							'jobs'         => 'integer',
+							'companies'    => 'integer',
+							'candidates'   => 'integer',
+							'applications' => 'integer',
+							'terms'        => 'integer',
+							'notice'       => 'string',
+						)
+					),
+					array( 'jobs', 'companies', 'applications' )
+				),
+				'callback'    => static fn(): array => SampleData::remove(),
+			),
+		);
+	}
+
+	/**
+	 * Run a service and send its empty maps as {} instead of [].
+	 *
+	 * @param callable $service Takes the input, returns an array or a WP_Error.
+	 * @return callable
+	 */
+	private static function maps( callable $service ): callable {
+		return static function ( array $input ) use ( $service ) {
+			$result = $service( $input );
+			foreach ( array( 'created', 'counts', 'pages' ) as $key ) {
+				if ( is_array( $result ) && isset( $result[ $key ] ) ) {
+					$result[ $key ] = (object) $result[ $key ];
+				}
+			}
+			return $result;
+		};
+	}
+}

@@ -379,7 +379,7 @@ final class Locations {
 		}
 
 		// Admins get every term — covers the wp-admin Job edit screen.
-		if ( wp_is_ability_granted( 'wcb/manage-settings' ) ) { // phpcs:ignore WordPress.WP.Capabilities.Unknown -- polyfilled in core/abilities-api-polyfill.php.
+		if ( \WCB\Core\Access::can( 'wcb/manage-settings' ) ) {
 			return self::all_terms();
 		}
 

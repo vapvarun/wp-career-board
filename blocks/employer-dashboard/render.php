@@ -10,7 +10,7 @@ declare( strict_types=1 );
 
 defined( 'ABSPATH' ) || exit;
 
-$wcb_can_manage = wp_is_ability_granted( 'wcb/manage-company' );
+$wcb_can_manage = \WCB\Core\Access::can( 'wcb/manage-company' );
 // The identity line names the user's real role (site admin, employer).
 $wcb_role_labels = array(
 	/* translators: 1: the user's role on the board, 2: company name. */
@@ -90,7 +90,7 @@ $wcb_co_owned = array_filter( $wcb_companies, static fn ( $name, $id ): bool => 
 
 // The main company stays in the sidebar, the Public Page link and Post a Job.
 $wcb_main_company_id = $wcb_company_id;
-$wcb_main_name       = $wcb_company instanceof \WP_Post ? $wcb_company->post_title : '';
+$wcb_main_name       = $wcb_company instanceof \WP_Post ? \WCB\Core\Text::title( $wcb_company->post_title ) : '';
 $wcb_main_logo       = $wcb_company_id ? (string) get_the_post_thumbnail_url( $wcb_company_id, 'medium' ) : '';
 
 // Company Profile edits another company the employer runs (?company=<id>) or
@@ -108,9 +108,9 @@ if ( $wcb_adding_company ) {
 }
 $wcb_profile_view = '' !== $wcb_company_param;
 
-$wcb_company_name    = $wcb_company instanceof \WP_Post ? $wcb_company->post_title : '';
+$wcb_company_name    = $wcb_company instanceof \WP_Post ? \WCB\Core\Text::title( $wcb_company->post_title ) : '';
 $wcb_company_desc    = $wcb_company instanceof \WP_Post ? $wcb_company->post_content : '';
-$wcb_company_tagline = $wcb_company_id ? (string) get_post_meta( $wcb_company_id, '_wcb_tagline', true ) : '';
+$wcb_company_tagline = $wcb_company_id ? \WCB\Core\Text::title( (string) get_post_meta( $wcb_company_id, '_wcb_tagline', true ) ) : '';
 $wcb_company_site    = $wcb_company_id ? (string) get_post_meta( $wcb_company_id, '_wcb_website', true ) : '';
 $wcb_company_ind     = $wcb_company_id ? (string) get_post_meta( $wcb_company_id, '_wcb_industry', true ) : '';
 $wcb_company_size    = $wcb_company_id ? (string) get_post_meta( $wcb_company_id, '_wcb_company_size', true ) : '';
@@ -256,7 +256,7 @@ wp_interactivity_state(
 		'companyId'             => $wcb_company_id,
 		// Co-owners (1.8.6): listed for everyone who runs the company; managed by its creator or an admin.
 		'companyOwners'         => $wcb_company_id ? \WCB\Modules\Employers\EmployersModule::company_owners( $wcb_company_id ) : array(),
-		'canManageOwners'       => $wcb_company instanceof \WP_Post && ( (int) $wcb_company->post_author === get_current_user_id() || wp_is_ability_granted( 'wcb/manage-settings' ) ), // phpcs:ignore WordPress.WP.Capabilities.Unknown -- polyfilled in core/abilities-api-polyfill.php.
+		'canManageOwners'       => $wcb_company instanceof \WP_Post && ( (int) $wcb_company->post_author === get_current_user_id() || \WCB\Core\Access::can( 'wcb/manage-settings' ) ),
 		'ownerSearch'           => '',
 		'ownerResults'          => array(),
 		'ownerError'            => '',
@@ -506,7 +506,7 @@ wp_interactivity_state(
 // Tabs this employer can use; the guard and the view module's router share it.
 // Saved Jobs/Companies follow the bookmark gate (the same one as the Save
 // buttons and the REST route), so an employer never gets a tab it can't fill.
-$wcb_can_bookmark = wp_is_ability_granted( 'wcb/bookmark-jobs' ); // phpcs:ignore WordPress.WP.Capabilities.Unknown -- polyfilled in core/abilities-api-polyfill.php.
+$wcb_can_bookmark = \WCB\Core\Access::can( 'wcb/bookmark-jobs' );
 $wcb_views        = array_values(
 	array_diff(
 		array( 'overview', 'jobs', 'post-job', 'applications', 'companies', 'company', 'saved-jobs', 'saved-companies', 'saved-resumes', 'settings', 'notifications', 'credits' ),

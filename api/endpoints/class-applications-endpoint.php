@@ -90,11 +90,11 @@ final class ApplicationsEndpoint extends RestController {
 				array(
 					'methods'             => \WP_REST_Server::CREATABLE,
 					'callback'            => static function ( \WP_REST_Request $r ): \WP_REST_Response|\WP_Error {
-						$text = trim( sanitize_textarea_field( (string) $r->get_param( 'text' ) ) );
+						$text = \WCB\Core\Text::lines_to_save( (string) $r->get_param( 'text' ), 5000 );
 						if ( '' === $text ) {
 							return new \WP_Error( 'wcb_note_empty', __( 'Write a note first.', 'wp-career-board' ), array( 'status' => 400 ) );
 						}
-						\WCB\Modules\Applications\ApplicationNotes::add( (int) $r['id'], get_current_user_id(), mb_substr( $text, 0, 5000 ) );
+						\WCB\Modules\Applications\ApplicationNotes::add( (int) $r['id'], get_current_user_id(), $text );
 						return rest_ensure_response( \WCB\Modules\Applications\ApplicationNotes::notes( (int) $r['id'] ) );
 					},
 					'permission_callback' => array( $this, 'update_permissions_check' ),
@@ -215,7 +215,7 @@ final class ApplicationsEndpoint extends RestController {
 				// logged-in user, including a banned one, while the ability that
 				// exists to gate it went unused.
 				'permission_callback' => static function (): bool {
-					return wp_is_ability_granted( 'wcb/manage-resume' ); // phpcs:ignore WordPress.WP.Capabilities.Unknown -- polyfilled in core/abilities-api-polyfill.php.
+					return \WCB\Core\Access::can( 'wcb/manage-resume' );
 				},
 			)
 		);
@@ -465,7 +465,7 @@ final class ApplicationsEndpoint extends RestController {
 			update_post_meta(
 				$app_id,
 				'_wcb_cover_letter',
-				sanitize_textarea_field( \WCB\Core\Text::from_editor( (string) ( $request->get_param( 'cover_letter' ) ?? '' ) ) )
+				\WCB\Core\Text::lines_to_save( \WCB\Core\Text::from_request( (string) ( $request->get_param( 'cover_letter' ) ?? '' ) ) )
 			);
 
 			$resume_id = 0;
@@ -624,7 +624,7 @@ final class ApplicationsEndpoint extends RestController {
 			);
 		}
 
-		$note    = sanitize_textarea_field( (string) $request->get_param( 'note' ) );
+		$note    = \WCB\Core\Text::lines_to_save( (string) $request->get_param( 'note' ) );
 		$changed = \WCB\Modules\Applications\ApplicationLifecycle::transition( $post->ID, $new_status, 'employer_update', get_current_user_id(), $note );
 
 		return rest_ensure_response(
@@ -1274,9 +1274,9 @@ final class ApplicationsEndpoint extends RestController {
 				'status'           => $job_exists && 'trash' === $job->post_status && ! in_array( $status, \WCB\Modules\Applications\ApplicationStatus::terminal(), true ) ? \WCB\Modules\Applications\ApplicationStatus::JOB_REMOVED : $status,
 				// 0 when there is no job page to open.
 				'jobId'            => $job_opens ? $job_id : 0,
-				'jobTitle'         => $job_exists ? $job->post_title : ( $title_snapshot ? $title_snapshot : __( 'Job no longer available', 'wp-career-board' ) ),
+				'jobTitle'         => $job_exists ? \WCB\Core\Text::title( $job->post_title ) : ( $title_snapshot ? \WCB\Core\Text::title( $title_snapshot ) : __( 'Job no longer available', 'wp-career-board' ) ),
 				'jobPermalink'     => $job_opens ? (string) get_permalink( $job_id ) : '',
-				'company'          => (string) ( $job_exists ? \WCB\Core\CompanyMetaShape::name_for_job( $job ) : get_post_meta( $app->ID, '_wcb_company_name_snapshot', true ) ),
+				'company'          => \WCB\Core\Text::title( (string) ( $job_exists ? \WCB\Core\CompanyMetaShape::name_for_job( $job ) : get_post_meta( $app->ID, '_wcb_company_name_snapshot', true ) ) ),
 				// The job is gone for good, so DELETE removes the row. A trashed job can come back: Withdraw stays.
 				'jobRemoved'       => \WCB\Modules\Applications\ApplicationStatus::JOB_REMOVED === $status || ! $job_exists,
 				'canWithdraw'      => $can_withdraw,
@@ -1313,7 +1313,7 @@ final class ApplicationsEndpoint extends RestController {
 			'id'               => $post->ID,
 			'job_id'           => $job_id,
 			'candidate_id'     => (int) get_post_meta( $post->ID, '_wcb_candidate_id', true ),
-			'cover_letter'     => (string) get_post_meta( $post->ID, '_wcb_cover_letter', true ),
+			'cover_letter'     => \WCB\Core\Text::title( (string) get_post_meta( $post->ID, '_wcb_cover_letter', true ) ),
 			// Answers to the questions the job asked. The candidate seeing their
 			// own submission back is correct; employer + admin inherit this key
 			// through prepare_for_employer()/prepare_for_admin().
@@ -1359,7 +1359,7 @@ final class ApplicationsEndpoint extends RestController {
 		return array_merge(
 			$base,
 			array(
-				'job_title'      => $base['job_title'] ?? get_the_title( $job_id ),
+				'job_title'      => $base['job_title'] ?? \WCB\Core\Text::title( (string) get_post_field( 'post_title', $job_id ) ),
 				'status_history' => $this->status_history_for_employer( $post ),
 			)
 		);
@@ -1387,7 +1387,7 @@ final class ApplicationsEndpoint extends RestController {
 	 * Status history rows with reviewer identity redacted.
 	 *
 	 * The on-disk shape is `{from, to, by: <user_id>, at}`. The employer
-	 * sees `{status, timestamp, reviewer: 'Hiring team'}` — same audit trail
+	 * sees `{status, timestamp, reviewer: 'Hiring team', note}` — same audit trail
 	 * minus the reviewer's user_id.
 	 *
 	 * @since 1.2.0
@@ -1403,6 +1403,7 @@ final class ApplicationsEndpoint extends RestController {
 				'from'      => $entry['from'],
 				'timestamp' => $entry['at'],
 				'reviewer'  => __( 'Hiring team', 'wp-career-board' ),
+				'note'      => $entry['note'],
 			),
 			$log
 		);
@@ -1424,6 +1425,7 @@ final class ApplicationsEndpoint extends RestController {
 				'from'             => $entry['from'],
 				'timestamp'        => $entry['at'],
 				'reviewer_user_id' => $entry['by'],
+				'note'             => $entry['note'],
 			),
 			$log
 		);

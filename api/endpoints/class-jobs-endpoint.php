@@ -109,7 +109,7 @@ final class JobsEndpoint extends RestController {
 				// bookmark. Identical behaviour by default - candidate_gate()
 				// allows any logged-in member unless the setting is on.
 				'permission_callback' => static function (): bool {
-					return wp_is_ability_granted( 'wcb/bookmark-jobs' ); // phpcs:ignore WordPress.WP.Capabilities.Unknown -- polyfilled in core/abilities-api-polyfill.php.
+					return \WCB\Core\Access::can( 'wcb/bookmark-jobs' );
 				},
 			)
 		);
@@ -427,7 +427,7 @@ final class JobsEndpoint extends RestController {
 			$words                           = null === $status ? array() : \WCB\Modules\Applications\ApplicationStatus::payload( $status, \WCB\Modules\Applications\ApplicationStatus::AUDIENCE_CANDIDATE );
 			$job['application_status_label'] = $words['status_label'] ?? null;
 			$job['application_status_tone']  = $words['status_tone'] ?? null;
-			$job['viewer_can_apply']   = $can_apply && ! $is_owner && null === $status && ! empty( $job['accepting_applications'] );
+			$job['viewer_can_apply']         = $can_apply && ! $is_owner && null === $status && ! empty( $job['accepting_applications'] );
 		}
 		unset( $job );
 
@@ -562,7 +562,7 @@ final class JobsEndpoint extends RestController {
 		if ( 'publish' === $post->post_status ) {
 			$this->record_job_view( $post->ID );
 		}
-		$enriched        = $this->enrich_viewer_state( array( $this->prepare_item_for_response_array( $post ) ) );
+		$enriched = $this->enrich_viewer_state( array( $this->prepare_item_for_response_array( $post ) ) );
 		// Single job only: `description` stays the text as stored, for editing.
 		$single_response = rest_ensure_response( $enriched[0] + array( 'description_html' => \WCB\Core\Text::job_description( $post ) ) + $this->apply_questions( $post->ID ) );
 		// Viewer state makes the body user-specific, so it can no longer be
@@ -636,6 +636,12 @@ final class JobsEndpoint extends RestController {
 			return $wcb_company_error;
 		}
 
+		// Saved without going live. For whoever approves jobs: an employer's job starts in review or live, as the site is set.
+		$wcb_unlisted = in_array( $request->get_param( 'status' ), array( 'draft', 'closed' ), true );
+		if ( $wcb_unlisted && ! $this->check_ability( 'wcb/moderate-jobs' ) ) {
+			return new \WP_Error( 'wcb_job_status_not_allowed', __( 'Only someone who approves jobs can create one as a draft or closed.', 'wp-career-board' ), array( 'status' => 403 ) );
+		}
+
 		$title = sanitize_text_field( (string) $request->get_param( 'title' ) );
 		if ( empty( $title ) ) {
 			return new \WP_Error(
@@ -661,7 +667,7 @@ final class JobsEndpoint extends RestController {
 
 		// Credit gate — if board has a credit cost, check employer balance.
 		$wcb_credit_cost = (int) apply_filters( 'wcb_board_credit_cost', 0, $wcb_board_id );
-		if ( $wcb_credit_cost > 0 && ! JobPayment::is_exempt() ) {
+		if ( $wcb_credit_cost > 0 && ! $wcb_unlisted && ! JobPayment::is_exempt() ) {
 			$wcb_employer_balance = (int) apply_filters( 'wcb_employer_credit_balance', 0, get_current_user_id() );
 			// Fast answer for the common case. The charge after insert is the
 			// one that counts: it runs under the employer's credit lock.
@@ -672,12 +678,15 @@ final class JobsEndpoint extends RestController {
 
 		// Active-job cap. Runs after the credit gate so a credit-priced board
 		// answers on price, not quota — the cap only governs free posting.
-		$wcb_limit_error = $this->check_active_job_limit( get_current_user_id(), $request );
+		$wcb_limit_error = $wcb_unlisted ? null : $this->check_active_job_limit( get_current_user_id(), $request );
 		if ( $wcb_limit_error instanceof \WP_Error ) {
 			return $wcb_limit_error;
 		}
 
 		$status = self::default_status( $request );
+		if ( $wcb_unlisted ) {
+			$status = 'closed' === $request->get_param( 'status' ) ? 'wcb_closed' : 'draft';
+		}
 
 		$wcb_post_data = array(
 			'post_type'    => 'wcb_job',
@@ -789,8 +798,9 @@ final class JobsEndpoint extends RestController {
 
 		// Collect the price before the job is announced (emails, activity,
 		// alerts all hang off wcb_job_created). A parallel post that spent
-		// the same credits first loses here and leaves nothing behind.
-		$wcb_paid = JobPayment::charge( (int) $job_id, 'create' );
+		// the same credits first loses here and leaves nothing behind. A job that
+		// is not going live is priced when it is published.
+		$wcb_paid = $wcb_unlisted ? true : JobPayment::charge( (int) $job_id, 'create' );
 		if ( is_wp_error( $wcb_paid ) ) {
 			wp_delete_post( (int) $job_id, true );
 			return $wcb_paid;
@@ -909,7 +919,7 @@ final class JobsEndpoint extends RestController {
 		$data       = array();
 		$title      = $request->get_param( 'title' );
 		if ( null !== $title ) {
-			$data['post_title'] = sanitize_text_field( $title );
+			$data['post_title'] = \WCB\Core\Text::title_to_save( (string) $title, $post->post_title );
 		}
 		$desc = $request->get_param( 'description' );
 		if ( null !== $desc ) {
@@ -1202,7 +1212,7 @@ final class JobsEndpoint extends RestController {
 	 */
 	public static function default_status( \WP_REST_Request $request, int $board_id = 0 ): string {
 		// Whoever approves jobs doesn't wait for their own approval.
-		if ( wp_is_ability_granted( 'wcb/moderate-jobs' ) ) { // phpcs:ignore WordPress.WP.Capabilities.Unknown -- polyfilled in core/abilities-api-polyfill.php.
+		if ( \WCB\Core\Access::can( 'wcb/moderate-jobs' ) ) {
 			return 'publish';
 		}
 		$auto_publish = \WCB\Admin\Settings::bool( 'auto_publish_jobs', false );
@@ -1481,10 +1491,13 @@ final class JobsEndpoint extends RestController {
 	 * @since 1.0.0
 	 *
 	 * @param \WP_REST_Request $request Full request object.
-	 * @return \WP_REST_Response
+	 * @return \WP_REST_Response|\WP_Error
 	 */
-	public function get_applications( \WP_REST_Request $request ): \WP_REST_Response {
-		$job_id   = (int) $request['id'];
+	public function get_applications( \WP_REST_Request $request ): \WP_REST_Response|\WP_Error {
+		$job_id = (int) $request['id'];
+		if ( 'wcb_job' !== get_post_type( $job_id ) ) {
+			return new \WP_Error( 'wcb_not_found', __( 'Job not found.', 'wp-career-board' ), array( 'status' => 404 ) );
+		}
 		$per_page = max( 1, min( 100, (int) ( $request->get_param( 'per_page' ) ?: 20 ) ) );
 		$paged    = max( 1, (int) ( $request->get_param( 'page' ) ?: 1 ) );
 		$status   = (string) $request->get_param( 'status' );
@@ -1591,7 +1604,7 @@ final class JobsEndpoint extends RestController {
 			'applicant_email'    => $candidate_user
 				? $candidate_user->user_email
 				: (string) get_post_meta( $p->ID, '_wcb_guest_email', true ),
-			'cover_letter'       => (string) get_post_meta( $p->ID, '_wcb_cover_letter', true ),
+			'cover_letter'       => \WCB\Core\Text::title( (string) get_post_meta( $p->ID, '_wcb_cover_letter', true ) ),
 			// Answers to the job's questions, labelled, for the applicant detail.
 			'custom_fields'      => \WCB\Core\FormCustomFields::labelled_values( $groups, $p->ID, 'post_meta', \WCB\Api\Endpoints\ApplicationsEndpoint::FIELD_META_PREFIX ),
 			'ai_score'           => '' !== (string) get_post_meta( $p->ID, '_wcbp_ai_scored_at', true ) ? (int) get_post_meta( $p->ID, '_wcbp_ai_fit_score', true ) : null,
@@ -1832,7 +1845,7 @@ final class JobsEndpoint extends RestController {
 		$salary_max   = (string) get_post_meta( $post->ID, '_wcb_salary_max', true );
 		$salary_type  = (string) get_post_meta( $post->ID, '_wcb_salary_type', true );
 		$salary_type  = in_array( $salary_type, array( 'yearly', 'monthly', 'hourly' ), true ) ? $salary_type : 'yearly';
-		$company_name = \WCB\Core\CompanyMetaShape::name_for_job( $post );
+		$company_name = \WCB\Core\Text::title( \WCB\Core\CompanyMetaShape::name_for_job( $post ) );
 		$author_id    = (int) $post->post_author;
 		$company_id   = \WCB\Core\CompanyMetaShape::for_job( $post );
 		$trust        = $company_id ? sanitize_key( (string) get_post_meta( $company_id, '_wcb_trust_level', true ) ) : '';
@@ -1864,14 +1877,14 @@ final class JobsEndpoint extends RestController {
 
 		$rejection_reason = '';
 		if ( 'draft' === $post->post_status || 'trash' === $post->post_status ) {
-			$rejection_reason = (string) get_post_meta( $post->ID, '_wcb_rejection_reason', true );
+			$rejection_reason = \WCB\Core\Text::title( (string) get_post_meta( $post->ID, '_wcb_rejection_reason', true ) );
 		}
 
 		$wcb_created_gmt = \WCB\Core\Time::post_date_utc( $post );
 
 		$data = array(
 			'id'                     => $post->ID,
-			'title'                  => $post->post_title,
+			'title'                  => \WCB\Core\Text::title( $post->post_title ),
 			'description'            => $post->post_content,
 			'excerpt'                => \WCB\Core\Text::excerpt( $post->post_content, 25, '…' ),
 			// Map internal wcb_closed → public 'closed' so the dashboard JS

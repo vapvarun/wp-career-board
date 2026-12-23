@@ -555,7 +555,7 @@ final class ApplicationLifecycle {
 				'by'     => (int) ( $entry['by'] ?? 0 ),
 				'at'     => false !== $time ? gmdate( 'c', $time ) : '',
 				'reason' => (string) ( $entry['reason'] ?? '' ),
-				'note'   => (string) ( $entry['note'] ?? '' ),
+				'note'   => \WCB\Core\Text::title( (string) ( $entry['note'] ?? '' ) ),
 			);
 		}
 		return $out;

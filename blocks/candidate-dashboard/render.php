@@ -33,7 +33,7 @@ if ( ! is_user_logged_in() ) {
 	return;
 }
 
-$wcb_can_access_candidate_dashboard = wp_is_ability_granted( 'wcb/access-candidate-dashboard' );
+$wcb_can_access_candidate_dashboard = \WCB\Core\Access::can( 'wcb/access-candidate-dashboard' );
 
 if ( ! $wcb_can_access_candidate_dashboard ) {
 	$wcb_gate = array(
@@ -311,7 +311,7 @@ wp_interactivity_state(
 					)
 					: array()
 			),
-			'profileBio'              => get_the_author_meta( 'description', $wcb_candidate_id ),
+			'profileBio'              => \WCB\Core\Text::title( (string) get_the_author_meta( 'description', $wcb_candidate_id ) ),
 			'profileEmail'            => $wcb_current_user->user_email,
 			// Account Settings panel — editable display name + email + password.
 			'accountName'             => $wcb_current_user->display_name,
@@ -333,14 +333,14 @@ wp_interactivity_state(
 			'profilePhone'            => (string) (
 				static function () use ( $wcb_candidate_id ): string {
 					$wcb_rd = get_user_meta( $wcb_candidate_id, '_wcb_resume_data', true );
-					return is_array( $wcb_rd ) ? (string) ( $wcb_rd['phone'] ?? '' ) : '';
+					return is_array( $wcb_rd ) ? \WCB\Core\Text::title( (string) ( $wcb_rd['phone'] ?? '' ) ) : '';
 				}
 			)(),
 			'profileLocation'         => (string) (
 				static function () use ( $wcb_candidate_id ): string {
 					$wcb_rd = get_user_meta( $wcb_candidate_id, '_wcb_resume_data', true );
 					if ( is_array( $wcb_rd ) && ! empty( $wcb_rd['location'] ) ) {
-						return (string) $wcb_rd['location'];
+						return \WCB\Core\Text::title( (string) $wcb_rd['location'] );
 					}
 					return (string) get_user_meta( $wcb_candidate_id, '_wcb_location', true );
 				}
@@ -371,7 +371,7 @@ wp_interactivity_state(
 					if ( ! \WCB\Admin\Settings::bool( 'allow_withdraw', true ) ) {
 						return false;
 					}
-					return wp_is_ability_granted( 'wcb/withdraw-application' );
+					return \WCB\Core\Access::can( 'wcb/withdraw-application' );
 				}
 			)(),
 			// Site-default currency symbol — surfaced to the saved-search filter

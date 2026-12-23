@@ -23,7 +23,7 @@ declare( strict_types=1 );
 
 defined( 'ABSPATH' ) || exit;
 
-$wcb_can_post_job = wp_is_ability_granted( 'wcb/post-jobs' );
+$wcb_can_post_job = \WCB\Core\Access::can( 'wcb/post-jobs' );
 
 if ( ! is_user_logged_in() || ! $wcb_can_post_job ) {
 	require WCB_DIR . 'templates/parts/post-job-gate.php';
@@ -84,7 +84,7 @@ $wcb_experiences = \WCB\Core\Taxonomy::options( 'wcb_experience' );
 $wcb_user_id      = get_current_user_id();
 $wcb_company_id   = \WCB\Core\CompanyMetaShape::resolve_company_id( $wcb_user_id );
 $wcb_company_post = $wcb_company_id ? get_post( $wcb_company_id ) : null;
-$wcb_company_name = ( $wcb_company_post instanceof \WP_Post ) ? $wcb_company_post->post_title : '';
+$wcb_company_name = ( $wcb_company_post instanceof \WP_Post ) ? \WCB\Core\Text::title( $wcb_company_post->post_title ) : '';
 // Company picker: the companies this employer runs.
 $wcb_companies = \WCB\Modules\Employers\EmployersModule::owned_companies( $wcb_user_id, true );
 

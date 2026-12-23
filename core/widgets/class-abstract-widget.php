@@ -83,6 +83,6 @@ abstract class AbstractWidget {
 		if ( '' === $ability ) {
 			return true;
 		}
-		return wp_is_ability_granted( $ability );
+		return \WCB\Core\Access::can( $ability );
 	}
 }

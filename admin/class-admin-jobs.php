@@ -80,7 +80,7 @@ class AdminJobs extends \WP_List_Table {
 					<p class="wcb-page-header__desc"><?php esc_html_e( 'Manage job listings, approve pending submissions, and track active postings.', 'wp-career-board' ); ?></p>
 				</div>
 				<div class="wcb-page-header__actions">
-					<?php if ( wp_is_ability_granted( 'wcb/post-jobs' ) ) : // phpcs:ignore -- ability polyfill, see core/abilities-api-polyfill.php ?>
+					<?php if ( \WCB\Core\Access::can( 'wcb/post-jobs' ) ) : ?>
 						<a href="<?php echo esc_url( admin_url( 'post-new.php?post_type=wcb_job' ) ); ?>" class="wcb-btn wcb-btn--primary">
 							<i data-lucide="plus" class="wcb-icon--sm"></i>
 							<?php esc_html_e( 'Add New', 'wp-career-board' ); ?>
@@ -160,7 +160,7 @@ class AdminJobs extends \WP_List_Table {
 	protected function get_bulk_actions(): array {
 		// The Trash view offers what a trashed job can become, like core's lists.
 		if ( $this->is_trash_view() ) {
-			return wp_is_ability_granted( 'wcb/manage-settings' ) // phpcs:ignore -- ability polyfill, see core/abilities-api-polyfill.php
+			return \WCB\Core\Access::can( 'wcb/manage-settings' )
 				? array(
 					'untrash' => __( 'Restore', 'wp-career-board' ),
 					'delete'  => __( 'Delete Permanently', 'wp-career-board' ),
@@ -172,13 +172,13 @@ class AdminJobs extends \WP_List_Table {
 			'approve' => __( 'Approve', 'wp-career-board' ),
 		);
 		// Moderators can clear report flags — same approve/reject contract.
-		if ( wp_is_ability_granted( 'wcb/moderate-jobs' ) ) { // phpcs:ignore -- ability polyfill, see core/abilities-api-polyfill.php
+		if ( \WCB\Core\Access::can( 'wcb/moderate-jobs' ) ) {
 			$actions['resolve_flag'] = __( 'Dismiss flags', 'wp-career-board' );
 		}
 		// Trash is destructive and only admins should reach it. Board
 		// Moderators see Approve only — their contract is approve/reject,
 		// not deletion.
-		if ( wp_is_ability_granted( 'wcb/manage-settings' ) ) { // phpcs:ignore -- ability polyfill, see core/abilities-api-polyfill.php
+		if ( \WCB\Core\Access::can( 'wcb/manage-settings' ) ) {
 			$actions['trash'] = __( 'Move to Trash', 'wp-career-board' );
 		}
 		return $actions;
@@ -450,7 +450,7 @@ class AdminJobs extends \WP_List_Table {
 		// screen (no edit_posts cap), so don't surface the Edit affordance
 		// to them — clicking it would land on a "you don't have permission"
 		// screen. Admins keep both the title link and the row action.
-		$can_edit  = wp_is_ability_granted( 'wcb/manage-settings' ) && current_user_can( 'edit_post', $item->ID );
+		$can_edit  = \WCB\Core\Access::can( 'wcb/manage-settings' ) && current_user_can( 'edit_post', $item->ID );
 		$edit_link = $can_edit ? (string) get_edit_post_link( $item->ID ) : '';
 		$view_link = (string) get_permalink( $item->ID );
 
@@ -496,7 +496,7 @@ class AdminJobs extends \WP_List_Table {
 		// users holding the moderation ability. Both reuse
 		// ModerationModule::resolve_job_flags() via process_flag_action().
 		if ( 'open' === (string) get_post_meta( $item->ID, '_wcb_flag_status', true )
-			&& wp_is_ability_granted( 'wcb/moderate-jobs' ) ) { // phpcs:ignore -- ability polyfill, see core/abilities-api-polyfill.php
+			&& \WCB\Core\Access::can( 'wcb/moderate-jobs' ) ) {
 			$dismiss_link               = wp_nonce_url(
 				add_query_arg(
 					array(
@@ -535,7 +535,7 @@ class AdminJobs extends \WP_List_Table {
 		// Trash / restore / delete row actions stay admin-only. A Board
 		// Moderator's contract is approve/reject — they don't get to clear
 		// pending submissions or recover trashed ones.
-		if ( wp_is_ability_granted( 'wcb/manage-settings' ) ) { // phpcs:ignore -- ability polyfill, see core/abilities-api-polyfill.php
+		if ( \WCB\Core\Access::can( 'wcb/manage-settings' ) ) {
 			if ( 'trash' !== $item->post_status ) {
 				$trash_link = get_delete_post_link( $item->ID );
 				if ( $trash_link ) {
@@ -970,8 +970,8 @@ class AdminJobs extends \WP_List_Table {
 		// Approve runs on the wcb/moderate-jobs ability so Board Moderators
 		// (who lack edit_post) can fire it. Trash stays on edit_post +
 		// wcb_manage_settings — only admins clear pending submissions.
-		$can_approve = wp_is_ability_granted( 'wcb/moderate-jobs' ); // phpcs:ignore -- ability polyfill, see core/abilities-api-polyfill.php
-		$can_trash   = wp_is_ability_granted( 'wcb/manage-settings' ); // phpcs:ignore -- ability polyfill, see core/abilities-api-polyfill.php
+		$can_approve = \WCB\Core\Access::can( 'wcb/moderate-jobs' );
+		$can_trash   = \WCB\Core\Access::can( 'wcb/manage-settings' );
 		$late        = array();
 		foreach ( $job_ids as $job_id ) {
 			// The IDs come from the request: a moderator's approve used to
@@ -1037,7 +1037,7 @@ class AdminJobs extends \WP_List_Table {
 	private function late_notice(): void {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only: names jobs this moderator can already see.
 		$ids = isset( $_GET['wcb_late'] ) ? wp_parse_id_list( sanitize_text_field( wp_unslash( $_GET['wcb_late'] ) ) ) : array();
-		if ( ! $ids || ! wp_is_ability_granted( 'wcb/moderate-jobs' ) ) { // phpcs:ignore -- ability polyfill, see core/abilities-api-polyfill.php
+		if ( ! $ids || ! \WCB\Core\Access::can( 'wcb/moderate-jobs' ) ) {
 			return;
 		}
 		_prime_post_caches( $ids, false, false );
@@ -1096,7 +1096,7 @@ class AdminJobs extends \WP_List_Table {
 			return;
 		}
 
-		if ( ! wp_is_ability_granted( 'wcb/moderate-jobs' ) ) { // phpcs:ignore -- ability polyfill, see core/abilities-api-polyfill.php
+		if ( ! \WCB\Core\Access::can( 'wcb/moderate-jobs' ) ) {
 			return;
 		}
 

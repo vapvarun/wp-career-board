@@ -45,7 +45,7 @@ $wcb_post = static fn( string $type, string $status, int $author, array $meta = 
 );
 
 global $wpdb;
-$wpdb->query( 'START TRANSACTION' );
+$undo = require __DIR__ . '/rollback.php';
 register_shutdown_function( static fn() => $wpdb->query( 'ROLLBACK' ) );
 
 $wcb_config = (array) $wcb_do( 'GET', '/settings/app-config' )->get_data();
@@ -66,7 +66,7 @@ foreach ( array( 'candidate', 'employer' ) as $wcb_side ) {
 	$wcb_chk( array() !== $wcb_sent && $wcb_sent === \WCB\Modules\Notifications\AbstractEmail::optional_emails( $wcb_side ), "email choices for a {$wcb_side}: the ones the dashboard lists" );
 }
 
-$wpdb->query( 'ROLLBACK' );
+$undo();
 wp_cache_flush();
 WP_CLI::log( "  Pass: {$wcb_pass}  Fail: {$wcb_fail}" );
 $wcb_fail > 0 ? WP_CLI::error( "{$wcb_fail} test(s) failed." ) : WP_CLI::success( 'Every reason and email choice the site sends is one it accepts.' );

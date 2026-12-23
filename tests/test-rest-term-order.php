@@ -23,7 +23,7 @@ $wcb_chk  = static function ( bool $ok, string $label ) use ( &$wcb_pass, &$wcb_
 };
 
 global $wpdb;
-$wpdb->query( 'START TRANSACTION' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+$undo = require __DIR__ . '/rollback.php';
 wp_set_current_user( 0 );
 
 $wcb_s = strtolower( wp_generate_password( 6, false, false ) );
@@ -91,7 +91,7 @@ wp_set_object_terms( $wcb_job, array( $wcb_ids['executive'], $wcb_ids['entry-lev
 list( $wcb_rows, $wcb_total ) = $wcb_get( 'wcb_experience', array( 'hide_empty' => true ) );
 $wcb_chk( $wcb_want( 'senior', 'entry-level', 'executive' ) === $wcb_rows && 3 === $wcb_total, 'only levels with jobs, in order, total 3' );
 
-$wpdb->query( 'ROLLBACK' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+$undo();
 WP_CLI::log( "{$wcb_pass} passed, {$wcb_fail} failed" );
 if ( $wcb_fail ) {
 	WP_CLI::halt( 1 );
