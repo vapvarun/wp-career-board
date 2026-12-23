@@ -19,7 +19,7 @@ For server-to-server calls, generate an application password
 
 A small set of endpoints permit guest access: the read-only jobs, companies, candidates, employers and search endpoints, the candidate and employer registration endpoints, and the apply endpoint. A guest can apply unless **Require login to apply** is on under **Settings > Sign-ups**; then a logged-out request gets `401 wcb_login_required`. A logged-in user must hold the `wcb/apply-jobs` ability. A guest whose `guest_email` belongs to an account gets `409 wcb_guest_has_account` (the client should send them to sign in). A repeat guest application for the same job and email within 24 hours returns the same `200` body and application `id` as the first, so the route never reveals whether an email applied.
 
-On a private community the read-only endpoints and the apply endpoint need a login too: a guest gets `401 wcb_login_required`, and a member the community does not let in gets `403`. `/settings/app-config`, sign-in and registration stay open.
+On a private community (BuddyNext 1.3.5 or later) the read-only endpoints, the apply endpoint, saving a job, company or resume, a member's saved lists, and AI matches and cover letters need a member the community lets in: a guest gets `401 wcb_login_required`, and a member the community does not let in gets `403`. `/settings/app-config`, sign-in and registration stay open.
 
 Abuse prevention on submission endpoints comes from the anti-spam module: an always-on honeypot field. Some public routes also have hourly per-IP limits. See [Abuse prevention](#abuse-prevention).
 
