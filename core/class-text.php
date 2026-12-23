@@ -142,6 +142,26 @@ final class Text {
 	}
 
 	/**
+	 * HTML in which a typed "[" is a character, never the start of a shortcode.
+	 *
+	 * Block comments (<!-- wp:... -->) stay as they are: "[" is data in a block's
+	 * settings, and job_description() removes them. Saving the result again
+	 * changes nothing, also after kses, which writes &#91; as &#091;.
+	 *
+	 * @since 1.8.7
+	 *
+	 * @param string $html HTML to store.
+	 * @return string
+	 */
+	public static function literal_brackets( string $html ): string {
+		$parts = preg_split( '/(<!--\s*\/?wp:.*?-->)/s', $html, -1, PREG_SPLIT_DELIM_CAPTURE );
+		foreach ( false === $parts ? array( $html ) : $parts as $i => $part ) {
+			$parts[ $i ] = 1 === $i % 2 ? $part : str_replace( array( '[', '&#091;' ), '&#91;', $part );
+		}
+		return implode( '', $parts );
+	}
+
+	/**
 	 * Show dash lists typed in the rich editor as bullet lists.
 	 *
 	 * The job and company editors start a new paragraph on every Enter, so a
