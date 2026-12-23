@@ -10,6 +10,8 @@ declare( strict_types=1 );
 
 namespace WCB\Core;
 
+use WCB\Admin\SettingsCatalog;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -28,7 +30,7 @@ final class AbilityRows {
 	 * @return array<string, array<string, mixed>>
 	 */
 	public static function all(): array {
-		return self::jobs() + self::companies() + self::applications();
+		return self::jobs() + self::companies() + self::applications() + self::settings();
 	}
 
 	/**
@@ -501,6 +503,125 @@ final class AbilityRows {
 				),
 				'rest'        => array( 'PUT', '/wcb/v1/applications/{id}/status' ),
 				'previous'    => '/wcb/v1/applications/{id}',
+			),
+		);
+	}
+
+	/**
+	 * Settings.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	private static function settings(): array {
+		$value = array( 'type' => array( 'string', 'integer', 'boolean' ) );
+		return array(
+			'career-board/get-settings'    => array(
+				'label'       => __( 'Get settings', 'wp-career-board' ),
+				'description' => __( 'Settings of the job board with what each one does, its value, its default and what it accepts. Search for a word or give a section; without either, all settings are returned. A saved key is shown as ********.', 'wp-career-board' ),
+				'annotations' => self::marks( true, false, true, false ),
+				'input'       => Abilities::input(
+					array(
+						'search'  => array(
+							'type'        => 'string',
+							'description' => __( 'Words to look for in the name and description.', 'wp-career-board' ),
+						),
+						'section' => array(
+							'type'        => 'string',
+							'description' => __( 'A settings_sections id from describe, for example listings or emails.', 'wp-career-board' ),
+						),
+					)
+				),
+				'output'      => Abilities::output(
+					array(
+						'settings' => array(
+							'type'  => 'array',
+							'items' => Abilities::output(
+								self::types(
+									array(
+										'id'          => 'string',
+										'label'       => 'string',
+										'description' => 'string',
+										'section'     => 'string',
+										'where'       => 'string',
+										'type'        => 'string',
+										'min'         => 'integer',
+										'max'         => 'integer',
+									)
+								) + array(
+									'value'   => $value,
+									'default' => $value,
+									'choices' => array(
+										'type'  => 'array',
+										'items' => Abilities::output(
+											self::types(
+												array(
+													'value' => 'string',
+													'label' => 'string',
+												)
+											)
+										),
+									),
+								),
+								array( 'id', 'label', 'section', 'type', 'value', 'default' )
+							),
+						),
+						'total'    => array( 'type' => 'integer' ),
+					),
+					array( 'settings', 'total' )
+				),
+				'callback'    => static function ( array $input ) {
+					$settings = SettingsCatalog::read( (string) ( $input['section'] ?? '' ), (string) ( $input['search'] ?? '' ) );
+					return array(
+						'settings' => $settings,
+						'total'    => count( $settings ),
+					);
+				},
+			),
+			'career-board/update-settings' => array(
+				'label'       => __( 'Update settings', 'wp-career-board' ),
+				'description' => __( 'Change one or more settings by id. When one value is not accepted, nothing is changed and the reason is returned. The result lists the old and new values, so a change can be put back.', 'wp-career-board' ),
+				'annotations' => self::marks( false, false, true, false ),
+				'input'       => Abilities::input(
+					array(
+						'settings' => array(
+							'type'                 => 'object',
+							'minProperties'        => 1,
+							'additionalProperties' => $value,
+							'description'          => __( 'New values keyed by setting id, for example {"jobs_per_page": 24}. Read ids and accepted values with get-settings.', 'wp-career-board' ),
+						),
+						'dry_run'  => array(
+							'type'        => 'boolean',
+							'default'     => false,
+							'description' => __( 'Check the values and list what would change, without saving.', 'wp-career-board' ),
+						),
+					),
+					array( 'settings' )
+				),
+				'output'      => Abilities::output(
+					array(
+						'changed' => array(
+							'type'  => 'array',
+							'items' => Abilities::output(
+								array(
+									'id'  => array( 'type' => 'string' ),
+									'old' => $value,
+									'new' => $value,
+								),
+								array( 'id', 'old', 'new' )
+							),
+						),
+						'dry_run' => array( 'type' => 'boolean' ),
+					),
+					array( 'changed', 'dry_run' )
+				),
+				'callback'    => static function ( array $input ) {
+					$dry_run = ! empty( $input['dry_run'] );
+					$changed = SettingsCatalog::save( $input['settings'], $dry_run );
+					return is_wp_error( $changed ) ? $changed : array(
+						'changed' => $changed,
+						'dry_run' => $dry_run,
+					);
+				},
 			),
 		);
 	}

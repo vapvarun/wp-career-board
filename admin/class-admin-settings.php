@@ -269,7 +269,7 @@ class AdminSettings {
 		// `wcb/manage-settings` resolves to `manage_options` via the
 		// Abilities API. The single gate is sufficient; no need to
 		// double-check the capability the ability already wraps.
-		if ( ! wp_is_ability_granted( 'wcb/manage-settings' ) ) { // phpcs:ignore WordPress.WP.Capabilities.Unknown -- polyfilled in core/abilities-api-polyfill.php.
+		if ( ! \WCB\Core\Access::can( 'wcb/manage-settings' ) ) {
 			wp_die( esc_html__( 'You do not have permission to do this.', 'wp-career-board' ) );
 		}
 
@@ -296,7 +296,7 @@ class AdminSettings {
 	 * @since  1.0.0
 	 * @return array<string,string> Tab slug => label.
 	 */
-	private function get_tabs(): array {
+	public static function get_tabs(): array {
 		$tabs = array(
 			'listings'     => __( 'Jobs', 'wp-career-board' ),
 			'applications' => __( 'Applications', 'wp-career-board' ),
@@ -521,7 +521,7 @@ class AdminSettings {
 		$from_name          = ! empty( $settings['from_name'] ) ? $settings['from_name'] : (string) get_option( 'blogname', '' );
 		$from_email         = ! empty( $settings['from_email'] ) ? $settings['from_email'] : (string) get_option( 'admin_email', '' );
 
-		$wcb_tabs      = $this->get_tabs();
+		$wcb_tabs      = self::get_tabs();
 		$wcb_tab_icons = $this->get_tab_icons();
 		$wcb_free_tabs = $this->get_free_tab_slugs();
 
@@ -709,31 +709,31 @@ class AdminSettings {
 								</div>
 								<div class="wcb-card__body">
 									<div class="wcb-settings-row">
-										<div class="wcb-settings-row-label"><?php esc_html_e( 'Auto-Publish Jobs', 'wp-career-board' ); ?></div>
+										<div class="wcb-settings-row-label"><?php echo esc_html( SettingsCatalog::text( 'auto_publish_jobs', 'label' ) ); ?></div>
 										<div class="wcb-settings-row-control">
 											<label class="wcb-toggle-label">
 												<span class="wcb-toggle">
 													<input type="checkbox" name="wcb_settings[auto_publish_jobs]" value="1" <?php checked( ! empty( $settings['auto_publish_jobs'] ) ); ?>>
 													<span class="wcb-toggle-slider"></span>
 												</span>
-												<?php esc_html_e( 'Publish jobs immediately without admin review', 'wp-career-board' ); ?>
+												<?php echo esc_html( SettingsCatalog::text( 'auto_publish_jobs', 'toggle' ) ); ?>
 											</label>
-											<span class="description"><?php esc_html_e( 'When unchecked, new jobs are held as "Pending" until approved under Career Board > Jobs.', 'wp-career-board' ); ?></span>
+											<span class="description"><?php echo esc_html( SettingsCatalog::text( 'auto_publish_jobs', 'help' ) ); ?></span>
 										</div>
 									</div>
 									<div class="wcb-settings-row">
-										<div class="wcb-settings-row-label"><label for="wcb-report-auto-hide"><?php esc_html_e( 'Hide a job after this many reports', 'wp-career-board' ); ?></label></div>
+										<div class="wcb-settings-row-label"><label for="wcb-report-auto-hide"><?php echo esc_html( SettingsCatalog::text( 'report_auto_hide_threshold', 'label' ) ); ?></label></div>
 										<div class="wcb-settings-row-control">
 											<input type="number" id="wcb-report-auto-hide" name="wcb_settings[report_auto_hide_threshold]" value="<?php echo (int) ( $settings['report_auto_hide_threshold'] ?? 3 ); ?>" min="0" max="50" style="width:80px">
-											<span class="description"><?php esc_html_e( 'When this many different members report a job, it is taken off the site as "Pending" until you review it under Career Board > Jobs > Flagged. Only members with standing count toward this: an account at least a week old, or one that has applied to or published a job. The Flags column shows every report. Dismissing the reports puts it back. 0 never hides a job automatically. You are emailed on the first report and when a job is hidden.', 'wp-career-board' ); ?></span>
+											<span class="description"><?php echo esc_html( SettingsCatalog::text( 'report_auto_hide_threshold', 'help' ) ); ?></span>
 										</div>
 									</div>
 									<div class="wcb-settings-row">
-										<div class="wcb-settings-row-label"><label for="wcb-jobs-expire-days"><?php esc_html_e( 'Default listing length (days)', 'wp-career-board' ); ?></label></div>
+										<div class="wcb-settings-row-label"><label for="wcb-jobs-expire-days"><?php echo esc_html( SettingsCatalog::text( 'jobs_expire_days', 'label' ) ); ?></label></div>
 										<div class="wcb-settings-row-control">
 											<input type="number" id="wcb-jobs-expire-days" name="wcb_settings[jobs_expire_days]" value="<?php echo isset( $settings['jobs_expire_days'] ) ? (int) $settings['jobs_expire_days'] : 30; ?>" min="1" max="365" style="width:80px">
-											<span class="description"><?php esc_html_e( 'How long a job stays open when the employer sets no deadline. Default 30. A board can set its own length, which wins over this one.', 'wp-career-board' ); ?></span>
-											<span class="description"><?php esc_html_e( 'At its deadline a job stops taking applications and leaves the listings, feeds and sitemap within the hour. Its page stays up as an expired page with similar open jobs, so shared links keep working. Employers can reopen it from their dashboard with a new deadline.', 'wp-career-board' ); ?></span>
+											<span class="description"><?php echo esc_html( SettingsCatalog::text( 'jobs_expire_days', 'help' ) ); ?></span>
+											<span class="description"><?php echo esc_html( SettingsCatalog::text( 'jobs_expire_days', 'more' ) ); ?></span>
 											<?php if ( empty( $settings['deadline_auto_close'] ) ) : ?>
 												<p class="description"><strong><?php esc_html_e( 'This site still lists jobs past their deadline. New sites end every job at its deadline; sites set up earlier keep their previous behaviour until you switch.', 'wp-career-board' ); ?></strong></p>
 												<p><a class="button" href="<?php echo esc_url( wp_nonce_url( add_query_arg( 'wcb_enable_expiry', '1' ), 'wcb_enable_expiry' ) ); ?>"><?php esc_html_e( 'End jobs at their deadline', 'wp-career-board' ); ?></a></p>
@@ -741,27 +741,26 @@ class AdminSettings {
 										</div>
 									</div>
 									<div class="wcb-settings-row">
-										<div class="wcb-settings-row-label"><label for="wcb-jobs-per-page"><?php esc_html_e( 'Jobs Per Page', 'wp-career-board' ); ?></label></div>
+										<div class="wcb-settings-row-label"><label for="wcb-jobs-per-page"><?php echo esc_html( SettingsCatalog::text( 'jobs_per_page', 'label' ) ); ?></label></div>
 										<div class="wcb-settings-row-control">
 											<input type="number" id="wcb-jobs-per-page" name="wcb_settings[jobs_per_page]" value="<?php echo isset( $settings['jobs_per_page'] ) ? (int) $settings['jobs_per_page'] : 12; ?>" min="1" max="100" style="width:80px">
-											<span class="description"><?php esc_html_e( 'Number of job listings shown per page in the job board block. Maximum 100. A multiple of 12 fills the 2, 3 and 4 column grids evenly.', 'wp-career-board' ); ?></span>
+											<span class="description"><?php echo esc_html( SettingsCatalog::text( 'jobs_per_page', 'help' ) ); ?></span>
 										</div>
 									</div>
 									<div class="wcb-settings-row">
-										<div class="wcb-settings-row-label"><label for="wcb-jobs-default-sort"><?php esc_html_e( 'Default order', 'wp-career-board' ); ?></label></div>
+										<div class="wcb-settings-row-label"><label for="wcb-jobs-default-sort"><?php echo esc_html( SettingsCatalog::text( 'jobs_default_sort', 'label' ) ); ?></label></div>
 										<div class="wcb-settings-row-control">
 											<?php $wcb_default_sort = \WCB\Admin\Settings::string( 'jobs_default_sort', 'newest' ); ?>
 											<select id="wcb-jobs-default-sort" name="wcb_settings[jobs_default_sort]">
-												<option value="newest" <?php selected( $wcb_default_sort, 'newest' ); ?>><?php esc_html_e( 'Newest first', 'wp-career-board' ); ?></option>
-												<option value="closing" <?php selected( $wcb_default_sort, 'closing' ); ?>><?php esc_html_e( 'Closing soonest', 'wp-career-board' ); ?></option>
-												<option value="salary" <?php selected( $wcb_default_sort, 'salary' ); ?>><?php esc_html_e( 'Highest salary', 'wp-career-board' ); ?></option>
-												<option value="oldest" <?php selected( $wcb_default_sort, 'oldest' ); ?>><?php esc_html_e( 'Oldest first', 'wp-career-board' ); ?></option>
+												<?php foreach ( SettingsCatalog::fields()['jobs_default_sort']['choices'] as $wcb_sort => $wcb_sort_label ) : ?>
+													<option value="<?php echo esc_attr( $wcb_sort ); ?>" <?php selected( $wcb_default_sort, $wcb_sort ); ?>><?php echo esc_html( $wcb_sort_label ); ?></option>
+												<?php endforeach; ?>
 											</select>
-											<span class="description"><?php esc_html_e( 'How job lists are ordered before a visitor picks a sort. Newest first lists featured jobs at the top. A keyword search always shows the best matches first.', 'wp-career-board' ); ?></span>
+											<span class="description"><?php echo esc_html( SettingsCatalog::text( 'jobs_default_sort', 'help' ) ); ?></span>
 										</div>
 									</div>
 									<div class="wcb-settings-row">
-										<div class="wcb-settings-row-label"><label for="wcb-salary-currency"><?php esc_html_e( 'Default Salary Currency', 'wp-career-board' ); ?></label></div>
+										<div class="wcb-settings-row-label"><label for="wcb-salary-currency"><?php echo esc_html( SettingsCatalog::text( 'salary_currency', 'label' ) ); ?></label></div>
 										<div class="wcb-settings-row-control">
 											<select id="wcb-salary-currency" name="wcb_settings[salary_currency]">
 												<?php foreach ( self::get_currency_catalog() as $wcb_code => $wcb_meta ) : ?>
@@ -778,11 +777,11 @@ class AdminSettings {
 													</option>
 												<?php endforeach; ?>
 											</select>
-											<span class="description"><?php esc_html_e( 'Site-wide default for new job postings. Employers can override it per job.', 'wp-career-board' ); ?></span>
+											<span class="description"><?php echo esc_html( SettingsCatalog::text( 'salary_currency', 'help' ) ); ?></span>
 										</div>
 									</div>
 									<div class="wcb-settings-row">
-										<div class="wcb-settings-row-label"><label for="wcb-featured-days"><?php esc_html_e( 'Featured Duration (days)', 'wp-career-board' ); ?></label></div>
+										<div class="wcb-settings-row-label"><label for="wcb-featured-days"><?php echo esc_html( SettingsCatalog::text( 'apply_featured_days', 'label' ) ); ?></label></div>
 										<div class="wcb-settings-row-control">
 											<input
 												id="wcb-featured-days"
@@ -793,7 +792,7 @@ class AdminSettings {
 												max="365"
 												step="1"
 											>
-											<span class="description"><?php esc_html_e( 'How many days a job stays in the Featured spotlight before reverting automatically. Daily cron clears expired flags.', 'wp-career-board' ); ?></span>
+											<span class="description"><?php echo esc_html( SettingsCatalog::text( 'apply_featured_days', 'help' ) ); ?></span>
 										</div>
 									</div>
 								</div>
@@ -805,36 +804,36 @@ class AdminSettings {
 								</div>
 								<div class="wcb-card__body">
 									<div class="wcb-settings-row">
-										<div class="wcb-settings-row-label"><?php esc_html_e( 'Google for Jobs', 'wp-career-board' ); ?></div>
+										<div class="wcb-settings-row-label"><?php echo esc_html( SettingsCatalog::text( 'job_schema_enabled', 'label' ) ); ?></div>
 										<div class="wcb-settings-row-control">
 											<label class="wcb-toggle-label">
 												<span class="wcb-toggle">
 													<input type="checkbox" name="wcb_settings[job_schema_enabled]" value="1" <?php checked( \WCB\Admin\Settings::bool( 'job_schema_enabled' ) ); ?>>
 													<span class="wcb-toggle-slider"></span>
 												</span>
-												<?php esc_html_e( 'Add job and company details for search engines', 'wp-career-board' ); ?>
+												<?php echo esc_html( SettingsCatalog::text( 'job_schema_enabled', 'toggle' ) ); ?>
 											</label>
-											<span class="description"><?php esc_html_e( 'Adds JobPosting markup to open jobs and Organization markup to company pages, so jobs can appear in Google for Jobs. Stays on alongside Yoast SEO and Rank Math, which do not add job markup. Turn off only if another plugin already adds it.', 'wp-career-board' ); ?></span>
+											<span class="description"><?php echo esc_html( SettingsCatalog::text( 'job_schema_enabled', 'help' ) ); ?></span>
 										</div>
 									</div>
 									<div class="wcb-settings-row">
-										<div class="wcb-settings-row-label"><label for="wcb-default-country"><?php esc_html_e( 'Default country', 'wp-career-board' ); ?></label></div>
+										<div class="wcb-settings-row-label"><label for="wcb-default-country"><?php echo esc_html( SettingsCatalog::text( 'default_country', 'label' ) ); ?></label></div>
 										<div class="wcb-settings-row-control">
 											<input type="text" id="wcb-default-country" name="wcb_settings[default_country]" value="<?php echo esc_attr( (string) ( $settings['default_country'] ?? '' ) ); ?>" placeholder="<?php echo esc_attr( \WCB\Modules\Seo\SeoModule::default_country() ); ?>" style="width:200px">
-											<span class="description"><?php esc_html_e( 'Country name or 2-letter code for job addresses, and where remote applicants may live. Empty uses the country of your site language. For boards in several countries, set a country on each location under Career Board > Job Locations.', 'wp-career-board' ); ?></span>
+											<span class="description"><?php echo esc_html( SettingsCatalog::text( 'default_country', 'help' ) ); ?></span>
 										</div>
 									</div>
 									<div class="wcb-settings-row">
-										<div class="wcb-settings-row-label"><?php esc_html_e( 'Social sharing tags', 'wp-career-board' ); ?></div>
+										<div class="wcb-settings-row-label"><?php echo esc_html( SettingsCatalog::text( 'social_tags_enabled', 'label' ) ); ?></div>
 										<div class="wcb-settings-row-control">
 											<label class="wcb-toggle-label">
 												<span class="wcb-toggle">
 													<input type="checkbox" name="wcb_settings[social_tags_enabled]" value="1" <?php checked( \WCB\Admin\Settings::bool( 'social_tags_enabled' ) ); ?>>
 													<span class="wcb-toggle-slider"></span>
 												</span>
-												<?php esc_html_e( 'Add title, description and image when a job or company is shared', 'wp-career-board' ); ?>
+												<?php echo esc_html( SettingsCatalog::text( 'social_tags_enabled', 'toggle' ) ); ?>
 											</label>
-											<span class="description"><?php esc_html_e( 'Uses the job image or the company logo. Skipped automatically when Yoast SEO, Rank Math, All in One SEO or SEOPress is active, since they add their own.', 'wp-career-board' ); ?></span>
+											<span class="description"><?php echo esc_html( SettingsCatalog::text( 'social_tags_enabled', 'help' ) ); ?></span>
 										</div>
 									</div>
 								</div>
@@ -857,20 +856,20 @@ class AdminSettings {
 								</div>
 								<div class="wcb-card__body">
 									<div class="wcb-settings-row">
-										<div class="wcb-settings-row-label"><?php esc_html_e( 'Resume Required', 'wp-career-board' ); ?></div>
+										<div class="wcb-settings-row-label"><?php echo esc_html( SettingsCatalog::text( 'apply_resume_required', 'label' ) ); ?></div>
 										<div class="wcb-settings-row-control">
 											<label class="wcb-toggle-label">
 												<span class="wcb-toggle">
 													<input type="checkbox" name="wcb_settings[apply_resume_required]" value="1" <?php checked( array_key_exists( 'apply_resume_required', $settings ) ? ! empty( $settings['apply_resume_required'] ) : true ); ?>>
 													<span class="wcb-toggle-slider"></span>
 												</span>
-												<?php esc_html_e( 'Require applicants to attach a resume', 'wp-career-board' ); ?>
+												<?php echo esc_html( SettingsCatalog::text( 'apply_resume_required', 'toggle' ) ); ?>
 											</label>
-											<span class="description"><?php esc_html_e( 'On by default. Turn off only for boards where applicants can apply with a cover letter alone (e.g. internal job boards, walk-in roles).', 'wp-career-board' ); ?></span>
+											<span class="description"><?php echo esc_html( SettingsCatalog::text( 'apply_resume_required', 'help' ) ); ?></span>
 										</div>
 									</div>
 									<div class="wcb-settings-row">
-										<div class="wcb-settings-row-label"><label for="wcb-resume-max-mb"><?php esc_html_e( 'Application Resume File Size (MB)', 'wp-career-board' ); ?></label></div>
+										<div class="wcb-settings-row-label"><label for="wcb-resume-max-mb"><?php echo esc_html( SettingsCatalog::text( 'apply_resume_max_mb', 'label' ) ); ?></label></div>
 										<div class="wcb-settings-row-control">
 											<input
 												id="wcb-resume-max-mb"
@@ -881,20 +880,20 @@ class AdminSettings {
 												max="20"
 												step="1"
 											>
-											<span class="description"><?php esc_html_e( 'Maximum size of a resume file a candidate uploads when applying to a job (1-20 MB). Accepted formats: PDF, DOC, DOCX. The resume profile builder lives under Settings > Resumes.', 'wp-career-board' ); ?></span>
+											<span class="description"><?php echo esc_html( SettingsCatalog::text( 'apply_resume_max_mb', 'help' ) ); ?></span>
 										</div>
 									</div>
 									<div class="wcb-settings-row">
-										<div class="wcb-settings-row-label"><?php esc_html_e( 'Allow Withdraw', 'wp-career-board' ); ?></div>
+										<div class="wcb-settings-row-label"><?php echo esc_html( SettingsCatalog::text( 'allow_withdraw', 'label' ) ); ?></div>
 										<div class="wcb-settings-row-control">
 											<label class="wcb-toggle-label">
 												<span class="wcb-toggle">
 													<input type="checkbox" name="wcb_settings[allow_withdraw]" value="1" <?php checked( array_key_exists( 'allow_withdraw', $settings ) ? ! empty( $settings['allow_withdraw'] ) : true ); ?>>
 													<span class="wcb-toggle-slider"></span>
 												</span>
-												<?php esc_html_e( 'Let candidates withdraw their own applications', 'wp-career-board' ); ?>
+												<?php echo esc_html( SettingsCatalog::text( 'allow_withdraw', 'toggle' ) ); ?>
 											</label>
-											<span class="description"><?php esc_html_e( 'On by default. A withdrawn application stays on the employer\'s applicant list with the status Withdrawn, and the employer can no longer change it. Turn off for boards that want apply-once-final flows (compliance, regulated hiring).', 'wp-career-board' ); ?></span>
+											<span class="description"><?php echo esc_html( SettingsCatalog::text( 'allow_withdraw', 'help' ) ); ?></span>
 										</div>
 									</div>
 								</div>
@@ -936,42 +935,42 @@ class AdminSettings {
 										</div>
 									</div>
 									<div class="wcb-settings-row">
-										<div class="wcb-settings-row-label"><?php esc_html_e( 'Email Verification', 'wp-career-board' ); ?></div>
+										<div class="wcb-settings-row-label"><?php echo esc_html( SettingsCatalog::text( 'require_email_verification', 'label' ) ); ?></div>
 										<div class="wcb-settings-row-control">
 											<label class="wcb-toggle-label">
 												<span class="wcb-toggle">
 													<input type="checkbox" name="wcb_settings[require_email_verification]" value="1" <?php checked( ! empty( $settings['require_email_verification'] ) ); ?>>
 													<span class="wcb-toggle-slider"></span>
 												</span>
-												<?php esc_html_e( 'New candidates and employers confirm their email before they can sign in', 'wp-career-board' ); ?>
+												<?php echo esc_html( SettingsCatalog::text( 'require_email_verification', 'toggle' ) ); ?>
 											</label>
-											<span class="description"><?php esc_html_e( 'Stops fake sign-ups using addresses the person does not own. Uses the "Confirm Your Email" message under Emails; if that message is turned off, sign-ups are not held. New sites start with this on; sites set up earlier keep their previous setting.', 'wp-career-board' ); ?></span>
+											<span class="description"><?php echo esc_html( SettingsCatalog::text( 'require_email_verification', 'help' ) ); ?></span>
 										</div>
 									</div>
 									<div class="wcb-settings-row">
-										<div class="wcb-settings-row-label"><?php esc_html_e( 'Require Candidate Role', 'wp-career-board' ); ?></div>
+										<div class="wcb-settings-row-label"><?php echo esc_html( SettingsCatalog::text( 'candidate_requires_role', 'label' ) ); ?></div>
 										<div class="wcb-settings-row-control">
 											<label class="wcb-toggle-label">
 												<span class="wcb-toggle">
 													<input type="checkbox" name="wcb_settings[candidate_requires_role]" value="1" <?php checked( ! empty( $settings['candidate_requires_role'] ) ); ?>>
 													<span class="wcb-toggle-slider"></span>
 												</span>
-												<?php esc_html_e( 'Only the Candidate role can apply, bookmark, and use the candidate dashboard', 'wp-career-board' ); ?>
+												<?php echo esc_html( SettingsCatalog::text( 'candidate_requires_role', 'toggle' ) ); ?>
 											</label>
-											<span class="description"><?php esc_html_e( 'Off by default: any logged-in member can apply and manage a resume (ideal when the job board is part of a community site). Turn on to reserve the candidate experience for users with the Candidate role.', 'wp-career-board' ); ?></span>
+											<span class="description"><?php echo esc_html( SettingsCatalog::text( 'candidate_requires_role', 'help' ) ); ?></span>
 										</div>
 									</div>
 									<div class="wcb-settings-row">
-										<div class="wcb-settings-row-label"><?php esc_html_e( 'Require login to apply', 'wp-career-board' ); ?></div>
+										<div class="wcb-settings-row-label"><?php echo esc_html( SettingsCatalog::text( 'apply_require_login', 'label' ) ); ?></div>
 										<div class="wcb-settings-row-control">
 											<label class="wcb-toggle-label">
 												<span class="wcb-toggle">
 													<input type="checkbox" name="wcb_settings[apply_require_login]" value="1" <?php checked( ! empty( $settings['apply_require_login'] ) ); ?>>
 													<span class="wcb-toggle-slider"></span>
 												</span>
-												<?php esc_html_e( 'Only signed-in members can apply', 'wp-career-board' ); ?>
+												<?php echo esc_html( SettingsCatalog::text( 'apply_require_login', 'toggle' ) ); ?>
 											</label>
-											<span class="description"><?php esc_html_e( 'Off by default: visitors can apply with their name and email. Guest applications are limited to 10 an hour from one connection.', 'wp-career-board' ); ?></span>
+											<span class="description"><?php echo esc_html( SettingsCatalog::text( 'apply_require_login', 'help' ) ); ?></span>
 										</div>
 									</div>
 								</div>
@@ -994,7 +993,7 @@ class AdminSettings {
 								</div>
 								<div class="wcb-card__body">
 									<div class="wcb-settings-row">
-										<div class="wcb-settings-row-label"><label for="wcb-container-max-width"><?php esc_html_e( 'Content Width (px)', 'wp-career-board' ); ?></label></div>
+										<div class="wcb-settings-row-label"><label for="wcb-container-max-width"><?php echo esc_html( SettingsCatalog::text( 'container_max_width', 'label' ) ); ?></label></div>
 										<div class="wcb-settings-row-control">
 											<input
 												id="wcb-container-max-width"
@@ -1006,11 +1005,11 @@ class AdminSettings {
 												step="10"
 												placeholder="0"
 											>
-											<span class="description"><?php esc_html_e( 'How wide Career Board pages run. 0 follows your theme, which most sites should keep. Otherwise 720 to 1920; a smaller number is raised to 720, a larger one lowered to 1920.', 'wp-career-board' ); ?></span>
+											<span class="description"><?php echo esc_html( SettingsCatalog::text( 'container_max_width', 'help' ) ); ?></span>
 										</div>
 									</div>
 									<div class="wcb-settings-row">
-										<div class="wcb-settings-row-label"><label for="wcb-log-retention-days"><?php esc_html_e( 'Keep Email History (days)', 'wp-career-board' ); ?></label></div>
+										<div class="wcb-settings-row-label"><label for="wcb-log-retention-days"><?php echo esc_html( SettingsCatalog::text( 'log_retention_days', 'label' ) ); ?></label></div>
 										<div class="wcb-settings-row-control">
 											<input
 												id="wcb-log-retention-days"
@@ -1020,41 +1019,36 @@ class AdminSettings {
 												min="0"
 												max="3650"
 											>
-											<span class="description"><?php esc_html_e( 'How long the email log and notification history are kept before they are deleted automatically. 0 keeps them forever.', 'wp-career-board' ); ?></span>
+											<span class="description"><?php echo esc_html( SettingsCatalog::text( 'log_retention_days', 'help' ) ); ?></span>
 										</div>
 									</div>
 									<?php
 									$wcb_ip_header  = (string) ( $settings['client_ip_header'] ?? '' );
-									$wcb_ip_options = array(
-										''                      => __( 'Direct connection (no proxy or CDN)', 'wp-career-board' ),
-										'HTTP_CF_CONNECTING_IP' => __( 'Cloudflare (CF-Connecting-IP)', 'wp-career-board' ),
-										'HTTP_X_FORWARDED_FOR'  => __( 'Load balancer or proxy (X-Forwarded-For)', 'wp-career-board' ),
-										'HTTP_X_REAL_IP'        => __( 'Nginx proxy (X-Real-IP)', 'wp-career-board' ),
-									);
+									$wcb_ip_options = SettingsCatalog::fields()['client_ip_header']['choices'];
 									?>
 									<div class="wcb-settings-row">
-										<div class="wcb-settings-row-label"><label for="wcb-client-ip-header"><?php esc_html_e( 'Visitor IP address', 'wp-career-board' ); ?></label></div>
+										<div class="wcb-settings-row-label"><label for="wcb-client-ip-header"><?php echo esc_html( SettingsCatalog::text( 'client_ip_header', 'label' ) ); ?></label></div>
 										<div class="wcb-settings-row-control">
 											<select id="wcb-client-ip-header" name="wcb_settings[client_ip_header]">
 												<?php foreach ( $wcb_ip_options as $wcb_ip_value => $wcb_ip_label ) : ?>
 													<option value="<?php echo esc_attr( $wcb_ip_value ); ?>" <?php selected( $wcb_ip_header, $wcb_ip_value ); ?>><?php echo esc_html( $wcb_ip_label ); ?></option>
 												<?php endforeach; ?>
 											</select>
-											<span class="description"><?php esc_html_e( 'Sign-ups, guest applications and sign-ins are limited per visitor IP address. Behind a proxy or CDN every visitor arrives from the proxy\'s address, so tell the plugin where the real address is. Choose a proxy only if your site really is behind it: anyone can send these headers, so on a direct connection they would let a visitor dodge the limits.', 'wp-career-board' ); ?></span>
-											<span class="description"><?php esc_html_e( 'Behind two layers, such as a CDN in front of a load balancer, pick the CDN\'s own header: Cloudflare for CF-Connecting-IP. X-Forwarded-For would read the CDN\'s address and every visitor would share one limit. A CDN without its own header needs X-Forwarded-For plus the wcb_client_ip_trusted_hops filter set to 2.', 'wp-career-board' ); ?></span>
+											<span class="description"><?php echo esc_html( SettingsCatalog::text( 'client_ip_header', 'help' ) ); ?></span>
+											<span class="description"><?php echo esc_html( SettingsCatalog::text( 'client_ip_header', 'more' ) ); ?></span>
 										</div>
 									</div>
 									<div class="wcb-settings-row">
-										<div class="wcb-settings-row-label"><?php esc_html_e( 'Remove Data on Delete', 'wp-career-board' ); ?></div>
+										<div class="wcb-settings-row-label"><?php echo esc_html( SettingsCatalog::text( 'remove_data_on_uninstall', 'label' ) ); ?></div>
 										<div class="wcb-settings-row-control">
 											<label class="wcb-toggle-label">
 												<span class="wcb-toggle">
 													<input type="checkbox" name="wcb_settings[remove_data_on_uninstall]" value="1" <?php checked( ! empty( $settings['remove_data_on_uninstall'] ) ); ?>>
 													<span class="wcb-toggle-slider"></span>
 												</span>
-												<?php esc_html_e( 'Delete all Career Board data when the plugin is deleted', 'wp-career-board' ); ?>
+												<?php echo esc_html( SettingsCatalog::text( 'remove_data_on_uninstall', 'toggle' ) ); ?>
 											</label>
-											<span class="description"><?php esc_html_e( 'Off by default, so deleting and reinstalling the plugin keeps your jobs, applications, companies, resumes and credit balances. Turn on only when you are removing Career Board for good: deleting the plugin then erases all of it, including uploaded resumes, and cannot be undone. Deactivating never deletes anything.', 'wp-career-board' ); ?></span>
+											<span class="description"><?php echo esc_html( SettingsCatalog::text( 'remove_data_on_uninstall', 'help' ) ); ?></span>
 										</div>
 									</div>
 								</div>
@@ -1130,14 +1124,14 @@ class AdminSettings {
 								</div>
 								<div class="wcb-card__body">
 									<div class="wcb-settings-row">
-										<div class="wcb-settings-row-label"><label for="wcb-brand-color"><?php esc_html_e( 'Brand Colour', 'wp-career-board' ); ?></label></div>
+										<div class="wcb-settings-row-label"><label for="wcb-brand-color"><?php echo esc_html( SettingsCatalog::text( 'accent_color', 'label' ) ); ?></label></div>
 										<div class="wcb-settings-row-control">
 											<input type="color" id="wcb-brand-color" name="wcb_settings[accent_color]" value="<?php echo esc_attr( \WCB\Core\Brand::color() ); ?>">
-											<span class="description"><?php esc_html_e( 'Email header, app buttons and the browser bar of the installable app. Pick a colour white text reads well on.', 'wp-career-board' ); ?></span>
+											<span class="description"><?php echo esc_html( SettingsCatalog::text( 'accent_color', 'help' ) ); ?></span>
 										</div>
 									</div>
 									<div class="wcb-settings-row">
-										<div class="wcb-settings-row-label"><?php esc_html_e( 'Logo', 'wp-career-board' ); ?></div>
+										<div class="wcb-settings-row-label"><?php echo esc_html( SettingsCatalog::text( 'logo_id', 'label' ) ); ?></div>
 										<div class="wcb-settings-row-control wcb-brand-logo" data-wcb-brand-logo>
 											<input type="hidden" name="wcb_settings[logo_id]" value="<?php echo (int) $wcb_brand_logo_id; ?>" data-wcb-brand-logo-id>
 											<img class="wcb-brand-logo__preview" src="<?php echo esc_url( $wcb_brand_logo_url ); ?>" alt="<?php esc_attr_e( 'Logo preview', 'wp-career-board' ); ?>" data-wcb-brand-logo-preview <?php echo $wcb_brand_logo_url ? '' : 'hidden'; ?>>
@@ -1145,7 +1139,7 @@ class AdminSettings {
 												<button type="button" class="wcb-btn wcb-btn--sm" data-wcb-brand-logo-choose><?php esc_html_e( 'Choose Image', 'wp-career-board' ); ?></button>
 												<button type="button" class="wcb-btn wcb-btn--sm wcb-btn--danger" data-wcb-brand-logo-remove <?php echo $wcb_brand_logo_url ? '' : 'hidden'; ?>><?php esc_html_e( 'Remove', 'wp-career-board' ); ?></button>
 											</span>
-											<span class="description"><?php esc_html_e( 'Shown at the top of every email and in the app. A wide image around 400 x 120 px works best.', 'wp-career-board' ); ?></span>
+											<span class="description"><?php echo esc_html( SettingsCatalog::text( 'logo_id', 'help' ) ); ?></span>
 										</div>
 									</div>
 								</div>
@@ -1168,24 +1162,24 @@ class AdminSettings {
 								</div>
 								<div class="wcb-card__body">
 									<div class="wcb-settings-row">
-										<div class="wcb-settings-row-label"><label for="wcb-from-name"><?php esc_html_e( 'From Name', 'wp-career-board' ); ?></label></div>
+										<div class="wcb-settings-row-label"><label for="wcb-from-name"><?php echo esc_html( SettingsCatalog::text( 'from_name', 'label' ) ); ?></label></div>
 										<div class="wcb-settings-row-control">
 											<input type="text" id="wcb-from-name" name="wcb_settings[from_name]" value="<?php echo esc_attr( $from_name ); ?>" class="regular-text">
-											<span class="description"><?php esc_html_e( 'Sender name shown on all WCB notification emails. Defaults to your site name.', 'wp-career-board' ); ?></span>
+											<span class="description"><?php echo esc_html( SettingsCatalog::text( 'from_name', 'help' ) ); ?></span>
 										</div>
 									</div>
 									<div class="wcb-settings-row">
-										<div class="wcb-settings-row-label"><label for="wcb-from-email"><?php esc_html_e( 'From Email', 'wp-career-board' ); ?></label></div>
+										<div class="wcb-settings-row-label"><label for="wcb-from-email"><?php echo esc_html( SettingsCatalog::text( 'from_email', 'label' ) ); ?></label></div>
 										<div class="wcb-settings-row-control">
 											<input type="email" id="wcb-from-email" name="wcb_settings[from_email]" value="<?php echo esc_attr( $from_email ); ?>" class="regular-text">
-											<span class="description"><?php esc_html_e( 'Sender address for all WCB emails. Defaults to the site admin email.', 'wp-career-board' ); ?></span>
+											<span class="description"><?php echo esc_html( SettingsCatalog::text( 'from_email', 'help' ) ); ?></span>
 										</div>
 									</div>
 									<div class="wcb-settings-row">
-										<div class="wcb-settings-row-label"><label for="wcb-notification-email"><?php esc_html_e( 'Admin Notification Email', 'wp-career-board' ); ?></label></div>
+										<div class="wcb-settings-row-label"><label for="wcb-notification-email"><?php echo esc_html( SettingsCatalog::text( 'notification_email', 'label' ) ); ?></label></div>
 										<div class="wcb-settings-row-control">
 											<input type="email" id="wcb-notification-email" name="wcb_settings[notification_email]" value="<?php echo esc_attr( $notification_email ); ?>" class="regular-text" required>
-											<span class="description"><?php esc_html_e( 'Where admin alerts (new jobs, flagged content) are sent. Defaults to the site admin email.', 'wp-career-board' ); ?></span>
+											<span class="description"><?php echo esc_html( SettingsCatalog::text( 'notification_email', 'help' ) ); ?></span>
 										</div>
 									</div>
 								</div>
@@ -1353,18 +1347,18 @@ class AdminSettings {
 		</div>
 
 		<div class="wcb-settings-row">
-			<div class="wcb-settings-row-label"><label for="wcb-login-bg-url"><?php esc_html_e( 'Sign-in background URL', 'wp-career-board' ); ?></label></div>
+			<div class="wcb-settings-row-label"><label for="wcb-login-bg-url"><?php echo esc_html( SettingsCatalog::text( 'login_bg_url', 'label' ) ); ?></label></div>
 			<div class="wcb-settings-row-control">
 				<input type="url" id="wcb-login-bg-url" class="regular-text" name="wcb_settings[login_bg_url]" value="<?php echo esc_attr( $wcb_login_bg ); ?>" placeholder="https://">
 			</div>
 		</div>
 
 		<div class="wcb-settings-row">
-			<div class="wcb-settings-row-label"><?php esc_html_e( 'Dark mode', 'wp-career-board' ); ?></div>
+			<div class="wcb-settings-row-label"><?php echo esc_html( SettingsCatalog::text( 'dark_mode_default', 'label' ) ); ?></div>
 			<div class="wcb-settings-row-control">
 				<label for="wcb-dark-mode-default">
 					<input type="checkbox" id="wcb-dark-mode-default" name="wcb_settings[dark_mode_default]" value="1" <?php checked( $wcb_dark ); ?>>
-					<?php esc_html_e( 'Open the app in dark mode by default', 'wp-career-board' ); ?>
+					<?php echo esc_html( SettingsCatalog::text( 'dark_mode_default', 'toggle' ) ); ?>
 				</label>
 			</div>
 		</div>
@@ -1375,46 +1369,46 @@ class AdminSettings {
 		</p>
 
 		<div class="wcb-settings-row">
-			<div class="wcb-settings-row-label"><label for="wcb-terms-url"><?php esc_html_e( 'Terms of service URL', 'wp-career-board' ); ?></label></div>
+			<div class="wcb-settings-row-label"><label for="wcb-terms-url"><?php echo esc_html( SettingsCatalog::text( 'terms_url', 'label' ) ); ?></label></div>
 			<div class="wcb-settings-row-control">
 				<input type="url" id="wcb-terms-url" class="regular-text" name="wcb_settings[terms_url]" value="<?php echo esc_attr( $wcb_terms ); ?>" placeholder="https://">
 			</div>
 		</div>
 
 		<div class="wcb-settings-row">
-			<div class="wcb-settings-row-label"><label for="wcb-eula-url"><?php esc_html_e( 'EULA URL', 'wp-career-board' ); ?></label></div>
+			<div class="wcb-settings-row-label"><label for="wcb-eula-url"><?php echo esc_html( SettingsCatalog::text( 'eula_url', 'label' ) ); ?></label></div>
 			<div class="wcb-settings-row-control">
 				<input type="url" id="wcb-eula-url" class="regular-text" name="wcb_settings[eula_url]" value="<?php echo esc_attr( $wcb_eula ); ?>" placeholder="https://">
 			</div>
 		</div>
 
 		<div class="wcb-settings-row">
-			<div class="wcb-settings-row-label"><label for="wcb-guidelines-url"><?php esc_html_e( 'Community guidelines URL', 'wp-career-board' ); ?></label></div>
+			<div class="wcb-settings-row-label"><label for="wcb-guidelines-url"><?php echo esc_html( SettingsCatalog::text( 'guidelines_url', 'label' ) ); ?></label></div>
 			<div class="wcb-settings-row-control">
 				<input type="url" id="wcb-guidelines-url" class="regular-text" name="wcb_settings[guidelines_url]" value="<?php echo esc_attr( $wcb_guidelines ); ?>" placeholder="https://">
 			</div>
 		</div>
 
 		<div class="wcb-settings-row">
-			<div class="wcb-settings-row-label"><label for="wcb-abuse-contact"><?php esc_html_e( 'Abuse contact email', 'wp-career-board' ); ?></label></div>
+			<div class="wcb-settings-row-label"><label for="wcb-abuse-contact"><?php echo esc_html( SettingsCatalog::text( 'abuse_contact_email', 'label' ) ); ?></label></div>
 			<div class="wcb-settings-row-control">
 				<input type="email" id="wcb-abuse-contact" class="regular-text" name="wcb_settings[abuse_contact_email]" value="<?php echo esc_attr( $wcb_abuse ); ?>">
-				<span class="description"><?php esc_html_e( 'Shown in the app so members can email you about abuse. It is public, so use a support address. Leave blank to show your privacy page instead.', 'wp-career-board' ); ?></span>
+				<span class="description"><?php echo esc_html( SettingsCatalog::text( 'abuse_contact_email', 'help' ) ); ?></span>
 			</div>
 		</div>
 
 		<h2><?php esc_html_e( 'Sign-in', 'wp-career-board' ); ?></h2>
 		<div class="wcb-settings-row">
-			<div class="wcb-settings-row-label"><?php esc_html_e( 'App Password Sign-In', 'wp-career-board' ); ?></div>
+			<div class="wcb-settings-row-label"><?php echo esc_html( SettingsCatalog::text( 'app_password_login', 'label' ) ); ?></div>
 			<div class="wcb-settings-row-control">
 				<label class="wcb-toggle-label">
 					<span class="wcb-toggle">
 						<input type="checkbox" name="wcb_settings[app_password_login]" value="1" <?php checked( ! empty( $settings['app_password_login'] ) ); ?>>
 						<span class="wcb-toggle-slider"></span>
 					</span>
-					<?php esc_html_e( 'Let members sign in to the mobile app by typing their website password', 'wp-career-board' ); ?>
+					<?php echo esc_html( SettingsCatalog::text( 'app_password_login', 'toggle' ) ); ?>
 				</label>
-				<span class="description"><?php esc_html_e( 'Off by default. The app can already sign members in without this: its "Connect with WordPress" option sends them to your normal login page, where two-factor and your security plugins apply, and no password ever reaches the app. Turn this on only if you want the extra convenience of typing a password directly in the app - it opens a route that accepts real account passwords, so leave it off if you run two-factor authentication or do not use the app at all.', 'wp-career-board' ); ?></span>
+				<span class="description"><?php echo esc_html( SettingsCatalog::text( 'app_password_login', 'help' ) ); ?></span>
 			</div>
 		</div>
 
@@ -1448,7 +1442,7 @@ class AdminSettings {
 			return;
 		}
 
-		if ( ! wp_is_ability_granted( 'wcb/manage-settings' ) ) { // phpcs:ignore WordPress.WP.Capabilities.Unknown -- polyfilled in core/abilities-api-polyfill.php.
+		if ( ! \WCB\Core\Access::can( 'wcb/manage-settings' ) ) {
 			return;
 		}
 

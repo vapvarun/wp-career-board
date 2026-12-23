@@ -334,7 +334,7 @@ class EmailSettings {
 		// Single Abilities gate. `wcb/manage-settings` resolves to
 		// `manage_options` internally; the dual-check was a static-
 		// analyzer compromise that the coding-rules gate now blocks.
-		if ( ! wp_is_ability_granted( 'wcb/manage-settings' ) ) { // phpcs:ignore WordPress.WP.Capabilities.Unknown -- polyfilled in core/abilities-api-polyfill.php.
+		if ( ! \WCB\Core\Access::can( 'wcb/manage-settings' ) ) {
 			return;
 		}
 
@@ -371,6 +371,45 @@ class EmailSettings {
 		// Posted with the Emails tab's options.php form; options.php then merges
 		// its own fields over this row and shows "Settings saved."
 		update_option( 'wcb_settings', $aggregate );
+	}
+
+	/**
+	 * The email settings for SettingsCatalog: the footer, and each email's
+	 * switch, subject and message.
+	 *
+	 * @since 1.8.7
+	 * @return array<string, array<string, mixed>>
+	 */
+	public static function catalog(): array {
+		$fields = array(
+			'emails.brand.footer_text' => array(
+				'section'  => 'emails',
+				'type'     => 'html',
+				'label'    => __( 'Footer Text', 'wp-career-board' ),
+				'path'     => array( 'emails', 'brand', 'footer_text' ),
+				'sanitize' => 'wp_kses_post',
+			),
+		);
+		foreach ( self::emails() as $email ) {
+			$id    = $email->get_id();
+			$parts = array(
+				'enabled' => array( 'boolean', __( 'Enabled', 'wp-career-board' ), $email->default_enabled(), 'rest_sanitize_boolean' ),
+				'subject' => array( 'string', __( 'Subject', 'wp-career-board' ), '', 'sanitize_text_field' ),
+				'body'    => array( 'html', __( 'Message', 'wp-career-board' ), '', 'wp_kses_post' ),
+			);
+			foreach ( $parts as $part => list( $type, $label, $default, $sanitize ) ) {
+				$fields[ "emails.{$id}.{$part}" ] = array(
+					'section'  => 'emails',
+					'type'     => $type,
+					'label'    => $email->get_title() . ': ' . $label,
+					'help'     => 'enabled' === $part ? '' : __( 'Leave blank to use the ready-made default.', 'wp-career-board' ),
+					'path'     => array( 'emails', $id, $part ),
+					'default'  => $default,
+					'sanitize' => $sanitize,
+				);
+			}
+		}
+		return $fields;
 	}
 
 	/**

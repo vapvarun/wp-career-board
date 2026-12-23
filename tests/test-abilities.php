@@ -125,6 +125,27 @@ $ok( 200 === $c && 'trash' === get_post_status( $co ), "delete-company {$c} " . 
 
 $ok( array() === $notices, 'no WordPress notice: ' . implode( ' | ', array_unique( $notices ) ) );
 
+// 3. Settings. The stored option is put back at the end.
+$saved = get_option( 'wcb_settings' );
+list( $s, $d ) = $run( 'career-board/get-settings', array( 'search' => 'jobs per page' ) );
+$ok( 200 === $s && 'jobs_per_page' === ( $d['settings'][0]['id'] ?? '' ), "get-settings finds one ({$s})" );
+list( $s, $d ) = $run( 'career-board/get-settings' );
+$ok( 200 === $s && $d['total'] > 100, "get-settings lists all ({$s})" );
+$ok( ! array_diff( array_keys( WCB\Admin\SettingsSchema::fields() ), array_column( $d['settings'], 'id' ), array( 'emails' ) ), 'no stored setting is missing from the list' );
+$now = $d['settings'][ array_search( 'jobs_per_page', array_column( $d['settings'], 'id' ), true ) ]['value'];
+$new = 24 === $now ? 36 : 24;
+list( $s, $d ) = $run( 'career-board/update-settings', array( 'settings' => array( 'jobs_per_page' => $new ), 'dry_run' => true ) );
+$ok( 200 === $s && $new === $d['changed'][0]['new'] && $saved === get_option( 'wcb_settings' ), 'a dry run saves nothing' );
+list( $s ) = $run( 'career-board/update-settings', array( 'settings' => array( 'jobs_per_page' => $new, 'salary_currency' => 'ZZZ' ) ) );
+$ok( 400 === $s && $saved === get_option( 'wcb_settings' ), "one bad value: 400 and nothing saved ({$s})" );
+list( $s, $d ) = $run( 'career-board/update-settings', array( 'settings' => array( 'jobs_per_page' => $new ) ) );
+$ok( 200 === $s && $now === $d['changed'][0]['old'] && $new === WCB\Admin\Settings::int( 'jobs_per_page' ), "update-settings saves and returns the old value ({$s})" );
+list( $s, $d ) = $run( 'career-board/update-settings', array( 'settings' => array( 'jobs_per_page' => $new ) ) );
+$ok( 200 === $s && array() === $d['changed'], 'the same value again changes nothing' );
+list( $s ) = $run( 'career-board/update-settings', array( 'settings' => array() ) );
+$ok( 400 === $s, "no settings: 400 ({$s})" );
+false === $saved ? delete_option( 'wcb_settings' ) : update_option( 'wcb_settings', $saved );
+
 foreach ( array_filter( array( $app, $job, $co ) ) as $id ) {
 	wp_delete_post( $id, true );
 }
