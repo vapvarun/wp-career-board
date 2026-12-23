@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-23T01:23:15+00:00\n"
+"POT-Creation-Date: 2026-12-23T01:35:01+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: wp-career-board\n"
@@ -4964,7 +4964,6 @@ msgid "Not scored"
 msgstr ""
 
 #: blocks/employer-dashboard/render.php:450
-#: core/class-applications-csv.php:62
 #: modules/applications/class-application-status.php:223
 #: modules/gdpr/class-gdpr-module.php:341
 msgid "Submitted"
@@ -5368,7 +5367,7 @@ msgstr ""
 #: blocks/employer-dashboard/render.php:1105
 #: blocks/job-single/render.php:1157
 #: blocks/job-single/render.php:1176
-#: core/class-applications-csv.php:63
+#: core/class-applications-csv.php:64
 #: modules/applications/widgets/class-cover-letter.php:43
 #: modules/applications/widgets/class-cover-letter.php:77
 #: modules/gdpr/class-gdpr-module.php:345
@@ -6834,11 +6833,17 @@ msgstr ""
 msgid "Applicant Email"
 msgstr ""
 
-#: core/class-applications-csv.php:64
-msgid "Resume URL"
+#. translators: %s: timezone the times are shown in, e.g. Asia/Kolkata
+#: core/class-applications-csv.php:63
+#, php-format
+msgid "Submitted (%s)"
 msgstr ""
 
 #: core/class-applications-csv.php:65
+msgid "Resume URL"
+msgstr ""
+
+#: core/class-applications-csv.php:66
 msgid "Screening Answers"
 msgstr ""
 
@@ -7710,24 +7715,24 @@ msgstr ""
 msgid "Link expired"
 msgstr ""
 
-#: modules/account/class-email-verification.php:373
+#: modules/account/class-email-verification.php:376
 msgid "Send me a new link"
 msgstr ""
 
-#: modules/account/class-email-verification.php:426
+#: modules/account/class-email-verification.php:429
 msgid "We sent you a new confirmation link. It can take a minute to arrive."
 msgstr ""
 
-#: modules/account/class-email-verification.php:426
-#: modules/account/class-email-verification.php:427
+#: modules/account/class-email-verification.php:429
+#: modules/account/class-email-verification.php:430
 msgid "Back to sign in"
 msgstr ""
 
-#: modules/account/class-email-verification.php:427
+#: modules/account/class-email-verification.php:430
 msgid "A link was sent a moment ago, or this request is no longer valid. Check your inbox, or sign in to ask again."
 msgstr ""
 
-#: modules/account/class-email-verification.php:428
+#: modules/account/class-email-verification.php:431
 #: modules/notifications/emails/class-email-verify-account.php:93
 msgid "Confirmation link"
 msgstr ""

@@ -75,6 +75,7 @@ Go to Career Board → Settings → Import and use the built-in migration tool. 
 * Fix      - A new account that has not confirmed its email is no longer listed or welcomed as a BuddyNext member, and confirming once is enough for both plugins.
 * Fix      - An email confirmation link no longer confirms an address the account was changed to after the link was sent.
 * Fix      - Switching an email off no longer removes the notice from the BuddyNext notifications.
+* Fix      - The applications CSV names the timezone in the Submitted heading, e.g. "Submitted (Asia/Kolkata)", and its file name uses the site's time.
 * Fix      - Closed and expired jobs can be opened in the mobile app, marked as no longer taking applications.
 * Fix      - Signing in to the mobile app before confirming your email now says so.
 * Fix      - A wrong number, email or date in a custom field is refused with the question named, instead of being saved empty.
