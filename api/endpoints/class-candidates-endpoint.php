@@ -284,6 +284,7 @@ final class CandidatesEndpoint extends RestController {
 				'first_name'   => $first_name,
 				'last_name'    => $last_name,
 				'display_name' => trim( $first_name . ' ' . $last_name ),
+				'meta_input'   => \WCB\Modules\Account\EmailVerification::signup_meta(),
 			)
 		);
 

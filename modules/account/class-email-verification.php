@@ -76,6 +76,38 @@ class EmailVerification {
 		add_action( 'template_redirect', array( $this, 'maybe_resend' ), 0 );
 		add_filter( 'wp_authenticate_user', array( $this, 'block_unverified' ), 20, 2 );
 		add_filter( 'login_message', array( $this, 'confirmed_message' ) );
+		add_filter( 'buddynext_member_hold_meta_keys', array( $this, 'hold_in_community' ) );
+	}
+
+	/**
+	 * `buddynext_member_hold_meta_keys`: BuddyNext does not list or welcome an
+	 * account that still has to confirm its email.
+	 *
+	 * Only while verification is on: switching it off lets waiting accounts sign
+	 * in (see block_unverified()), so they are listed again too.
+	 *
+	 * @since 1.8.7
+	 * @param mixed $keys User meta keys that hold a member back.
+	 * @return mixed
+	 */
+	public function hold_in_community( $keys ) {
+		if ( is_array( $keys ) && self::is_required() ) {
+			$keys[] = self::META;
+		}
+		return $keys;
+	}
+
+	/**
+	 * User meta for a new account that must confirm its email, for the
+	 * `meta_input` of wp_insert_user(): the mark has to be there before
+	 * `user_register` fires, or other plugins greet the account as a member.
+	 * start() then puts the link's token in it.
+	 *
+	 * @since 1.8.7
+	 * @return array<string, string>
+	 */
+	public static function signup_meta(): array {
+		return self::is_required() ? array( self::META => '1' ) : array();
 	}
 
 	/**
@@ -135,8 +167,9 @@ class EmailVerification {
 			$user_id,
 			self::META,
 			array(
-				'hash' => wp_hash( $token ),
-				'time' => time(),
+				'hash'  => wp_hash( $token ),
+				'time'  => time(),
+				'email' => self::email_hash( $user_id ),
 			)
 		);
 
@@ -222,11 +255,6 @@ class EmailVerification {
 		$token   = (string) ( $parts[1] ?? '' );
 		$pending = get_user_meta( $user_id, self::META, true );
 
-		$valid = is_array( $pending )
-			&& '' !== $token
-			&& hash_equals( (string) ( $pending['hash'] ?? '' ), wp_hash( $token ) )
-			&& time() - (int) ( $pending['time'] ?? 0 ) < self::TTL;
-
 		// Opened again after it worked (or pre-fetched by a mail scanner): the
 		// account is already confirmed, so send the member on to sign in.
 		if ( ! is_array( $pending ) && get_userdata( $user_id ) ) {
@@ -234,26 +262,13 @@ class EmailVerification {
 			exit;
 		}
 
-		if ( ! $valid ) {
+		if ( ! self::confirm( $user_id, $token ) ) {
 			wp_die(
 				wp_kses( esc_html__( 'This confirmation link is invalid or has expired.', 'wp-career-board' ) . ' ' . self::resend_link( $user_id ), self::LINK_HTML ),
 				esc_html__( 'Link expired', 'wp-career-board' ),
 				array( 'response' => 400 )
 			);
 		}
-
-		delete_user_meta( $user_id, self::META );
-
-		/**
-		 * Fires when a member proves they own their email address.
-		 *
-		 * Guest applications sent from that address are claimed here.
-		 *
-		 * @since 1.8.0
-		 *
-		 * @param int $user_id Account ID.
-		 */
-		do_action( 'wcb_email_verified', $user_id );
 
 		// Sign in only the browser that created the account. Anywhere else the
 		// address is confirmed and the member signs in normally, so opening
@@ -270,6 +285,63 @@ class EmailVerification {
 
 		wp_safe_redirect( self::dashboard_url( $user_id ) );
 		exit;
+	}
+
+	/**
+	 * Confirm the account's address with the token from its link.
+	 *
+	 * @since 1.8.7
+	 * @param int    $user_id Account ID.
+	 * @param string $token   Token from the link.
+	 * @return bool False when the link is wrong, expired, or was sent to another address than the account has now.
+	 */
+	public static function confirm( int $user_id, string $token ): bool {
+		$pending = get_user_meta( $user_id, self::META, true );
+		// A link sent before 1.8.7 does not say which address it went to.
+		$sent_to = is_array( $pending ) ? (string) ( $pending['email'] ?? '' ) : '';
+		$valid   = is_array( $pending )
+			&& '' !== $token
+			&& hash_equals( (string) ( $pending['hash'] ?? '' ), wp_hash( $token ) )
+			&& time() - (int) ( $pending['time'] ?? 0 ) < self::TTL
+			&& ( '' === $sent_to || hash_equals( $sent_to, self::email_hash( $user_id ) ) );
+		if ( ! $valid ) {
+			return false;
+		}
+
+		delete_user_meta( $user_id, self::META );
+
+		/**
+		 * Fires when a member proves they own their email address.
+		 *
+		 * Guest applications sent from that address are claimed here.
+		 *
+		 * @since 1.8.0
+		 *
+		 * @param int $user_id Account ID.
+		 */
+		do_action( 'wcb_email_verified', $user_id );
+
+		// One confirmation is enough: BuddyNext marks the address confirmed too,
+		// and sends its welcome from there.
+		if ( '' !== $sent_to && class_exists( '\BuddyNext\Auth\VerificationService' ) ) {
+			$community = new \BuddyNext\Auth\VerificationService();
+			// BuddyNext before 1.1.5 has no such method.
+			if ( method_exists( $community, 'mark_verified' ) ) {
+				$community->mark_verified( $user_id );
+			}
+		}
+		return true;
+	}
+
+	/**
+	 * Fingerprint of the address an account has now.
+	 *
+	 * @param int $user_id Account ID.
+	 * @return string
+	 */
+	private static function email_hash( int $user_id ): string {
+		$user = get_userdata( $user_id );
+		return wp_hash( 'wcb_verify_email|' . strtolower( $user ? $user->user_email : '' ) );
 	}
 
 	/**
