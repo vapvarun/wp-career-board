@@ -45,8 +45,8 @@ Use these actions and filters to change how WP Career Board behaves, react to ev
 | Hook | Type | Use it to |
 |---|---|---|
 | `wcb_job_search_args` | Filter | Change the `WP_Query` arguments of every job search (REST, the listing's first paint, alerts). Put every value that changes the result in `$args`, because the REST cache key is built from them. Args: `$args, $params`. |
-| `wcb_jobs_post_filter` | Filter | Change the list of prepared job rows that `GET /jobs` returns, before it is cached. Every visitor gets the cached rows, so add public data only. Args: `$jobs, $query, $request`. |
-| `wcb_jobs_viewer_rows` | Filter | Add data only the person asking may see to the rows of `GET /jobs`. Runs on every request and is never cached. Since 1.8.7. Args: `$jobs, $viewer`. |
+| `wcb_jobs_post_filter` | Filter | Change the list of prepared job rows that `GET /jobs` returns. Add public data only. Args: `$jobs, $query, $request`. |
+| `wcb_jobs_viewer_rows` | Filter | Add data only the person asking may see to the rows of `GET /jobs`. Runs after `wcb_jobs_post_filter`. Since 1.8.7. Args: `$jobs, $viewer`. |
 | `wcb_jobs_collection_params` | Filter | Change the query parameters `GET /jobs` accepts. |
 | `wcb_jobs_allowed_meta_filters` | Filter | The meta keys the `metaFilter` block attribute may query. |
 | `wcb_job_listings_query_args` | Filter | Change the `WP_Query` arguments of the listings block's first paint. |

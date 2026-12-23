@@ -96,7 +96,6 @@ $ok( 200 === $c && array( 'label' => "{$tag} Space" ) === $d['previous'] && $slu
 list( $c, $d ) = $run( 'update-industry', array( 'slug' => $slug, 'position' => 1 ) + $yes );
 $ok( 200 === $c && $slug === $slugs( $d )[0] && "{$tag} Rockets" === $d['industries'][0]['label'] && array( 'position' => 2 ) === $d['previous'], "move keeps the name {$c}" . $see( $d ) );
 $co = wp_insert_post( array( 'post_type' => 'wcb_company', 'post_status' => 'publish', 'post_title' => $tag, 'meta_input' => array( '_wcb_industry' => $slug ) ) );
-wp_cache_delete( 'wcb_industry_counts', \WCB\Core\Industries::CACHE_GROUP );
 list( $c, $d ) = $run( 'delete-industry', array( 'slug' => $slug ) + $yes );
 $ok( 400 === $c && isset( \WCB\Core\Industries::registry()[ $slug ] ), "one in use asks what to do, got {$c}" . $see( $d ) );
 list( $c, $d ) = $run( 'delete-industry', array( 'slug' => $slug, 'move_to' => $was[0]['slug'] ) + $yes );

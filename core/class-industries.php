@@ -239,11 +239,6 @@ final class Industries {
 	 * @return array<string,int> Slug => company count.
 	 */
 	public static function usage_counts(): array {
-		$cached = wp_cache_get( 'wcb_industry_counts', self::CACHE_GROUP );
-		if ( is_array( $cached ) ) {
-			return $cached;
-		}
-
 		global $wpdb;
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$rows = $wpdb->get_results(
@@ -264,7 +259,6 @@ final class Industries {
 			$counts[ (string) $row['slug'] ] = (int) $row['total'];
 		}
 
-		wp_cache_set( 'wcb_industry_counts', $counts, self::CACHE_GROUP, HOUR_IN_SECONDS );
 		return $counts;
 	}
 
@@ -370,13 +364,12 @@ final class Industries {
 	}
 
 	/**
-	 * Drop the derived lists the company archive and Settings screen cache.
+	 * Drop the industry list the company archive caches.
 	 *
 	 * @since 1.7.1
 	 * @return void
 	 */
 	private static function flush_cache(): void {
-		wp_cache_delete( 'wcb_industry_counts', self::CACHE_GROUP );
 		wp_cache_delete( 'wcb_distinct_industries', self::CACHE_GROUP );
 	}
 

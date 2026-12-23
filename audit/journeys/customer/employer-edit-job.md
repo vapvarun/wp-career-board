@@ -34,4 +34,4 @@ wp post update <job-id> --post_title="<original-title>"
 ## Notes
 
 - Only employer.figma (the job owner) should be able to PATCH this job. Cross-employer edit protection is verified in `security/employer-cant-edit-other-job.md`.
-- The search endpoint is `GET /wcb/v1/search` per manifest. If the search index is cached, the result may not reflect immediately — allow up to one cache-busting request via `wp option update wcb_jobs_cache_v $(($(wp option get wcb_jobs_cache_v) + 1))`.
+- The search endpoint is `GET /wcb/v1/search` per manifest. The change must show on the next request.

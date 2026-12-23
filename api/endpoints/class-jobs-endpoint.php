@@ -255,24 +255,9 @@ final class JobsEndpoint extends RestController {
 		}
 
 		// Hide jobs from an employer this viewer has blocked (or who blocked them).
-		// Added before the cache key so the transient fragments per blocklist and a
-		// shared cache never leaks a blocked employer's jobs.
 		$wcb_hidden_authors = \WCB\Core\Blocks::hidden_author_ids( $this->current_user_id() );
 		if ( ! empty( $wcb_hidden_authors ) ) {
 			$args['author__not_in'] = $wcb_hidden_authors;
-		}
-
-		$cache_key = $this->get_items_cache_key( $args );
-		// A moderator's list is read fresh: approving a job must take it off the list at once.
-		$cached_value = 'publish' === $wcb_status ? get_transient( $cache_key ) : false;
-
-		if ( false !== $cached_value && is_array( $cached_value ) ) {
-			return $this->build_jobs_response(
-				(array) ( $cached_value['jobs'] ?? array() ),
-				(int) ( $cached_value['total'] ?? 0 ),
-				(int) ( $cached_value['pages'] ?? 0 ),
-				$paged
-			);
 		}
 
 		$query = \WCB\Modules\Jobs\JobSearch::run( $args );
@@ -293,11 +278,10 @@ final class JobsEndpoint extends RestController {
 		$jobs = array_map( fn( \WP_Post $post ): array => $this->prepare_item_for_response_array( $post, true ), $query->posts );
 
 		/**
-		 * Filter the job rows of a list page before they are stored.
+		 * Filter the job rows of a list page.
 		 *
-		 * The stored rows are served to every visitor for up to 5 minutes, so
-		 * add nothing here that only this viewer may see. Use
-		 * wcb_jobs_viewer_rows for that.
+		 * Add public data only. Use wcb_jobs_viewer_rows for anything only this
+		 * viewer may see.
 		 *
 		 * @since 1.0.0
 		 *
@@ -306,18 +290,6 @@ final class JobsEndpoint extends RestController {
 		 * @param \WP_REST_Request                 $request Full request object.
 		 */
 		$jobs = (array) apply_filters( 'wcb_jobs_post_filter', $jobs, $query, $request );
-
-		if ( 'publish' === $wcb_status ) {
-			set_transient(
-				$cache_key,
-				array(
-					'jobs'  => $jobs,
-					'total' => (int) $query->found_posts,
-					'pages' => (int) $query->max_num_pages,
-				),
-				5 * MINUTE_IN_SECONDS
-			);
-		}
 
 		return $this->build_jobs_response( $jobs, (int) $query->found_posts, (int) $query->max_num_pages, $paged );
 	}
@@ -387,8 +359,8 @@ final class JobsEndpoint extends RestController {
 		/**
 		 * Filter the job rows of a list page for the person asking.
 		 *
-		 * Runs on every request, after the shared rows are read, and its result
-		 * is never stored: the place for anything only this viewer may see.
+		 * Runs after wcb_jobs_post_filter: the place for anything only this
+		 * viewer may see.
 		 *
 		 * @since 1.8.7
 		 *
@@ -544,28 +516,6 @@ final class JobsEndpoint extends RestController {
 		}
 
 		return $map;
-	}
-
-	/**
-	 * Build a version-namespaced transient key for a job listing query.
-	 *
-	 * @since 1.0.0
-	 *
-	 * @param array<string, mixed> $args WP_Query args array.
-	 * @return string
-	 */
-	private function get_items_cache_key( array $args ): string {
-		$version = (int) get_option( 'wcb_jobs_cache_v', 0 );
-
-		// The cached payload contains localised strings (salary_label, and any
-		// other *_label added later), so the key MUST vary by locale. Before
-		// 1.5.1 salary_label was hardcoded English and a locale-blind key was
-		// harmless; now a de_DE request would serve German labels to the next
-		// en_US request for the lifetime of the transient.
-		$locale = determine_locale();
-
-		// 'list': before 1.8.7 the stored rows could hold one viewer's private answers; those are never read again.
-		return 'wcb_jobs_list_' . $version . '_' . $locale . '_' . md5( (string) wp_json_encode( $args ) );
 	}
 
 	/**

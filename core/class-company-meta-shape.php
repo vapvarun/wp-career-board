@@ -385,7 +385,7 @@ final class CompanyMetaShape {
 	 * `_wcb_company_id` link (not the company owner's authored jobs: an
 	 * admin, a second recruiter or an importer can post for a company).
 	 * Used by the company directory block and GET /companies so both count
-	 * the same thing. Cached for 5 minutes (TTL only; see CACHING section 4b).
+	 * the same thing.
 	 *
 	 * @since 1.8.0
 	 *
@@ -399,13 +399,8 @@ final class CompanyMetaShape {
 		}
 
 		// Deadlines end at a local day's last second, so "still open today" is a
-		// deadline at or after today's local midnight in UTC; one cache key a day.
-		$today     = (string) \WCB\Core\Time::datetime_input_to_utc( \WCB\Core\Time::today() . ' 00:00:00' );
-		$cache_key = 'wcb_open_job_counts_' . md5( implode( ',', $company_ids ) . '|' . $today );
-		$cached    = wp_cache_get( $cache_key, 'wcb_companies' );
-		if ( is_array( $cached ) ) {
-			return $cached;
-		}
+		// deadline at or after today's local midnight in UTC.
+		$today = (string) \WCB\Core\Time::datetime_input_to_utc( \WCB\Core\Time::today() . ' 00:00:00' );
 
 		global $wpdb;
 		$placeholders = implode( ',', array_fill( 0, count( $company_ids ), '%s' ) );
@@ -433,7 +428,6 @@ final class CompanyMetaShape {
 		foreach ( (array) $rows as $row ) {
 			$counts[ (int) $row->company_id ] = (int) $row->c;
 		}
-		wp_cache_set( $cache_key, $counts, 'wcb_companies', 5 * MINUTE_IN_SECONDS );
 		return $counts;
 	}
 

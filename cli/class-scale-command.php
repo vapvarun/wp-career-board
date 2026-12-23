@@ -164,9 +164,6 @@ class ScaleCommand extends AbstractCliCommand {
 		// Rows went in by bulk SQL: retire the query caches, never the whole site's cache.
 		self::retire_caches();
 
-		// Bump the listing cache version so prior transients are invalidated.
-		update_option( 'wcb_jobs_cache_v', (int) get_option( 'wcb_jobs_cache_v', 0 ) + 1, false );
-
 		\WP_CLI::log( '' );
 		\WP_CLI::log( 'Seeded rows (created this run / target):' );
 		foreach ( $totals as $type => $created ) {
@@ -378,9 +375,6 @@ class ScaleCommand extends AbstractCliCommand {
 
 		// Rows went out by bulk SQL: drop their cache entries, never the whole site's cache.
 		self::retire_caches( $purged_posts, $user_ids );
-
-		// Bump the listing cache version so any stale transient is invalidated.
-		update_option( 'wcb_jobs_cache_v', (int) get_option( 'wcb_jobs_cache_v', 0 ) + 1, false );
 
 		\WP_CLI::log( '' );
 		\WP_CLI::log( 'Removed rows:' );

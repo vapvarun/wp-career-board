@@ -69,6 +69,7 @@ Go to Career Board → Settings → Import and use the built-in migration tool. 
 * New      - AI tools can read the email log, preview and test emails, read privacy requests, keep an account that waits for deletion, import from WP Job Manager and install companion plugins, for an administrator.
 * Improve  - Lists for AI tools are short: 10 rows with the key facts, and a link to the admin screen with the rest.
 * Improve  - Pending account deletions on the Privacy tab are listed soonest first.
+* Fix      - Job and company lists that load by filter or Load more, and in the app, show a closed job, a verified company, a new logo or a renamed location at once. They could be five minutes behind.
 * Fix      - Searching applications by candidate name finds every match on large boards. It stopped at 500 people.
 * Fix      - Job, company and resume titles keep words in < > when an administrator without the unfiltered HTML right saves them, as on multisite. Quick Edit shows such a title as typed.
 * Fix      - An AI tool that sends a mistyped form field key for a job or resume gets an error instead of a success that saved nothing.

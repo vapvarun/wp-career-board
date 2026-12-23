@@ -365,8 +365,7 @@ class AdminApplications extends \WP_List_Table {
 	/**
 	 * Total + per-status application counts for the status tabs.
 	 *
-	 * One grouped query behind a transient that is cleared on every status
-	 * change, new, trashed or deleted application (ApplicationStatus::counts()).
+	 * One grouped query (ApplicationStatus::counts()).
 	 *
 	 * @since 1.2.9
 	 * @return array{total:int,by_status:array<string,int>}

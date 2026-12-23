@@ -330,8 +330,7 @@ final class ApplicationStatus {
 	 *
 	 * One GROUP BY instead of counting a loaded page, so pills and tabs stay
 	 * right at any size. Applications with no status meta (pre-1.1 rows)
-	 * count as submitted. The site-wide figure is cached until the next
-	 * status change (ApplicationLifecycle clears `wcb_app_status_counts`).
+	 * count as submitted.
 	 *
 	 * @since 1.8.0
 	 *
@@ -344,13 +343,6 @@ final class ApplicationStatus {
 			'job'       => '_wcb_job_id',
 			'candidate' => '_wcb_candidate_id',
 		)[ $scope ] ?? '';
-
-		if ( '' === $scope_key ) {
-			$cached = get_transient( 'wcb_app_status_counts' );
-			if ( is_array( $cached ) && isset( $cached['total'], $cached['by_status'] ) ) {
-				return $cached;
-			}
-		}
 
 		global $wpdb;
 
@@ -380,10 +372,6 @@ final class ApplicationStatus {
 			$status                         = '' !== $row['status'] ? (string) $row['status'] : self::SUBMITTED;
 			$counts['by_status'][ $status ] = ( $counts['by_status'][ $status ] ?? 0 ) + (int) $row['cnt'];
 			$counts['total']               += (int) $row['cnt'];
-		}
-
-		if ( '' === $scope_key ) {
-			set_transient( 'wcb_app_status_counts', $counts, HOUR_IN_SECONDS );
 		}
 
 		return $counts;

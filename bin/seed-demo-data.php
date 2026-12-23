@@ -413,6 +413,5 @@ if ( $wcb_pro && class_exists( '\WCB\Pro\Modules\Pipeline\PipelineModule' ) ) {
 	}
 }
 
-update_option( 'wcb_jobs_cache_v', (int) get_option( 'wcb_jobs_cache_v', 0 ) + 1, false );
 wp_cache_flush();
 WP_CLI::success( 'Demo dataset ready.' );

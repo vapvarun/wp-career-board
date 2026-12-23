@@ -785,13 +785,6 @@
       "controls": "Default wcb_board ID used when no board attribute is supplied"
     },
     {
-      "key": "wcb_jobs_cache_v",
-      "group": "n/a",
-      "type": "int",
-      "default": "0",
-      "controls": "Cache busting key for jobs index"
-    },
-    {
       "key": "wcb_sample_data_ids",
       "group": "n/a",
       "type": "array",
