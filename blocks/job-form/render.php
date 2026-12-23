@@ -91,7 +91,11 @@ if ( $wcb_edit_id > 0 ) {
 	$wcb_e_types = wp_get_object_terms( $wcb_edit_id, 'wcb_job_type', array( 'fields' => 'slugs' ) );
 	$wcb_e_locs  = wp_get_object_terms( $wcb_edit_id, 'wcb_location', array( 'fields' => 'slugs' ) );
 	$wcb_e_exps  = wp_get_object_terms( $wcb_edit_id, 'wcb_experience', array( 'fields' => 'slugs' ) );
-	$wcb_e_tags  = wp_get_object_terms( $wcb_edit_id, 'wcb_tag', array( 'fields' => 'slugs' ) );
+	// Names, as typed. A name with a comma would split in two in this comma-separated box, so it keeps its slug.
+	$wcb_e_tags = array_map(
+		static fn( \WP_Term $t ): string => str_contains( $t->name, ',' ) ? $t->slug : \WCB\Core\Taxonomy::plain( $t->name ),
+		get_the_terms( $wcb_edit_id, 'wcb_tag' ) ?: array()
+	);
 }
 
 // ── Company picker: the companies this employer runs. An edit keeps the
@@ -309,7 +313,7 @@ $wcb_initial_state = apply_filters(
 		// Every category the job has, even past the limit, so an edit never drops one.
 		'categorySlugs'     => ! is_wp_error( $wcb_e_cats ) ? $wcb_e_cats : array(),
 		'expSlug'           => ! is_wp_error( $wcb_e_exps ) && $wcb_e_exps ? $wcb_e_exps[0] : '',
-		'tags'              => ! is_wp_error( $wcb_e_tags ) ? implode( ', ', $wcb_e_tags ) : '',
+		'tags'              => implode( ', ', $wcb_e_tags ),
 		'companyId'         => $wcb_company_id,
 		'companyName'       => $wcb_company_name,
 		'companyNames'      => (object) $wcb_companies,

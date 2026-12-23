@@ -295,6 +295,54 @@ final class Taxonomy {
 	}
 
 	/**
+	 * Term IDs for typed words, creating the ones that do not exist yet.
+	 *
+	 * For free-form taxonomies (job tags, resume skills). WordPress matches words
+	 * by slug, and "C", "C++" and "C#" share the slug "c", so all three became
+	 * "C". Here the name decides first, in any letter case. The slug still joins
+	 * spellings ("node js" and "Node.js"), unless the + and # signs differ.
+	 *
+	 * @since 1.8.7
+	 * @param array  $words    Typed words. An integer is a term ID; text never is, so "2026" is a word.
+	 * @param string $taxonomy Taxonomy slug.
+	 * @return int[] Each term once, in the order typed.
+	 */
+	public static function ids_for_words( array $words, string $taxonomy ): array {
+		$signs = static fn( string $text ): string => (string) preg_replace( '/[^+#]/', '', $text );
+		$ids   = array();
+		foreach ( $words as $word ) {
+			if ( is_int( $word ) ) {
+				$term = get_term( $word, $taxonomy );
+				if ( $term instanceof \WP_Term ) {
+					$ids[] = $term->term_id;
+				}
+				continue;
+			}
+			$word = is_scalar( $word ) ? trim( sanitize_text_field( (string) $word ) ) : '';
+			if ( '' === $word ) {
+				continue;
+			}
+			$term = get_term_by( 'name', $word, $taxonomy );
+			if ( ! $term ) {
+				$term = get_term_by( 'slug', sanitize_title( $word ), $taxonomy );
+				// A word that is the slug itself comes from an API client sending back what it read.
+				if ( $term && $word !== $term->slug && $signs( $word ) !== $signs( self::plain( $term->name ) ) ) {
+					$term = false;
+				}
+			}
+			if ( $term instanceof \WP_Term ) {
+				$ids[] = $term->term_id;
+				continue;
+			}
+			$new = wp_insert_term( wp_slash( $word ), $taxonomy );
+			if ( ! is_wp_error( $new ) ) {
+				$ids[] = (int) $new['term_id'];
+			}
+		}
+		return array_values( array_unique( $ids ) );
+	}
+
+	/**
 	 * Terms in dropdown order: the admin's Order, then by name.
 	 *
 	 * @since 1.8.2

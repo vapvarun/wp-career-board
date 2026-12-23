@@ -1167,6 +1167,10 @@ final class JobsEndpoint extends RestController {
 			if ( null === $values ) {
 				continue;
 			}
+			if ( 'wcb_tag' === $taxonomy ) {
+				wp_set_object_terms( $job_id, \WCB\Core\Taxonomy::ids_for_words( (array) $values, $taxonomy ), $taxonomy );
+				continue;
+			}
 			$terms = array();
 			foreach ( (array) $values as $value ) {
 				$term = is_numeric( $value )
@@ -1174,7 +1178,7 @@ final class JobsEndpoint extends RestController {
 					: get_term_by( 'slug', sanitize_title( (string) $value ), $taxonomy );
 				if ( $term instanceof \WP_Term ) {
 					$terms[] = $term->term_id;
-				} elseif ( ( $allow_new || 'wcb_tag' === $taxonomy ) && '' !== trim( (string) $value ) ) {
+				} elseif ( $allow_new && '' !== trim( (string) $value ) ) {
 					$terms[] = sanitize_text_field( (string) $value );
 				}
 			}

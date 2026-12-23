@@ -26,7 +26,7 @@ When the category list has more than 12 entries, the filter panel adds a **Searc
 
 ## Who can create new terms
 
-Employers pick from the lists you keep. A job submission cannot create a new category, type, location or experience level unless the person is a moderator. Tags are free-form. Developers can change this with the `wcb_job_allow_new_terms` filter. See the [hooks reference](../developer-guide/02-hooks-reference.md).
+Employers pick from the lists you keep. A job submission cannot create a new category, type, location or experience level unless the person is a moderator. Tags are free-form. A tag that already exists is reused in any letter case, and spellings such as "node js" join "Node.js". C, C++ and C# are three separate tags. Developers can change this with the `wcb_job_allow_new_terms` filter. See the [hooks reference](../developer-guide/02-hooks-reference.md).
 
 ## For developers
 
