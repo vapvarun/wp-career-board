@@ -510,6 +510,10 @@ final class SettingsCatalog {
 			return new \WP_Error( 'wcb_invalid_setting', sprintf( __( '%1$s needs a value of the type %2$s.', 'wp-career-board' ), $label, $schema['type'] ) );
 		}
 		$value = rest_sanitize_value_from_schema( $value, $schema, $id );
+		if ( isset( $field['min'], $field['max'] ) && ( $value < $field['min'] || $value > $field['max'] ) ) {
+			/* translators: 1: setting name, 2: lowest value, 3: highest value. */
+			return new \WP_Error( 'wcb_invalid_setting', sprintf( __( '%1$s must be a number from %2$d to %3$d.', 'wp-career-board' ), $label, $field['min'], $field['max'] ) );
+		}
 
 		if ( isset( $field['choices'] ) && ! array_key_exists( $value, $field['choices'] ) ) {
 			/* translators: 1: setting name, 2: comma-separated values. */
@@ -528,13 +532,9 @@ final class SettingsCatalog {
 		$clean = self::cast( $field, $clean );
 		// Anything but free text that cleaning had to change was not a valid value.
 		if ( ! in_array( $field['type'], array( 'string', 'html' ), true ) && 0 !== strcasecmp( (string) $clean, trim( (string) $value ) ) ) {
-			if ( isset( $field['min'], $field['max'] ) && $value >= $field['min'] && $value <= $field['max'] ) {
+			if ( isset( $field['min'], $field['max'] ) ) {
 				/* translators: 1: setting name, 2: value sent, 3: nearest value that is accepted. */
 				return new \WP_Error( 'wcb_invalid_setting', sprintf( __( '%1$s cannot be %2$s. The nearest value it takes is %3$s.', 'wp-career-board' ), $label, $value, $clean ) );
-			}
-			if ( isset( $field['min'], $field['max'] ) ) {
-				/* translators: 1: setting name, 2: lowest value, 3: highest value. */
-				return new \WP_Error( 'wcb_invalid_setting', sprintf( __( '%1$s must be a number from %2$d to %3$d.', 'wp-career-board' ), $label, $field['min'], $field['max'] ) );
 			}
 			/* translators: 1: setting name, 2: kind of value: email, url or color. */
 			return new \WP_Error( 'wcb_invalid_setting', sprintf( __( '%1$s is not a valid %2$s.', 'wp-career-board' ), $label, $field['type'] ) );

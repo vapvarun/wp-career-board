@@ -105,7 +105,7 @@ list( $c, $d ) = $run( 'career-board/list-applications', array( 'id' => $job ) )
 $ok( 200 === $c && 1 === $d['total'] && ! array_key_exists( 'resume_url', $d['applications'][0] ), "list-applications {$c} " . wp_json_encode( $d ) );
 list( $c, $d ) = $run( 'career-board/get-application', array( 'id' => $app ) );
 $ok( 200 === $c && ! array_key_exists( 'resume_file_url', $d ), "get-application {$c} " . wp_json_encode( $d ) );
-list( $c, $d ) = $run( 'career-board/update-application-status', array( 'id' => $app, 'status' => 'shortlisted', 'confirm' => true ) );
+list( $c, $d ) = $run( 'career-board/update-application-status', array( 'id' => $app, 'status' => 'shortlisted', 'note' => 'Good portfolio', 'confirm' => true ) );
 $ok( 200 === $c && true === $d['changed'] && 'submitted' === ( $d['previous']['status'] ?? '' ), "update-application-status {$c} " . wp_json_encode( $d ) );
 
 list( $c, $d ) = $run( 'career-board/list-companies', array( 'search' => 'Harbour Street' ) );
@@ -124,6 +124,33 @@ list( $c, $d ) = $run( 'career-board/delete-company', array( 'id' => $co, 'confi
 $ok( 200 === $c && 'trash' === get_post_status( $co ), "delete-company {$c} " . wp_json_encode( $d ) );
 
 $ok( array() === $notices, 'no WordPress notice: ' . implode( ' | ', array_unique( $notices ) ) );
+list( , $d ) = $run( 'career-board/get-application', array( 'id' => $app ) );
+$ok( str_contains( wp_json_encode( $d['status_history'] ?? array() ), 'Good portfolio' ), 'the note can be read back' );
+list( $c ) = $run( 'career-board/list-applications', array( 'id' => 999999999 ) );
+$ok( 404 === $c, "applications of a missing job: 404, got {$c}" );
+
+// A job is created with the status that was asked for.
+$made = array();
+foreach ( array( 'draft' => 'draft', 'closed' => 'wcb_closed', 'publish' => 'publish' ) as $asked => $stored ) {
+	list( $c, $d ) = $run( 'career-board/create-job', array( 'title' => "Status {$asked}", 'description' => 'x', 'status' => $asked ) );
+	$made[] = (int) ( $d['id'] ?? 0 );
+	$ok( $asked === ( $d['status'] ?? '' ) && get_post_status( end( $made ) ) === $stored, "create-job {$asked}: {$c} answers " . ( $d['status'] ?? '' ) . ', stored ' . get_post_status( end( $made ) ) );
+}
+wp_set_current_user( $emp );
+$r = new WP_REST_Request( 'POST', '/wcb/v1/jobs' );
+$r->set_body_params( array( 'title' => 'Employer draft', 'status' => 'draft' ) );
+$ok( 403 === rest_do_request( $r )->get_status(), 'an employer asking for a draft is told no, not published' );
+wp_set_current_user( $admin );
+array_map( static fn( $id ) => wp_delete_post( $id, true ), array_filter( $made ) );
+list( $c ) = $run( 'career-board/update-company', array( 'id' => $co, 'size' => 'huge', 'confirm' => true ) );
+$ok( 400 === $c, "a company size that does not exist is refused, got {$c}" );
+
+// Every input says what it is.
+foreach ( $ours as $name => $a ) {
+	foreach ( $a->get_input_schema()['properties'] as $key => $schema ) {
+		$ok( ! empty( $schema['description'] ), "{$name} describes {$key}" );
+	}
+}
 
 // 3. Settings. The stored option is put back at the end.
 $saved = get_option( 'wcb_settings' );
@@ -152,6 +179,12 @@ list( $s ) = $run( 'career-board/update-settings', $open + array( 'confirm' => t
 $ok( 200 === $s && $was !== WCB\Admin\Settings::bool( 'auto_publish_jobs' ), "with confirm it is saved ({$s})" );
 list( $s ) = $run( 'career-board/update-settings', array( 'settings' => array() ) );
 $ok( 400 === $s, "no settings: 400 ({$s})" );
+foreach ( array_filter( WCB\Admin\SettingsCatalog::fields(), static fn( $f ) => isset( $f['min'], $f['max'] ) ) as $id => $f ) {
+	foreach ( array( $f['min'] - 1, $f['max'] + 1 ) as $bad ) {
+		list( $s ) = $run( 'career-board/update-settings', array( 'settings' => array( $id => $bad ), 'confirm' => true ) );
+		$ok( 400 === $s, "{$id} refuses {$bad} ({$s})" );
+	}
+}
 false === $saved ? delete_option( 'wcb_settings' ) : update_option( 'wcb_settings', $saved );
 
 foreach ( array_filter( array( $app, $job, $co ) ) as $id ) {

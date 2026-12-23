@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-23T11:32:34+00:00\n"
+"POT-Creation-Date: 2026-12-23T14:00:06+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: wp-career-board\n"
@@ -17,13 +17,13 @@ msgstr ""
 #. Plugin Name of the plugin
 #: wp-career-board.php
 #: admin/class-admin-settings.php:615
-#: admin/class-admin.php:186
-#: admin/class-admin.php:497
-#: admin/class-admin.php:503
+#: admin/class-admin.php:183
+#: admin/class-admin.php:493
+#: admin/class-admin.php:499
 #: admin/views/setup-wizard-complete.php:21
 #: admin/views/setup-wizard.php:24
-#: core/class-abilities.php:178
-#: core/class-plugin.php:739
+#: core/class-abilities.php:64
+#: core/class-plugin.php:740
 #: core/class-template-version-check.php:188
 #: modules/gdpr/class-gdpr-module.php:96
 #: modules/gdpr/class-gdpr-module.php:111
@@ -64,15 +64,16 @@ msgstr ""
 #: admin/class-admin-jobs.php:135
 #: admin/class-admin-jobs.php:881
 #: admin/class-admin-settings.php:302
-#: admin/class-admin-settings.php:855
-#: admin/class-admin.php:210
-#: admin/class-admin.php:211
-#: admin/class-admin.php:584
+#: admin/class-admin-settings.php:854
+#: admin/class-admin.php:207
+#: admin/class-admin.php:208
+#: admin/class-admin.php:580
 #: blocks/candidate-dashboard/render.php:616
 #: blocks/employer-dashboard/render.php:410
 #: blocks/employer-dashboard/render.php:581
 #: blocks/employer-dashboard/render.php:733
 #: blocks/employer-dashboard/render.php:935
+#: demo/class-sample-data.php:76
 #: modules/applications/class-applications-module.php:182
 msgid "Applications"
 msgstr ""
@@ -121,7 +122,7 @@ msgstr ""
 #: admin/class-email-settings.php:161
 #: blocks/job-stats/render.php:60
 #: core/class-roles.php:147
-#: core/class-roles.php:443
+#: core/class-roles.php:441
 #: integrations/buddypress/class-bp-integration.php:98
 msgid "Candidate"
 msgid_plural "Candidates"
@@ -165,7 +166,7 @@ msgstr ""
 #: admin/class-admin-applications.php:161
 #: admin/class-admin-companies.php:129
 #: admin/class-admin-jobs.php:137
-#: admin/class-admin-settings.php:1602
+#: admin/class-admin-settings.php:1596
 msgid "Date"
 msgstr ""
 
@@ -239,7 +240,7 @@ msgid "No applications match your filters"
 msgstr ""
 
 #: admin/class-admin-applications.php:521
-#: admin/class-admin.php:662
+#: admin/class-admin.php:658
 #: blocks/candidate-dashboard/render.php:672
 #: blocks/candidate-dashboard/render.php:797
 #: blocks/employer-dashboard/render.php:786
@@ -262,7 +263,7 @@ msgid "View"
 msgstr ""
 
 #: admin/class-admin-applications.php:569
-#: admin/class-admin.php:678
+#: admin/class-admin.php:674
 #: admin/class-email-settings.php:163
 #: modules/notifications/emails/class-email-app-guest.php:129
 #: modules/notifications/emails/class-email-app-received.php:126
@@ -290,7 +291,7 @@ msgid "Show only this job's applications"
 msgstr ""
 
 #: admin/class-admin-applications.php:659
-#: admin/class-admin.php:671
+#: admin/class-admin.php:667
 #: modules/applications/class-applications-meta.php:111
 msgid "(deleted)"
 msgstr ""
@@ -310,9 +311,9 @@ msgstr ""
 
 #: admin/class-admin-candidates.php:71
 #: admin/class-admin-candidates.php:76
-#: admin/class-admin.php:221
-#: admin/class-admin.php:222
-#: admin/class-admin.php:594
+#: admin/class-admin.php:218
+#: admin/class-admin.php:219
+#: admin/class-admin.php:590
 #: integrations/buddypress/class-bp-integration.php:97
 msgid "Candidates"
 msgstr ""
@@ -368,7 +369,7 @@ msgstr ""
 #: admin/class-admin-candidates.php:144
 #: blocks/candidate-dashboard/render.php:1031
 #: blocks/candidate-dashboard/render.php:1146
-#: core/class-plugin.php:1261
+#: core/class-plugin.php:1262
 msgid "Delete"
 msgstr ""
 
@@ -430,11 +431,12 @@ msgstr ""
 
 #: admin/class-admin-companies.php:79
 #: admin/class-admin-companies.php:84
-#: admin/class-admin.php:232
-#: admin/class-admin.php:233
+#: admin/class-admin.php:229
+#: admin/class-admin.php:230
 #: blocks/employer-dashboard/render.php:414
 #: blocks/employer-dashboard/render.php:591
 #: blocks/employer-dashboard/render.php:1173
+#: demo/class-sample-data.php:66
 #: modules/employers/class-employers-module.php:836
 msgid "Companies"
 msgstr ""
@@ -467,7 +469,7 @@ msgstr ""
 #: admin/class-admin-companies.php:124
 #: admin/class-email-settings.php:162
 #: core/class-roles.php:146
-#: core/class-roles.php:437
+#: core/class-roles.php:436
 #: integrations/buddypress/class-bp-integration.php:88
 msgid "Employer"
 msgstr ""
@@ -482,7 +484,7 @@ msgstr ""
 
 #: admin/class-admin-companies.php:126
 #: admin/class-admin-employers.php:131
-#: admin/class-admin.php:579
+#: admin/class-admin.php:575
 #: blocks/employer-dashboard/render.php:791
 msgid "Active Jobs"
 msgstr ""
@@ -540,7 +542,7 @@ msgid " -  None  - "
 msgstr ""
 
 #: admin/class-admin-companies.php:557
-#: api/endpoints/class-jobs-endpoint.php:2016
+#: api/endpoints/class-jobs-endpoint.php:2029
 #: blocks/company-archive/render.php:74
 #: blocks/company-archive/render.php:373
 #: blocks/company-profile/render.php:66
@@ -552,7 +554,7 @@ msgid "Verified"
 msgstr ""
 
 #: admin/class-admin-companies.php:558
-#: api/endpoints/class-jobs-endpoint.php:2020
+#: api/endpoints/class-jobs-endpoint.php:2033
 #: blocks/company-archive/render.php:75
 #: blocks/company-profile/render.php:70
 #: blocks/job-listings/render.php:166
@@ -562,7 +564,7 @@ msgid "Trusted"
 msgstr ""
 
 #: admin/class-admin-companies.php:559
-#: api/endpoints/class-jobs-endpoint.php:2024
+#: api/endpoints/class-jobs-endpoint.php:2037
 #: blocks/company-archive/render.php:76
 #: blocks/company-profile/render.php:74
 #: blocks/job-listings/render.php:167
@@ -585,9 +587,9 @@ msgstr ""
 
 #: admin/class-admin-employers.php:87
 #: admin/class-admin-employers.php:92
-#: admin/class-admin.php:243
-#: admin/class-admin.php:244
-#: admin/class-admin.php:589
+#: admin/class-admin.php:240
+#: admin/class-admin.php:241
+#: admin/class-admin.php:585
 #: integrations/buddypress/class-bp-integration.php:87
 msgid "Employers"
 msgstr ""
@@ -625,7 +627,7 @@ msgstr[1] ""
 
 #: admin/class-admin-employers.php:158
 #: admin/class-admin-employers.php:577
-#: admin/class-admin.php:871
+#: admin/class-admin.php:867
 msgid "Ban"
 msgstr ""
 
@@ -708,7 +710,7 @@ msgstr ""
 #: blocks/candidate-dashboard/render.php:1197
 #: blocks/job-filters/render.php:90
 #: blocks/job-form-simple/render.php:483
-#: blocks/job-form/render.php:927
+#: blocks/job-form/render.php:926
 #: blocks/job-listings/render.php:692
 #: blocks/job-search-hero/render.php:85
 #: blocks/job-single/render.php:700
@@ -843,7 +845,7 @@ msgstr ""
 #: admin/class-admin-settings.php:648
 #: admin/class-admin-settings.php:661
 #: admin/class-admin-settings.php:662
-#: admin/class-admin.php:506
+#: admin/class-admin.php:502
 msgid "Pro"
 msgstr ""
 
@@ -900,14 +902,14 @@ msgstr ""
 #: admin/class-admin-job-editor.php:109
 #: blocks/job-form-simple/render.php:431
 #: blocks/job-form-simple/render.php:452
-#: blocks/job-form/render.php:650
-#: blocks/job-form/render.php:671
+#: blocks/job-form/render.php:649
+#: blocks/job-form/render.php:670
 msgid "Job description"
 msgstr ""
 
 #: admin/class-admin-job-editor.php:101
 #: blocks/job-form-simple/render.php:444
-#: blocks/job-form/render.php:663
+#: blocks/job-form/render.php:662
 msgid "Describe the role, responsibilities and requirements…"
 msgstr ""
 
@@ -927,11 +929,12 @@ msgstr ""
 #: admin/class-admin-jobs.php:78
 #: admin/class-admin-settings.php:301
 #: admin/class-admin-settings.php:707
-#: admin/class-admin.php:198
-#: admin/class-admin.php:199
-#: admin/class-setup-wizard.php:241
-#: admin/class-setup-wizard.php:845
+#: admin/class-admin.php:195
+#: admin/class-admin.php:196
+#: admin/class-setup-wizard.php:212
+#: admin/class-setup-wizard.php:533
 #: blocks/employer-dashboard/render.php:572
+#: demo/class-sample-data.php:71
 #: modules/jobs/class-jobs-module.php:336
 msgid "Jobs"
 msgstr ""
@@ -984,8 +987,8 @@ msgstr ""
 
 #: admin/class-admin-jobs.php:172
 #: admin/class-admin-jobs.php:486
-#: admin/class-admin.php:634
-#: admin/class-admin.php:849
+#: admin/class-admin.php:630
+#: admin/class-admin.php:845
 msgid "Approve"
 msgstr ""
 
@@ -994,8 +997,8 @@ msgid "Dismiss flags"
 msgstr ""
 
 #: admin/class-admin-jobs.php:322
-#: admin/class-admin.php:599
-#: admin/class-admin.php:609
+#: admin/class-admin.php:595
+#: admin/class-admin.php:605
 msgid "Pending Review"
 msgstr ""
 
@@ -1050,8 +1053,8 @@ msgid "Select job"
 msgstr ""
 
 #: admin/class-admin-jobs.php:491
-#: admin/class-admin.php:635
-#: admin/class-admin.php:852
+#: admin/class-admin.php:631
+#: admin/class-admin.php:848
 #: modules/applications/widgets/class-quick-actions.php:108
 msgid "Reject"
 msgstr ""
@@ -1080,7 +1083,7 @@ msgid "All locations"
 msgstr ""
 
 #: admin/class-admin-jobs.php:653
-#: core/class-plugin.php:1230
+#: core/class-plugin.php:1231
 msgid "Filter"
 msgstr ""
 
@@ -1121,7 +1124,7 @@ msgid "Not approved, because the closing date has passed. The employer needs to 
 msgstr ""
 
 #: admin/class-admin-meta-boxes.php:119
-#: blocks/job-form/render.php:706
+#: blocks/job-form/render.php:705
 #: blocks/job-single/render.php:681
 msgid "Job Details"
 msgstr ""
@@ -1160,7 +1163,7 @@ msgstr ""
 
 #: admin/class-admin-meta-boxes.php:339
 #: blocks/job-form-simple/render.php:530
-#: blocks/job-form/render.php:717
+#: blocks/job-form/render.php:716
 msgid "Currency"
 msgstr ""
 
@@ -1171,25 +1174,25 @@ msgid "%1$s (%2$s)"
 msgstr ""
 
 #: admin/class-admin-meta-boxes.php:356
-#: blocks/job-form/render.php:777
+#: blocks/job-form/render.php:776
 msgid "Per"
 msgstr ""
 
 #: admin/class-admin-meta-boxes.php:358
 #: blocks/job-form-simple/render.php:548
-#: blocks/job-form/render.php:786
+#: blocks/job-form/render.php:785
 msgid "Year"
 msgstr ""
 
 #: admin/class-admin-meta-boxes.php:359
 #: blocks/job-form-simple/render.php:549
-#: blocks/job-form/render.php:787
+#: blocks/job-form/render.php:786
 msgid "Month"
 msgstr ""
 
 #: admin/class-admin-meta-boxes.php:360
 #: blocks/job-form-simple/render.php:550
-#: blocks/job-form/render.php:788
+#: blocks/job-form/render.php:787
 msgid "Hour"
 msgstr ""
 
@@ -1203,7 +1206,7 @@ msgstr ""
 
 #: admin/class-admin-meta-boxes.php:390
 #: blocks/job-form-simple/render.php:563
-#: blocks/job-form/render.php:812
+#: blocks/job-form/render.php:811
 msgid "Application Deadline"
 msgstr ""
 
@@ -1217,13 +1220,13 @@ msgstr ""
 
 #: admin/class-admin-meta-boxes.php:405
 #: blocks/job-form-simple/render.php:578
-#: blocks/job-form/render.php:833
+#: blocks/job-form/render.php:832
 msgid "Apply URL"
 msgstr ""
 
 #: admin/class-admin-meta-boxes.php:410
 #: blocks/job-form-simple/render.php:583
-#: blocks/job-form/render.php:854
+#: blocks/job-form/render.php:853
 #: blocks/job-single/render.php:728
 msgid "Apply Email"
 msgstr ""
@@ -1248,7 +1251,7 @@ msgstr ""
 
 #: admin/class-admin-meta-boxes.php:445
 #: blocks/job-form-simple/render.php:559
-#: blocks/job-form/render.php:806
+#: blocks/job-form/render.php:805
 msgid "Remote-friendly position"
 msgstr ""
 
@@ -1495,23 +1498,23 @@ msgid "Singapore Dollar"
 msgstr ""
 
 #: admin/class-admin-settings.php:273
-#: admin/class-setup-wizard.php:135
+#: admin/class-setup-wizard.php:103
 msgid "You do not have permission to do this."
 msgstr ""
 
 #: admin/class-admin-settings.php:303
-#: admin/class-admin-settings.php:1266
+#: admin/class-admin-settings.php:1260
 msgid "Industries"
 msgstr ""
 
 #: admin/class-admin-settings.php:304
-#: admin/class-admin.php:858
+#: admin/class-admin.php:854
 msgid "Import"
 msgstr ""
 
 #: admin/class-admin-settings.php:305
-#: admin/class-admin-settings.php:915
-#: admin/class-setup-wizard.php:236
+#: admin/class-admin-settings.php:914
+#: admin/class-setup-wizard.php:207
 msgid "Sign-ups"
 msgstr ""
 
@@ -1520,15 +1523,15 @@ msgid "Privacy"
 msgstr ""
 
 #: admin/class-admin-settings.php:307
-#: admin/class-admin-settings.php:1128
-#: admin/class-admin-settings.php:1348
+#: admin/class-admin-settings.php:1122
+#: admin/class-admin-settings.php:1342
 #: admin/class-email-settings.php:125
 msgid "Brand"
 msgstr ""
 
 #: admin/class-admin-settings.php:308
-#: admin/class-admin.php:802
-#: admin/class-setup-wizard.php:246
+#: admin/class-admin.php:798
+#: admin/class-setup-wizard.php:217
 msgid "Emails"
 msgstr ""
 
@@ -1537,8 +1540,9 @@ msgid "Mobile App"
 msgstr ""
 
 #: admin/class-admin-settings.php:310
-#: admin/class-admin-settings.php:1075
-#: admin/class-setup-wizard.php:231
+#: admin/class-admin-settings.php:1069
+#: admin/class-setup-wizard.php:202
+#: admin/class-setup.php:39
 msgid "Pages"
 msgstr ""
 
@@ -1547,7 +1551,7 @@ msgid "Integrations"
 msgstr ""
 
 #: admin/class-admin-settings.php:312
-#: admin/class-admin-settings.php:992
+#: admin/class-admin-settings.php:991
 msgid "Advanced"
 msgstr ""
 
@@ -1603,7 +1607,7 @@ msgstr ""
 
 #: admin/class-admin-settings.php:473
 #: admin/class-admin-settings.php:497
-#: admin/class-setup-wizard.php:251
+#: admin/class-setup-wizard.php:222
 msgid "Sample data"
 msgstr ""
 
@@ -1630,7 +1634,7 @@ msgid "Remove demo jobs, companies, candidates, and unused taxonomy terms create
 msgstr ""
 
 #: admin/class-admin-settings.php:502
-#: admin/class-admin.php:921
+#: admin/class-admin.php:917
 msgid "Remove Sample Data"
 msgstr ""
 
@@ -1671,7 +1675,7 @@ msgid "Run Setup Wizard"
 msgstr ""
 
 #: admin/class-admin-settings.php:636
-#: admin/class-admin.php:187
+#: admin/class-admin.php:184
 #: core/class-roles.php:300
 msgid "Career Board"
 msgstr ""
@@ -1699,361 +1703,107 @@ msgstr ""
 msgid "How jobs are reviewed, how long they run and how they are listed."
 msgstr ""
 
-#: admin/class-admin-settings.php:712
-msgid "Auto-Publish Jobs"
-msgstr ""
-
-#: admin/class-admin-settings.php:719
-msgid "Publish jobs immediately without admin review"
-msgstr ""
-
-#: admin/class-admin-settings.php:721
-msgid "When unchecked, new jobs are held as \"Pending\" until approved under Career Board > Jobs."
-msgstr ""
-
-#: admin/class-admin-settings.php:725
-msgid "Hide a job after this many reports"
-msgstr ""
-
-#: admin/class-admin-settings.php:728
-msgid "When this many different members report a job, it is taken off the site as \"Pending\" until you review it under Career Board > Jobs > Flagged. Only members with standing count toward this: an account at least a week old, or one that has applied to or published a job. The Flags column shows every report. Dismissing the reports puts it back. 0 never hides a job automatically. You are emailed on the first report and when a job is hidden."
-msgstr ""
-
-#: admin/class-admin-settings.php:732
-#: admin/views/wizard-steps/jobs.php:26
-msgid "Default listing length (days)"
-msgstr ""
-
-#: admin/class-admin-settings.php:735
-msgid "How long a job stays open when the employer sets no deadline. Default 30. A board can set its own length, which wins over this one."
-msgstr ""
-
-#: admin/class-admin-settings.php:736
-msgid "At its deadline a job stops taking applications and leaves the listings, feeds and sitemap within the hour. Its page stays up as an expired page with similar open jobs, so shared links keep working. Employers can reopen it from their dashboard with a new deadline."
-msgstr ""
-
 #: admin/class-admin-settings.php:738
 msgid "This site still lists jobs past their deadline. New sites end every job at its deadline; sites set up earlier keep their previous behaviour until you switch."
 msgstr ""
 
 #: admin/class-admin-settings.php:739
+#: admin/class-settings-catalog.php:280
 msgid "End jobs at their deadline"
 msgstr ""
 
-#: admin/class-admin-settings.php:744
-msgid "Jobs Per Page"
-msgstr ""
-
-#: admin/class-admin-settings.php:747
-msgid "Number of job listings shown per page in the job board block. Maximum 100. A multiple of 12 fills the 2, 3 and 4 column grids evenly."
-msgstr ""
-
-#: admin/class-admin-settings.php:751
-msgid "Default order"
-msgstr ""
-
-#: admin/class-admin-settings.php:755
-#: blocks/company-archive/render.php:236
-#: blocks/job-listings/render.php:549
-#: templates/parts/archive-toolbar.php:76
-msgid "Newest first"
-msgstr ""
-
-#: admin/class-admin-settings.php:756
-#: blocks/job-listings/render.php:550
-msgid "Closing soonest"
-msgstr ""
-
-#: admin/class-admin-settings.php:757
-#: blocks/job-listings/render.php:551
-msgid "Highest salary"
-msgstr ""
-
-#: admin/class-admin-settings.php:758
-#: blocks/company-archive/render.php:237
-#: blocks/job-listings/render.php:552
-#: templates/parts/archive-toolbar.php:77
-msgid "Oldest first"
-msgstr ""
-
-#: admin/class-admin-settings.php:760
-msgid "How job lists are ordered before a visitor picks a sort. Newest first lists featured jobs at the top. A keyword search always shows the best matches first."
-msgstr ""
-
-#: admin/class-admin-settings.php:764
-msgid "Default Salary Currency"
-msgstr ""
-
 #. translators: 1: code (USD), 2: name (US Dollar), 3: symbol ($).
-#: admin/class-admin-settings.php:772
+#: admin/class-admin-settings.php:771
 #: admin/views/wizard-steps/jobs.php:41
 #: blocks/job-form-simple/render.php:536
-#: blocks/job-form/render.php:731
+#: blocks/job-form/render.php:730
 #, php-format
 msgid "%1$s  -  %2$s (%3$s)"
 msgstr ""
 
-#: admin/class-admin-settings.php:781
-msgid "Site-wide default for new job postings. Employers can override it per job."
-msgstr ""
-
-#: admin/class-admin-settings.php:785
-msgid "Featured Duration (days)"
-msgstr ""
-
-#: admin/class-admin-settings.php:796
-msgid "How many days a job stays in the Featured spotlight before reverting automatically. Daily cron clears expired flags."
-msgstr ""
-
-#: admin/class-admin-settings.php:803
+#: admin/class-admin-settings.php:802
 msgid "Search engines and sharing"
 msgstr ""
 
-#: admin/class-admin-settings.php:804
+#: admin/class-admin-settings.php:803
 msgid "How jobs and company pages appear in Google for Jobs and when shared on social media."
 msgstr ""
 
-#: admin/class-admin-settings.php:808
-msgid "Google for Jobs"
-msgstr ""
-
-#: admin/class-admin-settings.php:815
-msgid "Add job and company details for search engines"
-msgstr ""
-
-#: admin/class-admin-settings.php:817
-msgid "Adds JobPosting markup to open jobs and Organization markup to company pages, so jobs can appear in Google for Jobs. Stays on alongside Yoast SEO and Rank Math, which do not add job markup. Turn off only if another plugin already adds it."
-msgstr ""
-
-#: admin/class-admin-settings.php:821
-msgid "Default country"
-msgstr ""
-
-#: admin/class-admin-settings.php:824
-msgid "Country name or 2-letter code for job addresses, and where remote applicants may live. Empty uses the country of your site language. For boards in several countries, set a country on each location under Career Board > Job Locations."
-msgstr ""
-
-#: admin/class-admin-settings.php:828
-msgid "Social sharing tags"
-msgstr ""
-
-#: admin/class-admin-settings.php:835
-msgid "Add title, description and image when a job or company is shared"
-msgstr ""
-
-#: admin/class-admin-settings.php:837
-msgid "Uses the job image or the company logo. Skipped automatically when Yoast SEO, Rank Math, All in One SEO or SEOPress is active, since they add their own."
-msgstr ""
-
-#: admin/class-admin-settings.php:843
-#: admin/class-admin-settings.php:903
-#: admin/class-admin-settings.php:980
-#: admin/class-admin-settings.php:1063
-#: admin/class-admin-settings.php:1112
-#: admin/class-admin-settings.php:1154
-#: admin/class-admin-settings.php:1204
-#: admin/class-admin-settings.php:1422
+#: admin/class-admin-settings.php:842
+#: admin/class-admin-settings.php:902
+#: admin/class-admin-settings.php:979
+#: admin/class-admin-settings.php:1057
+#: admin/class-admin-settings.php:1106
+#: admin/class-admin-settings.php:1148
+#: admin/class-admin-settings.php:1198
+#: admin/class-admin-settings.php:1416
 #: blocks/candidate-dashboard/render.php:1270
 #: blocks/employer-dashboard/render.php:1607
 msgid "Save changes"
 msgstr ""
 
-#: admin/class-admin-settings.php:856
+#: admin/class-admin-settings.php:855
 msgid "What candidates need to apply, and what they can do afterwards."
 msgstr ""
 
-#: admin/class-admin-settings.php:860
-msgid "Resume Required"
-msgstr ""
-
-#: admin/class-admin-settings.php:867
-msgid "Require applicants to attach a resume"
-msgstr ""
-
-#: admin/class-admin-settings.php:869
-msgid "On by default. Turn off only for boards where applicants can apply with a cover letter alone (e.g. internal job boards, walk-in roles)."
-msgstr ""
-
-#: admin/class-admin-settings.php:873
-msgid "Application Resume File Size (MB)"
-msgstr ""
-
-#: admin/class-admin-settings.php:884
-msgid "Maximum size of a resume file a candidate uploads when applying to a job (1-20 MB). Accepted formats: PDF, DOC, DOCX. The resume profile builder lives under Settings > Resumes."
-msgstr ""
-
-#: admin/class-admin-settings.php:888
-msgid "Allow Withdraw"
-msgstr ""
-
-#: admin/class-admin-settings.php:895
-msgid "Let candidates withdraw their own applications"
-msgstr ""
-
-#: admin/class-admin-settings.php:897
-msgid "On by default. A withdrawn application stays on the employer's applicant list with the status Withdrawn, and the employer can no longer change it. Turn off for boards that want apply-once-final flows (compliance, regulated hiring)."
-msgstr ""
-
-#: admin/class-admin-settings.php:916
+#: admin/class-admin-settings.php:915
 msgid "Who can create an account, and how new accounts are checked."
 msgstr ""
 
-#: admin/class-admin-settings.php:920
+#: admin/class-admin-settings.php:919
+#: admin/class-settings-catalog.php:287
+#: admin/class-setup.php:59
 msgid "Open Sign-Up"
 msgstr ""
 
-#: admin/class-admin-settings.php:923
+#: admin/class-admin-settings.php:922
 msgid "On: candidates and employers can create their own accounts."
 msgstr ""
 
-#: admin/class-admin-settings.php:925
+#: admin/class-admin-settings.php:924
 msgid "Off: the sign-up forms show a \"registration closed\" notice."
 msgstr ""
 
 #. translators: %s: link to Settings > General.
-#: admin/class-admin-settings.php:931
+#: admin/class-admin-settings.php:930
 #, php-format
 msgid "This is WordPress's \"Anyone can register\" setting under %s."
 msgstr ""
 
-#: admin/class-admin-settings.php:932
+#: admin/class-admin-settings.php:931
 msgid "Settings > General"
 msgstr ""
 
-#: admin/class-admin-settings.php:939
-msgid "Email Verification"
-msgstr ""
-
-#: admin/class-admin-settings.php:946
-msgid "New candidates and employers confirm their email before they can sign in"
-msgstr ""
-
-#: admin/class-admin-settings.php:948
-msgid "Stops fake sign-ups using addresses the person does not own. Uses the \"Confirm Your Email\" message under Emails; if that message is turned off, sign-ups are not held. New sites start with this on; sites set up earlier keep their previous setting."
-msgstr ""
-
-#: admin/class-admin-settings.php:952
-msgid "Require Candidate Role"
-msgstr ""
-
-#: admin/class-admin-settings.php:959
-msgid "Only the Candidate role can apply, bookmark, and use the candidate dashboard"
-msgstr ""
-
-#: admin/class-admin-settings.php:961
-msgid "Off by default: any logged-in member can apply and manage a resume (ideal when the job board is part of a community site). Turn on to reserve the candidate experience for users with the Candidate role."
-msgstr ""
-
-#: admin/class-admin-settings.php:965
-msgid "Require login to apply"
-msgstr ""
-
-#: admin/class-admin-settings.php:972
-msgid "Only signed-in members can apply"
-msgstr ""
-
-#: admin/class-admin-settings.php:974
-msgid "Off by default: visitors can apply with their name and email. Guest applications are limited to 10 an hour from one connection."
-msgstr ""
-
-#: admin/class-admin-settings.php:993
+#: admin/class-admin-settings.php:992
 msgid "Layout, visitor IP and data handling. Most sites never need to change these."
 msgstr ""
 
-#: admin/class-admin-settings.php:997
-msgid "Content Width (px)"
-msgstr ""
-
-#: admin/class-admin-settings.php:1009
-msgid "How wide Career Board pages run. 0 follows your theme, which most sites should keep. Otherwise 720 to 1920; a smaller number is raised to 720, a larger one lowered to 1920."
-msgstr ""
-
-#: admin/class-admin-settings.php:1013
-msgid "Keep Email History (days)"
-msgstr ""
-
-#: admin/class-admin-settings.php:1023
-msgid "How long the email log and notification history are kept before they are deleted automatically. 0 keeps them forever."
-msgstr ""
-
-#: admin/class-admin-settings.php:1029
-msgid "Direct connection (no proxy or CDN)"
-msgstr ""
-
-#: admin/class-admin-settings.php:1030
-msgid "Cloudflare (CF-Connecting-IP)"
-msgstr ""
-
-#: admin/class-admin-settings.php:1031
-msgid "Load balancer or proxy (X-Forwarded-For)"
-msgstr ""
-
-#: admin/class-admin-settings.php:1032
-msgid "Nginx proxy (X-Real-IP)"
-msgstr ""
-
-#: admin/class-admin-settings.php:1036
-msgid "Visitor IP address"
-msgstr ""
-
-#: admin/class-admin-settings.php:1043
-msgid "Sign-ups, guest applications and sign-ins are limited per visitor IP address. Behind a proxy or CDN every visitor arrives from the proxy's address, so tell the plugin where the real address is. Choose a proxy only if your site really is behind it: anyone can send these headers, so on a direct connection they would let a visitor dodge the limits."
-msgstr ""
-
-#: admin/class-admin-settings.php:1044
-msgid "Behind two layers, such as a CDN in front of a load balancer, pick the CDN's own header: Cloudflare for CF-Connecting-IP. X-Forwarded-For would read the CDN's address and every visitor would share one limit. A CDN without its own header needs X-Forwarded-For plus the wcb_client_ip_trusted_hops filter set to 2."
-msgstr ""
-
-#: admin/class-admin-settings.php:1048
-msgid "Remove Data on Delete"
-msgstr ""
-
-#: admin/class-admin-settings.php:1055
-msgid "Delete all Career Board data when the plugin is deleted"
-msgstr ""
-
-#: admin/class-admin-settings.php:1057
-msgid "Off by default, so deleting and reinstalling the plugin keeps your jobs, applications, companies, resumes and credit balances. Turn on only when you are removing Career Board for good: deleting the plugin then erases all of it, including uploaded resumes, and cannot be undone. Deactivating never deletes anything."
-msgstr ""
-
-#: admin/class-admin-settings.php:1076
+#: admin/class-admin-settings.php:1070
 msgid "Assign the WordPress pages that contain each WP Career Board block."
 msgstr ""
 
-#: admin/class-admin-settings.php:1095
+#: admin/class-admin-settings.php:1089
 msgid " -  Select a page  - "
 msgstr ""
 
-#: admin/class-admin-settings.php:1101
+#: admin/class-admin-settings.php:1095
 msgid "View Page →"
 msgstr ""
 
-#: admin/class-admin-settings.php:1129
+#: admin/class-admin-settings.php:1123
 msgid "One colour and one logo for your Career Board emails and the mobile app. The installable app takes its icon from your Site Icon (Settings > General). Your website follows your theme."
 msgstr ""
 
-#: admin/class-admin-settings.php:1133
-msgid "Brand Colour"
-msgstr ""
-
-#: admin/class-admin-settings.php:1136
-msgid "Email header, app buttons and the browser bar of the installable app. Pick a colour white text reads well on."
-msgstr ""
-
-#: admin/class-admin-settings.php:1140
-msgid "Logo"
-msgstr ""
-
-#: admin/class-admin-settings.php:1143
+#: admin/class-admin-settings.php:1137
 msgid "Logo preview"
 msgstr ""
 
-#: admin/class-admin-settings.php:1145
+#: admin/class-admin-settings.php:1139
 msgid "Choose Image"
 msgstr ""
 
-#: admin/class-admin-settings.php:1146
-#: admin/class-admin.php:896
+#: admin/class-admin-settings.php:1140
+#: admin/class-admin.php:892
 #: blocks/candidate-dashboard/render.php:774
 #: blocks/candidate-dashboard/render.php:855
 #: blocks/candidate-dashboard/render.php:908
@@ -2065,327 +1815,255 @@ msgstr ""
 msgid "Remove"
 msgstr ""
 
-#: admin/class-admin-settings.php:1148
-msgid "Shown at the top of every email and in the app. A wide image around 400 x 120 px works best."
-msgstr ""
-
-#: admin/class-admin-settings.php:1166
+#: admin/class-admin-settings.php:1160
 msgid "Sender"
 msgstr ""
 
-#: admin/class-admin-settings.php:1167
+#: admin/class-admin-settings.php:1161
 msgid "Configure sender details and admin notification address."
 msgstr ""
 
-#: admin/class-admin-settings.php:1171
-msgid "From Name"
-msgstr ""
-
-#: admin/class-admin-settings.php:1174
-msgid "Sender name shown on all WCB notification emails. Defaults to your site name."
-msgstr ""
-
-#: admin/class-admin-settings.php:1178
-msgid "From Email"
-msgstr ""
-
-#: admin/class-admin-settings.php:1181
-msgid "Sender address for all WCB emails. Defaults to the site admin email."
-msgstr ""
-
-#: admin/class-admin-settings.php:1185
-msgid "Admin Notification Email"
-msgstr ""
-
-#: admin/class-admin-settings.php:1188
-msgid "Where admin alerts (new jobs, flagged content) are sent. Defaults to the site admin email."
-msgstr ""
-
-#: admin/class-admin-settings.php:1236
+#: admin/class-admin-settings.php:1230
 #: admin/views/setup-wizard-complete.php:42
 msgid "Re-run Setup Wizard"
 msgstr ""
 
-#: admin/class-admin-settings.php:1240
+#: admin/class-admin-settings.php:1234
 #: admin/views/setup-wizard-complete.php:39
 msgid "Back to Dashboard"
 msgstr ""
 
-#: admin/class-admin-settings.php:1270
+#: admin/class-admin-settings.php:1264
 msgid "Industries offered on company profiles, the employer registration form, and the company directory filter. Rename a label any time - renaming never touches stored data. Removing an industry asks what should happen to the companies still using it."
 msgstr ""
 
-#: admin/class-admin-settings.php:1274
+#: admin/class-admin-settings.php:1268
 msgid "Loading industries…"
 msgstr ""
 
-#: admin/class-admin-settings.php:1278
+#: admin/class-admin-settings.php:1272
 msgid "Not in your list"
 msgstr ""
 
-#: admin/class-admin-settings.php:1280
+#: admin/class-admin-settings.php:1274
 msgid "These values are stored on companies but are not industries you offer - usually left behind by an import. Add one to your list to keep it, or settle it like any other removal."
 msgstr ""
 
-#: admin/class-admin-settings.php:1287
+#: admin/class-admin-settings.php:1281
 msgid "New industry"
 msgstr ""
 
-#: admin/class-admin-settings.php:1288
+#: admin/class-admin-settings.php:1282
 msgid "Aerospace & Defence"
 msgstr ""
 
-#: admin/class-admin-settings.php:1291
+#: admin/class-admin-settings.php:1285
 msgid "Add industry"
 msgstr ""
 
-#: admin/class-admin-settings.php:1297
+#: admin/class-admin-settings.php:1291
 msgid "Save Industries"
 msgstr ""
 
-#: admin/class-admin-settings.php:1335
+#: admin/class-admin-settings.php:1329
 msgid "App branding"
 msgstr ""
 
-#: admin/class-admin-settings.php:1337
+#: admin/class-admin-settings.php:1331
 msgid "How your companion app looks. These are served to the app and ignored by the website, which follows your theme."
 msgstr ""
 
-#: admin/class-admin-settings.php:1341
+#: admin/class-admin-settings.php:1335
 #: admin/class-email-settings.php:118
 msgid "Colour and Logo"
 msgstr ""
 
 #. translators: %s: link to the Brand tab.
-#: admin/class-admin-settings.php:1347
+#: admin/class-admin-settings.php:1341
 #, php-format
 msgid "The app uses your Brand colour and logo, shared with your emails. Change them under %s."
 msgstr ""
 
-#: admin/class-admin-settings.php:1356
-msgid "Sign-in background URL"
-msgstr ""
-
-#: admin/class-admin-settings.php:1363
-msgid "Dark mode"
-msgstr ""
-
-#: admin/class-admin-settings.php:1367
-msgid "Open the app in dark mode by default"
-msgstr ""
-
-#: admin/class-admin-settings.php:1372
+#: admin/class-admin-settings.php:1366
 msgid "Legal links"
 msgstr ""
 
-#: admin/class-admin-settings.php:1374
+#: admin/class-admin-settings.php:1368
 msgid "App stores require a published terms link and a way to report abuse. Anything left blank is sent as empty rather than a placeholder link, except the abuse contact, where the app shows your privacy page instead. Your privacy policy comes from Settings > Privacy in WordPress."
 msgstr ""
 
-#: admin/class-admin-settings.php:1378
-msgid "Terms of service URL"
-msgstr ""
-
-#: admin/class-admin-settings.php:1385
-msgid "EULA URL"
-msgstr ""
-
-#: admin/class-admin-settings.php:1392
-msgid "Community guidelines URL"
-msgstr ""
-
-#: admin/class-admin-settings.php:1399
-msgid "Abuse contact email"
-msgstr ""
-
-#: admin/class-admin-settings.php:1402
-msgid "Shown in the app so members can email you about abuse. It is public, so use a support address. Leave blank to show your privacy page instead."
-msgstr ""
-
-#: admin/class-admin-settings.php:1406
+#: admin/class-admin-settings.php:1400
 msgid "Sign-in"
 msgstr ""
 
-#: admin/class-admin-settings.php:1408
-msgid "App Password Sign-In"
-msgstr ""
-
-#: admin/class-admin-settings.php:1415
-msgid "Let members sign in to the mobile app by typing their website password"
-msgstr ""
-
-#: admin/class-admin-settings.php:1417
-msgid "Off by default. The app can already sign members in without this: its \"Connect with WordPress\" option sends them to your normal login page, where two-factor and your security plugins apply, and no password ever reaches the app. Turn this on only if you want the extra convenience of typing a password directly in the app - it opens a route that accepts real account passwords, so leave it off if you run two-factor authentication or do not use the app at all."
-msgstr ""
-
-#: admin/class-admin-settings.php:1520
+#: admin/class-admin-settings.php:1514
 msgid "Pending account deletions"
 msgstr ""
 
-#: admin/class-admin-settings.php:1524
+#: admin/class-admin-settings.php:1518
 msgid "Members who asked to delete their account. They stay signed out during the wait and can stop it themselves by signing back in. Cancel on their behalf if they contact you instead."
 msgstr ""
 
-#: admin/class-admin-settings.php:1528
+#: admin/class-admin-settings.php:1522
 msgid "No account deletions are pending."
 msgstr ""
 
-#: admin/class-admin-settings.php:1533
-#: admin/class-admin-settings.php:1604
+#: admin/class-admin-settings.php:1527
+#: admin/class-admin-settings.php:1598
 #: admin/class-email-settings.php:164
 msgid "Member"
 msgstr ""
 
-#: admin/class-admin-settings.php:1534
+#: admin/class-admin-settings.php:1528
 msgid "Deletes on"
 msgstr ""
 
-#: admin/class-admin-settings.php:1535
+#: admin/class-admin-settings.php:1529
 msgid "Time left"
 msgstr ""
 
-#: admin/class-admin-settings.php:1536
+#: admin/class-admin-settings.php:1530
 msgid "Action"
 msgstr ""
 
 #. translators: %s: human-readable duration.
-#: admin/class-admin-settings.php:1562
+#: admin/class-admin-settings.php:1556
 #, php-format
 msgid "%s left"
 msgstr ""
 
 #. translators: %s: human-readable duration.
-#: admin/class-admin-settings.php:1563
+#: admin/class-admin-settings.php:1557
 msgid "Due - runs on the next scheduled task"
 msgstr ""
 
-#: admin/class-admin-settings.php:1566
+#: admin/class-admin-settings.php:1560
 msgid "Keep account"
 msgstr ""
 
-#: admin/class-admin-settings.php:1578
+#: admin/class-admin-settings.php:1572
 msgid "Privacy request log"
 msgstr ""
 
-#: admin/class-admin-settings.php:1582
+#: admin/class-admin-settings.php:1576
 msgid "Every personal-data export and erase request this plugin has processed. Keep it as evidence that a request was honoured. Visitor IP addresses are stored only as a one-way hash, never in plain text."
 msgstr ""
 
-#: admin/class-admin-settings.php:1586
+#: admin/class-admin-settings.php:1580
 msgid "The request log table is not present. It is created on activation."
 msgstr ""
 
-#: admin/class-admin-settings.php:1588
+#: admin/class-admin-settings.php:1582
 msgid "No personal-data requests have been processed yet."
 msgstr ""
 
 #. translators: %s: number of logged requests.
-#: admin/class-admin-settings.php:1594
+#: admin/class-admin-settings.php:1588
 #, php-format
 msgid "%s request logged."
 msgid_plural "%s requests logged."
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/class-admin-settings.php:1603
+#: admin/class-admin-settings.php:1597
 msgid "Request"
 msgstr ""
 
-#: admin/class-admin-settings.php:1605
+#: admin/class-admin-settings.php:1599
 msgid "Origin (hashed)"
 msgstr ""
 
-#: admin/class-admin-settings.php:1613
+#: admin/class-admin-settings.php:1607
 msgid "Erase personal data"
 msgstr ""
 
-#: admin/class-admin-settings.php:1614
+#: admin/class-admin-settings.php:1608
 msgid "Account deleted, personal data erased"
 msgstr ""
 
-#: admin/class-admin-settings.php:1615
+#: admin/class-admin-settings.php:1609
 msgid "Export personal data"
 msgstr ""
 
-#: admin/class-admin-settings.php:1624
+#: admin/class-admin-settings.php:1618
 msgid "Guest (no account)"
 msgstr ""
 
 #. translators: %d: user ID of a member who no longer exists.
-#: admin/class-admin-settings.php:1629
+#: admin/class-admin-settings.php:1623
 #, php-format
 msgid "Deleted member (#%d)"
 msgstr ""
 
-#: admin/class-admin-settings.php:1651
+#: admin/class-admin-settings.php:1645
 msgid "&laquo; Previous"
 msgstr ""
 
-#: admin/class-admin-settings.php:1652
+#: admin/class-admin-settings.php:1646
 msgid "Next &raquo;"
 msgstr ""
 
-#: admin/class-admin.php:89
+#: admin/class-admin.php:88
 msgid "Deleting the plugin now keeps your jobs, applications and credits. To remove everything on delete, turn on \"Remove Data on Delete\" under Advanced."
 msgstr ""
 
-#: admin/class-admin.php:93
+#: admin/class-admin.php:92
 msgid "New sign-ups can be asked to confirm their email before they can sign in (Email Verification, under Sign-ups)."
 msgstr ""
 
-#: admin/class-admin.php:97
+#: admin/class-admin.php:96
 msgid "Emails and the mobile app now share one Brand colour and logo, and the installable app uses the colour. Yours was taken from your email header, so emails look the same."
 msgstr ""
 
-#: admin/class-admin.php:105
+#: admin/class-admin.php:104
 msgid "Jobs past their deadline still appear in your listings and feeds. New sites now end every job at its deadline: it leaves the listings and keeps its page as an expired page."
 msgstr ""
 
-#: admin/class-admin.php:120
+#: admin/class-admin.php:119
 msgid "WP Career Board 1.8.0: new sites start with safer defaults. Yours kept its settings. Review these when you have a minute:"
 msgstr ""
 
-#: admin/class-admin.php:123
+#: admin/class-admin.php:122
 msgid "Open setting"
 msgstr ""
 
-#: admin/class-admin.php:126
+#: admin/class-admin.php:125
 msgid "Got it"
 msgstr ""
 
-#: admin/class-admin.php:258
+#: admin/class-admin.php:255
 #: modules/jobs/class-jobs-module.php:378
 #: modules/jobs/class-jobs-module.php:379
 msgctxt "taxonomy general name"
 msgid "Job Categories"
 msgstr ""
 
-#: admin/class-admin.php:259
+#: admin/class-admin.php:256
 #: modules/jobs/class-jobs-module.php:392
 #: modules/jobs/class-jobs-module.php:393
 msgid "Job Types"
 msgstr ""
 
-#: admin/class-admin.php:260
+#: admin/class-admin.php:257
 msgid "Job Locations"
 msgstr ""
 
-#: admin/class-admin.php:261
+#: admin/class-admin.php:258
 #: modules/jobs/class-jobs-module.php:432
 #: modules/jobs/class-jobs-module.php:433
 msgid "Experience Levels"
 msgstr ""
 
-#: admin/class-admin.php:262
+#: admin/class-admin.php:259
 #: modules/jobs/class-jobs-module.php:406
 #: modules/jobs/class-jobs-module.php:407
 msgid "Job Tags"
 msgstr ""
 
-#: admin/class-admin.php:377
-#: admin/class-admin.php:378
-#: admin/class-admin.php:518
-#: admin/class-admin.php:720
+#: admin/class-admin.php:373
+#: admin/class-admin.php:374
+#: admin/class-admin.php:514
+#: admin/class-admin.php:716
 #: blocks/candidate-dashboard/render.php:207
 #: blocks/candidate-dashboard/render.php:540
 #: blocks/employer-dashboard/render.php:418
@@ -2396,51 +2074,51 @@ msgstr ""
 msgid "Settings"
 msgstr ""
 
-#: admin/class-admin.php:509
+#: admin/class-admin.php:505
 msgid "Manage your job board, applications, and hiring pipeline."
 msgstr ""
 
-#: admin/class-admin.php:513
+#: admin/class-admin.php:509
 msgid "Visit Site"
 msgstr ""
 
-#: admin/class-admin.php:527
+#: admin/class-admin.php:523
 msgid "Getting started"
 msgstr ""
 
-#: admin/class-admin.php:532
+#: admin/class-admin.php:528
 msgid "Plugin activated"
 msgstr ""
 
 #. translators: 1: pages created count, 2: total pages count
-#: admin/class-admin.php:541
+#: admin/class-admin.php:537
 #, php-format
 msgid "Pages created (%1$d/%2$d)"
 msgstr ""
 
-#: admin/class-admin.php:548
+#: admin/class-admin.php:544
 msgid "Run Wizard"
 msgstr ""
 
-#: admin/class-admin.php:555
+#: admin/class-admin.php:551
 msgid "Add your first job"
 msgstr ""
 
-#: admin/class-admin.php:557
+#: admin/class-admin.php:553
 msgid "+ Add Job"
 msgstr ""
 
-#: admin/class-admin.php:564
+#: admin/class-admin.php:560
 msgid "Invite an employer"
 msgstr ""
 
-#: admin/class-admin.php:566
+#: admin/class-admin.php:562
 msgid "+ Add User"
 msgstr ""
 
 #. translators: link to the full jobs archive. The trailing arrow is part of the string so RTL locales can flip its glyph in translation.
-#: admin/class-admin.php:612
-#: admin/class-admin.php:653
+#: admin/class-admin.php:608
+#: admin/class-admin.php:649
 #: blocks/candidate-dashboard/render.php:657
 #: blocks/candidate-dashboard/render.php:681
 #: blocks/employer-dashboard/render.php:772
@@ -2448,28 +2126,28 @@ msgstr ""
 msgid "View all →"
 msgstr ""
 
-#: admin/class-admin.php:614
-#: admin/class-admin.php:655
+#: admin/class-admin.php:610
+#: admin/class-admin.php:651
 msgid "Toggle panel"
 msgstr ""
 
-#: admin/class-admin.php:621
+#: admin/class-admin.php:617
 msgid "No jobs pending review."
 msgstr ""
 
-#: admin/class-admin.php:650
+#: admin/class-admin.php:646
 #: blocks/candidate-dashboard/render.php:656
 #: blocks/employer-dashboard/render.php:771
 msgid "Recent Applications"
 msgstr ""
 
-#: admin/class-admin.php:707
+#: admin/class-admin.php:703
 #: modules/applications/widgets/class-quick-actions.php:43
 #: modules/applications/widgets/class-quick-actions.php:99
 msgid "Quick actions"
 msgstr ""
 
-#: admin/class-admin.php:712
+#: admin/class-admin.php:708
 #: blocks/employer-dashboard/render.php:412
 #: blocks/employer-dashboard/render.php:578
 #: blocks/employer-dashboard/render.php:672
@@ -2477,225 +2155,225 @@ msgstr ""
 msgid "Post a job"
 msgstr ""
 
-#: admin/class-admin.php:716
+#: admin/class-admin.php:712
 msgid "Add User"
 msgstr ""
 
-#: admin/class-admin.php:725
-#: admin/class-setup-wizard.php:201
-#: admin/class-setup-wizard.php:202
+#: admin/class-admin.php:721
+#: admin/class-setup-wizard.php:172
+#: admin/class-setup-wizard.php:173
 #: admin/views/setup-wizard-complete.php:23
 msgid "Setup wizard"
 msgstr ""
 
-#: admin/class-admin.php:740
+#: admin/class-admin.php:736
 msgid "Unlock Pro features"
 msgstr ""
 
-#: admin/class-admin.php:741
+#: admin/class-admin.php:737
 #: blocks/employer-dashboard/render.php:711
 msgid "Dismiss"
 msgstr ""
 
-#: admin/class-admin.php:749
+#: admin/class-admin.php:745
 msgid "Application Pipeline  -  Drag-and-drop Kanban hiring stages"
 msgstr ""
 
-#: admin/class-admin.php:753
+#: admin/class-admin.php:749
 msgid "Resume Builder  -  Candidate resume profiles with rich fields"
 msgstr ""
 
-#: admin/class-admin.php:757
+#: admin/class-admin.php:753
 msgid "AI Job Descriptions  -  Auto-generate job posts with AI"
 msgstr ""
 
-#: admin/class-admin.php:761
+#: admin/class-admin.php:757
 msgid "Credits System  -  Sell job post credits via Stripe"
 msgstr ""
 
-#: admin/class-admin.php:768
+#: admin/class-admin.php:764
 msgid "Upgrade to Pro"
 msgstr ""
 
-#: admin/class-admin.php:847
+#: admin/class-admin.php:843
 msgid "Approve Job"
 msgstr ""
 
-#: admin/class-admin.php:848
+#: admin/class-admin.php:844
 msgid "This job will be published and the employer will be notified."
 msgstr ""
 
-#: admin/class-admin.php:850
+#: admin/class-admin.php:846
 msgid "Reject Job"
 msgstr ""
 
-#: admin/class-admin.php:851
+#: admin/class-admin.php:847
 msgid "This job will be moved to Draft and the employer will be notified."
 msgstr ""
 
-#: admin/class-admin.php:853
+#: admin/class-admin.php:849
 msgid "Reason (optional):"
 msgstr ""
 
-#: admin/class-admin.php:854
+#: admin/class-admin.php:850
 #: blocks/candidate-dashboard/render.php:1041
-#: core/class-plugin.php:1365
+#: core/class-plugin.php:1366
 msgid "Confirm"
 msgstr ""
 
-#: admin/class-admin.php:855
-#: admin/class-admin.php:924
+#: admin/class-admin.php:851
+#: admin/class-admin.php:920
 #: blocks/candidate-dashboard/render.php:963
 #: blocks/candidate-dashboard/render.php:1046
 #: blocks/job-form/editor-toolbar.php:30
 #: blocks/job-single/render.php:988
-#: core/class-plugin.php:1366
+#: core/class-plugin.php:1367
 #: templates/parts/privacy-settings.php:131
 msgid "Cancel"
 msgstr ""
 
-#: admin/class-admin.php:856
+#: admin/class-admin.php:852
 msgid "Could not update. Please try again."
 msgstr ""
 
-#: admin/class-admin.php:857
+#: admin/class-admin.php:853
 msgid "Importing…"
 msgstr ""
 
 #. translators: 1: percent complete, 2: rows imported so far, 3: rows skipped so far. %% is a literal percent sign.
-#: admin/class-admin.php:860
+#: admin/class-admin.php:856
 #, php-format
 msgid "%1$s%% - imported: %2$s, skipped: %3$s"
 msgstr ""
 
 #. translators: 1: rows imported, 2: rows skipped, 3: rows that failed.
-#: admin/class-admin.php:862
+#: admin/class-admin.php:858
 #, php-format
 msgid "Done. Imported: %1$s, skipped: %2$s, errors: %3$s"
 msgstr ""
 
-#: admin/class-admin.php:863
+#: admin/class-admin.php:859
 msgid "Import complete."
 msgstr ""
 
 #. translators: %1$s: error message.
-#: admin/class-admin.php:865
+#: admin/class-admin.php:861
 #, php-format
 msgid "Error: %1$s"
 msgstr ""
 
-#: admin/class-admin.php:866
+#: admin/class-admin.php:862
 msgid "Request failed."
 msgstr ""
 
-#: admin/class-admin.php:867
+#: admin/class-admin.php:863
 msgid "Ban employer"
 msgstr ""
 
 #. translators: %s: employer name.
-#: admin/class-admin.php:869
+#: admin/class-admin.php:865
 #, php-format
 msgid "Ban %s? Their jobs and company page are hidden and they can no longer post jobs or use their dashboard. You can unban them later."
 msgstr ""
 
-#: admin/class-admin.php:870
+#: admin/class-admin.php:866
 msgid "Ban the selected employers? Their jobs and company pages are hidden and they can no longer post jobs or use their dashboard. You can unban them later."
 msgstr ""
 
-#: admin/class-admin.php:881
+#: admin/class-admin.php:877
 msgid "Select Logo"
 msgstr ""
 
 #. translators: %d: number of companies using this industry. Label form, so one string fits every count.
-#: admin/class-admin.php:894
+#: admin/class-admin.php:890
 #, php-format
 msgid "Companies: %d"
 msgstr ""
 
-#: admin/class-admin.php:895
+#: admin/class-admin.php:891
 msgid "not in use"
 msgstr ""
 
 #. translators: %s: name of the item being removed (an industry or a category).
-#: admin/class-admin.php:898
+#: admin/class-admin.php:894
 #: templates/parts/job-category-field.php:47
 #, php-format
 msgid "Remove %s"
 msgstr ""
 
-#: admin/class-admin.php:899
+#: admin/class-admin.php:895
 msgid "Keep"
 msgstr ""
 
-#: admin/class-admin.php:900
+#: admin/class-admin.php:896
 msgid "Move those companies to:"
 msgstr ""
 
-#: admin/class-admin.php:901
+#: admin/class-admin.php:897
 msgid "Clear the industry"
 msgstr ""
 
-#: admin/class-admin.php:902
+#: admin/class-admin.php:898
 msgid "Will be removed on save."
 msgstr ""
 
-#: admin/class-admin.php:903
+#: admin/class-admin.php:899
 msgid "Enter a name first."
 msgstr ""
 
-#: admin/class-admin.php:904
+#: admin/class-admin.php:900
 msgid "That industry already exists."
 msgstr ""
 
-#: admin/class-admin.php:905
+#: admin/class-admin.php:901
 #: blocks/candidate-dashboard/render.php:1239
 #: blocks/employer-dashboard/render.php:1375
 #: blocks/employer-registration/render.php:393
 msgid "Saving…"
 msgstr ""
 
-#: admin/class-admin.php:906
+#: admin/class-admin.php:902
 #: api/endpoints/class-admin-endpoint.php:582
 msgid "Industries saved."
 msgstr ""
 
-#: admin/class-admin.php:907
+#: admin/class-admin.php:903
 msgid "Could not save industries. Please try again."
 msgstr ""
 
-#: admin/class-admin.php:908
+#: admin/class-admin.php:904
 msgid "Could not load industries."
 msgstr ""
 
-#: admin/class-admin.php:909
+#: admin/class-admin.php:905
 msgid "Keep at least one industry."
 msgstr ""
 
-#: admin/class-admin.php:920
+#: admin/class-admin.php:916
 msgid "Removing…"
 msgstr ""
 
-#: admin/class-admin.php:922
+#: admin/class-admin.php:918
 msgid "Permanently delete all demo jobs, companies, candidates, and unused taxonomy terms? This cannot be undone."
 msgstr ""
 
-#: admin/class-admin.php:923
+#: admin/class-admin.php:919
 msgid "Delete Sample Data"
 msgstr ""
 
-#: admin/class-admin.php:925
+#: admin/class-admin.php:921
 msgid "Removed %JOBS% sample jobs, %COMPANIES% sample companies, %CANDIDATES% sample candidates, %TERMS% taxonomy terms."
 msgstr ""
 
-#: admin/class-admin.php:926
+#: admin/class-admin.php:922
 msgid "Nothing to remove - no sample data was found."
 msgstr ""
 
-#: admin/class-admin.php:927
+#: admin/class-admin.php:923
 msgid "Could not remove sample data. Please try again."
 msgstr ""
 
-#: admin/class-admin.php:952
+#: admin/class-admin.php:948
 #: blocks/candidate-dashboard/render.php:201
 #: blocks/candidate-dashboard/render.php:513
 #: blocks/candidate-dashboard/render.php:808
@@ -2712,7 +2390,7 @@ msgstr ""
 msgid "Saved"
 msgstr ""
 
-#: admin/class-admin.php:953
+#: admin/class-admin.php:949
 #: blocks/company-profile/render.php:118
 #: blocks/job-single/render.php:399
 #: core/widgets/class-widget-shortcode.php:119
@@ -2779,6 +2457,7 @@ msgid "Emails use your Brand colour and logo, set once for emails and the mobile
 msgstr ""
 
 #: admin/class-email-settings.php:133
+#: admin/class-email-settings.php:388
 msgid "Footer Text"
 msgstr ""
 
@@ -2799,16 +2478,19 @@ msgstr ""
 
 #: admin/class-email-settings.php:151
 #: admin/class-email-settings.php:295
+#: admin/class-email-settings.php:397
 msgid "Subject"
 msgstr ""
 
 #: admin/class-email-settings.php:152
+#: admin/class-email-settings.php:398
 #: modules/applications/widgets/class-quick-actions.php:112
 msgid "Message"
 msgstr ""
 
 #: admin/class-email-settings.php:153
 #: admin/class-email-settings.php:194
+#: admin/class-email-settings.php:396
 msgid "Enabled"
 msgstr ""
 
@@ -2939,6 +2621,10 @@ msgstr ""
 msgid "Next"
 msgstr ""
 
+#: admin/class-email-settings.php:405
+msgid "Leave blank to use the ready-made default."
+msgstr ""
+
 #: admin/class-list-empty-state.php:107
 msgid "The Trash is empty."
 msgstr ""
@@ -2957,7 +2643,7 @@ msgstr ""
 
 #: admin/class-pages.php:50
 #: admin/class-pages.php:53
-#: core/class-plugin.php:757
+#: core/class-plugin.php:758
 msgid "Find Jobs"
 msgstr ""
 
@@ -2983,7 +2669,7 @@ msgid "Contains the wcb/employer-dashboard block. Employers manage jobs and prof
 msgstr ""
 
 #: admin/class-pages.php:65
-#: core/class-plugin.php:775
+#: core/class-plugin.php:776
 msgid "Candidate Dashboard"
 msgstr ""
 
@@ -3048,40 +2734,480 @@ msgstr ""
 msgid "Dismiss reports"
 msgstr ""
 
-#: admin/class-setup-wizard.php:233
+#: admin/class-settings-catalog.php:46
+msgid "Auto-Publish Jobs"
+msgstr ""
+
+#: admin/class-settings-catalog.php:47
+msgid "Publish jobs immediately without admin review"
+msgstr ""
+
+#: admin/class-settings-catalog.php:48
+msgid "When unchecked, new jobs are held as \"Pending\" until approved under Career Board > Jobs."
+msgstr ""
+
+#: admin/class-settings-catalog.php:53
+msgid "Hide a job after this many reports"
+msgstr ""
+
+#: admin/class-settings-catalog.php:54
+msgid "When this many different members report a job, it is taken off the site as \"Pending\" until you review it under Career Board > Jobs > Flagged. Only members with standing count toward this: an account at least a week old, or one that has applied to or published a job. The Flags column shows every report. Dismissing the reports puts it back. 0 never hides a job automatically. You are emailed on the first report and when a job is hidden."
+msgstr ""
+
+#: admin/class-settings-catalog.php:61
+#: admin/views/wizard-steps/jobs.php:26
+msgid "Default listing length (days)"
+msgstr ""
+
+#: admin/class-settings-catalog.php:62
+msgid "How long a job stays open when the employer sets no deadline. Default 30. A board can set its own length, which wins over this one."
+msgstr ""
+
+#: admin/class-settings-catalog.php:63
+msgid "At its deadline a job stops taking applications and leaves the listings, feeds and sitemap within the hour. Its page stays up as an expired page with similar open jobs, so shared links keep working. Employers can reopen it from their dashboard with a new deadline."
+msgstr ""
+
+#: admin/class-settings-catalog.php:70
+msgid "Jobs Per Page"
+msgstr ""
+
+#: admin/class-settings-catalog.php:71
+msgid "Number of job listings shown per page in the job board block. Maximum 100. A multiple of 12 fills the 2, 3 and 4 column grids evenly."
+msgstr ""
+
+#: admin/class-settings-catalog.php:78
+msgid "Default order"
+msgstr ""
+
+#: admin/class-settings-catalog.php:79
+msgid "How job lists are ordered before a visitor picks a sort. Newest first lists featured jobs at the top. A keyword search always shows the best matches first."
+msgstr ""
+
+#: admin/class-settings-catalog.php:81
+#: blocks/company-archive/render.php:236
+#: blocks/job-listings/render.php:549
+#: templates/parts/archive-toolbar.php:76
+msgid "Newest first"
+msgstr ""
+
+#: admin/class-settings-catalog.php:82
+#: blocks/job-listings/render.php:550
+msgid "Closing soonest"
+msgstr ""
+
+#: admin/class-settings-catalog.php:83
+#: blocks/job-listings/render.php:551
+msgid "Highest salary"
+msgstr ""
+
+#: admin/class-settings-catalog.php:84
+#: blocks/company-archive/render.php:237
+#: blocks/job-listings/render.php:552
+#: templates/parts/archive-toolbar.php:77
+msgid "Oldest first"
+msgstr ""
+
+#: admin/class-settings-catalog.php:90
+msgid "Default Salary Currency"
+msgstr ""
+
+#: admin/class-settings-catalog.php:91
+msgid "Site-wide default for new job postings. Employers can override it per job."
+msgstr ""
+
+#: admin/class-settings-catalog.php:97
+msgid "Featured Duration (days)"
+msgstr ""
+
+#: admin/class-settings-catalog.php:98
+msgid "How many days a job stays in the Featured spotlight before reverting automatically. Daily cron clears expired flags."
+msgstr ""
+
+#: admin/class-settings-catalog.php:105
+msgid "Google for Jobs"
+msgstr ""
+
+#: admin/class-settings-catalog.php:106
+msgid "Add job and company details for search engines"
+msgstr ""
+
+#: admin/class-settings-catalog.php:107
+msgid "Adds JobPosting markup to open jobs and Organization markup to company pages, so jobs can appear in Google for Jobs. Stays on alongside Yoast SEO and Rank Math, which do not add job markup. Turn off only if another plugin already adds it."
+msgstr ""
+
+#: admin/class-settings-catalog.php:112
+msgid "Default country"
+msgstr ""
+
+#: admin/class-settings-catalog.php:113
+msgid "Country name or 2-letter code for job addresses, and where remote applicants may live. Empty uses the country of your site language. For boards in several countries, set a country on each location under Career Board > Job Locations."
+msgstr ""
+
+#: admin/class-settings-catalog.php:118
+msgid "Social sharing tags"
+msgstr ""
+
+#: admin/class-settings-catalog.php:119
+msgid "Add title, description and image when a job or company is shared"
+msgstr ""
+
+#: admin/class-settings-catalog.php:120
+msgid "Uses the job image or the company logo. Skipped automatically when Yoast SEO, Rank Math, All in One SEO or SEOPress is active, since they add their own."
+msgstr ""
+
+#: admin/class-settings-catalog.php:125
+msgid "Resume Required"
+msgstr ""
+
+#: admin/class-settings-catalog.php:126
+msgid "Require applicants to attach a resume"
+msgstr ""
+
+#: admin/class-settings-catalog.php:127
+msgid "On by default. Turn off only for boards where applicants can apply with a cover letter alone (e.g. internal job boards, walk-in roles)."
+msgstr ""
+
+#: admin/class-settings-catalog.php:132
+msgid "Application Resume File Size (MB)"
+msgstr ""
+
+#: admin/class-settings-catalog.php:133
+msgid "Maximum size of a resume file a candidate uploads when applying to a job (1-20 MB). Accepted formats: PDF, DOC, DOCX. The resume profile builder lives under Settings > Resumes."
+msgstr ""
+
+#: admin/class-settings-catalog.php:140
+msgid "Allow Withdraw"
+msgstr ""
+
+#: admin/class-settings-catalog.php:141
+msgid "Let candidates withdraw their own applications"
+msgstr ""
+
+#: admin/class-settings-catalog.php:142
+msgid "On by default. A withdrawn application stays on the employer's applicant list with the status Withdrawn, and the employer can no longer change it. Turn off for boards that want apply-once-final flows (compliance, regulated hiring)."
+msgstr ""
+
+#: admin/class-settings-catalog.php:148
+msgid "Email Verification"
+msgstr ""
+
+#: admin/class-settings-catalog.php:149
+msgid "New candidates and employers confirm their email before they can sign in"
+msgstr ""
+
+#: admin/class-settings-catalog.php:150
+msgid "Stops fake sign-ups using addresses the person does not own. Uses the \"Confirm Your Email\" message under Emails; if that message is turned off, sign-ups are not held. New sites start with this on; sites set up earlier keep their previous setting."
+msgstr ""
+
+#: admin/class-settings-catalog.php:155
+msgid "Require Candidate Role"
+msgstr ""
+
+#: admin/class-settings-catalog.php:156
+msgid "Only the Candidate role can apply, bookmark, and use the candidate dashboard"
+msgstr ""
+
+#: admin/class-settings-catalog.php:157
+msgid "Off by default: any logged-in member can apply and manage a resume (ideal when the job board is part of a community site). Turn on to reserve the candidate experience for users with the Candidate role."
+msgstr ""
+
+#: admin/class-settings-catalog.php:163
+msgid "Require login to apply"
+msgstr ""
+
+#: admin/class-settings-catalog.php:164
+msgid "Only signed-in members can apply"
+msgstr ""
+
+#: admin/class-settings-catalog.php:165
+msgid "Off by default: visitors can apply with their name and email. Guest applications are limited to 10 an hour from one connection."
+msgstr ""
+
+#: admin/class-settings-catalog.php:170
+msgid "Content Width (px)"
+msgstr ""
+
+#: admin/class-settings-catalog.php:171
+msgid "How wide Career Board pages run. 0 follows your theme, which most sites should keep. Otherwise 720 to 1920; a smaller number is raised to 720, a larger one lowered to 1920."
+msgstr ""
+
+#: admin/class-settings-catalog.php:178
+msgid "Keep Email History (days)"
+msgstr ""
+
+#: admin/class-settings-catalog.php:179
+msgid "How long the email log and notification history are kept before they are deleted automatically. 0 keeps them forever."
+msgstr ""
+
+#: admin/class-settings-catalog.php:187
+msgid "Visitor IP address"
+msgstr ""
+
+#: admin/class-settings-catalog.php:188
+msgid "Sign-ups, guest applications and sign-ins are limited per visitor IP address. Behind a proxy or CDN every visitor arrives from the proxy's address, so tell the plugin where the real address is. Choose a proxy only if your site really is behind it: anyone can send these headers, so on a direct connection they would let a visitor dodge the limits."
+msgstr ""
+
+#: admin/class-settings-catalog.php:189
+msgid "Behind two layers, such as a CDN in front of a load balancer, pick the CDN's own header: Cloudflare for CF-Connecting-IP. X-Forwarded-For would read the CDN's address and every visitor would share one limit. A CDN without its own header needs X-Forwarded-For plus the wcb_client_ip_trusted_hops filter set to 2."
+msgstr ""
+
+#: admin/class-settings-catalog.php:191
+msgid "Direct connection (no proxy or CDN)"
+msgstr ""
+
+#: admin/class-settings-catalog.php:192
+msgid "Cloudflare (CF-Connecting-IP)"
+msgstr ""
+
+#: admin/class-settings-catalog.php:193
+msgid "Load balancer or proxy (X-Forwarded-For)"
+msgstr ""
+
+#: admin/class-settings-catalog.php:194
+msgid "Nginx proxy (X-Real-IP)"
+msgstr ""
+
+#: admin/class-settings-catalog.php:201
+msgid "Remove Data on Delete"
+msgstr ""
+
+#: admin/class-settings-catalog.php:202
+msgid "Delete all Career Board data when the plugin is deleted"
+msgstr ""
+
+#: admin/class-settings-catalog.php:203
+msgid "Off by default, so deleting and reinstalling the plugin keeps your jobs, applications, companies, resumes and credit balances. Turn on only when you are removing Career Board for good: deleting the plugin then erases all of it, including uploaded resumes, and cannot be undone. Deactivating never deletes anything."
+msgstr ""
+
+#: admin/class-settings-catalog.php:208
+msgid "Brand Colour"
+msgstr ""
+
+#: admin/class-settings-catalog.php:209
+msgid "Email header, app buttons and the browser bar of the installable app. Pick a colour white text reads well on."
+msgstr ""
+
+#: admin/class-settings-catalog.php:214
+msgid "Logo"
+msgstr ""
+
+#: admin/class-settings-catalog.php:215
+msgid "Shown at the top of every email and in the app. A wide image around 400 x 120 px works best."
+msgstr ""
+
+#: admin/class-settings-catalog.php:220
+msgid "From Name"
+msgstr ""
+
+#: admin/class-settings-catalog.php:221
+msgid "Sender name shown on all WCB notification emails. Defaults to your site name."
+msgstr ""
+
+#: admin/class-settings-catalog.php:227
+msgid "From Email"
+msgstr ""
+
+#: admin/class-settings-catalog.php:228
+msgid "Sender address for all WCB emails. Defaults to the site admin email."
+msgstr ""
+
+#: admin/class-settings-catalog.php:234
+msgid "Admin Notification Email"
+msgstr ""
+
+#: admin/class-settings-catalog.php:235
+msgid "Where admin alerts (new jobs, flagged content) are sent. Defaults to the site admin email."
+msgstr ""
+
+#: admin/class-settings-catalog.php:240
+msgid "Sign-in background URL"
+msgstr ""
+
+#: admin/class-settings-catalog.php:245
+msgid "Dark mode"
+msgstr ""
+
+#: admin/class-settings-catalog.php:246
+msgid "Open the app in dark mode by default"
+msgstr ""
+
+#: admin/class-settings-catalog.php:251
+msgid "Terms of service URL"
+msgstr ""
+
+#: admin/class-settings-catalog.php:256
+msgid "EULA URL"
+msgstr ""
+
+#: admin/class-settings-catalog.php:261
+msgid "Community guidelines URL"
+msgstr ""
+
+#: admin/class-settings-catalog.php:266
+msgid "Abuse contact email"
+msgstr ""
+
+#: admin/class-settings-catalog.php:267
+msgid "Shown in the app so members can email you about abuse. It is public, so use a support address. Leave blank to show your privacy page instead."
+msgstr ""
+
+#: admin/class-settings-catalog.php:273
+msgid "App Password Sign-In"
+msgstr ""
+
+#: admin/class-settings-catalog.php:274
+msgid "Let members sign in to the mobile app by typing their website password"
+msgstr ""
+
+#: admin/class-settings-catalog.php:275
+msgid "Off by default. The app can already sign members in without this: its \"Connect with WordPress\" option sends them to your normal login page, where two-factor and your security plugins apply, and no password ever reaches the app. Turn this on only if you want the extra convenience of typing a password directly in the app - it opens a route that accepts real account passwords, so leave it off if you run two-factor authentication or do not use the app at all."
+msgstr ""
+
+#: admin/class-settings-catalog.php:281
+msgid "New sites end every job at its deadline. Sites set up before 1.8 list jobs past their deadline until this is on."
+msgstr ""
+
+#: admin/class-settings-catalog.php:288
+msgid "WordPress's own \"Anyone can register\" setting: candidates and employers can create their own accounts."
+msgstr ""
+
+#. translators: %s: settings tab name.
+#: admin/class-settings-catalog.php:361
+#, php-format
+msgid "Career Board > Settings > %s"
+msgstr ""
+
+#. translators: %s: setting id.
+#: admin/class-settings-catalog.php:408
+#, php-format
+msgid "There is no setting called \"%s\"."
+msgstr ""
+
+#. translators: %s: setting name.
+#: admin/class-settings-catalog.php:427
+#, php-format
+msgid "%s decides who gets in, where email or money goes, or what is deleted. Ask the administrator, then send confirm: true."
+msgstr ""
+
+#: admin/class-settings-catalog.php:442
+msgid "Nothing was changed."
+msgstr ""
+
+#. translators: 1: setting name, 2: kind of value, e.g. integer.
+#: admin/class-settings-catalog.php:510
+#, php-format
+msgid "%1$s needs a value of the type %2$s."
+msgstr ""
+
+#. translators: 1: setting name, 2: lowest value, 3: highest value.
+#: admin/class-settings-catalog.php:515
+#, php-format
+msgid "%1$s must be a number from %2$d to %3$d."
+msgstr ""
+
+#. translators: 1: setting name, 2: comma-separated values.
+#: admin/class-settings-catalog.php:520
+#, php-format
+msgid "%1$s must be one of: %2$s."
+msgstr ""
+
+#. translators: %s: setting name.
+#: admin/class-settings-catalog.php:524
+#, php-format
+msgid "%s must be the id of a published page, or 0 for none."
+msgstr ""
+
+#. translators: %s: setting name.
+#: admin/class-settings-catalog.php:528
+#, php-format
+msgid "%s must be the id of an image in the media library, or 0 for none."
+msgstr ""
+
+#. translators: 1: setting name, 2: value sent, 3: nearest value that is accepted.
+#: admin/class-settings-catalog.php:537
+#, php-format
+msgid "%1$s cannot be %2$s. The nearest value it takes is %3$s."
+msgstr ""
+
+#. translators: 1: setting name, 2: kind of value: email, url or color.
+#: admin/class-settings-catalog.php:540
+#, php-format
+msgid "%1$s is not a valid %2$s."
+msgstr ""
+
+#: admin/class-setup-wizard.php:204
 #: admin/views/wizard-steps/create-pages.php:30
 msgid "Create Pages & Continue"
 msgstr ""
 
-#: admin/class-setup-wizard.php:238
-#: admin/class-setup-wizard.php:243
-#: admin/class-setup-wizard.php:248
+#: admin/class-setup-wizard.php:209
+#: admin/class-setup-wizard.php:214
+#: admin/class-setup-wizard.php:219
 #: admin/views/wizard-steps/_footer.php:12
 msgid "Save & Continue"
 msgstr ""
 
-#: admin/class-setup-wizard.php:253
+#: admin/class-setup-wizard.php:224
 #: admin/views/wizard-steps/sample-data.php:51
 msgid "Finish Setup"
 msgstr ""
 
-#: admin/class-setup-wizard.php:290
+#: admin/class-setup-wizard.php:261
 msgid "Could not save. Check your connection and try again."
 msgstr ""
 
-#. translators: %d: number of jobs not named in the list
-#: admin/class-setup-wizard.php:1228
-#, php-format
-msgid "and %d more"
+#: admin/class-setup.php:42
+msgid "Career Board > Settings > Pages"
 msgstr ""
 
-#. translators: 1: number of jobs, 2: their titles
-#: admin/class-setup-wizard.php:1231
+#: admin/class-setup.php:46
+#: admin/class-setup.php:125
+msgid "Employer and Candidate roles"
+msgstr ""
+
+#: admin/class-setup.php:49
+msgid "Users"
+msgstr ""
+
+#: admin/class-setup.php:53
+msgid "Readable links"
+msgstr ""
+
+#: admin/class-setup.php:55
+msgid "Settings > Permalinks: choose any structure but Plain"
+msgstr ""
+
+#: admin/class-setup.php:62
+msgid "Career Board > Settings > Sign-ups"
+msgstr ""
+
+#: admin/class-setup.php:66
+msgid "Setup finished"
+msgstr ""
+
+#: admin/class-setup.php:69
+msgid "Career Board > Setup wizard"
+msgstr ""
+
+#. translators: 1: page name, 2: page title.
+#: admin/class-setup.php:116
 #, php-format
-msgid "%1$d of your own jobs was linked to a sample company. It stays published without a company: %2$s. Choose a company for it in the job editor."
-msgid_plural "%1$d of your own jobs were linked to a sample company. They stay published without a company: %2$s. Choose a company for each in the job editor."
-msgstr[0] ""
-msgstr[1] ""
+msgid "%1$s keeps the page you chose, \"%2$s\". Publish it to finish."
+msgstr ""
+
+#. translators: %s: page name.
+#: admin/class-setup.php:121
+#, php-format
+msgid "Page: %s"
+msgstr ""
+
+#: admin/class-setup.php:128
+msgid "Setup marked as finished"
+msgstr ""
+
+#: admin/class-setup.php:202
+msgid "A job board: employers post jobs, candidates search and apply, and both follow it from their own dashboard."
+msgstr ""
 
 #: admin/views/integrations.php:30
 msgid "Integration installed and activated."
@@ -3262,19 +3388,19 @@ msgstr ""
 msgid "Skip for now"
 msgstr ""
 
-#: api/class-rest-controller.php:154
+#: api/class-rest-controller.php:148
 msgid "This application is in the trash. Restore it before changing its status."
 msgstr ""
 
-#: api/class-rest-controller.php:172
+#: api/class-rest-controller.php:166
 msgid "Authentication is required to perform this action."
 msgstr ""
 
-#: api/class-rest-controller.php:178
+#: api/class-rest-controller.php:172
 msgid "You do not have permission to perform this action."
 msgstr ""
 
-#: api/class-rest-controller.php:275
+#: api/class-rest-controller.php:269
 msgid "Too many sign-ups from your network. Please try again in an hour."
 msgstr ""
 
@@ -3437,7 +3563,9 @@ msgid "You have already applied to this job."
 msgstr ""
 
 #. translators: 1: candidate user ID, 2: job post ID
+#. translators: 1: candidate user ID, 2: job ID. Same format the apply endpoint writes.
 #: api/endpoints/class-applications-endpoint.php:409
+#: demo/class-sample-data.php:493
 #, php-format
 msgid "Application: User %1$d → Job %2$d"
 msgstr ""
@@ -3760,10 +3888,11 @@ msgstr[1] ""
 #: api/endpoints/class-jobs-endpoint.php:529
 #: api/endpoints/class-jobs-endpoint.php:545
 #: api/endpoints/class-jobs-endpoint.php:556
-#: api/endpoints/class-jobs-endpoint.php:838
-#: api/endpoints/class-jobs-endpoint.php:1382
-#: api/endpoints/class-jobs-endpoint.php:1426
-#: api/endpoints/class-jobs-endpoint.php:1463
+#: api/endpoints/class-jobs-endpoint.php:848
+#: api/endpoints/class-jobs-endpoint.php:1392
+#: api/endpoints/class-jobs-endpoint.php:1436
+#: api/endpoints/class-jobs-endpoint.php:1473
+#: api/endpoints/class-jobs-endpoint.php:1499
 #: modules/moderation/class-moderation-module.php:376
 #: modules/moderation/class-moderation-module.php:439
 #: modules/moderation/class-moderation-module.php:511
@@ -3776,46 +3905,50 @@ msgstr ""
 msgid "Spam detected."
 msgstr ""
 
-#: api/endpoints/class-jobs-endpoint.php:643
-#: api/endpoints/class-jobs-endpoint.php:860
+#: api/endpoints/class-jobs-endpoint.php:642
+msgid "Only someone who approves jobs can create one as a draft or closed."
+msgstr ""
+
+#: api/endpoints/class-jobs-endpoint.php:649
+#: api/endpoints/class-jobs-endpoint.php:870
 #: blocks/job-form-simple/render.php:269
 msgid "Job title is required."
 msgstr ""
 
-#: api/endpoints/class-jobs-endpoint.php:888
+#: api/endpoints/class-jobs-endpoint.php:898
 msgid "This job is being updated. Please try again in a moment."
 msgstr ""
 
-#: api/endpoints/class-jobs-endpoint.php:935
+#: api/endpoints/class-jobs-endpoint.php:945
 msgid "Only a live job can be closed. Save it as a draft instead."
 msgstr ""
 
-#: api/endpoints/class-jobs-endpoint.php:966
+#: api/endpoints/class-jobs-endpoint.php:976
 msgid "This job's company was removed. Edit the job to choose another company, then reopen it."
 msgstr ""
 
 #. translators: 1: maximum number of active jobs allowed, 2: number the employer currently has live.
-#: api/endpoints/class-jobs-endpoint.php:1318
+#: api/endpoints/class-jobs-endpoint.php:1328
 #, php-format
 msgid "You can have %1$d active job at a time and currently have %2$d. Close or expire a listing to post a new one."
 msgid_plural "You can have %1$d active jobs at a time and currently have %2$d. Close or expire a listing to post a new one."
 msgstr[0] ""
 msgstr[1] ""
 
-#: api/endpoints/class-jobs-endpoint.php:1722
+#: api/endpoints/class-jobs-endpoint.php:1735
 msgid "The deadline is in the past. Choose today or a later date."
 msgstr ""
 
-#: api/endpoints/class-jobs-endpoint.php:1744
+#: api/endpoints/class-jobs-endpoint.php:1757
 msgid "This company is not published, so jobs can't use it."
 msgstr ""
 
-#: api/endpoints/class-jobs-endpoint.php:1752
+#: api/endpoints/class-jobs-endpoint.php:1765
 msgid "You can only post jobs for a company you run."
 msgstr ""
 
 #. translators: %s: most categories one job may have.
-#: api/endpoints/class-jobs-endpoint.php:1805
+#: api/endpoints/class-jobs-endpoint.php:1818
 #, php-format
 msgid "Choose up to %s category for this job."
 msgid_plural "Choose up to %s categories for this job."
@@ -3823,58 +3956,58 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: human-readable time difference, e.g. "3 days".
-#: api/endpoints/class-jobs-endpoint.php:1950
+#: api/endpoints/class-jobs-endpoint.php:1963
 #: blocks/job-listings/render.php:231
 #: blocks/recent-jobs/render.php:124
 #, php-format
 msgid "%s ago"
 msgstr ""
 
-#: api/endpoints/class-jobs-endpoint.php:2050
+#: api/endpoints/class-jobs-endpoint.php:2063
 msgid "Minimum salary cannot be more than the maximum."
 msgstr ""
 
 #. translators: %s: the largest salary accepted, e.g. 1,000,000,000
-#: api/endpoints/class-jobs-endpoint.php:2101
+#: api/endpoints/class-jobs-endpoint.php:2114
 #, php-format
 msgid "Minimum salary must be a number from 0 to %s."
 msgstr ""
 
 #. translators: %s: the largest salary accepted, e.g. 1,000,000,000
-#: api/endpoints/class-jobs-endpoint.php:2104
+#: api/endpoints/class-jobs-endpoint.php:2117
 #, php-format
 msgid "Maximum salary must be a number from 0 to %s."
 msgstr ""
 
-#: api/endpoints/class-jobs-endpoint.php:2111
+#: api/endpoints/class-jobs-endpoint.php:2124
 msgid "Unknown salary currency."
 msgstr ""
 
-#: api/endpoints/class-jobs-endpoint.php:2118
+#: api/endpoints/class-jobs-endpoint.php:2131
 msgid "Deadline must be a date in YYYY-MM-DD format."
 msgstr ""
 
-#: api/endpoints/class-jobs-endpoint.php:2121
+#: api/endpoints/class-jobs-endpoint.php:2134
 msgid "Unknown job board."
 msgstr ""
 
-#: api/endpoints/class-jobs-endpoint.php:2125
+#: api/endpoints/class-jobs-endpoint.php:2138
 msgid "Unknown company."
 msgstr ""
 
-#: api/endpoints/class-jobs-endpoint.php:2128
+#: api/endpoints/class-jobs-endpoint.php:2141
 msgid "Apply email is not a valid email address."
 msgstr ""
 
-#: api/endpoints/class-jobs-endpoint.php:2181
+#: api/endpoints/class-jobs-endpoint.php:2194
 msgid "relevance (keyword searches), newest (featured first), oldest, salary, closing. Default: relevance with a keyword, else the Settings default."
 msgstr ""
 
-#: api/endpoints/class-jobs-endpoint.php:2185
+#: api/endpoints/class-jobs-endpoint.php:2198
 msgid "Sort jobs by attribute."
 msgstr ""
 
-#: api/endpoints/class-jobs-endpoint.php:2193
+#: api/endpoints/class-jobs-endpoint.php:2206
 msgid "Order jobs ascending or descending."
 msgstr ""
 
@@ -3913,7 +4046,7 @@ msgstr ""
 msgid "Member not found."
 msgstr ""
 
-#: api/endpoints/class-settings-endpoint.php:222
+#: api/endpoints/class-settings-endpoint.php:221
 msgid "The app is not available for this site yet. You can use the website."
 msgstr ""
 
@@ -4065,7 +4198,7 @@ msgstr ""
 
 #. translators: location dropdown label for jobs with no fixed place.
 #: blocks/candidate-dashboard/render.php:215
-#: blocks/job-form/render.php:1028
+#: blocks/job-form/render.php:1027
 #: blocks/job-listings/render.php:876
 #: blocks/job-single/render.php:458
 #: blocks/job-single/render.php:708
@@ -4764,7 +4897,7 @@ msgstr ""
 
 #: blocks/employer-dashboard/render.php:24
 #: blocks/employer-dashboard/render.php:46
-#: core/class-plugin.php:768
+#: core/class-plugin.php:769
 msgid "Employer dashboard"
 msgstr ""
 
@@ -4848,7 +4981,7 @@ msgstr ""
 #: blocks/employer-dashboard/render.php:1351
 #: blocks/employer-dashboard/render.php:1356
 #: core/class-form-custom-fields.php:819
-#: core/class-text.php:341
+#: core/class-text.php:380
 msgid "Enter a full web address, like https://example.com"
 msgstr ""
 
@@ -5227,7 +5360,7 @@ msgstr ""
 
 #: blocks/employer-dashboard/render.php:867
 #: blocks/job-form-simple/render.php:355
-#: blocks/job-form/render.php:1114
+#: blocks/job-form/render.php:1113
 msgid "Buy credits"
 msgstr ""
 
@@ -5287,7 +5420,7 @@ msgid "Layout"
 msgstr ""
 
 #: blocks/employer-dashboard/render.php:968
-#: core/class-plugin.php:1238
+#: core/class-plugin.php:1239
 #: blocks/job-listings/index.js:63
 #: blocks/job-listings/index.js:147
 msgid "List"
@@ -5701,7 +5834,7 @@ msgstr ""
 
 #: blocks/employer-registration/render.php:245
 #: blocks/job-form-simple/render.php:312
-#: blocks/job-form/render.php:1143
+#: blocks/job-form/render.php:1142
 #: blocks/job-single/render.php:1268
 msgid "Leave this field blank"
 msgstr ""
@@ -5789,7 +5922,7 @@ msgstr ""
 
 #: blocks/job-filters/render.php:81
 #: blocks/job-form-simple/render.php:474
-#: blocks/job-form/render.php:907
+#: blocks/job-form/render.php:906
 #: blocks/job-listings/render.php:602
 #: blocks/job-search-hero/render.php:101
 #: blocks/job-single/render.php:686
@@ -5972,7 +6105,7 @@ msgid "Post to Board"
 msgstr ""
 
 #: blocks/job-form-simple/render.php:413
-#: blocks/job-form/render.php:627
+#: blocks/job-form/render.php:626
 #: core/class-applications-csv.php:58
 #: modules/notifications/emails/class-email-app-confirmation.php:87
 #: modules/notifications/emails/class-email-app-guest.php:87
@@ -5991,17 +6124,17 @@ msgid "Job title"
 msgstr ""
 
 #: blocks/job-form-simple/render.php:420
-#: blocks/job-form/render.php:634
+#: blocks/job-form/render.php:633
 msgid "e.g. Senior PHP Developer"
 msgstr ""
 
 #: blocks/job-form-simple/render.php:439
-#: blocks/job-form/render.php:658
+#: blocks/job-form/render.php:657
 msgid "Generate with AI"
 msgstr ""
 
 #: blocks/job-form-simple/render.php:440
-#: blocks/job-form/render.php:659
+#: blocks/job-form/render.php:658
 msgid "Generating…"
 msgstr ""
 
@@ -6010,32 +6143,32 @@ msgid "Classification"
 msgstr ""
 
 #: blocks/job-form-simple/render.php:476
-#: blocks/job-form/render.php:916
+#: blocks/job-form/render.php:915
 msgid "Select a job type"
 msgstr ""
 
 #: blocks/job-form-simple/render.php:485
-#: blocks/job-form/render.php:936
+#: blocks/job-form/render.php:935
 msgid "Select a location"
 msgstr ""
 
 #: blocks/job-form-simple/render.php:489
-#: blocks/job-form/render.php:942
+#: blocks/job-form/render.php:941
 msgid "Other (enter manually)…"
 msgstr ""
 
 #: blocks/job-form-simple/render.php:499
-#: blocks/job-form/render.php:952
+#: blocks/job-form/render.php:951
 msgid "Custom location"
 msgstr ""
 
 #: blocks/job-form-simple/render.php:500
-#: blocks/job-form/render.php:953
+#: blocks/job-form/render.php:952
 msgid "e.g. Berlin, DE or Remote - Europe"
 msgstr ""
 
 #: blocks/job-form-simple/render.php:507
-#: blocks/job-form/render.php:969
+#: blocks/job-form/render.php:968
 msgid "Select experience level"
 msgstr ""
 
@@ -6048,18 +6181,18 @@ msgid "Compensation & schedule"
 msgstr ""
 
 #: blocks/job-form-simple/render.php:528
-#: blocks/job-form/render.php:712
+#: blocks/job-form/render.php:711
 msgid "Salary Range"
 msgstr ""
 
 #: blocks/job-form-simple/render.php:545
-#: blocks/job-form/render.php:743
+#: blocks/job-form/render.php:742
 #: core/class-form-custom-fields.php:766
 msgid "Min"
 msgstr ""
 
 #: blocks/job-form-simple/render.php:546
-#: blocks/job-form/render.php:759
+#: blocks/job-form/render.php:758
 #: core/class-form-custom-fields.php:767
 msgid "Max"
 msgstr ""
@@ -6069,7 +6202,7 @@ msgid "Period"
 msgstr ""
 
 #: blocks/job-form-simple/render.php:553
-#: blocks/job-form/render.php:793
+#: blocks/job-form/render.php:792
 msgid "Leave blank to hide salary from candidates."
 msgstr ""
 
@@ -6091,7 +6224,7 @@ msgstr ""
 
 #. translators: %d: number of days
 #: blocks/job-form-simple/render.php:627
-#: blocks/job-form/render.php:1091
+#: blocks/job-form/render.php:1090
 #, php-format
 msgid "Featured is included with this board: it lists first for %d day."
 msgid_plural "Featured is included with this board: it lists first for %d days."
@@ -6100,7 +6233,7 @@ msgstr[1] ""
 
 #. translators: 1: number of days, 2: number of credits
 #: blocks/job-form-simple/render.php:640
-#: blocks/job-form/render.php:1104
+#: blocks/job-form/render.php:1103
 #, php-format
 msgid "Feature this job: it lists first for %1$d days (%2$s credit)."
 msgid_plural "Feature this job: it lists first for %1$d days (%2$s credits)."
@@ -6109,12 +6242,12 @@ msgstr[1] ""
 
 #: blocks/job-form-simple/render.php:657
 #: blocks/job-form/render.php:432
-#: blocks/job-form/render.php:1132
+#: blocks/job-form/render.php:1131
 msgid "Post Job"
 msgstr ""
 
 #: blocks/job-form-simple/render.php:658
-#: blocks/job-form/render.php:1135
+#: blocks/job-form/render.php:1134
 msgid "Posting…"
 msgstr ""
 
@@ -6123,7 +6256,7 @@ msgid "Text formatting"
 msgstr ""
 
 #: blocks/job-form/editor-toolbar.php:19
-#: core/class-plugin.php:1244
+#: core/class-plugin.php:1245
 msgid "Bold"
 msgstr ""
 
@@ -6133,7 +6266,7 @@ msgid "B"
 msgstr ""
 
 #: blocks/job-form/editor-toolbar.php:20
-#: core/class-plugin.php:1245
+#: core/class-plugin.php:1246
 msgid "Italic"
 msgstr ""
 
@@ -6147,7 +6280,7 @@ msgid "Bulleted list"
 msgstr ""
 
 #: blocks/job-form/editor-toolbar.php:22
-#: core/class-plugin.php:1243
+#: core/class-plugin.php:1244
 msgid "Link"
 msgstr ""
 
@@ -6176,7 +6309,7 @@ msgid "Insufficient credits to post on this board."
 msgstr ""
 
 #: blocks/job-form/render.php:433
-#: blocks/job-form/render.php:1132
+#: blocks/job-form/render.php:1131
 msgid "Update Job"
 msgstr ""
 
@@ -6233,58 +6366,58 @@ msgstr ""
 msgid "Job Basics"
 msgstr ""
 
-#: blocks/job-form/render.php:681
+#: blocks/job-form/render.php:680
 msgid "Format with the toolbar above. For headings and quotes, use the + beside a line."
 msgstr ""
 
-#: blocks/job-form/render.php:697
+#: blocks/job-form/render.php:696
 msgid "Next: Details"
 msgstr ""
 
-#: blocks/job-form/render.php:847
+#: blocks/job-form/render.php:846
 msgid "Link to your external ATS or application form."
 msgstr ""
 
-#: blocks/job-form/render.php:866
+#: blocks/job-form/render.php:865
 msgid "Candidates can apply directly by email."
 msgstr ""
 
-#: blocks/job-form/render.php:882
-#: blocks/job-form/render.php:1003
-#: blocks/job-form/render.php:1123
+#: blocks/job-form/render.php:881
+#: blocks/job-form/render.php:1002
+#: blocks/job-form/render.php:1122
 msgid "← Back"
 msgstr ""
 
-#: blocks/job-form/render.php:885
+#: blocks/job-form/render.php:884
 msgid "Next: Categories"
 msgstr ""
 
-#: blocks/job-form/render.php:894
+#: blocks/job-form/render.php:893
 msgid "Classify Your Job"
 msgstr ""
 
-#: blocks/job-form/render.php:960
+#: blocks/job-form/render.php:959
 #: modules/jobs/class-jobs-module.php:433
 msgid "Experience Level"
 msgstr ""
 
-#: blocks/job-form/render.php:983
+#: blocks/job-form/render.php:982
 msgid "Comma-separated. Helps candidates find your job via keyword search."
 msgstr ""
 
-#: blocks/job-form/render.php:1006
+#: blocks/job-form/render.php:1005
 msgid "Preview Job"
 msgstr ""
 
-#: blocks/job-form/render.php:1015
+#: blocks/job-form/render.php:1014
 msgid "Preview & Submit"
 msgstr ""
 
-#: blocks/job-form/render.php:1067
+#: blocks/job-form/render.php:1066
 msgid "Description"
 msgstr ""
 
-#: blocks/job-form/render.php:1083
+#: blocks/job-form/render.php:1082
 msgid "Review the details above. Go back to make changes before submitting."
 msgstr ""
 
@@ -6473,7 +6606,6 @@ msgstr[1] ""
 
 #: blocks/job-single/render.php:510
 #: blocks/job-single/render.php:779
-#: core/class-abilities.php:240
 msgid "View Applications"
 msgstr ""
 
@@ -6711,100 +6843,455 @@ msgid_plural "Job expiry check complete. %d jobs expired."
 msgstr[0] ""
 msgstr[1] ""
 
-#: core/class-abilities.php:179
-msgid "Abilities for the WP Career Board job board (employer, candidate, moderation, and admin actions)."
+#: core/class-abilities.php:65
+msgid "Jobs, companies, applications, settings and setup of the job board."
 msgstr ""
 
-#: core/class-abilities.php:214
-msgid "Post Jobs"
+#: core/class-abilities.php:180
+msgid "Must be true: this replaces or removes something that is live."
 msgstr ""
 
-#: core/class-abilities.php:215
-msgid "Allows an employer to submit job listings."
+#: core/class-abilities.php:188
+msgid "The values before this change."
 msgstr ""
 
-#: core/class-abilities.php:227
-msgid "Manage Company Profile"
+#: core/class-ability-rows.php:86
+msgid "Page of the list, from 1."
 msgstr ""
 
-#: core/class-abilities.php:228
-msgid "Allows an employer to edit their company profile."
+#: core/class-ability-rows.php:93
+msgid "How many per page."
 msgstr ""
 
-#: core/class-abilities.php:241
-msgid "Allows an employer to view applications for their jobs."
+#: core/class-ability-rows.php:192
+msgid "Job title, as plain text."
 msgstr ""
 
-#: core/class-abilities.php:253
-msgid "Access Employer Dashboard"
+#: core/class-ability-rows.php:196
+msgid "The job text. Basic HTML is kept."
 msgstr ""
 
-#: core/class-abilities.php:254
-msgid "Allows an employer to access their management dashboard."
+#: core/class-ability-rows.php:201
+msgid "publish makes it live, draft keeps it off the site, closed shows it without taking applications."
 msgstr ""
 
-#: core/class-abilities.php:274
-msgid "Apply to Jobs"
+#: core/class-ability-rows.php:203
+msgid "Company the job belongs to."
 msgstr ""
 
-#: core/class-abilities.php:275
-msgid "Allows a candidate to submit job applications."
+#: core/class-ability-rows.php:207
+msgid "Lowest pay, for the period in salary_type."
 msgstr ""
 
-#: core/class-abilities.php:287
-msgid "Manage Resume"
+#: core/class-ability-rows.php:212
+msgid "Highest pay. Not below salary_min."
 msgstr ""
 
-#: core/class-abilities.php:288
-msgid "Allows a candidate to create and update their resume."
+#: core/class-ability-rows.php:216
+msgid "Currency code, for example USD."
 msgstr ""
 
-#: core/class-abilities.php:300
-msgid "Bookmark Jobs"
+#: core/class-ability-rows.php:221
+msgid "What the salary is paid per."
 msgstr ""
 
-#: core/class-abilities.php:301
-msgid "Allows a candidate to save jobs to their bookmark list."
+#: core/class-ability-rows.php:225
+msgid "Last day to apply, YYYY-MM-DD."
 msgstr ""
 
-#: core/class-abilities.php:313
-msgid "Access Candidate Dashboard"
+#: core/class-ability-rows.php:229
+msgid "The job can be done from anywhere."
 msgstr ""
 
-#: core/class-abilities.php:314
-msgid "Allows members to access the candidate dashboard."
+#: core/class-ability-rows.php:231
+msgid "Category slugs. An unknown one becomes a new category."
 msgstr ""
 
-#: core/class-abilities.php:331
-msgid "Withdraw Application"
+#: core/class-ability-rows.php:232
+msgid "Job type slugs, for example full-time. An unknown one becomes a new job type."
 msgstr ""
 
-#: core/class-abilities.php:332
-msgid "Allows a candidate to retract a previously submitted job application."
+#: core/class-ability-rows.php:233
+msgid "Location slugs. An unknown one becomes a new location."
 msgstr ""
 
-#: core/class-abilities.php:356
-msgid "Moderate Jobs"
+#: core/class-ability-rows.php:234
+msgid "Experience level slugs. An unknown one becomes a new level."
 msgstr ""
 
-#: core/class-abilities.php:357
-msgid "Allows a moderator or admin to approve or reject job listings."
+#: core/class-ability-rows.php:237
+msgid "Send applicants to this address instead of the form."
 msgstr ""
 
-#: core/class-abilities.php:377
-msgid "Manage Settings"
+#: core/class-ability-rows.php:241
+msgid "Address applications are sent to. It is saved, but never shown in results."
 msgstr ""
 
-#: core/class-abilities.php:378
-msgid "Allows an admin to configure the WP Career Board plugin."
+#: core/class-ability-rows.php:252
+#: core/class-ability-rows.php:516
+msgid "Job id."
 msgstr ""
 
-#: core/class-abilities.php:391
-msgid "View Analytics"
+#: core/class-ability-rows.php:265
+msgid "List jobs"
 msgstr ""
 
-#: core/class-abilities.php:392
-msgid "Allows an admin to view job board analytics and reports."
+#: core/class-ability-rows.php:266
+msgid "Search the published jobs by keyword, category, type, location, company, salary or remote."
+msgstr ""
+
+#: core/class-ability-rows.php:271
+msgid "Words to look for."
+msgstr ""
+
+#: core/class-ability-rows.php:272
+msgid "Category slug."
+msgstr ""
+
+#: core/class-ability-rows.php:273
+msgid "Job type slug."
+msgstr ""
+
+#: core/class-ability-rows.php:274
+msgid "Location slug."
+msgstr ""
+
+#: core/class-ability-rows.php:275
+msgid "Experience level slug."
+msgstr ""
+
+#: core/class-ability-rows.php:276
+msgid "Only remote jobs."
+msgstr ""
+
+#: core/class-ability-rows.php:277
+#: core/class-ability-rows.php:391
+msgid "Company id."
+msgstr ""
+
+#: core/class-ability-rows.php:278
+msgid "Pays at least this."
+msgstr ""
+
+#: core/class-ability-rows.php:279
+msgid "Pays at most this."
+msgstr ""
+
+#: core/class-ability-rows.php:280
+msgid "Only jobs that still take applications."
+msgstr ""
+
+#: core/class-ability-rows.php:286
+msgid "Order of the list."
+msgstr ""
+
+#: core/class-ability-rows.php:294
+msgid "Get a job"
+msgstr ""
+
+#: core/class-ability-rows.php:295
+msgid "One job with its text, company, salary, deadline and status."
+msgstr ""
+
+#: core/class-ability-rows.php:302
+msgid "Create a job"
+msgstr ""
+
+#: core/class-ability-rows.php:303
+msgid "Post a job. Send status draft to prepare it without publishing."
+msgstr ""
+
+#: core/class-ability-rows.php:310
+msgid "Update a job"
+msgstr ""
+
+#: core/class-ability-rows.php:311
+msgid "Change the given fields of a job; the others stay. Returns the values it replaced."
+msgstr ""
+
+#: core/class-ability-rows.php:321
+msgid "Delete a job"
+msgstr ""
+
+#: core/class-ability-rows.php:322
+msgid "Move a job to the trash. Its open applications are closed."
+msgstr ""
+
+#: core/class-ability-rows.php:338
+msgid "Approve a job"
+msgstr ""
+
+#: core/class-ability-rows.php:339
+msgid "Publish a job that waits for review. The employer is emailed."
+msgstr ""
+
+#: core/class-ability-rows.php:346
+msgid "Reject a job"
+msgstr ""
+
+#: core/class-ability-rows.php:347
+msgid "Take a job off the site and email the employer the reason."
+msgstr ""
+
+#: core/class-ability-rows.php:355
+msgid "What the employer reads."
+msgstr ""
+
+#: core/class-ability-rows.php:364
+msgid "Resolve reports on a job"
+msgstr ""
+
+#: core/class-ability-rows.php:365
+msgid "Dismiss the reports members made about a job, or take the job off the site."
+msgstr ""
+
+#: core/class-ability-rows.php:374
+msgid "dismiss clears the reports, unpublish also takes the job off the site."
+msgstr ""
+
+#: core/class-ability-rows.php:402
+msgid "Company name, as plain text."
+msgstr ""
+
+#: core/class-ability-rows.php:403
+msgid "About the company. Basic HTML is kept."
+msgstr ""
+
+#: core/class-ability-rows.php:404
+msgid "One line under the name."
+msgstr ""
+
+#: core/class-ability-rows.php:405
+msgid "Web address."
+msgstr ""
+
+#: core/class-ability-rows.php:406
+msgid "Where the company is based, for example Berlin, Germany."
+msgstr ""
+
+#: core/class-ability-rows.php:407
+msgid "Year it was founded."
+msgstr ""
+
+#: core/class-ability-rows.php:408
+msgid "LinkedIn address."
+msgstr ""
+
+#: core/class-ability-rows.php:409
+msgid "X (Twitter) address."
+msgstr ""
+
+#: core/class-ability-rows.php:412
+msgid "Industry slug."
+msgstr ""
+
+#: core/class-ability-rows.php:413
+msgid "Number of employees."
+msgstr ""
+
+#: core/class-ability-rows.php:414
+msgid "Kind of company."
+msgstr ""
+
+#: core/class-ability-rows.php:427
+msgid "List companies"
+msgstr ""
+
+#: core/class-ability-rows.php:428
+msgid "The companies on the job board."
+msgstr ""
+
+#: core/class-ability-rows.php:430
+msgid "Words in the company name."
+msgstr ""
+
+#: core/class-ability-rows.php:435
+msgid "Get a company"
+msgstr ""
+
+#: core/class-ability-rows.php:436
+msgid "One company with its profile, trust level and number of open jobs."
+msgstr ""
+
+#: core/class-ability-rows.php:443
+msgid "Update a company"
+msgstr ""
+
+#: core/class-ability-rows.php:444
+msgid "Change the given fields of a company; the others stay. Returns the values it replaced."
+msgstr ""
+
+#: core/class-ability-rows.php:453
+msgid "Set the trust level of a company"
+msgstr ""
+
+#: core/class-ability-rows.php:454
+msgid "Give a company the verified, trusted or premium badge, or take it away with an empty value."
+msgstr ""
+
+#: core/class-ability-rows.php:463
+msgid "The badge. It is only shown: it gives no extra access and costs nothing."
+msgstr ""
+
+#: core/class-ability-rows.php:481
+msgid "Delete a company"
+msgstr ""
+
+#: core/class-ability-rows.php:482
+msgid "Move a company to the trash. Its jobs are closed."
+msgstr ""
+
+#: core/class-ability-rows.php:511
+msgid "List applications"
+msgstr ""
+
+#: core/class-ability-rows.php:512
+msgid "The applications a job received, with a count per status."
+msgstr ""
+
+#: core/class-ability-rows.php:520
+msgid "Only applications with this status."
+msgstr ""
+
+#: core/class-ability-rows.php:530
+msgid "Get an application"
+msgstr ""
+
+#: core/class-ability-rows.php:531
+msgid "One application with its cover letter, answers, status and history."
+msgstr ""
+
+#: core/class-ability-rows.php:533
+#: core/class-ability-rows.php:545
+msgid "Application id."
+msgstr ""
+
+#: core/class-ability-rows.php:539
+msgid "Change the status of an application"
+msgstr ""
+
+#: core/class-ability-rows.php:540
+msgid "Move an application to another status. The candidate is emailed."
+msgstr ""
+
+#: core/class-ability-rows.php:549
+msgid "The new status."
+msgstr ""
+
+#: core/class-ability-rows.php:553
+msgid "Kept in the history of the application. The candidate does not see it."
+msgstr ""
+
+#: core/class-ability-rows.php:583
+msgid "Get settings"
+msgstr ""
+
+#: core/class-ability-rows.php:584
+msgid "Settings of the job board with what each one does, its value, its default and what it accepts. Search for a word or give a section; without either, all settings are returned. A saved key is shown as ********."
+msgstr ""
+
+#: core/class-ability-rows.php:590
+msgid "Words to look for in the name and description."
+msgstr ""
+
+#: core/class-ability-rows.php:594
+msgid "A settings_sections id from describe, for example listings or emails."
+msgstr ""
+
+#: core/class-ability-rows.php:646
+msgid "Update settings"
+msgstr ""
+
+#: core/class-ability-rows.php:647
+msgid "Change one or more settings by id. When one value is not accepted, nothing is changed and the reason is returned. The result lists the old and new values, so a change can be put back."
+msgstr ""
+
+#: core/class-ability-rows.php:655
+msgid "New values keyed by setting id, for example {\"jobs_per_page\": 24}. Read ids and accepted values with get-settings."
+msgstr ""
+
+#: core/class-ability-rows.php:660
+msgid "Check the values and list what would change, without saving."
+msgstr ""
+
+#: core/class-ability-rows.php:665
+msgid "Must be true to change a setting get-settings marks with confirm."
+msgstr ""
+
+#: core/class-ability-rows.php:745
+msgid "Describe the job board"
+msgstr ""
+
+#: core/class-ability-rows.php:746
+msgid "What this product does, its version and licence, the demo content it can make and the sections of its settings. Read this first."
+msgstr ""
+
+#: core/class-ability-rows.php:795
+msgid "Get setup state"
+msgstr ""
+
+#: core/class-ability-rows.php:796
+msgid "Which setup steps are done, what is missing and where to fix it."
+msgstr ""
+
+#: core/class-ability-rows.php:803
+msgid "Run setup"
+msgstr ""
+
+#: core/class-ability-rows.php:804
+msgid "Create the missing pages and roles and mark setup finished. Pages and settings the owner chose stay as they are."
+msgstr ""
+
+#: core/class-ability-rows.php:811
+msgid "List what would be done, without doing it."
+msgstr ""
+
+#: core/class-ability-rows.php:828
+msgid "Get demo state"
+msgstr ""
+
+#: core/class-ability-rows.php:829
+msgid "Whether demo content is on the site and how much of each kind."
+msgstr ""
+
+#: core/class-ability-rows.php:844
+msgid "Add demo content"
+msgstr ""
+
+#: core/class-ability-rows.php:845
+msgid "Add demo companies and jobs, and applications from the people you pass. Runs in steps: call again with the same input and step set to next_step until next_step is null. No email is sent."
+msgstr ""
+
+#: core/class-ability-rows.php:853
+msgid "How many of each kind. Leave out for the defaults in describe."
+msgstr ""
+
+#: core/class-ability-rows.php:866
+msgid "What the site is about. Companies closest to the business are chosen first."
+msgstr ""
+
+#: core/class-ability-rows.php:874
+msgid "User ids of sample members. A third own the companies, the others apply. Needed for applications."
+msgstr ""
+
+#: core/class-ability-rows.php:879
+msgid "Day the demo is dated around, YYYY-MM-DD. Today when left out."
+msgstr ""
+
+#: core/class-ability-rows.php:884
+msgid "Count what would be made, without making it."
+msgstr ""
+
+#: core/class-ability-rows.php:889
+msgid "The next_step of the call before."
+msgstr ""
+
+#: core/class-ability-rows.php:911
+msgid "Remove demo content"
+msgstr ""
+
+#: core/class-ability-rows.php:912
+msgid "Delete the demo companies, jobs, applications and logos for good. The site's own content stays; its own jobs linked to a demo company are kept without a company and named in notice."
 msgstr ""
 
 #: core/class-applications-csv.php:56
@@ -7127,137 +7614,137 @@ msgstr ""
 msgid "This page is not available right now."
 msgstr ""
 
-#: core/class-plugin.php:575
+#: core/class-plugin.php:576
 msgid "Job Archive"
 msgstr ""
 
-#: core/class-plugin.php:576
+#: core/class-plugin.php:577
 msgid "Company Archive"
 msgstr ""
 
-#: core/class-plugin.php:582
+#: core/class-plugin.php:583
 msgid "Job Category Archive"
 msgstr ""
 
-#: core/class-plugin.php:583
+#: core/class-plugin.php:584
 msgid "Job Type Archive"
 msgstr ""
 
-#: core/class-plugin.php:584
+#: core/class-plugin.php:585
 msgid "Job Tag Archive"
 msgstr ""
 
-#: core/class-plugin.php:585
+#: core/class-plugin.php:586
 msgid "Job Location Archive"
 msgstr ""
 
-#: core/class-plugin.php:586
+#: core/class-plugin.php:587
 msgid "Experience Level Archive"
 msgstr ""
 
-#: core/class-plugin.php:745
+#: core/class-plugin.php:746
 msgid "Full Job Board"
 msgstr ""
 
-#: core/class-plugin.php:746
+#: core/class-plugin.php:747
 msgid "Search bar, filters, and job listings grid  -  the complete job board page."
 msgstr ""
 
-#: core/class-plugin.php:761
+#: core/class-plugin.php:762
 msgid "Post a Job Form"
 msgstr ""
 
-#: core/class-plugin.php:762
+#: core/class-plugin.php:763
 msgid "Multi-step job posting form for employers."
 msgstr ""
 
-#: core/class-plugin.php:769
+#: core/class-plugin.php:770
 msgid "Tabbed dashboard for employers to manage jobs and applications."
 msgstr ""
 
-#: core/class-plugin.php:776
+#: core/class-plugin.php:777
 msgid "Tabbed dashboard for candidates to track applications and saved jobs."
 msgstr ""
 
-#: core/class-plugin.php:782
+#: core/class-plugin.php:783
 msgid "Company Directory"
 msgstr ""
 
-#: core/class-plugin.php:783
+#: core/class-plugin.php:784
 msgid "Interactive grid of employer company profiles with industry and size filters."
 msgstr ""
 
-#: core/class-plugin.php:1215
+#: core/class-plugin.php:1216
 msgid "Click to tune"
 msgstr ""
 
-#: core/class-plugin.php:1216
+#: core/class-plugin.php:1217
 msgid "or drag to move"
 msgstr ""
 
-#: core/class-plugin.php:1221
-#: core/class-plugin.php:1232
+#: core/class-plugin.php:1222
+#: core/class-plugin.php:1233
 msgid "Convert to"
 msgstr ""
 
-#: core/class-plugin.php:1226
+#: core/class-plugin.php:1227
 msgid "Add"
 msgstr ""
 
-#: core/class-plugin.php:1231
+#: core/class-plugin.php:1232
 msgid "Nothing found"
 msgstr ""
 
-#: core/class-plugin.php:1236
+#: core/class-plugin.php:1237
 msgid "Text"
 msgstr ""
 
-#: core/class-plugin.php:1237
+#: core/class-plugin.php:1238
 msgid "Heading"
 msgstr ""
 
-#: core/class-plugin.php:1239
+#: core/class-plugin.php:1240
 msgid "Quote"
 msgstr ""
 
-#: core/class-plugin.php:1240
+#: core/class-plugin.php:1241
 msgid "Delimiter"
 msgstr ""
 
-#: core/class-plugin.php:1241
+#: core/class-plugin.php:1242
 msgid "Marker"
 msgstr ""
 
-#: core/class-plugin.php:1242
+#: core/class-plugin.php:1243
 msgid "Inline code"
 msgstr ""
 
-#: core/class-plugin.php:1249
+#: core/class-plugin.php:1250
 msgid "Add a link"
 msgstr ""
 
-#: core/class-plugin.php:1252
+#: core/class-plugin.php:1253
 msgid "Numbered"
 msgstr ""
 
-#: core/class-plugin.php:1253
+#: core/class-plugin.php:1254
 msgid "Bulleted"
 msgstr ""
 
-#: core/class-plugin.php:1256
+#: core/class-plugin.php:1257
 msgid "This block cannot be displayed correctly."
 msgstr ""
 
-#: core/class-plugin.php:1262
+#: core/class-plugin.php:1263
 msgid "Click to delete"
 msgstr ""
 
-#: core/class-plugin.php:1265
+#: core/class-plugin.php:1266
 #: blocks/job-listings/index.js:191
 msgid "Move up"
 msgstr ""
 
-#: core/class-plugin.php:1268
+#: core/class-plugin.php:1269
 #: blocks/job-listings/index.js:192
 msgid "Move down"
 msgstr ""
@@ -7299,7 +7786,7 @@ msgstr ""
 msgid "Your web server does not read .htaccess files (common on nginx), so the private folder is protected only by its random folder names. Add this rule to your nginx server block, or ask your host to:"
 msgstr ""
 
-#: core/class-private-files.php:396
+#: core/class-private-files.php:395
 msgid "File not found."
 msgstr ""
 
@@ -7312,7 +7799,7 @@ msgid "Add a title before publishing. It was saved as a draft."
 msgstr ""
 
 #: core/class-roles.php:148
-#: core/class-roles.php:440
+#: core/class-roles.php:439
 msgid "Job moderator"
 msgstr ""
 
@@ -7325,17 +7812,17 @@ msgstr ""
 msgid "Added on top of the Role above, so the member keeps it."
 msgstr ""
 
-#: core/class-roles.php:434
+#: core/class-roles.php:433
 msgid "Site admin"
 msgstr ""
 
 #. translators: %s: number of jobs waiting for review.
-#: core/class-roles.php:479
+#: core/class-roles.php:476
 #, php-format
 msgid "Jobs to review (%s)"
 msgstr ""
 
-#: core/class-roles.php:480
+#: core/class-roles.php:477
 msgid "Jobs to review"
 msgstr ""
 
@@ -7484,9 +7971,63 @@ msgstr ""
 msgid "Your theme has its own copy of the following WP Career Board templates, and they are older than the version the plugin now ships. Compare each copy with the plugin file listed under it and bring your copy up to date, so those pages keep working as intended."
 msgstr ""
 
-#: core/class-text.php:340
+#: core/class-text.php:379
 msgid "Enter a web address, like https://example.com/apply. For an email address, use Apply Email."
 msgstr ""
+
+#: demo/class-sample-data.php:116
+msgid "The start date is not a real day. Send it as YYYY-MM-DD."
+msgstr ""
+
+#. translators: %d: user ID.
+#: demo/class-sample-data.php:121
+#, php-format
+msgid "There is no user with the id %d."
+msgstr ""
+
+#: demo/class-sample-data.php:130
+msgid "Already seeded. Remove the demo first to make a new one."
+msgstr ""
+
+#: demo/class-sample-data.php:152
+msgid "That step does not belong to a running seed. Start without a step, then send the next_step you get back."
+msgstr ""
+
+#: demo/class-sample-data.php:251
+msgid "Applications were left out: they need people, the ids of the members who apply."
+msgstr ""
+
+#. translators: %d: number of companies.
+#: demo/class-sample-data.php:286
+#, php-format
+msgid "The jobs belong to %d companies, so those are made too."
+msgstr ""
+
+#: demo/class-sample-data.php:406
+msgid "What you will do"
+msgstr ""
+
+#: demo/class-sample-data.php:407
+msgid "What we are looking for"
+msgstr ""
+
+#: demo/class-sample-data.php:408
+msgid "Benefits"
+msgstr ""
+
+#. translators: %d: number of jobs not named in the list
+#: demo/class-sample-data.php:859
+#, php-format
+msgid "and %d more"
+msgstr ""
+
+#. translators: 1: number of jobs, 2: their titles
+#: demo/class-sample-data.php:862
+#, php-format
+msgid "%1$d of your own jobs was linked to a sample company. It stays published without a company: %2$s. Choose a company for it in the job editor."
+msgid_plural "%1$d of your own jobs were linked to a sample company. They stay published without a company: %2$s. Choose a company for each in the job editor."
+msgstr[0] ""
+msgstr[1] ""
 
 #. translators: 1: source post ID, 2: reason it was skipped.
 #: import/class-wpjm-importer.php:298
@@ -8008,7 +8549,7 @@ msgid "The record that this privacy request was handled is kept for compliance."
 msgstr ""
 
 #. translators: 1: credit cost, 2: current balance. Label form, so one string fits every pair of numbers.
-#: modules/jobs/class-job-payment.php:157
+#: modules/jobs/class-job-payment.php:156
 #, php-format
 msgid "Credits needed for this job: %1$d. Your balance: %2$d."
 msgstr ""

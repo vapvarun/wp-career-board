@@ -80,15 +80,17 @@ final class AbilityRows {
 	public static function paging(): array {
 		return array(
 			'page'     => array(
-				'type'    => 'integer',
-				'minimum' => 1,
-				'default' => 1,
+				'type'        => 'integer',
+				'minimum'     => 1,
+				'default'     => 1,
+				'description' => __( 'Page of the list, from 1.', 'wp-career-board' ),
 			),
 			'per_page' => array(
-				'type'    => 'integer',
-				'minimum' => 1,
-				'maximum' => 100,
-				'default' => 20,
+				'type'        => 'integer',
+				'minimum'     => 1,
+				'maximum'     => 100,
+				'default'     => 20,
+				'description' => __( 'How many per page.', 'wp-career-board' ),
 			),
 		);
 	}
@@ -130,6 +132,24 @@ final class AbilityRows {
 	}
 
 	/**
+	 * Input properties with their types and what they mean.
+	 *
+	 * @since 1.8.7
+	 *
+	 * @param array<string, array{0: string, 1: string}> $fields Property => JSON type and description.
+	 * @return array<string, array<string, mixed>>
+	 */
+	public static function fields( array $fields ): array {
+		return array_map(
+			static fn( array $field ): array => array(
+				'type'        => $field[0],
+				'description' => $field[1],
+			),
+			$fields
+		);
+	}
+
+	/**
 	 * Fields of a job in results.
 	 *
 	 * @return array<string, array<string, mixed>>
@@ -167,8 +187,9 @@ final class AbilityRows {
 		);
 		return array(
 			'title'           => array(
-				'type'      => 'string',
-				'minLength' => 1,
+				'type'        => 'string',
+				'minLength'   => 1,
+				'description' => __( 'Job title, as plain text.', 'wp-career-board' ),
 			),
 			'description'     => array(
 				'type'        => 'string',
@@ -177,39 +198,48 @@ final class AbilityRows {
 			'status'          => array(
 				'type'        => 'string',
 				'enum'        => array( 'publish', 'draft', 'closed' ),
-				'description' => __( 'publish makes it live, draft hides it, closed stops applications.', 'wp-career-board' ),
+				'description' => __( 'publish makes it live, draft keeps it off the site, closed shows it without taking applications.', 'wp-career-board' ),
 			),
 			'company_id'      => self::id( __( 'Company the job belongs to.', 'wp-career-board' ) ),
 			'salary_min'      => array(
-				'type'    => 'number',
-				'minimum' => 0,
+				'type'        => 'number',
+				'minimum'     => 0,
+				'description' => __( 'Lowest pay, for the period in salary_type.', 'wp-career-board' ),
 			),
 			'salary_max'      => array(
-				'type'    => 'number',
-				'minimum' => 0,
+				'type'        => 'number',
+				'minimum'     => 0,
+				'description' => __( 'Highest pay. Not below salary_min.', 'wp-career-board' ),
 			),
 			'salary_currency' => array(
 				'type'        => 'string',
 				'description' => __( 'Currency code, for example USD.', 'wp-career-board' ),
 			),
 			'salary_type'     => array(
-				'type' => 'string',
-				'enum' => array( 'yearly', 'monthly', 'hourly' ),
+				'type'        => 'string',
+				'enum'        => array( 'yearly', 'monthly', 'hourly' ),
+				'description' => __( 'What the salary is paid per.', 'wp-career-board' ),
 			),
 			'deadline'        => array(
 				'type'        => 'string',
 				'description' => __( 'Last day to apply, YYYY-MM-DD.', 'wp-career-board' ),
 			),
-			'remote'          => array( 'type' => 'boolean' ),
-			'categories'      => $terms( __( 'Category slugs.', 'wp-career-board' ) ),
-			'job_types'       => $terms( __( 'Job type slugs, for example full-time.', 'wp-career-board' ) ),
-			'locations'       => $terms( __( 'Location slugs.', 'wp-career-board' ) ),
-			'experience'      => $terms( __( 'Experience level slugs.', 'wp-career-board' ) ),
+			'remote'          => array(
+				'type'        => 'boolean',
+				'description' => __( 'The job can be done from anywhere.', 'wp-career-board' ),
+			),
+			'categories'      => $terms( __( 'Category slugs. An unknown one becomes a new category.', 'wp-career-board' ) ),
+			'job_types'       => $terms( __( 'Job type slugs, for example full-time. An unknown one becomes a new job type.', 'wp-career-board' ) ),
+			'locations'       => $terms( __( 'Location slugs. An unknown one becomes a new location.', 'wp-career-board' ) ),
+			'experience'      => $terms( __( 'Experience level slugs. An unknown one becomes a new level.', 'wp-career-board' ) ),
 			'apply_url'       => array(
 				'type'        => 'string',
 				'description' => __( 'Send applicants to this address instead of the form.', 'wp-career-board' ),
 			),
-			'apply_email'     => array( 'type' => 'string' ),
+			'apply_email'     => array(
+				'type'        => 'string',
+				'description' => __( 'Address applications are sent to. It is saved, but never shown in results.', 'wp-career-board' ),
+			),
 		);
 	}
 
@@ -236,23 +266,24 @@ final class AbilityRows {
 				'description' => __( 'Search the published jobs by keyword, category, type, location, company, salary or remote.', 'wp-career-board' ),
 				'annotations' => self::marks( true, false, true, false ),
 				'input'       => Abilities::input(
-					self::types(
+					self::fields(
 						array(
-							'search'     => 'string',
-							'category'   => 'string',
-							'type'       => 'string',
-							'location'   => 'string',
-							'experience' => 'string',
-							'remote'     => 'boolean',
-							'company'    => 'integer',
-							'salary_min' => 'integer',
-							'salary_max' => 'integer',
-							'open'       => 'boolean',
+							'search'     => array( 'string', __( 'Words to look for.', 'wp-career-board' ) ),
+							'category'   => array( 'string', __( 'Category slug.', 'wp-career-board' ) ),
+							'type'       => array( 'string', __( 'Job type slug.', 'wp-career-board' ) ),
+							'location'   => array( 'string', __( 'Location slug.', 'wp-career-board' ) ),
+							'experience' => array( 'string', __( 'Experience level slug.', 'wp-career-board' ) ),
+							'remote'     => array( 'boolean', __( 'Only remote jobs.', 'wp-career-board' ) ),
+							'company'    => array( 'integer', __( 'Company id.', 'wp-career-board' ) ),
+							'salary_min' => array( 'integer', __( 'Pays at least this.', 'wp-career-board' ) ),
+							'salary_max' => array( 'integer', __( 'Pays at most this.', 'wp-career-board' ) ),
+							'open'       => array( 'boolean', __( 'Only jobs that still take applications.', 'wp-career-board' ) ),
 						)
 					) + array(
 						'sort' => array(
-							'type' => 'string',
-							'enum' => \WCB\Modules\Jobs\JobSearch::SORTS,
+							'type'        => 'string',
+							'enum'        => \WCB\Modules\Jobs\JobSearch::SORTS,
+							'description' => __( 'Order of the list.', 'wp-career-board' ),
 						),
 					) + self::paging()
 				),
@@ -338,8 +369,9 @@ final class AbilityRows {
 					array(
 						'id'     => self::id( $job ),
 						'action' => array(
-							'type' => 'string',
-							'enum' => array( 'dismiss', 'unpublish' ),
+							'type'        => 'string',
+							'enum'        => array( 'dismiss', 'unpublish' ),
+							'description' => __( 'dismiss clears the reports, unpublish also takes the job off the site.', 'wp-career-board' ),
 						),
 					),
 					array( 'id', 'action' )
@@ -360,6 +392,27 @@ final class AbilityRows {
 		$text    = self::types(
 			array_fill_keys( array( 'name', 'description', 'tagline', 'website', 'industry', 'size', 'hq', 'company_type', 'founded', 'linkedin', 'twitter' ), 'string' )
 		);
+		$choice  = static fn( array $values, string $about ): array => array(
+			'type'        => 'string',
+			'enum'        => array_merge( array( '' ), $values ),
+			'description' => $about,
+		);
+		$write   = self::fields(
+			array(
+				'name'        => array( 'string', __( 'Company name, as plain text.', 'wp-career-board' ) ),
+				'description' => array( 'string', __( 'About the company. Basic HTML is kept.', 'wp-career-board' ) ),
+				'tagline'     => array( 'string', __( 'One line under the name.', 'wp-career-board' ) ),
+				'website'     => array( 'string', __( 'Web address.', 'wp-career-board' ) ),
+				'hq'          => array( 'string', __( 'Where the company is based, for example Berlin, Germany.', 'wp-career-board' ) ),
+				'founded'     => array( 'string', __( 'Year it was founded.', 'wp-career-board' ) ),
+				'linkedin'    => array( 'string', __( 'LinkedIn address.', 'wp-career-board' ) ),
+				'twitter'     => array( 'string', __( 'X (Twitter) address.', 'wp-career-board' ) ),
+			)
+		) + array(
+			'industry'     => $choice( Industries::slugs(), __( 'Industry slug.', 'wp-career-board' ) ),
+			'size'         => $choice( CompanyMetaShape::size_keys(), __( 'Number of employees.', 'wp-career-board' ) ),
+			'company_type' => $choice( array_keys( CompanyMetaShape::types() ), __( 'Kind of company.', 'wp-career-board' ) ),
+		);
 		$fields  = self::types(
 			array(
 				'id'          => 'integer',
@@ -374,7 +427,7 @@ final class AbilityRows {
 				'label'       => __( 'List companies', 'wp-career-board' ),
 				'description' => __( 'The companies on the job board.', 'wp-career-board' ),
 				'annotations' => self::marks( true, false, true, false ),
-				'input'       => Abilities::input( self::types( array( 'search' => 'string' ) ) + self::paging() ),
+				'input'       => Abilities::input( self::fields( array( 'search' => array( 'string', __( 'Words in the company name.', 'wp-career-board' ) ) ) ) + self::paging() ),
 				'output'      => self::page_of( 'companies', self::types( array( 'id' => 'integer' ) ) ),
 				'rest'        => array( 'GET', '/wcb/v1/companies' ),
 			),
@@ -391,7 +444,7 @@ final class AbilityRows {
 				'description' => __( 'Change the given fields of a company; the others stay. Returns the values it replaced.', 'wp-career-board' ),
 				'annotations' => self::marks( false, true, true, false ),
 				'confirm'     => true,
-				'input'       => Abilities::input( array( 'id' => self::id( $company ) ) + $text, array( 'id' ) ),
+				'input'       => Abilities::input( array( 'id' => self::id( $company ) ) + $write, array( 'id' ) ),
 				'output'      => Abilities::output( $fields, array( 'id' ) ),
 				'rest'        => array( 'PUT', '/wcb/v1/employers/{id}' ),
 				'previous'    => '/wcb/v1/employers/{id}',
@@ -405,8 +458,9 @@ final class AbilityRows {
 					array(
 						'id'          => self::id( $company ),
 						'trust_level' => array(
-							'type' => 'string',
-							'enum' => array( '', 'verified', 'trusted', 'premium' ),
+							'type'        => 'string',
+							'enum'        => array( '', 'verified', 'trusted', 'premium' ),
+							'description' => __( 'The badge. It is only shown: it gives no extra access and costs nothing.', 'wp-career-board' ),
 						),
 					),
 					array( 'id', 'trust_level' )
@@ -460,7 +514,11 @@ final class AbilityRows {
 				'input'       => Abilities::input(
 					array(
 						'id'     => self::id( __( 'Job id.', 'wp-career-board' ) ),
-						'status' => array( 'type' => 'string' ),
+						'status' => array(
+							'type'        => 'string',
+							'enum'        => array_merge( \WCB\Modules\Applications\ApplicationStatus::all(), array( \WCB\Modules\Applications\ApplicationStatus::FILTER_CLOSED ) ),
+							'description' => __( 'Only applications with this status.', 'wp-career-board' ),
+						),
 					) + self::paging(),
 					array( 'id' )
 				),
@@ -486,10 +544,14 @@ final class AbilityRows {
 					array(
 						'id'     => self::id( __( 'Application id.', 'wp-career-board' ) ),
 						'status' => array(
-							'type' => 'string',
-							'enum' => array_values( \WCB\Modules\Applications\ApplicationStatus::employer_actionable() ),
+							'type'        => 'string',
+							'enum'        => array_values( \WCB\Modules\Applications\ApplicationStatus::employer_actionable() ),
+							'description' => __( 'The new status.', 'wp-career-board' ),
 						),
-						'note'   => array( 'type' => 'string' ),
+						'note'   => array(
+							'type'        => 'string',
+							'description' => __( 'Kept in the history of the application. The candidate does not see it.', 'wp-career-board' ),
+						),
 					),
 					array( 'id', 'status' )
 				),

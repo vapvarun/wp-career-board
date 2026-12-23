@@ -251,6 +251,8 @@ final class Abilities {
 			$result = array( 'items' => array_values( $result ) );
 		}
 		$result = self::without( $result, (array) ( $row['hide'] ?? array() ) );
+		// Numbers read from a table are text; give the types the schema promises.
+		$result = (array) rest_sanitize_value_from_schema( $result, $row['output'], 'output' );
 		if ( ! empty( $row['previous'] ) ) {
 			$result['previous'] = (object) $previous;
 		}

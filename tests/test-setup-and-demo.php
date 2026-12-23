@@ -113,6 +113,12 @@ list( $code ) = $run( 'seed-demo', array( 'people' => array( 99999999 ) ) );
 $ok( 400 === $code, 'an unknown person is refused' );
 list( $code ) = $run( 'seed-demo', array( 'start_date' => 'tomorrow' ) );
 $ok( 400 === $code, 'a date in words is refused' );
+list( $code ) = $run( 'seed-demo', array( 'start_date' => '2026-13-45' ) );
+$ok( 400 === $code, 'a day that does not exist is refused' );
+foreach ( array( '99', '2', '20' ) as $step ) {
+	list( $code ) = $run( 'seed-demo', array( 'kinds' => array( 'jobs' => 30 ), 'step' => $step ) );
+	$ok( 400 === $code && ! SampleData::state()['present'] && ! get_option( 'wcb_sample_data_installed' ), "step {$step} without a running seed is refused, got {$code}" );
+}
 list( $code, $r ) = $run( 'seed-demo', array( 'dry_run' => true ) );
 $ok( 200 === $code && array( 'companies' => 3, 'jobs' => 8 ) === $r['counts'], 'the default is 3 companies and 8 jobs: ' . wp_json_encode( $r ) );
 

@@ -1387,7 +1387,7 @@ final class ApplicationsEndpoint extends RestController {
 	 * Status history rows with reviewer identity redacted.
 	 *
 	 * The on-disk shape is `{from, to, by: <user_id>, at}`. The employer
-	 * sees `{status, timestamp, reviewer: 'Hiring team'}` — same audit trail
+	 * sees `{status, timestamp, reviewer: 'Hiring team', note}` — same audit trail
 	 * minus the reviewer's user_id.
 	 *
 	 * @since 1.2.0
@@ -1403,6 +1403,7 @@ final class ApplicationsEndpoint extends RestController {
 				'from'      => $entry['from'],
 				'timestamp' => $entry['at'],
 				'reviewer'  => __( 'Hiring team', 'wp-career-board' ),
+				'note'      => $entry['note'],
 			),
 			$log
 		);
@@ -1424,6 +1425,7 @@ final class ApplicationsEndpoint extends RestController {
 				'from'             => $entry['from'],
 				'timestamp'        => $entry['at'],
 				'reviewer_user_id' => $entry['by'],
+				'note'             => $entry['note'],
 			),
 			$log
 		);

@@ -112,6 +112,9 @@ final class SampleData {
 		$step    = (string) ( $options['step'] ?? '' );
 		$start   = empty( $options['start_date'] ) ? time() : (int) strtotime( $options['start_date'] . ' 12:00:00 UTC' );
 		$people  = array_values( array_unique( array_map( 'intval', (array) ( $options['people'] ?? array() ) ) ) );
+		if ( ! empty( $options['start_date'] ) && gmdate( 'Y-m-d', $start ) !== $options['start_date'] ) {
+			return new \WP_Error( 'wcb_demo_date', __( 'The start date is not a real day. Send it as YYYY-MM-DD.', 'wp-career-board' ), array( 'status' => 400 ) );
+		}
 		foreach ( $people as $user_id ) {
 			if ( ! get_userdata( $user_id ) ) {
 				/* translators: %d: user ID. */
@@ -119,7 +122,7 @@ final class SampleData {
 			}
 		}
 
-		if ( '' === $step && get_option( 'wcb_sample_data_installed' ) ) {
+		if ( get_option( 'wcb_sample_data_installed' ) ) {
 			return array(
 				'created'   => array(),
 				'counts'    => array(),
@@ -143,6 +146,11 @@ final class SampleData {
 		$from    = max( 0, (int) $step );
 		$created = array();
 		$ids     = array_merge( array_fill_keys( array( 'companies', 'jobs', 'applications', 'terms', 'images', 'linked' ), array() ), (array) get_option( 'wcb_sample_data_ids', array() ) );
+		// A later step continues a running seed: its number is one we return, and the step before it made something.
+		$made = count( $ids['companies'] ) + count( $ids['jobs'] ) + count( $ids['applications'] );
+		if ( $from && ( $from % self::STEP || $from >= count( $plan ) || $made <= $from - self::STEP ) ) {
+			return new \WP_Error( 'wcb_demo_step', __( 'That step does not belong to a running seed. Start without a step, then send the next_step you get back.', 'wp-career-board' ), array( 'status' => 400 ) );
+		}
 
 		add_filter( 'pre_wp_mail', '__return_true', PHP_INT_MAX );
 		// Every term made on the way, a company's office too, so it can be removed.

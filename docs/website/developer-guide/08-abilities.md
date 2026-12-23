@@ -80,6 +80,10 @@ The second call answers `{"changed":[{"id":"jobs_per_page","old":12,"new":24}],"
 
 `/wp-json/wp-abilities/v1/abilities` lists every ability with its input and output schema.
 
+## Jobs on paid boards
+
+With Pro and credits on, `approve-job`, or `update-job` that publishes an employer's job, takes the price from the employer's credits. Without enough credits the job stays `pending` and waits for payment. A job you create as `draft` or `closed` costs nothing until it is published.
+
 ## Settings
 
 - `get-settings` lists each setting with its id, its value, what it accepts and the screen it is on. Saved keys show as `********`.
@@ -95,7 +99,7 @@ Payment gateway keys, credit packs and coupons are not in the list. Change them 
 
 - Without input it adds 3 companies and 8 jobs. Set your own numbers with `kinds`, for example `{"companies":10,"jobs":40}`.
 - Applications need `people`: the ids of members who apply.
-- Large sets run in steps. While the answer has a `next_step`, call again with the same input and `step` set to that value.
+- Large sets run in steps. While the answer has a `next_step`, call again with the same input and `step` set to that value. A step that does not belong to a running seed answers 400.
 - A second run adds nothing.
 - `remove-demo` deletes only what was added. Your own content stays.
 

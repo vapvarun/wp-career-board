@@ -123,6 +123,8 @@ Go to Career Board → Settings → Import and use the built-in migration tool. 
 * Dev      - A community plugin can share its block list through the wcb_hidden_author_ids, wcb_blocked_member_ids and wcb_block_member_message filters.
 * Dev      - The wcb_jobs_viewer_rows filter adds data for the person asking to a job list; rows changed through wcb_jobs_post_filter are shared by everyone.
 * Dev      - Settings for the mobile app include the largest resume file, as apply_resume_max_mb.
+* Dev      - POST /wcb/v1/jobs keeps the status draft or closed for people who approve jobs, instead of publishing. An employer who sends one gets a 403.
+* Dev      - The status history in the REST API includes the note saved with each change, for employers and administrators.
 * Dev      - The wcb_hold_page_url filter names the page where a member finishes account setup before seeing the job board.
 * Dev      - New actions wcb_job_deadline_passed_in_review and wcb_resume_imported, and an application in the REST API includes resume_file_url.
 * Dev      - New action wcb_job_payment_waived fires when a wcb_job_payment_exempt rule makes an action on a job free.

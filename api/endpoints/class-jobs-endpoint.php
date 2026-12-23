@@ -636,6 +636,12 @@ final class JobsEndpoint extends RestController {
 			return $wcb_company_error;
 		}
 
+		// Saved without going live. For whoever approves jobs: an employer's job starts in review or live, as the site is set.
+		$wcb_unlisted = in_array( $request->get_param( 'status' ), array( 'draft', 'closed' ), true );
+		if ( $wcb_unlisted && ! $this->check_ability( 'wcb/moderate-jobs' ) ) {
+			return new \WP_Error( 'wcb_job_status_not_allowed', __( 'Only someone who approves jobs can create one as a draft or closed.', 'wp-career-board' ), array( 'status' => 403 ) );
+		}
+
 		$title = sanitize_text_field( (string) $request->get_param( 'title' ) );
 		if ( empty( $title ) ) {
 			return new \WP_Error(
@@ -661,7 +667,7 @@ final class JobsEndpoint extends RestController {
 
 		// Credit gate — if board has a credit cost, check employer balance.
 		$wcb_credit_cost = (int) apply_filters( 'wcb_board_credit_cost', 0, $wcb_board_id );
-		if ( $wcb_credit_cost > 0 && ! JobPayment::is_exempt() ) {
+		if ( $wcb_credit_cost > 0 && ! $wcb_unlisted && ! JobPayment::is_exempt() ) {
 			$wcb_employer_balance = (int) apply_filters( 'wcb_employer_credit_balance', 0, get_current_user_id() );
 			// Fast answer for the common case. The charge after insert is the
 			// one that counts: it runs under the employer's credit lock.
@@ -672,12 +678,15 @@ final class JobsEndpoint extends RestController {
 
 		// Active-job cap. Runs after the credit gate so a credit-priced board
 		// answers on price, not quota — the cap only governs free posting.
-		$wcb_limit_error = $this->check_active_job_limit( get_current_user_id(), $request );
+		$wcb_limit_error = $wcb_unlisted ? null : $this->check_active_job_limit( get_current_user_id(), $request );
 		if ( $wcb_limit_error instanceof \WP_Error ) {
 			return $wcb_limit_error;
 		}
 
 		$status = self::default_status( $request );
+		if ( $wcb_unlisted ) {
+			$status = 'closed' === $request->get_param( 'status' ) ? 'wcb_closed' : 'draft';
+		}
 
 		$wcb_post_data = array(
 			'post_type'    => 'wcb_job',
@@ -789,8 +798,9 @@ final class JobsEndpoint extends RestController {
 
 		// Collect the price before the job is announced (emails, activity,
 		// alerts all hang off wcb_job_created). A parallel post that spent
-		// the same credits first loses here and leaves nothing behind.
-		$wcb_paid = JobPayment::charge( (int) $job_id, 'create' );
+		// the same credits first loses here and leaves nothing behind. A job that
+		// is not going live is priced when it is published.
+		$wcb_paid = $wcb_unlisted ? true : JobPayment::charge( (int) $job_id, 'create' );
 		if ( is_wp_error( $wcb_paid ) ) {
 			wp_delete_post( (int) $job_id, true );
 			return $wcb_paid;
@@ -1481,10 +1491,13 @@ final class JobsEndpoint extends RestController {
 	 * @since 1.0.0
 	 *
 	 * @param \WP_REST_Request $request Full request object.
-	 * @return \WP_REST_Response
+	 * @return \WP_REST_Response|\WP_Error
 	 */
-	public function get_applications( \WP_REST_Request $request ): \WP_REST_Response {
-		$job_id   = (int) $request['id'];
+	public function get_applications( \WP_REST_Request $request ): \WP_REST_Response|\WP_Error {
+		$job_id = (int) $request['id'];
+		if ( 'wcb_job' !== get_post_type( $job_id ) ) {
+			return new \WP_Error( 'wcb_not_found', __( 'Job not found.', 'wp-career-board' ), array( 'status' => 404 ) );
+		}
 		$per_page = max( 1, min( 100, (int) ( $request->get_param( 'per_page' ) ?: 20 ) ) );
 		$paged    = max( 1, (int) ( $request->get_param( 'page' ) ?: 1 ) );
 		$status   = (string) $request->get_param( 'status' );
