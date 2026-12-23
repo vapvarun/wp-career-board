@@ -111,6 +111,7 @@ final class Abilities {
 		 * - previous: a GET route, or a function that takes the input array, whose
 		 *   current values of the changed fields are returned as `previous`, for an
 		 *   action that overwrites.
+		 * - send_as: input name => the name the route knows it by.
 		 * - list: true when the route answers a bare list; returned as `items`.
 		 * - hide: result fields to leave out, such as a link that needs no sign-in.
 		 *
@@ -241,6 +242,13 @@ final class Abilities {
 				return $before;
 			}
 			$previous = array_intersect_key( $before, array_diff_key( $input, array( 'id' => 0 ) ) );
+		}
+
+		foreach ( (array) ( $row['send_as'] ?? array() ) as $given => $param ) {
+			if ( isset( $input[ $given ] ) ) {
+				$input[ $param ] = $input[ $given ];
+				unset( $input[ $given ] );
+			}
 		}
 
 		$result = self::request( $row['rest'][0], $row['rest'][1], $input );

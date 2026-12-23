@@ -633,12 +633,8 @@ class AdminCompanies extends \WP_List_Table {
 			if ( 'wcb_company' !== get_post_type( $company_id ) || ! current_user_can( 'edit_post', $company_id ) ) {
 				continue;
 			}
-			if ( 'trash' === $action ) {
-				wp_trash_post( $company_id );
-			} elseif ( 'untrash' === $action ) {
-				wp_untrash_post( $company_id );
-			} elseif ( 'delete' === $action && current_user_can( 'delete_post', $company_id ) ) {
-				wp_delete_post( $company_id, true );
+			if ( 'delete' !== $action || current_user_can( 'delete_post', $company_id ) ) {
+				\WCB\Core\Trash::run( $action, 'company', $company_id );
 			}
 		}
 

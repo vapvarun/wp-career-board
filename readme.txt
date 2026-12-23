@@ -62,6 +62,12 @@ Go to Career Board → Settings → Import and use the built-in migration tool. 
 
 == Changelog ==
 
+= 1.9.0 - TBD =
+
+* New      - AI tools can do what an administrator does in the Jobs, Companies, Applications, Employers and Candidates lists: find by status, create a company, manage co-owners, export, trash, restore, suspend and dismiss reports.
+* Dev      - GET /wcb/v1/applications lists applications across all jobs for administrators, and /jobs and /companies take a status.
+* Dev      - Filter wcb_member_row changes a member in the list-members result.
+
 = 1.8.7 - December 2026 =
 
 * New      - AI tools can read and run the job board for an administrator: jobs, companies, applications, settings, setup and demo content. Works with the MCP Adapter plugin.

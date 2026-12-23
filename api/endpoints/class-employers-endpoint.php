@@ -546,14 +546,24 @@ final class EmployersEndpoint extends RestController {
 			);
 		}
 
-		$make_main  = (bool) $request->get_param( 'make_main' ) || 0 === \WCB\Core\CompanyMetaShape::resolve_company_id( get_current_user_id() );
+		// An administrator can create it for an employer.
+		$owner_id = get_current_user_id();
+		$for      = absint( $request->get_param( 'owner_id' ) );
+		if ( $for && $for !== $owner_id && $this->check_ability( 'wcb/manage-settings' ) ) {
+			if ( ! user_can( $for, 'wcb_post_jobs' ) ) {
+				return new \WP_Error( 'wcb_owner_not_employer', __( 'That person does not have an Employer account.', 'wp-career-board' ), array( 'status' => 400 ) );
+			}
+			$owner_id = $for;
+		}
+
+		$make_main  = (bool) $request->get_param( 'make_main' ) || 0 === \WCB\Core\CompanyMetaShape::resolve_company_id( $owner_id );
 		$company_id = wp_insert_post(
 			array(
 				'post_type'    => 'wcb_company',
 				'post_title'   => $name,
 				'post_content' => wp_kses_post( (string) ( $request->get_param( 'description' ) ?? '' ) ),
 				'post_status'  => 'publish',
-				'post_author'  => get_current_user_id(),
+				'post_author'  => $owner_id,
 			),
 			true
 		);
@@ -594,13 +604,13 @@ final class EmployersEndpoint extends RestController {
 		// It becomes the main company only when asked or when there is none:
 		// adding a second company used to switch the main one silently.
 		if ( $make_main ) {
-			update_user_meta( get_current_user_id(), '_wcb_company_id', $company_id );
+			update_user_meta( $owner_id, '_wcb_company_id', $company_id );
 
 			// Adopt any jobs the employer posted before this company existed — they
 			// never got _wcb_company_id (JobsEndpoint only stamps it when the user
 			// already has a company), so without this they stay invisible in My Jobs
 			// once the dashboard queries by company.
-			$this->backfill_orphan_jobs( get_current_user_id(), (int) $company_id );
+			$this->backfill_orphan_jobs( $owner_id, (int) $company_id );
 		}
 
 		return rest_ensure_response( $this->prepare_company( get_post( $company_id ) ) );
@@ -674,7 +684,23 @@ final class EmployersEndpoint extends RestController {
 		if ( null !== $desc ) {
 			$data['post_content'] = wp_kses_post( (string) $desc );
 		}
-		$changed = count( $data ) > 1;
+		$changed  = count( $data ) > 1;
+		$is_admin = $this->check_ability( 'wcb/manage-settings' );
+
+		// A logo that is already in the media library; 0 takes it away.
+		$logo_id = $request->get_param( 'logo_id' );
+		if ( null !== $logo_id && $is_admin ) {
+			if ( absint( $logo_id ) && ! wp_attachment_is_image( absint( $logo_id ) ) ) {
+				return new \WP_Error( 'wcb_logo_not_image', __( 'That is not an image in the media library.', 'wp-career-board' ), array( 'status' => 400 ) );
+			}
+			absint( $logo_id ) ? set_post_thumbnail( $post->ID, absint( $logo_id ) ) : delete_post_thumbnail( $post->ID );
+			$changed = true;
+		}
+		$featured = $request->get_param( 'featured' );
+		if ( null !== $featured && $is_admin ) {
+			update_post_meta( $post->ID, '_wcb_featured', rest_sanitize_boolean( $featured ) ? '1' : '0' );
+			$changed = true;
+		}
 
 		$meta_map = array(
 			'website'      => '_wcb_website',
@@ -1786,6 +1812,8 @@ final class EmployersEndpoint extends RestController {
 			'description'      => $post->post_content,
 			'description_html' => \WCB\Core\Text::company_description( $post ),
 			'logo'             => $logo ? $logo : '',
+			'logo_id'          => (int) get_post_thumbnail_id( $post->ID ),
+			'featured'         => '1' === get_post_meta( $post->ID, '_wcb_featured', true ),
 			'initials'         => \WCB\Core\CompanyMetaShape::initials( $post->post_title ),
 			'tagline'          => $shape['tagline'],
 			'website'          => \WCB\Core\Text::web_url( (string) get_post_meta( $post->ID, '_wcb_website', true ) ),

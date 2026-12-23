@@ -188,22 +188,14 @@ class AdminEmployers extends \WP_List_Table {
 
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$user_ids = isset( $_GET['user'] ) ? array_map( 'intval', (array) $_GET['user'] ) : array();
-		$current  = get_current_user_id();
+		$run      = array(
+			'ban'           => 'suspend',
+			'unban'         => 'restore',
+			'resolve_flags' => 'dismiss_reports',
+		);
 
 		foreach ( $user_ids as $user_id ) {
-			if ( $user_id <= 0 || $user_id === $current ) {
-				continue; // Never let an admin ban themselves.
-			}
-			if ( 'resolve_flags' === $action ) {
-				\WCB\Modules\Moderation\ModerationModule::resolve_member_flags( $user_id );
-			} elseif ( 'ban' === $action ) {
-				// Hides their jobs and company page (HiddenContent, on the flag).
-				update_user_meta( $user_id, '_wcb_employer_banned', '1' );
-				do_action( 'wcb_employer_banned', $user_id );
-			} else {
-				delete_user_meta( $user_id, '_wcb_employer_banned' );
-				do_action( 'wcb_employer_unbanned', $user_id );
-			}
+			\WCB\Core\Members::run( $run[ $action ], $user_id, 'employer' ); // Refuses the admin's own account.
 		}
 
 		wp_safe_redirect( add_query_arg( $this->return_args(), admin_url( 'admin.php?page=wcb-employers' ) ) );
@@ -291,22 +283,6 @@ class AdminEmployers extends \WP_List_Table {
 		$order = isset( $_GET['order'] ) ? strtoupper( sanitize_text_field( wp_unslash( $_GET['order'] ) ) ) : 'DESC';
 		$order = in_array( $order, array( 'ASC', 'DESC' ), true ) ? $order : 'DESC';
 
-		// The employer set is role holders ∪ job authors (see employer_user_ids).
-		$employer_ids = $this->employer_user_ids();
-
-		if ( $search ) {
-			// Narrow the employer set to those matching the term by user field
-			// or company name. Intersect so a company/name match on a NON-
-			// employer never surfaces here.
-			$matched      = array_unique(
-				array_merge(
-					$this->get_matching_user_ids( $search ),
-					$this->get_user_ids_by_company_name( $search )
-				)
-			);
-			$employer_ids = array_values( array_intersect( $employer_ids, $matched ) );
-		}
-
 		$this->_column_headers = array(
 			$this->get_columns(),
 			array(), // Hidden columns.
@@ -314,29 +290,12 @@ class AdminEmployers extends \WP_List_Table {
 			'name', // Primary column.
 		);
 
-		if ( empty( $employer_ids ) ) {
-			// An empty `include` makes WP_User_Query return ALL users — guard it.
-			$this->items = array();
-			$this->set_pagination_args(
-				array(
-					'total_items' => 0,
-					'per_page'    => $per_page,
-					'total_pages' => 0,
-				)
-			);
-			return;
-		}
-
-		$query_args = array(
-			'include' => $employer_ids,
+		$query_args  = \WCB\Core\Members::query_args( 'employer', $search, $this->members_view() ) + array(
 			'orderby' => $orderby,
 			'order'   => $order,
 			'number'  => $per_page,
 			'offset'  => ( $current_page - 1 ) * $per_page,
 		);
-		if ( $this->view_meta_query() ) {
-			$query_args['meta_query'] = $this->view_meta_query(); // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
-		}
 		$query       = new \WP_User_Query( $query_args );
 		$this->items = $query->get_results();
 		$this->prime_page( wp_list_pluck( $this->items, 'ID' ) );
@@ -447,70 +406,6 @@ class AdminEmployers extends \WP_List_Table {
 			)
 		);
 		// phpcs:enable
-	}
-
-	/**
-	 * Return employer user IDs whose company name matches the search term.
-	 *
-	 * @since 1.0.0
-	 *
-	 * @param string $search Search term.
-	 * @return int[]
-	 */
-	private function get_user_ids_by_company_name( string $search ): array {
-		global $wpdb;
-		$like = '%' . $wpdb->esc_like( $search ) . '%';
-
-		// Find wcb_company post IDs matching the name.
-		$company_ids = $wpdb->get_col( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
-			$wpdb->prepare(
-				"SELECT ID FROM {$wpdb->posts} WHERE post_type = 'wcb_company' AND post_title LIKE %s AND post_status != 'trash'",
-				$like
-			)
-		);
-
-		if ( empty( $company_ids ) ) {
-			return array();
-		}
-
-		$placeholders = implode( ',', array_fill( 0, count( $company_ids ), '%d' ) );
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
-		$user_ids = $wpdb->get_col(
-			$wpdb->prepare(
-				"SELECT user_id FROM {$wpdb->usermeta}
-				WHERE meta_key = '_wcb_company_id' AND meta_value IN ($placeholders)", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-				$company_ids
-			)
-		);
-		// phpcs:enable
-
-		return array_map( 'intval', $user_ids );
-	}
-
-	/**
-	 * Return employer user IDs matching the search term via WP_User_Query.
-	 *
-	 * @since 1.0.0
-	 *
-	 * @param string $search Search term.
-	 * @return int[]
-	 */
-	private function get_matching_user_ids( string $search ): array {
-		// Not role-scoped: an employer may be a job author without the role.
-		// The caller intersects the result with the employer set.
-		$employer_ids = $this->employer_user_ids();
-		if ( ! $employer_ids ) {
-			return array(); // An empty `include` would match every user.
-		}
-		$q = new \WP_User_Query(
-			array(
-				'search'         => '*' . $search . '*',
-				'search_columns' => array( 'user_login', 'user_email', 'display_name' ),
-				'fields'         => 'ID',
-				'include'        => $employer_ids,
-			)
-		);
-		return array_map( 'intval', $q->get_results() );
 	}
 
 	// -------------------------------------------------------------------------

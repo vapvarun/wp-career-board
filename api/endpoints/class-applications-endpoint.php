@@ -77,6 +77,44 @@ final class ApplicationsEndpoint extends RestController {
 			)
 		);
 
+		// Every application on the board: administrators only.
+		register_rest_route(
+			$this->namespace,
+			'/applications',
+			array(
+				'methods'             => \WP_REST_Server::READABLE,
+				'callback'            => array( $this, 'get_items' ),
+				'permission_callback' => array( $this, 'get_items_permissions_check' ),
+				'args'                => array(
+					'job_id'       => array( 'type' => 'integer' ),
+					'candidate_id' => array( 'type' => 'integer' ),
+					'search'       => array(
+						'type'              => 'string',
+						'sanitize_callback' => 'sanitize_text_field',
+					),
+					'status'       => array(
+						'type' => 'string',
+						'enum' => array_merge( \WCB\Modules\Applications\ApplicationStatus::all(), array( \WCB\Modules\Applications\ApplicationStatus::FILTER_CLOSED ) ),
+					),
+					'trash'        => array(
+						'type'    => 'boolean',
+						'default' => false,
+					),
+					'page'         => array(
+						'type'    => 'integer',
+						'default' => 1,
+						'minimum' => 1,
+					),
+					'per_page'     => array(
+						'type'    => 'integer',
+						'default' => 20,
+						'minimum' => 1,
+						'maximum' => 100,
+					),
+				),
+			)
+		);
+
 		// Hiring-team notes and rating: the job's employer and staff only.
 		register_rest_route(
 			$this->namespace,
@@ -219,6 +257,67 @@ final class ApplicationsEndpoint extends RestController {
 				},
 			)
 		);
+	}
+
+	/**
+	 * Every application on the board is for administrators.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param \WP_REST_Request $request Full request object.
+	 * @return bool|\WP_Error
+	 */
+	public function get_items_permissions_check( $request ): bool|\WP_Error {
+		return $this->check_ability( 'wcb/manage-settings' ) ? true : $this->permission_error();
+	}
+
+	/**
+	 * Applications across every job, as the Applications screen lists them.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param \WP_REST_Request $request Full request object.
+	 * @return \WP_REST_Response|\WP_Error
+	 */
+	public function get_items( $request ): \WP_REST_Response|\WP_Error {
+		$job_id = (int) $request->get_param( 'job_id' );
+		if ( $job_id && 'wcb_job' !== get_post_type( $job_id ) ) {
+			return new \WP_Error( 'wcb_not_found', __( 'Job not found.', 'wp-career-board' ), array( 'status' => 404 ) );
+		}
+		$per_page = (int) $request->get_param( 'per_page' );
+		$page     = (int) $request->get_param( 'page' );
+		$query    = new \WP_Query(
+			array(
+				'posts_per_page' => $per_page,
+				'paged'          => $page,
+			) + \WCB\Modules\Applications\ApplicationSearch::query_args( $request->get_params() )
+		);
+
+		// One query each for the page's candidates and jobs, not one per row.
+		$ids = static fn ( string $key ): array => array_values( array_unique( array_filter( array_map( static fn ( $app ): int => (int) get_post_meta( $app->ID, $key, true ), $query->posts ) ) ) );
+		cache_users( $ids( '_wcb_candidate_id' ) );
+		_prime_post_caches( $ids( '_wcb_job_id' ), false, true );
+		$photos = \WCB\Modules\Candidates\CandidatesModule::application_photo_resumes( $query->posts );
+		$groups = array();
+		$items  = array();
+		foreach ( $query->posts as $app ) {
+			$job     = (int) get_post_meta( $app->ID, '_wcb_job_id', true );
+			$items[] = JobsEndpoint::employer_application_item( $app, $groups[ $job ] ??= (array) apply_filters( 'wcb_application_form_fields_groups', array(), $job ), $photos ) + array(
+				'job_id'    => $job,
+				'job_title' => \WCB\Core\Text::title( (string) get_post_field( 'post_title', $job ) ),
+			);
+		}
+		$total = (int) $query->found_posts;
+		$data  = array(
+			'applications' => $items,
+			'total'        => $total,
+			'pages'        => (int) $query->max_num_pages,
+			'has_more'     => $page * $per_page < $total,
+		);
+		if ( $job_id ) {
+			$data['counts'] = \WCB\Modules\Applications\ApplicationStatus::counts( 'job', $job_id );
+		}
+		return $this->with_paging( rest_ensure_response( $data ), $total, (int) $query->max_num_pages );
 	}
 
 	// --- Route callbacks --------------------------------------------------------

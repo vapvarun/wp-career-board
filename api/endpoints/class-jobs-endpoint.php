@@ -155,7 +155,11 @@ final class JobsEndpoint extends RestController {
 	 * @param \WP_REST_Request $request Full request object.
 	 * @return \WP_REST_Response
 	 */
-	public function get_items( $request ): \WP_REST_Response {
+	public function get_items( $request ): \WP_REST_Response|\WP_Error {
+		$wcb_status = (string) ( $request->get_param( 'status' ) ?? 'publish' );
+		if ( 'publish' !== $wcb_status && ! $this->check_ability( 'wcb/moderate-jobs' ) ) {
+			return new \WP_Error( 'wcb_jobs_status_not_allowed', __( 'Only someone who approves jobs can list jobs that are not live.', 'wp-career-board' ), array( 'status' => rest_authorization_required_code() ) );
+		}
 		if ( ! $request->has_param( 'per_page' ) ) {
 			$wcb_per_page = \WCB\Admin\Settings::int( 'jobs_per_page' );
 			$request->set_param( 'per_page', $wcb_per_page > 0 ? $wcb_per_page : 15 );
@@ -183,6 +187,9 @@ final class JobsEndpoint extends RestController {
 		$author = $request->get_param( 'author' );
 		if ( $author ) {
 			$args['author'] = (int) $author;
+		}
+		if ( 'publish' !== $wcb_status ) {
+			$args = self::status_args( $args, $wcb_status );
 		}
 
 		// Scope to a specific user's bookmarks when the caller passes
@@ -255,8 +262,9 @@ final class JobsEndpoint extends RestController {
 			$args['author__not_in'] = $wcb_hidden_authors;
 		}
 
-		$cache_key    = $this->get_items_cache_key( $args );
-		$cached_value = get_transient( $cache_key );
+		$cache_key = $this->get_items_cache_key( $args );
+		// A moderator's list is read fresh: approving a job must take it off the list at once.
+		$cached_value = 'publish' === $wcb_status ? get_transient( $cache_key ) : false;
 
 		if ( false !== $cached_value && is_array( $cached_value ) ) {
 			return $this->build_jobs_response(
@@ -299,17 +307,64 @@ final class JobsEndpoint extends RestController {
 		 */
 		$jobs = (array) apply_filters( 'wcb_jobs_post_filter', $jobs, $query, $request );
 
-		set_transient(
-			$cache_key,
-			array(
-				'jobs'  => $jobs,
-				'total' => (int) $query->found_posts,
-				'pages' => (int) $query->max_num_pages,
-			),
-			5 * MINUTE_IN_SECONDS
-		);
+		if ( 'publish' === $wcb_status ) {
+			set_transient(
+				$cache_key,
+				array(
+					'jobs'  => $jobs,
+					'total' => (int) $query->found_posts,
+					'pages' => (int) $query->max_num_pages,
+				),
+				5 * MINUTE_IN_SECONDS
+			);
+		}
 
 		return $this->build_jobs_response( $jobs, (int) $query->found_posts, (int) $query->max_num_pages, $paged );
+	}
+
+	/**
+	 * Statuses a moderator can list jobs by: the views of the Jobs screen.
+	 *
+	 * @since 1.9.0
+	 */
+	public const LIST_STATUSES = array( 'publish', 'pending', 'draft', 'closed', 'expired', 'rejected', 'reported', 'awaiting_payment', 'trash', 'any' );
+
+	/**
+	 * Narrow a job search to one of LIST_STATUSES.
+	 *
+	 * @param array<string, mixed> $args   WP_Query args.
+	 * @param string               $status Status.
+	 * @return array<string, mixed>
+	 */
+	private static function status_args( array $args, string $status ): array {
+		$every               = array( 'publish', 'pending', 'draft', 'wcb_expired', 'wcb_closed' );
+		$args['post_status'] = match ( $status ) {
+			'closed'           => 'wcb_closed',
+			'expired'          => 'wcb_expired',
+			'rejected'         => 'draft',
+			'awaiting_payment' => 'pending',
+			'any'              => $every,
+			'reported'         => array_merge( $every, array( 'trash' ) ),
+			default            => $status,
+		};
+		$marks = array(
+			'rejected'         => array(
+				'key'     => '_wcb_rejection_reason',
+				'compare' => 'EXISTS',
+			),
+			'reported'         => array(
+				'key'   => '_wcb_flag_status',
+				'value' => 'open',
+			),
+			'awaiting_payment' => array(
+				'key'   => JobPayment::AWAITING,
+				'value' => '1',
+			),
+		);
+		if ( isset( $marks[ $status ] ) ) {
+			$args['meta_query'][] = $marks[ $status ];
+		}
+		return $args;
 	}
 
 	/**
@@ -1001,6 +1056,11 @@ final class JobsEndpoint extends RestController {
 					return $wcb_limit_error;
 				}
 			}
+		}
+		// The person the job belongs to, as the Author box of the job screen sets it.
+		$wcb_employer = absint( $request->get_param( 'employer_id' ) );
+		if ( $wcb_employer && $this->check_ability( 'wcb/manage-settings' ) ) {
+			$data['post_author'] = $wcb_employer;
 		}
 		if ( ! empty( $data ) ) {
 			$data['ID'] = $post->ID;
@@ -2133,6 +2193,10 @@ final class JobsEndpoint extends RestController {
 			'board_id'        => array(
 				'validate_callback' => $rule( static fn ( $v ): bool => 0 === absint( $v ) || 'wcb_board' === get_post_type( absint( $v ) ), __( 'Unknown job board.', 'wp-career-board' ) ),
 			),
+			// Site administrators only; ignored from anyone else.
+			'employer_id'     => array(
+				'validate_callback' => $rule( static fn ( $v ): bool => 0 === absint( $v ) || user_can( absint( $v ), 'wcb_post_jobs' ), __( 'That person does not have an Employer account.', 'wp-career-board' ) ),
+			),
 			// One of the companies the employer runs; 0 or absent = their linked company (create) or no change (update).
 			'company_id'      => array(
 				'validate_callback' => $rule( static fn ( $v ): bool => 0 === absint( $v ) || ( 'wcb_company' === get_post_type( absint( $v ) ) && 'trash' !== get_post_status( absint( $v ) ) ), __( 'Unknown company.', 'wp-career-board' ) ),
@@ -2186,6 +2250,11 @@ final class JobsEndpoint extends RestController {
 				'salary_min'     => array( 'type' => 'integer' ),
 				'salary_max'     => array( 'type' => 'integer' ),
 				'author'         => array( 'type' => 'integer' ),
+				'status'         => array(
+					'type'        => 'string',
+					'enum'        => self::LIST_STATUSES,
+					'description' => __( 'publish, the default, is what visitors see. Any other value is for people who approve jobs.', 'wp-career-board' ),
+				),
 				'company'        => array( 'type' => 'integer' ),
 				'open'           => array( 'type' => 'boolean' ),
 				'sort'           => array(

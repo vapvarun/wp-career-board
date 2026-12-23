@@ -15,7 +15,7 @@
     "db_version": "1.5.0"
   },
   "counts": {
-    "rest": 62,
+    "rest": 63,
     "ajax": 0,
     "admin_pages": 9,
     "shortcodes": 2,
@@ -24,9 +24,9 @@
     "taxonomies": 5,
     "tables": 3,
     "capabilities": 13,
-    "services": 52,
-    "hooks_fired": 297,
-    "hooks_unique": 200,
+    "services": 55,
+    "hooks_fired": 298,
+    "hooks_unique": 201,
     "cron": 12,
     "wp_cli": 7
   },
@@ -114,6 +114,15 @@
         "handler": "WCB\\Api\\Endpoints\\ApplicationsEndpoint::submit_application",
         "permission": "submit_permissions_check (wcb_apply_jobs)",
         "purpose": "Submit an application for a job"
+      },
+      {
+        "route": "/wcb/v1/applications",
+        "methods": [
+          "GET"
+        ],
+        "handler": "WCB\\Api\\Endpoints\\ApplicationsEndpoint::get_items",
+        "permission": "wcb/manage-settings",
+        "purpose": "Applications across every job, for administrators"
       },
       {
         "route": "/wcb/v1/applications/(?P<id>\\d+)",
@@ -1212,6 +1221,24 @@
   ],
   "services": [
     {
+      "key": "core.trash",
+      "class": "WCB\\Core\\Trash",
+      "added": "1.9.0",
+      "purpose": "Trash, restore and delete for good: jobs, companies, applications (admin lists and abilities)"
+    },
+    {
+      "key": "core.members",
+      "class": "WCB\\Core\\Members",
+      "added": "1.9.0",
+      "purpose": "Find, suspend, restore employers and candidates, dismiss reports (admin lists and abilities)"
+    },
+    {
+      "key": "applications.search",
+      "class": "WCB\\Modules\\Applications\\ApplicationSearch",
+      "added": "1.9.0",
+      "purpose": "The query behind the Applications screen, its CSV export and GET /applications"
+    },
+    {
       "key": "admin.setup",
       "class": "WCB\\Admin\\Setup",
       "added": "1.8.7",
@@ -1525,30 +1552,186 @@
     }
   ],
   "abilities": [
-    {"name": "career-board/list-jobs", "method": "GET", "confirm": false},
-    {"name": "career-board/get-job", "method": "GET", "confirm": false},
-    {"name": "career-board/create-job", "method": "POST", "confirm": false},
-    {"name": "career-board/update-job", "method": "POST", "confirm": true},
-    {"name": "career-board/delete-job", "method": "DELETE", "confirm": true},
-    {"name": "career-board/approve-job", "method": "POST", "confirm": false},
-    {"name": "career-board/reject-job", "method": "POST", "confirm": true},
-    {"name": "career-board/resolve-job-flag", "method": "POST", "confirm": true},
-    {"name": "career-board/list-companies", "method": "GET", "confirm": false},
-    {"name": "career-board/get-company", "method": "GET", "confirm": false},
-    {"name": "career-board/update-company", "method": "DELETE", "confirm": true},
-    {"name": "career-board/set-company-trust", "method": "DELETE", "confirm": true},
-    {"name": "career-board/delete-company", "method": "DELETE", "confirm": true},
-    {"name": "career-board/list-applications", "method": "GET", "confirm": false},
-    {"name": "career-board/get-application", "method": "GET", "confirm": false},
-    {"name": "career-board/update-application-status", "method": "POST", "confirm": true},
-    {"name": "career-board/get-settings", "method": "GET", "confirm": false},
-    {"name": "career-board/update-settings", "method": "POST", "confirm": false},
-    {"name": "career-board/describe", "method": "GET", "confirm": false},
-    {"name": "career-board/get-setup-state", "method": "GET", "confirm": false},
-    {"name": "career-board/run-setup", "method": "POST", "confirm": false},
-    {"name": "career-board/get-demo-state", "method": "GET", "confirm": false},
-    {"name": "career-board/seed-demo", "method": "POST", "confirm": false},
-    {"name": "career-board/remove-demo", "method": "DELETE", "confirm": true}
+    {
+      "name": "career-board/list-jobs",
+      "method": "GET",
+      "confirm": false
+    },
+    {
+      "name": "career-board/get-job",
+      "method": "GET",
+      "confirm": false
+    },
+    {
+      "name": "career-board/create-job",
+      "method": "POST",
+      "confirm": false
+    },
+    {
+      "name": "career-board/update-job",
+      "method": "POST",
+      "confirm": true
+    },
+    {
+      "name": "career-board/delete-job",
+      "method": "DELETE",
+      "confirm": true
+    },
+    {
+      "name": "career-board/approve-job",
+      "method": "POST",
+      "confirm": false
+    },
+    {
+      "name": "career-board/reject-job",
+      "method": "POST",
+      "confirm": true
+    },
+    {
+      "name": "career-board/resolve-job-flag",
+      "method": "POST",
+      "confirm": true
+    },
+    {
+      "name": "career-board/list-companies",
+      "method": "GET",
+      "confirm": false
+    },
+    {
+      "name": "career-board/get-company",
+      "method": "GET",
+      "confirm": false
+    },
+    {
+      "name": "career-board/update-company",
+      "method": "DELETE",
+      "confirm": true
+    },
+    {
+      "name": "career-board/create-company",
+      "method": "POST",
+      "confirm": false
+    },
+    {
+      "name": "career-board/list-company-owners",
+      "method": "GET",
+      "confirm": false
+    },
+    {
+      "name": "career-board/add-company-owner",
+      "method": "POST",
+      "confirm": false
+    },
+    {
+      "name": "career-board/remove-company-owner",
+      "method": "DELETE",
+      "confirm": true
+    },
+    {
+      "name": "career-board/set-company-trust",
+      "method": "DELETE",
+      "confirm": true
+    },
+    {
+      "name": "career-board/delete-company",
+      "method": "DELETE",
+      "confirm": true
+    },
+    {
+      "name": "career-board/list-applications",
+      "method": "GET",
+      "confirm": false
+    },
+    {
+      "name": "career-board/export-applications",
+      "method": "GET",
+      "confirm": false
+    },
+    {
+      "name": "career-board/get-application",
+      "method": "GET",
+      "confirm": false
+    },
+    {
+      "name": "career-board/update-application-status",
+      "method": "POST",
+      "confirm": true
+    },
+    {
+      "name": "career-board/list-members",
+      "method": "GET",
+      "confirm": false
+    },
+    {
+      "name": "career-board/suspend-member",
+      "method": "DELETE",
+      "confirm": true
+    },
+    {
+      "name": "career-board/restore-member",
+      "method": "POST",
+      "confirm": false
+    },
+    {
+      "name": "career-board/dismiss-member-reports",
+      "method": "DELETE",
+      "confirm": true
+    },
+    {
+      "name": "career-board/delete-application",
+      "method": "DELETE",
+      "confirm": true
+    },
+    {
+      "name": "career-board/restore-from-trash",
+      "method": "POST",
+      "confirm": false
+    },
+    {
+      "name": "career-board/delete-from-trash",
+      "method": "DELETE",
+      "confirm": true
+    },
+    {
+      "name": "career-board/get-settings",
+      "method": "GET",
+      "confirm": false
+    },
+    {
+      "name": "career-board/update-settings",
+      "method": "POST",
+      "confirm": false
+    },
+    {
+      "name": "career-board/describe",
+      "method": "GET",
+      "confirm": false
+    },
+    {
+      "name": "career-board/get-setup-state",
+      "method": "GET",
+      "confirm": false
+    },
+    {
+      "name": "career-board/run-setup",
+      "method": "POST",
+      "confirm": false
+    },
+    {
+      "name": "career-board/get-demo-state",
+      "method": "GET",
+      "confirm": false
+    },
+    {
+      "name": "career-board/seed-demo",
+      "method": "POST",
+      "confirm": false
+    },
+    {
+      "name": "career-board/remove-demo",
+      "method": "DELETE",
+      "confirm": true
+    }
   ],
   "hooks_fired": [
     {
@@ -1620,7 +1803,7 @@
       "type": "action",
       "args_count": 1,
       "args_signature": [],
-      "where": "admin/class-admin-candidates.php:211",
+      "where": "core/class-members.php:187",
       "consumed_by": []
     },
     {
@@ -1628,7 +1811,7 @@
       "type": "action",
       "args_count": 1,
       "args_signature": [],
-      "where": "admin/class-admin-candidates.php:214",
+      "where": "core/class-members.php:190",
       "consumed_by": []
     },
     {
@@ -1636,7 +1819,7 @@
       "type": "action",
       "args_count": 1,
       "args_signature": [],
-      "where": "admin/class-admin-employers.php:201",
+      "where": "core/class-members.php:187",
       "consumed_by": []
     },
     {
@@ -1644,7 +1827,7 @@
       "type": "action",
       "args_count": 1,
       "args_signature": [],
-      "where": "admin/class-admin-employers.php:204",
+      "where": "core/class-members.php:190",
       "consumed_by": []
     },
     {
@@ -2560,7 +2743,9 @@
       "args_count": 1,
       "args_signature": [],
       "where": "core/class-blocks.php",
-      "consumed_by": ["BuddyNext Pro CareerBoardBridge"]
+      "consumed_by": [
+        "BuddyNext Pro CareerBoardBridge"
+      ]
     },
     {
       "name": "wcb_blocked_member_ids",
@@ -2568,7 +2753,9 @@
       "args_count": 2,
       "args_signature": [],
       "where": "core/class-blocks.php",
-      "consumed_by": ["BuddyNext Pro CareerBoardBridge"]
+      "consumed_by": [
+        "BuddyNext Pro CareerBoardBridge"
+      ]
     },
     {
       "name": "wcb_block_member_message",
@@ -2576,7 +2763,9 @@
       "args_count": 1,
       "args_signature": [],
       "where": "core/class-blocks.php",
-      "consumed_by": ["BuddyNext Pro CareerBoardBridge"]
+      "consumed_by": [
+        "BuddyNext Pro CareerBoardBridge"
+      ]
     },
     {
       "name": "wcb_member_reported",
@@ -3544,7 +3733,9 @@
       "name": "wcb_job_listings_filters_bottom",
       "type": "action",
       "args_count": 1,
-      "args_signature": ["int $board_id"],
+      "args_signature": [
+        "int $board_id"
+      ],
       "where": "blocks/job-listings/render.php:772",
       "consumed_by": []
     },
@@ -4220,7 +4411,9 @@
       "args_count": 2,
       "args_signature": [],
       "where": "modules/jobs/class-job-payment.php",
-      "consumed_by": ["wp-career-board-pro"]
+      "consumed_by": [
+        "wp-career-board-pro"
+      ]
     },
     {
       "name": "wcb_job_payment",
@@ -4514,6 +4707,14 @@
       "where": "blocks/job-single/render.php:798",
       "consumed_by": [],
       "added": "1.8.2"
+    },
+    {
+      "name": "wcb_member_row",
+      "type": "filter",
+      "args_count": 2,
+      "args_signature": [],
+      "where": "core/class-members.php:153",
+      "consumed_by": []
     }
   ],
   "buddypress_integration": {

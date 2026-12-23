@@ -40,8 +40,7 @@ final class ApplicationsCsv {
 	 * @return void Exits after streaming.
 	 */
 	public static function stream( array $query_args, ?callable $can_export = null ): void {
-		$can_export = $can_export ?? static fn ( int $app_id ): bool => current_user_can( 'edit_post', $app_id ); // phpcs:ignore WordPress.WP.Capabilities -- admin screen default, as before.
-		$filename   = 'wcb-applications-' . Time::date_label( time(), '', 'Y-m-d-His' ) . '.csv';
+		$filename = 'wcb-applications-' . Time::date_label( time(), '', 'Y-m-d-His' ) . '.csv';
 		nocache_headers();
 		header( 'Content-Type: text/csv; charset=utf-8' );
 		header( 'Content-Disposition: attachment; filename="' . $filename . '"' );
@@ -50,6 +49,47 @@ final class ApplicationsCsv {
 		// UTF-8 BOM so Excel respects the encoding.
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite -- streaming to php://output, not a real file.
 		fwrite( $out, "\xEF\xBB\xBF" );
+		self::write( $out, $query_args, $can_export );
+
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- streaming to php://output, not a real file.
+		fclose( $out );
+		exit;
+	}
+
+	/**
+	 * The same rows as text, a page at a time, without the resume addresses:
+	 * a file uploaded before private files is a plain public link.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param array<string,mixed> $query_args WP_Query args selecting the rows.
+	 * @param int                 $page       Page of 500 rows, from 1.
+	 * @return array{csv: string, page: int, has_more: bool}
+	 */
+	public static function text( array $query_args, int $page ): array {
+		$out  = fopen( 'php://temp', 'w+' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- memory.
+		$rows = self::write( $out, $query_args, null, $page, false );
+		$csv  = (string) stream_get_contents( $out, -1, 0 );
+		fclose( $out ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- memory.
+		return array(
+			'csv'      => $csv,
+			'page'     => $page,
+			'has_more' => 500 === $rows,
+		);
+	}
+
+	/**
+	 * Write the heading and the rows.
+	 *
+	 * @param resource            $out        Output stream.
+	 * @param array<string,mixed> $query_args WP_Query args selecting the rows.
+	 * @param callable|null       $can_export Per-row check; null checks as the admin screen does.
+	 * @param int                 $only_page  One page of 500, or 0 for every row.
+	 * @param bool                $links      Include the resume address.
+	 * @return int Rows found on the last page read.
+	 */
+	private static function write( $out, array $query_args, ?callable $can_export, int $only_page = 0, bool $links = true ): int {
+		$can_export = $can_export ?? static fn ( int $app_id ): bool => current_user_can( 'edit_post', $app_id ); // phpcs:ignore WordPress.WP.Capabilities -- admin screen default, as before.
 		self::csv_row(
 			$out,
 			array(
@@ -70,7 +110,7 @@ final class ApplicationsCsv {
 		// The job's questions, looked up once per job rather than once per row.
 		$question_groups = array();
 
-		$page = 1;
+		$page = max( 1, $only_page );
 		do {
 			$batch_args = array_merge(
 				$query_args,
@@ -111,7 +151,7 @@ final class ApplicationsCsv {
 						\WCB\Modules\Applications\ApplicationStatus::label( $status, \WCB\Modules\Applications\ApplicationStatus::AUDIENCE_ADMIN ),
 						Time::date_label( Time::post_date_utc( get_post( $app_id ) ), '', 'Y-m-d H:i:s' ),
 						$shows ? Text::title( (string) get_post_meta( $app_id, '_wcb_cover_letter', true ) ) : '',
-						$shows && $attachment_id > 0 ? \WCB\Core\PrivateFiles::url( $attachment_id ) : '',
+						$links && $shows && $attachment_id > 0 ? \WCB\Core\PrivateFiles::url( $attachment_id ) : '',
 						$shows ? implode(
 							"\n",
 							array_map(
@@ -130,11 +170,9 @@ final class ApplicationsCsv {
 
 			$wcb_batch = count( $ids );
 			++$page;
-		} while ( 500 === $wcb_batch );
+		} while ( 500 === $wcb_batch && 0 === $only_page );
 
-		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- streaming to php://output, not a real file.
-		fclose( $out );
-		exit;
+		return $wcb_batch;
 	}
 
 	/**

@@ -5,14 +5,14 @@
         "version": "1.8.7"
     },
     "generated": {
-        "at": "2026-12-23T05:22:51+00:00",
+        "at": "2026-12-23T15:39:01+00:00",
         "manifest_at": "2026-10-26T00:00:00Z",
         "manifest_branch": "1.8.3"
     },
     "categories": {
         "rest": {
-            "total": 82,
-            "covered": 55,
+            "total": 83,
+            "covered": 56,
             "uncovered": 27,
             "skipped": 0,
             "covered_items": [
@@ -55,6 +55,10 @@
                 {
                     "method": "POST",
                     "route": "/wcb/v1/jobs/(?P<id>\\d+)/apply"
+                },
+                {
+                    "method": "GET",
+                    "route": "/wcb/v1/applications"
                 },
                 {
                     "method": "GET",
@@ -385,7 +389,7 @@
             "total": 99,
             "covered": 41,
             "uncovered": 58,
-            "skipped": 190,
+            "skipped": 199,
             "covered_items": [
                 {
                     "name": "wcb_pro_active",
@@ -895,9 +899,9 @@
             ]
         },
         "wp_cli": {
-            "total": 6,
+            "total": 7,
             "covered": 6,
-            "uncovered": 0,
+            "uncovered": 1,
             "skipped": 0,
             "covered_items": [
                 {
@@ -919,20 +923,25 @@
                     "command": "wcb scale"
                 }
             ],
-            "uncovered_items": []
+            "uncovered_items": [
+                {
+                    "command": "wcb demo",
+                    "stub_command": "bin/qa-stub-gen.php wp_cli wcb demo"
+                }
+            ]
         }
     },
     "summary": {
         "categories_checked": 5,
-        "items_total": 199,
-        "items_covered": 112,
-        "items_uncovered": 87,
-        "items_skipped": 190,
-        "coverage_percent": 56.3
+        "items_total": 201,
+        "items_covered": 113,
+        "items_uncovered": 88,
+        "items_skipped": 199,
+        "coverage_percent": 56.2
     },
     "drift": {
         "previous_uncovered": 87,
-        "current_uncovered": 87,
-        "delta": 0
+        "current_uncovered": 88,
+        "delta": 1
     }
 }
