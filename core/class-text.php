@@ -59,7 +59,7 @@ final class Text {
 	 * the text is data (REST, block state, email subjects, CSV). It only
 	 * decodes: escape the result when you print it as HTML, never strip tags from it.
 	 *
-	 * @since 1.8.8
+	 * @since 1.8.7
 	 *
 	 * @param string $stored Title as stored.
 	 * @return string Plain text, not safe as HTML.
@@ -74,7 +74,7 @@ final class Text {
 	 * The form shows title(). Sanitizing that again would remove a typed
 	 * "<b>" that was stored safely as "&lt;b&gt;".
 	 *
-	 * @since 1.8.8
+	 * @since 1.8.7
 	 *
 	 * @param string $typed  Title from the request.
 	 * @param string $stored Title as stored.
@@ -90,7 +90,7 @@ final class Text {
 	 * sanitize_text_field() alone removes everything between "<" and ">". Read it
 	 * back with title(). The caller passes plain text, never stored text.
 	 *
-	 * @since 1.8.8
+	 * @since 1.8.7
 	 *
 	 * @param string $typed Plain text from a request.
 	 * @param int    $max   Longest text kept, in typed characters; 0 for no limit.
@@ -103,7 +103,7 @@ final class Text {
 	/**
 	 * Typed text with its line breaks, ready to store. See line_to_save().
 	 *
-	 * @since 1.8.8
+	 * @since 1.8.7
 	 *
 	 * @param string $typed Plain text from a request.
 	 * @param int    $max   Longest text kept, in typed characters; 0 for no limit.
@@ -132,7 +132,7 @@ final class Text {
 	 * where "<p>" is something the person typed. Only a value that is blocks from
 	 * start to end is read as HTML.
 	 *
-	 * @since 1.8.8
+	 * @since 1.8.7
 	 *
 	 * @param string $sent Value from the request.
 	 * @return string Plain text; store it with lines_to_save().

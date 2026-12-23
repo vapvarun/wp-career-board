@@ -25,7 +25,7 @@ Abuse prevention on submission endpoints comes from the anti-spam module: an alw
 
 ## Titles and names are plain text
 
-From 1.8.8, job, company, resume and board titles are plain text in every response, exactly as the person typed them: `QA Tester <3 & more`, not `QA Tester &lt;3 & more`. This covers fields such as `title`, `jobTitle`, `job_title`, `company` and `name`.
+From 1.8.7, job, company, resume and board titles are plain text in every response, exactly as the person typed them: `QA Tester <3 & more`, not `QA Tester &lt;3 & more`. This covers fields such as `title`, `jobTitle`, `job_title`, `company` and `name`.
 
 Treat them as untrusted text. Write them with `textContent`, or escape them (`esc_html()` in PHP) before you print them as HTML. Never assign them to `innerHTML`. In PHP, `\WCB\Core\Text::title( $post->post_title )` gives the same plain text for your own output. Do not strip tags from the result: that would cut the title at `<`.
 

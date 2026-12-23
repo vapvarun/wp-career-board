@@ -1108,7 +1108,7 @@ final class FormCustomFields {
 	 * A stored answer as plain text. A choice stays as stored, so it still
 	 * matches the field's options; a list keeps its JSON form.
 	 *
-	 * @since 1.8.8
+	 * @since 1.8.7
 	 *
 	 * @param string $type   Normalised field type.
 	 * @param string $stored Answer as stored.

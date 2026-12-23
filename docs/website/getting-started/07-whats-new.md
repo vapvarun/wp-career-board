@@ -2,11 +2,6 @@
 
 You can use this page to see recent changes that affect how you set up and run your job board. For the full history, see the changelog in `readme.txt`.
 
-## In 1.8.8
-
-* **Titles with signs.** Job titles and company names with a `<` or `>` sign show as typed in lists, dashboards, forms, email subjects and exports.
-* **Typed text with signs.** Cover letters, bios, notes, answers to custom fields and company taglines keep a typed `<` or `>`, and the text between them. Text lost before 1.8.8 cannot be restored.
-
 ## In 1.8.7
 
 * **Private communities.** When BuddyNext makes your community private, jobs, companies and resumes also need a login. A developer can keep the board public with the `wcb_require_login_for_content` filter.
@@ -19,6 +14,8 @@ You can use this page to see recent changes that affect how you set up and run y
 * **WP Job Manager import.** Imported resumes bring their photo and resume file. Run the import again for resumes you imported earlier.
 * **Privacy.** Erasing a person's data also covers applications in the Trash.
 * **Large sites.** Company, applicant, saved candidate and blocked member lists load with far fewer database queries.
+* **Titles with signs.** Job titles and company names with a `<` or `>` sign show as typed in lists, dashboards, forms, email subjects and exports.
+* **Typed text with signs.** Cover letters, bios, notes, answers to custom fields and company taglines keep a typed `<` or `>`, and the text between them. Text lost before 1.8.7 cannot be restored.
 
 ## In 1.8.6
 

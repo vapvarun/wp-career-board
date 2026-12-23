@@ -2,7 +2,7 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: WP Career Board 1.8.8\n"
+"Project-Id-Version: WP Career Board 1.8.7\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/wp-career-board\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"

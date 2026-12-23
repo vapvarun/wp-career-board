@@ -534,7 +534,7 @@ abstract class AbstractEmail {
 	/**
 	 * The subject with its merge tags filled in, as plain text (the body escapes its own values).
 	 *
-	 * @since 1.8.8
+	 * @since 1.8.7
 	 *
 	 * @param array<string, mixed> $vars    Merge-tag values.
 	 * @param string               $subject Unsaved subject from the preview, '' for the saved one.

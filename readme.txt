@@ -3,7 +3,7 @@ Contributors: wbcomdesigns
 Tags: job board, jobs, employment, career, gutenberg
 Requires at least: 6.9
 Tested up to: 7.1
-Stable tag: 1.8.8
+Stable tag: 1.8.7
 Requires PHP: 8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -62,14 +62,6 @@ Go to Career Board → Settings → Import and use the built-in migration tool. 
 
 == Changelog ==
 
-= 1.8.8 - December 2026 =
-
-* Fix      - Job titles and company names with a < or > sign show as typed in job lists, dashboards, forms, email subjects and exports.
-* Fix      - Cover letters, bios, notes, custom field answers and company taglines keep a typed < or >, and the text between them.
-* Fix      - The cover letter is shown as plain text in wp-admin.
-* Fix      - Text in Career Board blocks is printed exactly as it was typed.
-* Dev      - Titles, names and typed text in REST responses are plain text. Escape them before printing them as HTML. New WCB\Core\Text helpers: title(), line_to_save() and lines_to_save().
-
 = 1.8.7 - December 2026 =
 
 * New      - The mobile app can filter applications by status and load saved jobs page by page.
@@ -116,6 +108,10 @@ Go to Career Board → Settings → Import and use the built-in migration tool. 
 * Fix      - The Saved jobs, Saved companies and Saved resumes numbers in the employer dashboard go down when you remove one.
 * Fix      - Installing another plugin with WP-CLI right after activating Career Board no longer stops without installing it.
 * Fix      - A job tag such as C++ or C# is saved as typed instead of as C, a number typed as a tag stays a tag, and editing a job shows tag names.
+* Fix      - Job titles and company names with a < or > sign show as typed in job lists, dashboards, forms, email subjects and exports.
+* Fix      - Cover letters, bios, notes, custom field answers and company taglines keep a typed < or >, and the text between them.
+* Fix      - The cover letter is shown as plain text in wp-admin.
+* Fix      - Text in Career Board blocks is printed exactly as it was typed.
 * Security - Erasing a person's data, or deleting their account, also covers applications in the Trash and the name in an application's address.
 * Security - Job lists keep answers meant for employers or administrators out of the copy shared with visitors.
 * Dev      - A single job or company in the REST API includes description_html, the description as its page shows it.
@@ -126,6 +122,7 @@ Go to Career Board → Settings → Import and use the built-in migration tool. 
 * Dev      - The wcb_hold_page_url filter names the page where a member finishes account setup before seeing the job board.
 * Dev      - New actions wcb_job_deadline_passed_in_review and wcb_resume_imported, and an application in the REST API includes resume_file_url.
 * Dev      - New action wcb_job_payment_waived fires when a wcb_job_payment_exempt rule makes an action on a job free.
+* Dev      - Titles, names and typed text in REST responses are plain text. Escape them before printing them as HTML. New WCB\Core\Text helpers: title(), line_to_save() and lines_to_save().
 * Compat   - Aligned with WP Career Board Pro 1.8.7. Install both updates together.
 
 = 1.8.6 - November 2026 =

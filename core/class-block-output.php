@@ -3,7 +3,7 @@
  * Prints text in our blocks exactly as it was typed.
  *
  * @package WP_Career_Board
- * @since   1.8.8
+ * @since   1.8.7
  */
 
 declare( strict_types=1 );
@@ -25,7 +25,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * The blocks are only marked first: WordPress fills in Interactivity API data
  * after the render_block filters, so an earlier replacement would be undone.
  *
- * @since 1.8.8
+ * @since 1.8.7
  */
 final class BlockOutput {
 
@@ -42,7 +42,7 @@ final class BlockOutput {
 	/**
 	 * Hook the block and content filters.
 	 *
-	 * @since 1.8.8
+	 * @since 1.8.7
 	 * @return void
 	 */
 	public static function boot(): void {
@@ -56,7 +56,7 @@ final class BlockOutput {
 	 * Clean the content before shortcodes run, and again after: a block printed
 	 * by a shortcode is marked too.
 	 *
-	 * @since 1.8.8
+	 * @since 1.8.7
 	 * @return void
 	 */
 	public static function hook_content(): void {
@@ -69,7 +69,7 @@ final class BlockOutput {
 	/**
 	 * Mark where one of our blocks starts and ends.
 	 *
-	 * @since 1.8.8
+	 * @since 1.8.7
 	 *
 	 * @param mixed $html  Block HTML.
 	 * @param mixed $block Parsed block.
@@ -94,7 +94,7 @@ final class BlockOutput {
 	 * Scripts and styles stay as they are: "[" is code there. Never print typed
 	 * text inside a script or style in a block.
 	 *
-	 * @since 1.8.8
+	 * @since 1.8.7
 	 *
 	 * @param mixed $content Page or widget content.
 	 * @return mixed
