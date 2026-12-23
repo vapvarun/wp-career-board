@@ -178,7 +178,7 @@ final class Abilities {
 			$input['properties']['confirm'] = array(
 				'type'        => 'boolean',
 				'enum'        => array( true ),
-				'description' => __( 'Must be true: this replaces or removes something that is live.', 'wp-career-board' ),
+				'description' => __( 'Must be true: this replaces or removes something live, reaches people or another service, or changes credits.', 'wp-career-board' ),
 			);
 			$input['required']              = array_merge( $input['required'] ?? array(), array( 'confirm' ) );
 			unset( $input['default'] );

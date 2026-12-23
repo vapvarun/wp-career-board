@@ -166,6 +166,34 @@ class AccountDeletionService {
 	}
 
 	/**
+	 * Members whose deletion is scheduled, the soonest first.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param int $page     Page, from 1.
+	 * @param int $per_page Members a page.
+	 * @return array{total: int, members: array<int, \WP_User>}
+	 */
+	public static function pending( int $page, int $per_page ): array {
+		$query = new \WP_User_Query(
+			array(
+				'meta_key'    => self::META_SCHEDULED, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- admin-only view, bounded by the number of leaving members.
+				'orderby'     => array(
+					'meta_value_num' => 'ASC',
+					'ID'             => 'ASC',
+				),
+				'number'      => $per_page,
+				'paged'       => $page,
+				'count_total' => true,
+			)
+		);
+		return array(
+			'total'   => (int) $query->get_total(),
+			'members' => $query->get_results(),
+		);
+	}
+
+	/**
 	 * Cancel a scheduled deletion (a change of mind).
 	 *
 	 * Must never be gated by the suspension the schedule itself applied, or the

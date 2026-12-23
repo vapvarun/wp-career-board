@@ -644,6 +644,34 @@ class GdprModule {
 	}
 
 	/**
+	 * One page of the privacy request log, newest first.
+	 *
+	 * @since 1.9.0
+	 * @param int $page     Page, from 1.
+	 * @param int $per_page Rows a page.
+	 * @return array{exists: bool, total: int, rows: array<int, object>}
+	 */
+	public static function requests( int $page, int $per_page ): array {
+		global $wpdb;
+
+		$table = $wpdb->prefix . 'wcb_gdpr_log';
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- admin-only audit view on a custom table.
+		if ( ! $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $table ) ) ) {
+			return array(
+				'exists' => false,
+				'total'  => 0,
+				'rows'   => array(),
+			);
+		}
+		return array(
+			'exists' => true,
+			'total'  => (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', $table ) ), // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- as above.
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- as above.
+			'rows'   => (array) $wpdb->get_results( $wpdb->prepare( 'SELECT id, user_id, action, ip_hash, created_at FROM %i ORDER BY created_at DESC, id DESC LIMIT %d OFFSET %d', $table, $per_page, ( $page - 1 ) * $per_page ) ),
+		);
+	}
+
+	/**
 	 * Record a handled privacy request (retained as evidence).
 	 *
 	 * The client IP is stored only as a SHA-256 hash.
