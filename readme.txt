@@ -111,6 +111,7 @@ Go to Career Board → Settings → Import and use the built-in migration tool. 
 * Fix      - Installing another plugin with WP-CLI right after activating Career Board no longer stops without installing it.
 * Fix      - A job tag such as C++ or C# is saved as typed instead of as C, a number typed as a tag stays a tag, and editing a job shows tag names.
 * Fix      - Job titles and company names with a < or > sign show as typed in job lists, dashboards, forms, email subjects and exports.
+* Fix      - Job titles and company names keep a word typed in < >, and wp-admin shows them as typed.
 * Fix      - Cover letters, bios, notes, custom field answers and company taglines keep a typed < or >, and the text between them.
 * Fix      - The cover letter is shown as plain text in wp-admin.
 * Fix      - Text in Career Board blocks is printed exactly as it was typed.

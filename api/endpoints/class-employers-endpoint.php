@@ -69,7 +69,7 @@ final class EmployersEndpoint extends RestController {
 					),
 					'company_name' => array(
 						'type'              => 'string',
-						'sanitize_callback' => 'sanitize_text_field',
+						'sanitize_callback' => static fn( $value ): string => \WCB\Core\Text::line_to_save( (string) $value ),
 					),
 					'password'     => array(
 						'type' => 'string',
@@ -537,7 +537,7 @@ final class EmployersEndpoint extends RestController {
 		if ( $refused ) {
 			return $refused;
 		}
-		$name = sanitize_text_field( (string) $request->get_param( 'name' ) );
+		$name = \WCB\Core\Text::line_to_save( (string) $request->get_param( 'name' ) );
 		if ( empty( $name ) ) {
 			return new \WP_Error(
 				'wcb_missing_name',

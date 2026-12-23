@@ -21,6 +21,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class Text {
 
+	/** Post types whose title is text a member typed. */
+	private const TITLE_TYPES = array( 'wcb_job', 'wcb_company', 'wcb_resume' );
+
 	/**
 	 * Trim authored HTML to a word-count summary, without fusing blocks.
 	 *
@@ -71,8 +74,7 @@ final class Text {
 	/**
 	 * The title to save from an edit form: the stored one when it was not changed.
 	 *
-	 * The form shows title(). Sanitizing that again would remove a typed
-	 * "<b>" that was stored safely as "&lt;b&gt;".
+	 * The form shows title(), so an unchanged title comes back decoded.
 	 *
 	 * @since 1.8.7
 	 *
@@ -81,7 +83,37 @@ final class Text {
 	 * @return string
 	 */
 	public static function title_to_save( string $typed, string $stored ): string {
-		return self::title( $stored ) === $typed ? $stored : sanitize_text_field( $typed );
+		return self::title( $stored ) === $typed ? $stored : self::line_to_save( $typed );
+	}
+
+	/**
+	 * Keep a typed "<" encoded in job, company and resume titles, whoever saves them.
+	 *
+	 * WordPress lets an administrator store "<b>" in a title as a real tag.
+	 *
+	 * @since 1.8.7
+	 *
+	 * @param array<string, mixed> $data Slashed post data (wp_insert_post_data).
+	 * @return array<string, mixed>
+	 */
+	public static function encode_post_title( array $data ): array {
+		if ( in_array( $data['post_type'] ?? '', self::TITLE_TYPES, true ) ) {
+			$data['post_title'] = str_replace( '<', '&lt;', (string) ( $data['post_title'] ?? '' ) );
+		}
+		return $data;
+	}
+
+	/**
+	 * The wp-admin title box shows a job, company or resume title as typed.
+	 *
+	 * @since 1.8.7
+	 *
+	 * @param string $title   Stored title (edit_post_title); WordPress escapes the result.
+	 * @param int    $post_id Post ID.
+	 * @return string
+	 */
+	public static function edit_box_title( $title, $post_id ): string {
+		return in_array( get_post_type( (int) $post_id ), self::TITLE_TYPES, true ) ? self::title( (string) $title ) : (string) $title;
 	}
 
 	/**

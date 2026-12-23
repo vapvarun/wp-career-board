@@ -642,7 +642,7 @@ final class JobsEndpoint extends RestController {
 			return new \WP_Error( 'wcb_job_status_not_allowed', __( 'Only someone who approves jobs can create one as a draft or closed.', 'wp-career-board' ), array( 'status' => 403 ) );
 		}
 
-		$title = sanitize_text_field( (string) $request->get_param( 'title' ) );
+		$title = \WCB\Core\Text::line_to_save( (string) $request->get_param( 'title' ) );
 		if ( empty( $title ) ) {
 			return new \WP_Error(
 				'wcb_missing_title',
@@ -866,7 +866,7 @@ final class JobsEndpoint extends RestController {
 		}
 
 		// Every refusal before the first write: the board move below saves.
-		if ( null !== $request->get_param( 'title' ) && '' === trim( sanitize_text_field( (string) $request->get_param( 'title' ) ) ) ) {
+		if ( null !== $request->get_param( 'title' ) && '' === \WCB\Core\Text::line_to_save( (string) $request->get_param( 'title' ) ) ) {
 			return new \WP_Error( 'wcb_missing_title', __( 'Job title is required.', 'wp-career-board' ), array( 'status' => 400 ) );
 		}
 		$wcb_field_error = $this->salary_error( $request, $post->ID );

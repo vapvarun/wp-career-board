@@ -795,7 +795,7 @@ class AdminMetaBoxes {
 			}
 		} elseif ( isset( $_POST['wcb_company_name'] ) ) {
 			// Fallback text input (shown only when no wcb_company posts exist yet).
-			$company_name = sanitize_text_field( wp_unslash( $_POST['wcb_company_name'] ) );
+			$company_name = \WCB\Core\Text::line_to_save( (string) wp_unslash( $_POST['wcb_company_name'] ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- line_to_save() sanitizes it.
 			delete_post_meta( $post_id, '_wcb_company_id' );
 			if ( '' !== $company_name ) {
 				update_post_meta( $post_id, '_wcb_company_name', $company_name );

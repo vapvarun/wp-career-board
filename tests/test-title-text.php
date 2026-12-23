@@ -63,7 +63,24 @@ foreach ( $jobs as $typed => $id ) {
 }
 $first = $jobs[ array_key_first( $jobs ) ];
 $call( 'PUT', "/wcb/v1/jobs/{$first}", array( 'title' => "<b>Bold</b> <3 {$s}" ) );
-$ok( "Bold &lt;3 {$s}" === get_post( $first )->post_title, 'a changed title is still sanitized' );
+$ok( "&lt;b>Bold&lt;/b> &lt;3 {$s}" === str_replace( '&gt;', '>', get_post( $first )->post_title ), 'a changed title keeps every word, stored without a tag' );
+
+// Created as typed: no word in < > is lost, and wp-admin cannot turn it into a tag.
+$typed = "C++ <dev> & 5 < 9 > 3 <b>bold</b> <script>alert(1)</script> {$s}";
+wp_set_current_user( 1 );
+kses_remove_filters();
+$new = $call( 'POST', '/wcb/v1/jobs', array( 'title' => $typed, 'description' => 'Text', 'status' => 'draft' ) );
+$ok( ( $new['title'] ?? '' ) === $typed, 'a new job answers its title as typed' );
+$posts[] = $nid = (int) ( $new['id'] ?? 0 );
+$ok( $nid && ! str_contains( get_post( $nid )->post_title, '<' ), 'and stores no tag' );
+wp_update_post( wp_slash( array( 'ID' => $nid, 'post_title' => $typed ) ) );
+$ok( ! str_contains( get_post( $nid )->post_title, '<' ) && \WCB\Core\Text::title( get_post( $nid )->post_title ) === $typed, 'a save in wp-admin by an administrator keeps it as text' );
+$ok( html_entity_decode( esc_attr( get_post( $nid, OBJECT, 'edit' )->post_title ), ENT_QUOTES ) === $typed, 'the wp-admin title box shows it as typed' );
+$posts[] = $cid = (int) ( $call( 'POST', '/wcb/v1/employers', array( 'name' => "Acme <labs> {$s}", 'make_main' => false ) )['id'] ?? 0 );
+$ok( $cid && \WCB\Core\Text::title( get_post( $cid )->post_title ) === "Acme <labs> {$s}", 'a new company keeps its name as typed' );
+$ok( 400 === rest_do_request( ( static function () use ( $nid ) { $r = new WP_REST_Request( 'PUT', "/wcb/v1/jobs/{$nid}" ); $r->set_body_params( array( 'title' => '  ' ) ); return $r; } )() )->get_status(), 'an empty title is still refused' );
+wp_set_current_user( $boss );
+kses_init_filters();
 wp_update_post( array( 'ID' => $first, 'post_title' => $titles[ array_key_first( $titles ) ] ) );
 
 $company = $call( 'GET', "/wcb/v1/employers/{$firm}" );
