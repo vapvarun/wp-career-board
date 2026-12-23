@@ -108,6 +108,8 @@ final class Abilities {
 		 *   callback: a function that takes the input array and returns the
 		 *   result or a WP_Error.
 		 * - confirm: true when the caller must send `confirm: true`.
+		 * - check: a function that takes the input array and returns a WP_Error when a
+		 *   name in it is unknown, where the route would leave it out without a word.
 		 * - previous: a GET route, or a function that takes the input array, whose
 		 *   current values of the changed fields are returned as `previous`, for an
 		 *   action that overwrites.
@@ -229,6 +231,11 @@ final class Abilities {
 		$input = (array) rest_sanitize_value_from_schema( $input, $row['input'], 'input' );
 		if ( ! empty( $row['confirm'] ) ) {
 			unset( $input['confirm'] );
+		}
+
+		$wrong = isset( $row['check'] ) ? call_user_func( $row['check'], $input ) : null;
+		if ( is_wp_error( $wrong ) ) {
+			return $wrong;
 		}
 
 		if ( isset( $row['callback'] ) ) {

@@ -832,6 +832,33 @@ final class FormCustomFields {
 	}
 
 	/**
+	 * Refuse answers to fields the form does not have. save_values() leaves those
+	 * out, which suits a page opened before a field was removed, but hides a
+	 * mistyped key from an AI tool.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param array<int, array<string, mixed>> $groups Field-group definitions.
+	 * @param array<string, mixed>             $values Submitted values.
+	 * @return \WP_Error|null
+	 */
+	public static function unknown_keys( array $groups, array $values ): ?\WP_Error {
+		$known = array();
+		foreach ( $groups as $group ) {
+			foreach ( (array) ( $group['fields'] ?? array() ) as $field ) {
+				$known[] = self::normalise_field( (array) $field )['key'];
+			}
+		}
+		$unknown = array_diff( array_map( 'strval', array_keys( $values ) ), $known );
+		return $unknown ? new \WP_Error(
+			'rest_invalid_param',
+			/* translators: %s: field keys. */
+			sprintf( __( 'The form has no field with this key: %s. Nothing was changed.', 'wp-career-board' ), implode( ', ', $unknown ) ),
+			array( 'status' => 400 )
+		) : null;
+	}
+
+	/**
 	 * Persist submitted custom-field values to the owning post / user meta.
 	 *
 	 * The accepted shape is what every form's view.js sends in its submit

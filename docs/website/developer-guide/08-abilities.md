@@ -75,7 +75,7 @@ All names start with `career-board/`. Free registers 55.
 | `POST` | `seed-demo` | Add demo companies and jobs, and applications from the people you pass. Runs in steps: call again with the same input and step set to next_step until next_step is null. No email is sent. |
 | `DELETE` | `remove-demo` | Delete the demo companies, jobs, applications and logos for good. The site's own content stays; its own jobs linked to a demo company are kept without a company and named in notice. Needs `confirm`. |
 
-WP Career Board Pro adds 37:
+WP Career Board Pro adds 49:
 
 | Method | Ability | What it does |
 |---|---|---|
@@ -116,6 +116,18 @@ WP Career Board Pro adds 37:
 | `POST` | `activate-license` | Activate a license key for this site; it uses one of its activations. A key that is refused is not saved. Without a key the saved one is used. While another key is active, run deactivate-license first. Needs `confirm`. |
 | `DELETE` | `deactivate-license` | Free the activation this site uses, so the key works on another site. The key stays saved. Updates stop until it is active again. Needs `confirm`. |
 | `GET` | `get-employer-credits` | The credit balance of an employer and the entries behind it. |
+| `POST` | `adjust-credits` | Give credits to an employer or take them back, with a reason for the ledger. Every call counts again, so do not repeat one that worked. Added credits can publish jobs of this employer that wait for payment. This moves credits only, never money. Needs `confirm`. |
+| `GET` | `get-credit-settings` | Credit packs and custom amounts, checkout and receipt details, coupons, and payment gateways with their fields. A saved key is shown as ********. can_buy tells whether employers can buy credits now. The single settings of the Credits tab, such as the payment methods, are in get-settings. |
+| `POST` | `update-credit-pricing` | Change the currency, the credit packs or the custom amounts. What you leave out stays. packs replaces the whole list. A new currency keeps the numbers, so 10 USD becomes 10 EUR. Prices are in whole units, such as 9.99. Returns the old and the new prices. Needs `confirm`. |
+| `POST` | `update-checkout-settings` | Change the tax added at checkout, what buyers fill in, and the business details on receipts. What you leave out stays. Returns the old and the new values. Needs `confirm`. |
+| `POST` | `save-coupon` | Add a coupon for buying credits, or change one with the same code. What you leave out stays; a new coupon is a percentage, active, with no last day and no limit. The answer names the currency of an amount off. Needs `confirm`. |
+| `DELETE` | `delete-coupon` | Delete a coupon. Purchases made with it stay as they are. To pause one, use save-coupon with active false. Returns the deleted values. Needs `confirm`. |
+| `POST` | `update-payment-gateway` | Change the keys, the mode or the on/off switch of Stripe, PayPal or another gateway. What you leave out stays, and so does a key sent as ********. An empty key removes it. A replaced key cannot be shown again. Paste webhook_url into the dashboard of the provider, or paid credits never arrive. Needs `confirm`. |
+| `GET` | `list-credit-products` | Products, subscriptions and membership plans of WooCommerce, PMPro or MemberPress, and how many credits each gives; 0 is none. With mapped true, only those that give credits, also when the product is gone. |
+| `POST` | `set-credit-mapping` | From now on, buying this product or plan gives the buyer this many credits. Replaces the number it gave before. Past orders do not change. Needs `confirm`. |
+| `DELETE` | `remove-credit-mapping` | Buying this product or plan gives no credits any more. The product itself and past orders do not change. Needs `confirm`. |
+| `GET` | `list-transactions` | Credits bought and refunded through Stripe or PayPal, newest first, with the amount and its currency. Orders of WooCommerce, PMPro or MemberPress are in those plugins. A refund is made by a person, on the Analytics tab. |
+| `GET` | `list-double-payments` | Jobs charged twice within a day with nothing given back. An employer who renewed a job twice in one day is listed too, so check first. To return credits, use adjust-credits; the job stays listed after that. |
 
 ## Run one over REST
 
@@ -167,6 +179,14 @@ With Pro and credits on, `approve-job`, or `update-job` that publishes an employ
 - `install-integration` installs only plugins that `list-integrations` names.
 - With Pro, `index-jobs-for-ai` sends job texts to your embedding provider, which may charge for it.
 - With Pro, `activate-license` never replaces a key with one that the license server refuses, and `get-license` shows the key as `********`.
+
+## Credits and payments (Pro)
+
+- Everything that changes credits, prices, coupons, gateways or product mappings needs `confirm: true`, and the answer names the amount and its currency. For a balance the currency is `credits`.
+- An update keeps every value that is left out. The answer also holds the values it replaced.
+- A saved gateway key is always shown as `********`. Sending that back keeps the key, and an empty key removes it.
+- No ability gives money back. An administrator refunds a payment on the **Analytics** tab.
+- The credit abilities are missing while another plugin loads an older copy of the Credits SDK. The **Credits** tab says so.
 
 ## Settings
 

@@ -16,6 +16,7 @@ use WCB\Demo\SampleData;
 use WCB\Integrations\Companions\CompanionInstaller;
 use WCB\Integrations\Companions\CompanionRegistry;
 use WCB\Modules\Account\AccountDeletionService;
+use WCB\Modules\Jobs\JobsMeta;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -358,6 +359,10 @@ final class AbilityRows {
 				'input'       => Abilities::input( self::job_input(), array( 'title', 'description', 'status' ) ),
 				'output'      => Abilities::output( self::job_fields(), array( 'id' ) ),
 				'rest'        => array( 'POST', '/wcb/v1/jobs' ),
+				'check'       => static fn( array $input ) => FormCustomFields::unknown_keys(
+					(array) apply_filters( 'wcb_job_form_fields', array(), JobsMeta::sanitize_board_id( $input['board_id'] ?? 0 ) ),
+					(array) ( $input['custom_fields'] ?? array() )
+				),
 			),
 			'career-board/update-job'       => array(
 				'label'       => __( 'Update a job', 'wp-career-board' ),
@@ -378,6 +383,10 @@ final class AbilityRows {
 				),
 				'output'      => Abilities::output( self::job_fields(), array( 'id' ) ),
 				'rest'        => array( 'PUT', '/wcb/v1/jobs/{id}' ),
+				'check'       => static fn( array $input ) => FormCustomFields::unknown_keys(
+					(array) apply_filters( 'wcb_job_form_fields', array(), JobsMeta::sanitize_board_id( $input['board_id'] ?? get_post_meta( (int) $input['id'], '_wcb_board_id', true ) ) ),
+					(array) ( $input['custom_fields'] ?? array() )
+				),
 				'previous'    => static function ( array $input ) {
 					$job = rest_do_request( new \WP_REST_Request( 'GET', '/wcb/v1/jobs/' . (int) $input['id'] ) );
 					if ( $job->is_error() ) {
