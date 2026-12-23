@@ -156,6 +156,9 @@ With Pro and credits on, `approve-job`, or `update-job` that publishes an employ
 
 ## Lists, trash and members
 
+- A list returns 10 rows when you do not send `per_page`, and 100 at most. `total` and `has_more` tell whether there are more; ask for the next `page`.
+- A row holds the key facts only. Long texts, such as a cover letter, are cut to about 200 characters. The matching `get-` ability returns all of it.
+- `more_url` is the admin screen with the same list. It keeps the search and the filters that screen has. A job search also looks in the text of the job, while the screen looks in the title, so the two can differ.
 - `list-jobs` shows published jobs. With a `status` it shows what the **Jobs** screen shows: `pending`, `draft`, `closed`, `expired`, `rejected`, `reported`, `awaiting_payment`, `trash` or `any`.
 - `delete-job`, `delete-company` and `delete-application` move to the trash. `restore-from-trash` brings one back. `delete-from-trash` deletes it for good, and refuses anything that is not in the trash.
 - `create-job` and `update-job` take the answers to your extra form fields in `custom_fields`, by field key. With Pro they also take `board_id`.

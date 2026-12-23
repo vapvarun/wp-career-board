@@ -174,6 +174,7 @@ wp eval-file wp-content/plugins/wp-career-board/tests/test-abilities-form-lists.
 wp eval-file wp-content/plugins/wp-career-board/tests/test-abilities-tools.php
 wp eval-file wp-content/plugins/wp-career-board/tests/test-applications-name-search.php
 wp eval-file wp-content/plugins/wp-career-board/tests/test-admin-title-kept.php
+wp eval-file wp-content/plugins/wp-career-board/tests/test-abilities-short-lists.php
 wp eval-file wp-content/plugins/wp-career-board/tests/test-company-owners.php
 wp eval-file wp-content/plugins/wp-career-board/tests/test-job-returned-and-review-label.php
 wp eval-file wp-content/plugins/wp-career-board/tests/test-stored-language.php

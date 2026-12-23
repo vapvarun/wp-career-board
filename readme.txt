@@ -67,6 +67,7 @@ Go to Career Board → Settings → Import and use the built-in migration tool. 
 * New      - AI tools can do what an administrator does in the Jobs, Companies, Applications, Employers and Candidates lists: find by status, create a company, manage co-owners, export, trash, restore, suspend and dismiss reports.
 * New      - AI tools can add, rename, reorder and delete categories, job types, locations, experience levels, tags and company industries, for an administrator.
 * New      - AI tools can read the email log, preview and test emails, read privacy requests, keep an account that waits for deletion, import from WP Job Manager and install companion plugins, for an administrator.
+* Improve  - Lists for AI tools are short: 10 rows with the key facts, and a link to the admin screen with the rest.
 * Improve  - Pending account deletions on the Privacy tab are listed soonest first.
 * Fix      - Searching applications by candidate name finds every match on large boards. It stopped at 500 people.
 * Fix      - Job, company and resume titles keep words in < > when an administrator without the unfiltered HTML right saves them, as on multisite. Quick Edit shows such a title as typed.

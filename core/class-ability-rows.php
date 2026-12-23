@@ -29,6 +29,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class AbilityRows {
 
+	/** Rows of a list when the caller does not say how many. */
+	public const PER_PAGE = 10;
+
 	/**
 	 * Every Free row, keyed by ability name.
 	 *
@@ -93,7 +96,7 @@ final class AbilityRows {
 				'type'        => 'integer',
 				'minimum'     => 1,
 				'maximum'     => 100,
-				'default'     => 20,
+				'default'     => self::PER_PAGE,
 				'description' => __( 'How many per page.', 'wp-career-board' ),
 			),
 		);
@@ -153,7 +156,20 @@ final class AbilityRows {
 	 * @return array{0: int, 1: int}
 	 */
 	public static function place( array $input ): array {
-		return array( (int) ( $input['page'] ?? 1 ), (int) ( $input['per_page'] ?? 20 ) );
+		return array( (int) ( $input['page'] ?? 1 ), (int) ( $input['per_page'] ?? self::PER_PAGE ) );
+	}
+
+	/**
+	 * Address of an admin screen, for the `more` of a list.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param array<string, mixed> $query Query values; empty ones are left out.
+	 * @param string               $file  Admin file.
+	 * @return string
+	 */
+	public static function screen( array $query, string $file = 'admin.php' ): string {
+		return admin_url( $file . '?' . http_build_query( array_filter( $query ) ) );
 	}
 
 	/**
@@ -340,7 +356,35 @@ final class AbilityRows {
 						),
 					) + self::paging()
 				),
-				'output'      => self::page_of( 'jobs', self::job_fields() ),
+				'output'      => self::page_of(
+					'jobs',
+					self::job_fields() + self::types(
+						array(
+							'type'     => 'string',
+							'location' => 'string',
+							'date'     => 'string',
+							'excerpt'  => 'string',
+						)
+					)
+				),
+				'excerpt'     => array( 'excerpt' ),
+				'more'        => static function ( array $input ): string {
+					$status = $input['status'] ?? 'publish';
+					$show   = array(
+						'any'              => array(),
+						'reported'         => array( 'wcb_flag' => 'open' ),
+						'awaiting_payment' => array( 'wcb_payment' => 'awaiting' ),
+						'rejected'         => array( 'post_status' => 'draft' ),
+						'closed'           => array( 'post_status' => 'wcb_closed' ),
+						'expired'          => array( 'post_status' => 'wcb_expired' ),
+					);
+					return self::screen(
+						array( 'page' => 'wcb-jobs' ) + ( $show[ $status ] ?? array( 'post_status' => $status ) ) + array(
+							's'      => $input['search'] ?? '',
+							'author' => $input['employer_id'] ?? 0,
+						)
+					);
+				},
 				'rest'        => array( 'GET', '/wcb/v1/jobs' ),
 				'send_as'     => array( 'employer_id' => 'author' ),
 			),
@@ -525,7 +569,29 @@ final class AbilityRows {
 						),
 					) + self::paging()
 				),
-				'output'      => self::page_of( 'companies', self::types( array( 'id' => 'integer' ) ) ),
+				'output'      => self::page_of(
+					'companies',
+					self::types(
+						array(
+							'id'        => 'integer',
+							'name'      => 'string',
+							'tagline'   => 'string',
+							'industry'  => 'string',
+							'size'      => 'string',
+							'hq'        => 'string',
+							'verified'  => 'boolean',
+							'job_count' => 'integer',
+							'permalink' => 'string',
+						)
+					)
+				),
+				'more'        => static fn( array $input ): string => self::screen(
+					array(
+						'page'        => 'wcb-companies',
+						'post_status' => $input['status'] ?? 'publish',
+						's'           => $input['search'] ?? '',
+					)
+				),
 				'rest'        => array( 'GET', '/wcb/v1/companies' ),
 			),
 			'career-board/get-company'          => array(
@@ -676,7 +742,34 @@ final class AbilityRows {
 						'id' => self::id( __( 'Only applications to this job, by job id.', 'wp-career-board' ) ),
 					) + $filters + self::paging()
 				),
-				'output'      => self::page_of( 'applications', $fields ),
+				'output'      => array_merge_recursive(
+					self::page_of(
+						'applications',
+						$fields + self::types(
+							array(
+								'candidate_id' => 'integer',
+								'job_id'       => 'integer',
+								'job_title'    => 'string',
+								'submitted_at' => 'string',
+								'cover_letter' => 'string',
+								'rating'       => 'integer',
+								'ai_score'     => array( 'number', 'null' ),
+							)
+						)
+					),
+					array( 'properties' => self::types( array( 'counts' => 'object' ) ) )
+				),
+				'excerpt'     => array( 'cover_letter' ),
+				'more'        => static fn( array $input ): string => self::screen(
+					array(
+						'page'         => 'wcb-applications',
+						'app_status'   => $input['status'] ?? '',
+						's'            => $input['search'] ?? '',
+						'job_id'       => $input['id'] ?? 0,
+						'candidate_id' => $input['candidate_id'] ?? 0,
+						'post_status'  => empty( $input['trash'] ) ? '' : 'trash',
+					)
+				),
 				'rest'        => array( 'GET', '/wcb/v1/applications' ),
 				'send_as'     => array( 'id' => 'job_id' ),
 				'hide'        => $hide,
@@ -815,6 +908,14 @@ final class AbilityRows {
 				),
 				'output'      => self::page_of( 'members', $row ),
 				'callback'    => array( Members::class, 'find' ),
+				'more'        => static fn( array $input ): string => self::screen(
+					array(
+						'page'         => 'employer' === $input['kind'] ? 'wcb-employers' : 'wcb-candidates',
+						's'            => $input['search'] ?? '',
+						'wcb_reported' => 'reported' === ( $input['view'] ?? '' ),
+						'wcb_banned'   => 'suspended' === ( $input['view'] ?? '' ),
+					)
+				),
 			),
 			'career-board/suspend-member'         => $change( __( 'Suspend a member', 'wp-career-board' ), __( 'Ban an employer or suspend a candidate. They can do nothing on the job board, and an employer\'s jobs and company page leave the site until the member is restored.', 'wp-career-board' ), 'suspend', true ),
 			'career-board/restore-member'         => $change( __( 'Restore a suspended member', 'wp-career-board' ), __( 'Lift the suspension. The jobs and company page it hid come back.', 'wp-career-board' ), 'restore', false ),
@@ -975,6 +1076,14 @@ final class AbilityRows {
 				'input'       => Abilities::input( $kind + self::fields( array( 'search' => array( 'string', __( 'Part of a name.', 'wp-career-board' ) ) ) ) + self::paging(), array( 'kind' ) ),
 				'output'      => self::page_of( 'terms', $term ),
 				'callback'    => array( Terms::class, 'find' ),
+				'more'        => static fn( array $input ): string => self::screen(
+					array(
+						'taxonomy'  => Terms::KINDS[ $input['kind'] ],
+						'post_type' => 'wcb_job',
+						's'         => $input['search'] ?? '',
+					),
+					'edit-tags.php'
+				),
 			),
 			'career-board/create-term'     => array(
 				'label'       => __( 'Add a category, job type, location, level or tag', 'wp-career-board' ),
@@ -1189,13 +1298,20 @@ final class AbilityRows {
 						),
 					) + self::types(
 						array(
-							'total' => 'integer',
-							'pages' => 'integer',
+							'total'    => 'integer',
+							'pages'    => 'integer',
+							'has_more' => 'boolean',
 						)
 					),
 					array( 'items', 'total', 'pages' )
 				),
 				'rest'        => array( 'GET', '/wcb/v1/admin/emails/log' ),
+				'more'        => static fn(): string => self::screen(
+					array(
+						'page' => 'wcb-settings',
+						'tab'  => 'emails',
+					)
+				),
 			),
 			'career-board/list-privacy-requests'   => array(
 				'label'       => __( 'List the privacy requests', 'wp-career-board' ),
@@ -1213,6 +1329,12 @@ final class AbilityRows {
 							'origin'  => 'string',
 							'date'    => 'string',
 						)
+					)
+				),
+				'more'        => static fn(): string => self::screen(
+					array(
+						'page' => 'wcb-settings',
+						'tab'  => 'privacy',
 					)
 				),
 				'callback'    => static function ( array $input ): array {
@@ -1254,6 +1376,12 @@ final class AbilityRows {
 							'email'      => 'string',
 							'deletes_at' => 'string',
 						)
+					)
+				),
+				'more'        => static fn(): string => self::screen(
+					array(
+						'page' => 'wcb-settings',
+						'tab'  => 'privacy',
 					)
 				),
 				'callback'    => static function ( array $input ): array {

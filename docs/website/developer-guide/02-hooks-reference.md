@@ -269,7 +269,7 @@ Two more filters shape API output: `wcb_admin_email_log_response` (`$response, $
 | `wcb_describe` | Filter | Change how the site describes the job board to AI tools. |
 | `wcb_member_row` | Filter | Change one employer or candidate in the `list-members` [ability](08-abilities.md). Args: `$row`, `$user`. |
 | `wcb_trash_types` | Filter | Add a type to what `restore-from-trash` and `delete-from-trash` accept. Args: `$types`, name to post type. |
-| `wcb_abilities` | Filter | Add, change or remove an [ability](08-abilities.md). Each row, keyed `career-board/<verb>-<noun>`, has `label`, `description`, `annotations`, `input`, `output`, and `rest` or `callback`. |
+| `wcb_abilities` | Filter | Add, change or remove an [ability](08-abilities.md). Each row, keyed `career-board/<verb>-<noun>`, has `label`, `description`, `annotations`, `input`, `output`, and `rest` or `callback`. A list can also have `more`, a function that returns the admin screen for `more_url`, and `excerpt`, the fields to shorten. |
 | `wcb_ability_public` | Filter | Whether REST, MCP and AI tools are offered an ability. Args: `$offered, $name`. |
 | `wcb_settings_catalog` | Filter | Let administrators read and change a setting of your add-on through AI tools. |
 | `wcb_settings_changed` | Action | After settings changed outside a settings form. Args: `$changes` (setting id => new value). |
