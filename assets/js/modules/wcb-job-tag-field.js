@@ -76,7 +76,7 @@ const { state } = store( 'wcb-job-tag-field', {
 					);
 					names = response.ok ? ( await response.json() ).map( ( term ) => plain( term.name ) ) : [];
 				} catch {
-					// No suggestions: the box still takes any tag.
+					// wcb-allow-silent: no suggestions; the box still takes any tag.
 				}
 				if ( request === latest ) {
 					context.tags = tagsToOffer( names, before );
