@@ -153,7 +153,7 @@ class SetupWizard extends \WCB\Api\RestController {
 	/**
 	 * Whether this request is an admin screen opened by someone who can run the wizard.
 	 *
-	 * `admin_init` also runs for AJAX, admin-post and WP-CLI, where a redirect
+	 * `admin_init` also runs for AJAX and WP-CLI, where a redirect
 	 * ends the request: `wp plugin install` stopped without installing anything.
 	 *
 	 * @since  1.8.7
@@ -162,7 +162,7 @@ class SetupWizard extends \WCB\Api\RestController {
 	public static function can_redirect(): bool {
 		return ! wp_doing_ajax()
 			&& ! ( defined( 'WP_CLI' ) && WP_CLI )
-			&& current_user_can( 'wcb_manage_settings' ); // phpcs:ignore WordPress.WP.Capabilities.Unknown -- wcb_manage_settings is a registered WCB custom capability.
+			&& wp_is_ability_granted( 'wcb/manage-settings' ); // phpcs:ignore WordPress.WP.Capabilities.Unknown -- polyfilled in core/abilities-api-polyfill.php.
 	}
 
 	/**
