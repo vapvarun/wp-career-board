@@ -1,14 +1,14 @@
 # Set up AI providers
 
-You can connect an AI provider to switch on the AI features. Setup is done in Pro.
+You can switch on the AI features with WP Career Board Pro. The provider and its key are set in WordPress, not in Career Board.
 
 ## Steps
 
-1. Go to **Career Board > Settings > AI Settings**.
-2. Choose a provider and enter its key.
-3. Save.
+1. In WordPress 7.0 or newer, go to **Settings > Connectors** and add the key of your AI provider.
+2. Go to **Career Board > Settings > AI Settings** and switch on the tasks you want.
+3. Save, then click **Test connection**.
 
-Pro supports OpenAI, Anthropic Claude and Ollama (self-hosted).
+Matching jobs to candidates needs an OpenAI key. Pro also supports a self-hosted Ollama server.
 
 ## Where to read the full guide
 
