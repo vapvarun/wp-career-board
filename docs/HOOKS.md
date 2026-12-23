@@ -387,7 +387,7 @@ the member already has, including the site's default role (1.8.3).
 | `wcb_pre_registration` | filter | `$error, $request` | Return a `WP_Error` to refuse a sign-up before the account exists. |
 | `wcb_registration_rate_limit` | filter | `$limit` | Sign-ups one IP may make per hour. Default 5, 0 disables. |
 | `wcb_member_role_replaces_default` | filter | `$replace, $user, $role` | Return true to swap a plain member's default role for the employer or candidate role, as before 1.8.3. Administrators and editors always keep their roles. |
-| `wcb_email_verification_requested` | action | `$user_id, $verify_url` | A new account needs to confirm its email. The confirmation email listens here. |
+| `wcb_email_verification_requested` | action | `$user_id, $verify_url` | A new account needs to confirm its email. The confirmation email listens here. Does not fire while BuddyNext (1.3.5 or later) verifies emails and sends its own link. |
 
 ## Job payment (1.8.0)
 

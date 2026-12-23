@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-23T02:17:43+00:00\n"
+"POT-Creation-Date: 2026-12-23T02:25:21+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: wp-career-board\n"
@@ -415,7 +415,7 @@ msgid "Public"
 msgstr ""
 
 #: admin/class-admin-candidates.php:433
-#: api/endpoints/class-employers-endpoint.php:1816
+#: api/endpoints/class-employers-endpoint.php:1818
 #: blocks/candidate-dashboard/render.php:986
 msgid "Private"
 msgstr ""
@@ -459,7 +459,7 @@ msgstr ""
 #: admin/class-admin-companies.php:123
 #: admin/class-admin-meta-boxes.php:434
 #: blocks/employer-dashboard/render.php:1258
-#: blocks/employer-registration/render.php:310
+#: blocks/employer-registration/render.php:312
 #: modules/notifications/emails/class-email-deadline-reminder.php:91
 msgid "Company name"
 msgstr ""
@@ -496,7 +496,7 @@ msgstr ""
 #: admin/class-admin-companies.php:524
 #: admin/class-admin-jobs.php:321
 #: admin/class-admin-jobs.php:706
-#: api/endpoints/class-employers-endpoint.php:1813
+#: api/endpoints/class-employers-endpoint.php:1815
 #: blocks/employer-dashboard/render.php:480
 msgid "Published"
 msgstr ""
@@ -505,7 +505,7 @@ msgstr ""
 #: admin/class-admin-companies.php:525
 #: admin/class-admin-jobs.php:323
 #: admin/class-admin-jobs.php:708
-#: api/endpoints/class-employers-endpoint.php:1814
+#: api/endpoints/class-employers-endpoint.php:1816
 #: blocks/employer-dashboard/render.php:481
 #: blocks/employer-dashboard/render.php:837
 msgid "Draft"
@@ -1001,14 +1001,14 @@ msgstr ""
 
 #: admin/class-admin-jobs.php:324
 #: admin/class-admin-jobs.php:709
-#: api/endpoints/class-employers-endpoint.php:1818
+#: api/endpoints/class-employers-endpoint.php:1820
 #: blocks/employer-dashboard/render.php:482
 msgid "Expired"
 msgstr ""
 
 #: admin/class-admin-jobs.php:325
 #: admin/class-admin-jobs.php:710
-#: api/endpoints/class-employers-endpoint.php:1817
+#: api/endpoints/class-employers-endpoint.php:1819
 #: blocks/employer-dashboard/render.php:478
 #: blocks/employer-dashboard/render.php:839
 #: blocks/employer-dashboard/render.php:1000
@@ -1085,7 +1085,7 @@ msgid "Filter"
 msgstr ""
 
 #: admin/class-admin-jobs.php:707
-#: api/endpoints/class-employers-endpoint.php:1815
+#: api/endpoints/class-employers-endpoint.php:1817
 #: blocks/employer-dashboard/render.php:479
 #: blocks/employer-dashboard/render.php:838
 msgid "Pending"
@@ -1337,7 +1337,7 @@ msgstr ""
 #: blocks/company-archive/render.php:290
 #: blocks/company-profile/render.php:267
 #: blocks/employer-dashboard/render.php:1286
-#: blocks/employer-registration/render.php:333
+#: blocks/employer-registration/render.php:335
 #: blocks/job-single/render.php:900
 msgid "Industry"
 msgstr ""
@@ -1351,7 +1351,7 @@ msgstr ""
 #: blocks/company-archive/render.php:305
 #: blocks/company-profile/render.php:273
 #: blocks/employer-dashboard/render.php:1296
-#: blocks/employer-registration/render.php:344
+#: blocks/employer-registration/render.php:346
 #: blocks/job-single/render.php:906
 msgid "Company size"
 msgstr ""
@@ -2650,7 +2650,7 @@ msgstr ""
 #: admin/class-admin.php:905
 #: blocks/candidate-dashboard/render.php:1239
 #: blocks/employer-dashboard/render.php:1375
-#: blocks/employer-registration/render.php:391
+#: blocks/employer-registration/render.php:393
 msgid "Saving…"
 msgstr ""
 
@@ -2790,7 +2790,7 @@ msgstr ""
 #: blocks/candidate-dashboard/render.php:1172
 #: blocks/candidate-dashboard/render.php:1260
 #: blocks/employer-dashboard/render.php:1597
-#: blocks/employer-registration/render.php:143
+#: blocks/employer-registration/render.php:144
 #: modules/applications/widgets/class-applicant-card.php:107
 #: modules/gdpr/class-gdpr-module.php:353
 #: modules/gdpr/class-gdpr-module.php:576
@@ -3585,22 +3585,22 @@ msgstr ""
 msgid "Password must be at least 8 characters."
 msgstr ""
 
-#: api/endpoints/class-candidates-endpoint.php:344
-#: api/endpoints/class-candidates-endpoint.php:359
-#: api/endpoints/class-candidates-endpoint.php:368
-#: api/endpoints/class-candidates-endpoint.php:390
-#: api/endpoints/class-candidates-endpoint.php:400
-#: api/endpoints/class-candidates-endpoint.php:449
+#: api/endpoints/class-candidates-endpoint.php:346
+#: api/endpoints/class-candidates-endpoint.php:361
+#: api/endpoints/class-candidates-endpoint.php:370
+#: api/endpoints/class-candidates-endpoint.php:392
+#: api/endpoints/class-candidates-endpoint.php:402
+#: api/endpoints/class-candidates-endpoint.php:451
 msgid "Candidate not found."
 msgstr ""
 
 #: api/endpoints/class-companies-endpoint.php:122
 #: api/endpoints/class-companies-endpoint.php:168
-#: api/endpoints/class-employers-endpoint.php:618
-#: api/endpoints/class-employers-endpoint.php:641
-#: api/endpoints/class-employers-endpoint.php:1026
-#: api/endpoints/class-employers-endpoint.php:1151
-#: api/endpoints/class-employers-endpoint.php:1512
+#: api/endpoints/class-employers-endpoint.php:620
+#: api/endpoints/class-employers-endpoint.php:643
+#: api/endpoints/class-employers-endpoint.php:1028
+#: api/endpoints/class-employers-endpoint.php:1153
+#: api/endpoints/class-employers-endpoint.php:1514
 #: modules/employers/class-employers-module.php:322
 msgid "Company not found."
 msgstr ""
@@ -3631,22 +3631,22 @@ msgid "Your account is already registered as a candidate. Use a different accoun
 msgstr ""
 
 #: api/endpoints/class-employers-endpoint.php:302
-#: api/endpoints/class-employers-endpoint.php:541
-#: api/endpoints/class-employers-endpoint.php:656
+#: api/endpoints/class-employers-endpoint.php:543
+#: api/endpoints/class-employers-endpoint.php:658
 #: blocks/employer-dashboard/render.php:375
 msgid "Company name is required."
 msgstr ""
 
-#: api/endpoints/class-employers-endpoint.php:768
+#: api/endpoints/class-employers-endpoint.php:770
 msgid "Closed because its company was removed. Edit it to choose another company, then reopen it."
 msgstr ""
 
-#: api/endpoints/class-employers-endpoint.php:769
+#: api/endpoints/class-employers-endpoint.php:771
 msgid "Back to draft because its company was removed. Edit it to choose another company, then submit it for review."
 msgstr ""
 
-#: api/endpoints/class-employers-endpoint.php:961
-#: api/endpoints/class-employers-endpoint.php:1102
+#: api/endpoints/class-employers-endpoint.php:963
+#: api/endpoints/class-employers-endpoint.php:1104
 #: blocks/employer-dashboard/render.php:475
 #: blocks/employer-dashboard/render.php:483
 #: blocks/employer-dashboard/render.php:840
@@ -3655,84 +3655,84 @@ msgstr ""
 msgid "Rejected"
 msgstr ""
 
-#: api/endpoints/class-employers-endpoint.php:969
+#: api/endpoints/class-employers-endpoint.php:971
 msgid "Submit for review"
 msgstr ""
 
-#: api/endpoints/class-employers-endpoint.php:969
+#: api/endpoints/class-employers-endpoint.php:971
 #: blocks/employer-dashboard/render.php:920
 msgid "Publish"
 msgstr ""
 
 #. translators: %s: number of applicants, already localised.
-#: api/endpoints/class-employers-endpoint.php:976
-#: api/endpoints/class-employers-endpoint.php:1115
+#: api/endpoints/class-employers-endpoint.php:978
+#: api/endpoints/class-employers-endpoint.php:1117
 #, php-format
 msgid "%s applicant"
 msgid_plural "%s applicants"
 msgstr[0] ""
 msgstr[1] ""
 
-#: api/endpoints/class-employers-endpoint.php:979
-#: api/endpoints/class-employers-endpoint.php:1118
+#: api/endpoints/class-employers-endpoint.php:981
+#: api/endpoints/class-employers-endpoint.php:1120
 msgid "No applicants"
 msgstr ""
 
 #. translators: %s: number of views in the last 30 days, already localised.
-#: api/endpoints/class-employers-endpoint.php:982
+#: api/endpoints/class-employers-endpoint.php:984
 #, php-format
 msgid "%s view in 30 days"
 msgid_plural "%s views in 30 days"
 msgstr[0] ""
 msgstr[1] ""
 
-#: api/endpoints/class-employers-endpoint.php:988
+#: api/endpoints/class-employers-endpoint.php:990
 msgid "Returned by the site. Edit it and submit again."
 msgstr ""
 
-#: api/endpoints/class-employers-endpoint.php:989
+#: api/endpoints/class-employers-endpoint.php:991
 msgid "Not submitted yet"
 msgstr ""
 
-#: api/endpoints/class-employers-endpoint.php:990
+#: api/endpoints/class-employers-endpoint.php:992
 msgid "The closing date has passed. Set a new date so the job can go live."
 msgstr ""
 
 #. translators: %s: the date the job was submitted, already formatted for the site.
-#: api/endpoints/class-employers-endpoint.php:993
+#: api/endpoints/class-employers-endpoint.php:995
 #, php-format
 msgid "Waiting for review · submitted %s"
 msgstr ""
 
-#: api/endpoints/class-employers-endpoint.php:1419
+#: api/endpoints/class-employers-endpoint.php:1421
 msgid "You do not manage this company."
 msgstr ""
 
-#: api/endpoints/class-employers-endpoint.php:1521
+#: api/endpoints/class-employers-endpoint.php:1523
 msgid "No file uploaded."
 msgstr ""
 
-#: api/endpoints/class-employers-endpoint.php:1581
+#: api/endpoints/class-employers-endpoint.php:1583
 msgid "No company found with that ID."
 msgstr ""
 
-#: api/endpoints/class-employers-endpoint.php:1649
+#: api/endpoints/class-employers-endpoint.php:1651
 msgid "The person who created the company cannot be removed from it."
 msgstr ""
 
-#: api/endpoints/class-employers-endpoint.php:1652
+#: api/endpoints/class-employers-endpoint.php:1654
 msgid "That person is not a co-owner of this company, or was already removed."
 msgstr ""
 
-#: api/endpoints/class-employers-endpoint.php:1682
+#: api/endpoints/class-employers-endpoint.php:1684
 msgid "You can only choose a company you run."
 msgstr ""
 
-#: api/endpoints/class-employers-endpoint.php:1685
+#: api/endpoints/class-employers-endpoint.php:1687
 msgid "This company is not published, so it can't be your main company."
 msgstr ""
 
-#: api/endpoints/class-employers-endpoint.php:1705
+#: api/endpoints/class-employers-endpoint.php:1707
 msgid "The company could not be removed. Please try again."
 msgstr ""
 
@@ -3943,7 +3943,7 @@ msgid "This site could not issue an app password. Ask the site owner to check th
 msgstr ""
 
 #: auth/class-app-credentials.php:572
-#: modules/account/class-email-verification.php:235
+#: modules/account/class-email-verification.php:310
 msgid "Please confirm your email address first. We sent you a link when you signed up."
 msgstr ""
 
@@ -3963,8 +3963,8 @@ msgstr ""
 #: blocks/candidate-dashboard/render.php:26
 #: blocks/employer-dashboard/render.php:29
 #: blocks/employer-registration/render.php:62
-#: blocks/employer-registration/render.php:202
-#: blocks/employer-registration/render.php:235
+#: blocks/employer-registration/render.php:204
+#: blocks/employer-registration/render.php:237
 #: core/class-content-wall.php:416
 #: modules/notifications/emails/class-email-welcome.php:70
 #: templates/parts/post-job-gate.php:31
@@ -4181,7 +4181,7 @@ msgstr ""
 
 #: blocks/candidate-dashboard/render.php:240
 #: blocks/employer-dashboard/render.php:379
-#: blocks/employer-registration/render.php:152
+#: blocks/employer-registration/render.php:153
 #: blocks/job-form-simple/render.php:277
 #: blocks/job-form/render.php:419
 #: blocks/job-listings/render.php:513
@@ -4727,7 +4727,7 @@ msgid "Founded"
 msgstr ""
 
 #: blocks/company-profile/render.php:291
-#: blocks/employer-registration/render.php:357
+#: blocks/employer-registration/render.php:359
 #: blocks/job-single/render.php:919
 msgid "Headquarters"
 msgstr ""
@@ -5487,7 +5487,7 @@ msgid "HQ Location"
 msgstr ""
 
 #: blocks/employer-dashboard/render.php:1317
-#: blocks/employer-registration/render.php:358
+#: blocks/employer-registration/render.php:360
 msgid "e.g. San Francisco, CA"
 msgstr ""
 
@@ -5565,199 +5565,199 @@ msgstr ""
 msgid "New account registration is closed on this site. If you already have an account, sign in. Otherwise, contact the site owner to get one."
 msgstr ""
 
-#: blocks/employer-registration/render.php:141
+#: blocks/employer-registration/render.php:142
 msgid "Set Up Your Candidate Profile"
 msgstr ""
 
-#: blocks/employer-registration/render.php:141
+#: blocks/employer-registration/render.php:142
 msgid "Create a Candidate Account"
 msgstr ""
 
-#: blocks/employer-registration/render.php:142
+#: blocks/employer-registration/render.php:143
 msgid "Set Up Your Employer Profile"
 msgstr ""
 
-#: blocks/employer-registration/render.php:142
+#: blocks/employer-registration/render.php:143
 msgid "Create an Employer Account"
 msgstr ""
 
-#: blocks/employer-registration/render.php:144
+#: blocks/employer-registration/render.php:145
 msgid "Work Email"
 msgstr ""
 
-#: blocks/employer-registration/render.php:145
+#: blocks/employer-registration/render.php:146
 msgid "Please fill in all required fields."
 msgstr ""
 
-#: blocks/employer-registration/render.php:146
+#: blocks/employer-registration/render.php:147
 msgid "Enter your first name."
 msgstr ""
 
-#: blocks/employer-registration/render.php:147
+#: blocks/employer-registration/render.php:148
 msgid "Enter your last name."
 msgstr ""
 
-#: blocks/employer-registration/render.php:148
+#: blocks/employer-registration/render.php:149
 msgid "Enter a valid email address."
 msgstr ""
 
-#: blocks/employer-registration/render.php:149
+#: blocks/employer-registration/render.php:150
 msgid "Enter your company name."
 msgstr ""
 
-#: blocks/employer-registration/render.php:150
+#: blocks/employer-registration/render.php:151
 msgid "Use at least 8 characters."
 msgstr ""
 
-#: blocks/employer-registration/render.php:151
+#: blocks/employer-registration/render.php:152
 msgid "Registration failed. Please try again."
 msgstr ""
 
-#: blocks/employer-registration/render.php:153
+#: blocks/employer-registration/render.php:154
 msgid "We sent you a new link. It can take a minute to arrive."
 msgstr ""
 
-#: blocks/employer-registration/render.php:164
+#: blocks/employer-registration/render.php:165
 msgid "Your profile is ready!"
 msgstr ""
 
-#: blocks/employer-registration/render.php:164
+#: blocks/employer-registration/render.php:165
 msgid "Account created!"
 msgstr ""
 
-#: blocks/employer-registration/render.php:166
+#: blocks/employer-registration/render.php:167
 msgid "Check your inbox: we sent you a link to confirm your email address. Open it to sign in."
 msgstr ""
 
-#: blocks/employer-registration/render.php:168
+#: blocks/employer-registration/render.php:169
 msgid "Resend the link"
 msgstr ""
 
-#: blocks/employer-registration/render.php:174
+#: blocks/employer-registration/render.php:176
 msgid "Your account can now post jobs. Set up your company profile to get started."
 msgstr ""
 
-#: blocks/employer-registration/render.php:174
+#: blocks/employer-registration/render.php:176
 msgid "You are now logged in as an employer. Set up your company profile to start posting jobs."
 msgstr ""
 
-#: blocks/employer-registration/render.php:177
+#: blocks/employer-registration/render.php:179
 msgid "Your account can now apply to jobs. Start browsing jobs and building your resume."
 msgstr ""
 
-#: blocks/employer-registration/render.php:177
+#: blocks/employer-registration/render.php:179
 msgid "You are now logged in as a candidate. Start browsing jobs and building your resume."
 msgstr ""
 
-#: blocks/employer-registration/render.php:180
+#: blocks/employer-registration/render.php:182
 msgid "Go to Dashboard"
 msgstr ""
 
 #. translators: %s: site name.
-#: blocks/employer-registration/render.php:196
+#: blocks/employer-registration/render.php:198
 #, php-format
 msgid "Join %s"
 msgstr ""
 
-#: blocks/employer-registration/render.php:201
-#: blocks/employer-registration/render.php:234
+#: blocks/employer-registration/render.php:203
+#: blocks/employer-registration/render.php:236
 msgid "Already have an account?"
 msgstr ""
 
-#: blocks/employer-registration/render.php:205
+#: blocks/employer-registration/render.php:207
 msgid "I want to…"
 msgstr ""
 
-#: blocks/employer-registration/render.php:207
 #: blocks/employer-registration/render.php:209
+#: blocks/employer-registration/render.php:211
 msgid "Find a Job"
 msgstr ""
 
-#: blocks/employer-registration/render.php:210
+#: blocks/employer-registration/render.php:212
 msgid "Browse jobs, apply, and build your resume"
 msgstr ""
 
-#: blocks/employer-registration/render.php:210
+#: blocks/employer-registration/render.php:212
 msgid "Browse jobs, apply, and track your applications"
 msgstr ""
 
-#: blocks/employer-registration/render.php:212
 #: blocks/employer-registration/render.php:214
+#: blocks/employer-registration/render.php:216
 msgid "Hire Talent"
 msgstr ""
 
-#: blocks/employer-registration/render.php:215
+#: blocks/employer-registration/render.php:217
 msgid "Post jobs, manage applications, and find candidates"
 msgstr ""
 
-#: blocks/employer-registration/render.php:215
+#: blocks/employer-registration/render.php:217
 msgid "Post jobs, review applicants, and manage hiring"
 msgstr ""
 
-#: blocks/employer-registration/render.php:223
+#: blocks/employer-registration/render.php:225
 msgid "Back"
 msgstr ""
 
-#: blocks/employer-registration/render.php:243
+#: blocks/employer-registration/render.php:245
 #: blocks/job-form-simple/render.php:312
 #: blocks/job-form/render.php:1143
 #: blocks/job-single/render.php:1268
 msgid "Leave this field blank"
 msgstr ""
 
-#: blocks/employer-registration/render.php:248
+#: blocks/employer-registration/render.php:250
 msgid "First Name"
 msgstr ""
 
-#: blocks/employer-registration/render.php:265
+#: blocks/employer-registration/render.php:267
 msgid "Last Name"
 msgstr ""
 
 #. translators: %s: user's display name.
-#: blocks/employer-registration/render.php:304
+#: blocks/employer-registration/render.php:306
 #, php-format
 msgid "Continuing as %s. Your account will be linked to this role."
 msgstr ""
 
-#: blocks/employer-registration/render.php:327
+#: blocks/employer-registration/render.php:329
 #: import/class-wpjm-importer.php:127
 msgid "Company website"
 msgstr ""
 
-#: blocks/employer-registration/render.php:347
+#: blocks/employer-registration/render.php:349
 #: core/class-form-custom-fields.php:699
 msgid "Select…"
 msgstr ""
 
-#: blocks/employer-registration/render.php:364
+#: blocks/employer-registration/render.php:366
 msgid "Password"
 msgstr ""
 
-#: blocks/employer-registration/render.php:379
+#: blocks/employer-registration/render.php:381
 msgid "Minimum 8 characters"
 msgstr ""
 
-#: blocks/employer-registration/render.php:390
+#: blocks/employer-registration/render.php:392
 #: core/class-content-wall.php:416
 msgid "Continue"
 msgstr ""
 
-#: blocks/employer-registration/render.php:390
+#: blocks/employer-registration/render.php:392
 msgid "Create Account"
 msgstr ""
 
-#: blocks/employer-registration/render.php:391
+#: blocks/employer-registration/render.php:393
 msgid "Creating account…"
 msgstr ""
 
 #. translators: 1: privacy policy link open, 2: link close
-#: blocks/employer-registration/render.php:399
+#: blocks/employer-registration/render.php:401
 #, php-format
 msgid "By continuing you agree to our %1$sPrivacy Policy%2$s."
 msgstr ""
 
 #. translators: 1: privacy policy link open, 2: link close
-#: blocks/employer-registration/render.php:401
+#: blocks/employer-registration/render.php:403
 #, php-format
 msgid "By creating an account you agree to our %1$sPrivacy Policy%2$s."
 msgstr ""
@@ -7693,36 +7693,44 @@ msgstr ""
 msgid "Enter your current password to change your email or password."
 msgstr ""
 
-#: modules/account/class-email-verification.php:141
+#: modules/account/class-email-verification.php:207
 msgid "Your email address is confirmed. Sign in to continue."
 msgstr ""
 
-#: modules/account/class-email-verification.php:267
+#: modules/account/class-email-verification.php:342
 msgid "This confirmation link is invalid or has expired."
 msgstr ""
 
-#: modules/account/class-email-verification.php:268
+#: modules/account/class-email-verification.php:343
 msgid "Link expired"
 msgstr ""
 
-#: modules/account/class-email-verification.php:376
+#: modules/account/class-email-verification.php:352
+msgid "Your email address is confirmed."
+msgstr ""
+
+#: modules/account/class-email-verification.php:353
+msgid "Email confirmed"
+msgstr ""
+
+#: modules/account/class-email-verification.php:474
 msgid "Send me a new link"
 msgstr ""
 
-#: modules/account/class-email-verification.php:429
+#: modules/account/class-email-verification.php:527
 msgid "We sent you a new confirmation link. It can take a minute to arrive."
 msgstr ""
 
-#: modules/account/class-email-verification.php:429
-#: modules/account/class-email-verification.php:430
+#: modules/account/class-email-verification.php:527
+#: modules/account/class-email-verification.php:528
 msgid "Back to sign in"
 msgstr ""
 
-#: modules/account/class-email-verification.php:430
+#: modules/account/class-email-verification.php:528
 msgid "A link was sent a moment ago, or this request is no longer valid. Check your inbox, or sign in to ask again."
 msgstr ""
 
-#: modules/account/class-email-verification.php:431
+#: modules/account/class-email-verification.php:529
 #: modules/notifications/emails/class-email-verify-account.php:93
 msgid "Confirmation link"
 msgstr ""

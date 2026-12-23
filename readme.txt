@@ -74,6 +74,8 @@ Go to Career Board → Settings → Import and use the built-in migration tool. 
 * Improve  - Company, applicant, saved candidate and blocked member lists, and the Recent Jobs and Similar Companies blocks, load with far fewer database queries.
 * Fix      - The mobile app lists experience levels by seniority, and job types, categories and locations in the order you set, as the website does.
 * Fix      - A new account that has not confirmed its email is no longer listed or welcomed as a BuddyNext member, and confirming once is enough for both plugins.
+* Fix      - Accounts from the sign-up forms wait for approval when BuddyNext approves new members, instead of being signed in and welcomed. Needs BuddyNext 1.3.5.
+* Fix      - New members get one confirmation email, not two, when BuddyNext verifies emails too. Needs BuddyNext 1.3.5.
 * Fix      - An email confirmation link no longer confirms an address the account was changed to after the link was sent.
 * Fix      - Switching an email off no longer removes the notice from the BuddyNext notifications.
 * Fix      - The applications CSV names the timezone in the Submitted heading, e.g. "Submitted (Asia/Kolkata)", and its file name uses the site's time.

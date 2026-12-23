@@ -65,6 +65,9 @@ const { state } = store( 'wcb-employer-registration', {
 		get isCandidate() {
 			return state.role === 'candidate';
 		},
+		get notSignedIn() {
+			return state.verifyPending || !! state.signInNote;
+		},
 		get isEmployer() {
 			return state.role === 'employer';
 		},
@@ -210,6 +213,7 @@ const { state } = store( 'wcb-employer-registration', {
 
 				state.dashboardUrl  = data.dashboard_url || '';
 				state.verifyPending = !! data.verification_required;
+				state.signInNote    = data.sign_in_note || '';
 				state.submitted     = true;
 			} catch {
 				state.error = t( 'errorConnection' );

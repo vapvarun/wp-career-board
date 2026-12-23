@@ -137,8 +137,8 @@ Application statuses are `submitted`, `reviewing`, `shortlisted`, `rejected`, `h
 | `wcb_registration_rate_limit` | Filter | Sign-ups one IP may make per hour. Default `5`; `0` turns the limit off. |
 | `wcb_candidate_registered` | Action | After a candidate signs up. Args: `$user_id`. |
 | `wcb_employer_registered` | Action | After an employer signs up. Args: `$user_id, $company_id`. |
-| `wcb_email_verification_requested` | Action | A new account needs to confirm its email. The confirmation email listens here. Args: `$user_id, $verify_url`. |
-| `wcb_email_verified` | Action | A member confirmed their email address from the link. Guest applications from that address are claimed here. Args: `$user_id`. |
+| `wcb_email_verification_requested` | Action | A new account needs to confirm its email. The confirmation email listens here. Does not fire while BuddyNext sends the confirmation email. Args: `$user_id, $verify_url`. |
+| `wcb_email_verified` | Action | A member confirmed their email address, from Career Board's link or in BuddyNext. Guest applications from that address are claimed here. Args: `$user_id`. |
 | `wcb_employer_login_redirect_enabled` | Filter | Return `false` to stop the redirect to the employer dashboard after login. Args: `$enabled, $user, $redirect_to, $requested_redirect_to`. |
 | `wcb_candidate_requires_role` | Filter | Return `true` to require the `wcb_candidate` capability (or `manage_options`) for candidate actions instead of allowing any logged-in member. Default follows the `candidate_requires_role` setting, which is off. |
 | `wcb_candidate_form_fields` | Filter | Add fields to the candidate profile form. Args: `$fields, $user_id`. |

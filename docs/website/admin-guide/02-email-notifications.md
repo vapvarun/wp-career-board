@@ -24,8 +24,8 @@ Free sends these emails. Each one can be switched off and edited under **Career 
 | **Application Status Changed** | Candidate or guest | The employer sets Reviewing, Shortlisted or Hired, or a job closes (Position closed). Saving the same status again sends nothing. |
 | **Application Not Selected** | Candidate or guest | The employer sets Rejected. A gentler message than the generic status email. |
 | **Application Deadline Reminder** | Candidate | 3 days and 1 day before the deadline of a job they saved. See [Deadline reminders](#deadline-reminders). |
-| **Confirm Your Email** | New member | Sign-up while **Email Verification** is on. Also sent again from the sign-in message or the expired-link page (one a minute). |
-| **Welcome** | New member | After sign-up. Skipped when Email Verification is on, because the confirmation email comes first. |
+| **Confirm Your Email** | New member | Sign-up while **Email Verification** is on. Also sent again from the sign-in message or the expired-link page (one a minute). Not sent while BuddyNext (1.3.5 or later) verifies emails: its own email goes out instead. |
+| **Welcome** | New member | After sign-up. Skipped when Email Verification is on, because the confirmation email comes first, and while another plugin holds the account back, for example for approval. |
 | **Account Deletion Requested** | Member | They ask to delete their account. The email states the deletion date. |
 | **Account Deletion Cancelled** | Member | They (or an admin) cancel the deletion |
 | **Account Deleted** | Member | Just before the account is deleted, at the end of the grace period |

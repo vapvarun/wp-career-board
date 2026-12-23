@@ -27,6 +27,14 @@ Work down this list:
 
 **Fix.** The sign-in message and the expired-link page both offer **Send me a new link**. A new link can be requested about once a minute. If the confirmation email never arrives, work through "Career Board emails are not arriving" above.
 
+## A new member confirmed their email but still cannot sign in
+
+**Symptom.** After signing up or opening the confirmation link, the member reads "Your account is awaiting administrator approval."
+
+**Cause.** Another plugin holds the account back. The usual one is BuddyNext with registration set to admin approval.
+
+**Fix.** Approve the member in BuddyNext. It emails them when you do.
+
 ## The confirmation link opened the sign-in page
 
 **Symptom.** A member opened the confirmation link and landed on the sign-in page, not their dashboard.

@@ -106,7 +106,7 @@ Every job card returned by `GET /jobs`, `GET /jobs/{id}` and `GET /candidates/{i
 
 | Method | Route | Auth | Purpose |
 |---|---|---|---|
-| `POST` | `/candidates/register` | guest | Register a new candidate |
+| `POST` | `/candidates/register` | guest | Register a new candidate. `sign_in_note` says why the new member is not signed in yet (waiting for approval, say) and is empty when they are; `verification_required` says they must confirm their email first |
 | `GET` | `/candidates/{id}` | guest OK | Candidate profile. A private profile answers `404 wcb_not_found` for everyone but the owner and administrators, exactly like a missing user. The `wcb_can_view_candidate_profile` filter can refuse a viewer the same way (Pro uses it for **Single resume visibility**); the candidate, administrators and an employer or company co-owner the candidate applied to always pass. A withdrawn or trashed application does not count |
 | `PUT` | `/candidates/{id}` | self or admin | Update profile |
 | `GET` | `/candidates/{id}/bookmarks` | self or admin | List saved jobs (read-only - toggle via `POST /jobs/{id}/bookmark`). `page` and `per_page` (max 100); without `per_page` every saved job is sent. An ended job stays in the list: read `status` and `accepting_applications` |
@@ -165,7 +165,7 @@ reference.
 
 | Method | Route | Auth | Purpose |
 |---|---|---|---|
-| `POST` | `/employers/register` | guest | Register a new employer |
+| `POST` | `/employers/register` | guest | Register a new employer. Same `sign_in_note` and `verification_required` as for candidates |
 | `POST` | `/employers` | `wcb/manage-company` | Create a company directly (not self-registration) |
 | `GET` | `/employers/{id}` | guest OK | Employer detail, with `logo` and `initials`. `{id}` is the company ID |
 | `PUT` | `/employers/{id}` | the company's author with `wcb/manage-company`, or `wcb/manage-settings` | Update an employer profile |

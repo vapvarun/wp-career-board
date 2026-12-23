@@ -6,7 +6,9 @@
  *
  * Pins: the pending mark is there before `user_register`, BuddyNext is told to hold
  * it, and the link counts only for the address it was sent to. The BuddyNext half
- * runs only where BuddyNext is active. Mail is caught; settings are never written.
+ * runs only where BuddyNext is active. Also pins that a refused account gets no
+ * session and no welcome, and that BuddyNext's link is the only one sent while it
+ * verifies emails. Mail is caught; settings are never written.
  *
  * @package WP_Career_Board
  */
@@ -44,6 +46,15 @@ add_filter( 'option_wcb_settings', $force );
 add_filter( 'default_option_wcb_settings', $force );
 add_filter( 'pre_option_users_can_register', static fn() => '1' );
 Settings::flush_cache();
+
+// BuddyNext's own verification, whatever this site has set. On only where a check says so.
+$bn_on = '';
+add_filter(
+	'pre_option_buddynext_email_verify',
+	static function () use ( &$bn_on ) {
+		return $bn_on;
+	}
+);
 
 // Career Board's own welcome is hooked at load, by the real setting: it is not what is tested here.
 foreach ( array( 'wcb_candidate_registered', 'wcb_employer_registered' ) as $hook ) {
@@ -83,7 +94,8 @@ add_action(
 $s     = strtolower( wp_generate_password( 6, false, false ) );
 $users = array();
 $n     = 0;
-$join  = static function ( string $kind ) use ( $s, &$users, &$n ): int {
+$last  = array();
+$join  = static function ( string $kind ) use ( $s, &$users, &$n, &$last ): int {
 	++$n;
 	wp_set_current_user( 0 );
 	// Each sign-up comes from its own address, so the sign-up limit does not answer.
@@ -100,7 +112,8 @@ $join  = static function ( string $kind ) use ( $s, &$users, &$n ): int {
 		$r->set_param( $k, $v );
 	}
 	$res = rest_do_request( $r );
-	$id  = (int) ( $res->get_data()['user_id'] ?? 0 );
+	$last = (array) $res->get_data();
+	$id   = (int) ( $last['user_id'] ?? 0 );
 	if ( $id <= 0 ) {
 		WP_CLI::log( '  sign-up answered ' . $res->get_status() . ' ' . wp_json_encode( $res->get_data() ) );
 	}
@@ -143,14 +156,46 @@ unset( $old['email'] );
 update_user_meta( $id, EmailVerification::META, $old );
 $ok( EmailVerification::confirm( $id, $token ), 'a link sent before the update still works' );
 
+// Any plugin that refuses the sign-in: no session, a reason, and no welcome.
+$require = false;
+Settings::flush_cache();
+$cookies = 0;
+add_filter( 'send_auth_cookies', '__return_false' );
+add_action(
+	'set_logged_in_cookie',
+	static function () use ( &$cookies ): void {
+		++$cookies;
+	}
+);
+$block  = static fn( $user ) => $user instanceof WP_User ? new WP_Error( 'held', 'Held <b>back</b>.' ) : $user;
+$welcom = new \WCB\Modules\Notifications\Emails\EmailWelcome();
+$greets = static function ( int $id ) use ( $welcom, &$mails ): int {
+	$mails = array();
+	$welcom->handle( $id );
+	return count( $mails );
+};
+foreach ( array( 'candidates', 'employers' ) as $kind ) {
+	add_filter( 'wp_authenticate_user', $block );
+	$cookies = 0;
+	$id      = $join( $kind );
+	$ok( 0 === $cookies && 'Held back.' === $last['sign_in_note'], "{$kind}: a refused account gets no session, and the reason" );
+	$ok( 0 === $greets( $id ), "{$kind}: a refused account gets no welcome" );
+	remove_filter( 'wp_authenticate_user', $block );
+	$id = $join( $kind );
+	$ok( 1 === $cookies && '' === $last['sign_in_note'] && 1 === $greets( $id ), "{$kind}: any other account is signed in and welcomed, as before" );
+}
+$require = true;
+Settings::flush_cache();
+
 if ( class_exists( '\BuddyNext\Auth\ApprovalGuard' ) ) {
 	global $wpdb;
-	$bn_on = '';
-	$bn_v  = static function () use ( &$bn_on ) {
-		return $bn_on;
-	};
-	add_filter( 'pre_option_buddynext_email_verify', $bn_v );
-	add_filter( 'pre_option_buddynext_reg_mode', static fn() => 'open' );
+	$mode  = 'open';
+	add_filter(
+		'pre_option_buddynext_reg_mode',
+		static function () use ( &$mode ) {
+			return $mode;
+		}
+	);
 	$listed  = static fn( int $id ): bool => (bool) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->users} u WHERE u.ID = %d AND " . \BuddyNext\Auth\ApprovalGuard::held_where( 'u.ID' ), $id ) ); // phpcs:ignore WordPress.DB
 	$welcome = static function ( int $id ) use ( &$mails ): int {
 		// BuddyNext can keep a welcome until the end of the request.
@@ -172,10 +217,60 @@ if ( class_exists( '\BuddyNext\Auth\ApprovalGuard' ) ) {
 	$ok( 1 === $marked && 1 === $welcome( $id ), "BuddyNext: told once, welcomed once ({$marked}, {$welcome( $id )})" );
 	$ok( (bool) get_user_meta( $id, 'buddynext_email_verified', true ), 'BuddyNext: the address counts as confirmed there too' );
 
+	// Approval mode, through the real routes: BuddyNext sets its own mark.
+	$mode = 'approval';
+	foreach ( array( 'candidates', 'employers' ) as $kind ) {
+		$id = $join( $kind );
+		EmailVerification::confirm( $id, $token );
+		$ok( ! $listed( $id ) && 0 === $welcome( $id ) && null !== EmailVerification::sign_in_refusal( $id ), "BuddyNext, {$kind}: waiting for approval, still held after confirming, and may not sign in" );
+		delete_user_meta( $id, 'bn_pending_approval' );
+		$ok( $listed( $id ) && null === EmailVerification::sign_in_refusal( $id ), "BuddyNext, {$kind}: approved, so listed and may sign in" );
+	}
+	$mode = 'open';
+
+	// BuddyNext verifies emails too: one email, and either link lets the account in.
+	$bn_on  = '1';
+	$verify = new \BuddyNext\Auth\VerificationService();
+	$link   = '';
+	add_action(
+		'buddynext_send_verification_email',
+		static function ( $user_id, $url ) use ( &$link ): void {
+			parse_str( (string) wp_parse_url( $url, PHP_URL_QUERY ), $q );
+			$link = $q['bn_verify'];
+		},
+		1,
+		2
+	);
+	$token = '';
+	$id    = $join( 'candidates' );
+	$ok( '' === $token && EmailVerification::is_pending( $id ), 'both verify: Career Board sends no link of its own, and the account waits' );
+	delete_user_meta( $id, 'buddynext_email_verified' ); // On the command line BuddyNext takes the sign-up for an administrator's.
+	$mails = array();
+	$fired = 0;
+	EmailVerification::resend( get_userdata( $id )->user_email );
+	$ok( 1 === count( $mails ) && '' === $token && '' !== $link, 'both verify: a new link is one email, from BuddyNext' );
+	$old = $link;
+	wp_update_user(
+		array(
+			'ID'         => $id,
+			'user_email' => "again-{$s}@example.test",
+		)
+	);
+	$ok( is_wp_error( $verify->verify( $old ) ) && EmailVerification::is_pending( $id ), 'both verify: a link to the old address lets nobody in' );
+	EmailVerification::resend( "again-{$s}@example.test" );
+	$verify->verify( $link );
+	$ok( ! EmailVerification::is_pending( $id ) && 1 === $fired && 1 === $welcome( $id ), "both verify: BuddyNext's link lets the account in, once, with its welcome" );
+
 	$id = $join( 'candidates' );
-	update_user_meta( $id, 'bn_pending_approval', '1' );
-	EmailVerification::confirm( $id, $token );
-	$ok( ! $listed( $id ) && 0 === $welcome( $id ), 'BuddyNext: an account waiting for approval stays held after confirming' );
+	update_user_meta( $id, 'buddynext_email_verified', 1 );
+	EmailVerification::resend( get_userdata( $id )->user_email );
+	$ok( '' !== $token && EmailVerification::confirm( $id, $token ), 'confirmed in BuddyNext before the update: Career Board sends its own link, and it works' );
+
+	$id    = $join( 'candidates' );
+	$bn_on = '';
+	$token = '';
+	EmailVerification::resend( get_userdata( $id )->user_email );
+	$ok( '' !== $token && EmailVerification::confirm( $id, $token ), "BuddyNext's verification switched off: Career Board sends its own link" );
 
 	$id      = $join( 'candidates' );
 	$require = false;

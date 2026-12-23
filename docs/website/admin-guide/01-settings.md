@@ -53,7 +53,7 @@ WP Career Board Pro adds Resumes and Credits tabs here. Read them in the Pro doc
 | Setting | Default | Description |
 |---|---|---|
 | **Open Sign-Up** | Read-only | Shows whether visitors can create accounts. It mirrors WordPress's **Anyone can register** setting under **Settings → General**. When off, the sign-up forms show a "registration closed" notice |
-| **Email Verification** | Off; on for new sites | New accounts stay signed out until they open the link in the "Confirm Your Email" email. On a BuddyNext community they are also not listed as members, and get no BuddyNext welcome, until then. If that email is switched off under Emails, sign-ups are not held |
+| **Email Verification** | Off; on for new sites | New accounts stay signed out until they open the link in the "Confirm Your Email" email. On a BuddyNext community they are also not listed as members, and get no BuddyNext welcome, until then. If BuddyNext (1.3.5 or later) also verifies emails, members get one confirmation email, from BuddyNext, and it counts for both. If BuddyNext approves new members, accounts from the Career Board forms wait for that approval too. If that email is switched off under Emails, sign-ups are not held |
 | **Require Candidate Role** | Off | Off lets any signed-in member apply and keep a resume. On reserves the candidate experience for users with the Candidate role |
 | **Require login to apply** | Off | On: only signed-in members can apply and the job page shows **Sign in to apply**. Off: visitors can apply with a name and email. Guest applications are limited to 10 an hour from one connection |
 

@@ -301,11 +301,11 @@ final class CandidatesEndpoint extends RestController {
 		// With verification on, the account stays signed out until the
 		// emailed link is opened (EmailVerification handles it).
 		$wcb_verify = \WCB\Modules\Account\EmailVerification::is_required();
+		$wcb_note   = '';
 		if ( $wcb_verify ) {
 			\WCB\Modules\Account\EmailVerification::start( (int) $user_id );
 		} else {
-			wp_set_current_user( $user_id );
-			wp_set_auth_cookie( $user_id, false );
+			$wcb_note = \WCB\Modules\Account\EmailVerification::sign_in( (int) $user_id );
 		}
 
 		do_action( 'wcb_candidate_registered', $user_id );
@@ -320,6 +320,8 @@ final class CandidatesEndpoint extends RestController {
 				'user_id'               => $user_id,
 				'dashboard_url'         => $dashboard_url,
 				'verification_required' => $wcb_verify,
+				// Why the new member is not signed in yet (waiting for approval, say); '' when they are.
+				'sign_in_note'          => $wcb_note,
 			)
 		);
 	}
