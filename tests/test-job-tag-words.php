@@ -67,6 +67,13 @@ $wcb_gopp = wp_insert_term( "{$wcb_s} Go++", 'wcb_tag' );
 wcb_assert( array( "{$wcb_s} Go++" ) === $wcb_put( array( "{$wcb_s} Go++" ) ), 'an exact existing tag wins' );
 wcb_assert( array( "{$wcb_s} Go++" ) === $wcb_put( array( get_term( $wcb_gopp['term_id'] )->slug ) ), 'a slug read from the API can be sent back' );
 
+// Only the tag with a sign exists, so it holds the plain slug; the plain word is still its own tag.
+foreach ( array( 'Zed++', 'F#' ) as $wcb_signed ) {
+	$wcb_plain = strtolower( $wcb_s . rtrim( $wcb_signed, '+#' ) );
+	wp_insert_term( $wcb_s . $wcb_signed, 'wcb_tag' );
+	wcb_assert( array( $wcb_plain ) === $wcb_put( array( $wcb_plain ) ), "a lowercase word does not join {$wcb_signed}, even when it equals its slug" );
+}
+
 $wcb_id    = (int) $wcb_gopp['term_id'];
 $wcb_had   = get_term_by( 'name', (string) $wcb_id, 'wcb_tag' );
 $wcb_named = $wcb_put( array( (string) $wcb_id ) );
@@ -74,14 +81,14 @@ wcb_assert( array( (string) $wcb_id ) === $wcb_named, 'a number typed as text is
 wcb_assert( array( "{$wcb_s} Go++" ) === $wcb_put( array( $wcb_id ) ), 'a number sent as a number is an ID' );
 
 // The edit form: names, and a slug only where a comma would split the name.
-$wcb_comma = wp_insert_term( "{$wcb_s} Sales, B2B", 'wcb_tag' );
+$wcb_comma = wp_insert_term( "{$wcb_s} C++, embedded", 'wcb_tag' );
 wp_set_object_terms( $wcb_job, array( $wcb_id, (int) $wcb_comma['term_id'] ), 'wcb_tag' );
 $_GET['edit'] = (string) $wcb_job;
 do_blocks( '<!-- wp:wp-career-board/job-form /-->' );
 unset( $_GET['edit'] );
 $wcb_box = (string) ( wp_interactivity_state( 'wcb-job-form' )['tags'] ?? '' );
 wcb_assert( str_contains( $wcb_box, "{$wcb_s} Go++" ), 'the edit form shows the tag name' );
-wcb_assert( 2 === count( $wcb_put( array_map( 'trim', explode( ',', $wcb_box ) ) ) ), 'saving the form unchanged keeps the same tags' );
+wcb_assert( array( "{$wcb_s} C++, embedded", "{$wcb_s} Go++" ) === $wcb_put( array_map( 'trim', explode( ',', $wcb_box ) ) ), 'saving the form unchanged keeps the same tags' );
 
 wp_delete_post( $wcb_job, true );
 foreach ( get_terms( array( 'taxonomy' => 'wcb_tag', 'hide_empty' => false, 'search' => $wcb_s, 'fields' => 'ids' ) ) as $wcb_tid ) {

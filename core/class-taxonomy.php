@@ -325,9 +325,12 @@ final class Taxonomy {
 			$term = get_term_by( 'name', $word, $taxonomy );
 			if ( ! $term ) {
 				$term = get_term_by( 'slug', sanitize_title( $word ), $taxonomy );
-				// A word that is the slug itself comes from an API client sending back what it read.
-				if ( $term && $word !== $term->slug && $signs( $word ) !== $signs( self::plain( $term->name ) ) ) {
-					$term = false;
+				if ( $term && $signs( $word ) !== $signs( self::plain( $term->name ) ) ) {
+					// Not the same word: "go" is not "Go++", which may hold the slug "go". A slug nobody would
+					// type still counts, for forms and API clients that send back what they read: a numbered
+					// one ("c-2" for "C#"), or one whose name has a comma (the job form splits at commas).
+					$sent_back = $word === $term->slug && ( sanitize_title( $term->name ) !== $term->slug || str_contains( $term->name, ',' ) );
+					$term      = $sent_back ? $term : false;
 				}
 			}
 			if ( $term instanceof \WP_Term ) {
