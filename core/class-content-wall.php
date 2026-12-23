@@ -41,14 +41,14 @@ final class ContentWall {
 	 *
 	 * @var string
 	 */
-	private const REST_READS = '#^/wcb/v1/(jobs(/\d+)?|search|companies|employers/\d+(/jobs)?|candidates/\d+|boards/\d+|resumes(/\d+(/pdf)?)?)$#i';
+	private const REST_READS = '#^/wcb/v1/(jobs(/\d+)?|search|companies|employers/\d+(/jobs)?|candidates/\d+(/(bookmarks|saved-companies|saved-resumes|matches))?|boards/\d+|resumes(/\d+(/pdf)?)?)$#i';
 
 	/**
-	 * REST writes a guest may otherwise make on a job.
+	 * REST writes behind the wall: on a job, saves, and the AI job search.
 	 *
 	 * @var string
 	 */
-	private const REST_WRITES = '#^/wcb/v1/jobs/\d+/(view|apply)$#i';
+	private const REST_WRITES = '#^/wcb/v1/(jobs/\d+/(view|apply|bookmark)|(companies|resumes)/\d+/bookmark|ai/match)$#i';
 
 	/**
 	 * Blocks behind the wall. True shows the sign-in card in the block's place;

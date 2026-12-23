@@ -48,7 +48,7 @@ final class Text {
 	public static function excerpt( string $html, int $words, string $more = '&hellip;' ): string {
 		// Decode after trimming: authored text keeps entities (&#039;) that would
 		// otherwise show literally once the caller escapes it for output.
-		return html_entity_decode( wp_trim_words( str_replace( '<', ' <', strip_shortcodes( $html ) ), $words, $more ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+		return html_entity_decode( wp_trim_words( str_replace( '<', ' <', strip_shortcodes( $html ) ), $words, $more ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ); // decode-ok: tags are stripped first and callers escape the text.
 	}
 
 	/**
@@ -190,7 +190,7 @@ final class Text {
 		$html = (string) preg_replace( '#<li\b[^>]*>#i', "\n- ", $html );
 		$html = (string) preg_replace( '#<br\s*/?>#i', "\n", $html );
 		$html = (string) preg_replace( '#</(?:p|h[1-6]|ul|ol|blockquote|div)>#i', "\n\n", $html );
-		$text = html_entity_decode( wp_strip_all_tags( $html ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+		$text = html_entity_decode( wp_strip_all_tags( $html ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ); // decode-ok: callers pass it through sanitize_textarea_field().
 		$text = (string) preg_replace( '/[ \t]+\n/', "\n", $text );
 		return trim( (string) preg_replace( "/\n{3,}/", "\n\n", $text ) );
 	}

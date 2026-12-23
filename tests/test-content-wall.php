@@ -239,6 +239,11 @@ $as( $held, true );
 $ok( 403 === $get( "/wcb/v1/jobs/{$job}" )->get_status(), 'a member the site refuses gets 403, not 401' );
 $ok( 200 === $get( "/wcb/v1/candidates/{$held}" )->get_status(), 'but still reads their own profile' );
 $ok( ! str_contains( do_blocks( '<!-- wp:wp-career-board/job-listings /-->' ), 'Sign in' ), 'and is not told to sign in again' );
+foreach ( array( 'bookmarks', 'saved-companies', 'saved-resumes', 'matches' ) as $list ) {
+	$status = $get( "/wcb/v1/candidates/{$held}/{$list}" )->get_status();
+	$ok( 403 === $status || ( 'matches' === $list && 404 === $status ), "nor reads jobs or companies through {$list}" );
+}
+$ok( 403 === $get( "/wcb/v1/jobs/{$job}/bookmark", array(), 'POST' )->get_status() && ! get_user_meta( $held, '_wcb_bookmark' ), 'nor saves a job' );
 $as( $emp, true );
 $hold = static fn( bool $allowed, int $id ): bool => $allowed && $id !== $emp;
 add_filter( 'wcb_content_can_access', $hold, 11, 2 );

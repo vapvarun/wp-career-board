@@ -228,6 +228,12 @@ class AccountDeletionService {
 
 		$removed = 0;
 		foreach ( $user_ids as $user_id ) {
+			// Read again: the member may have cancelled while earlier accounts were removed.
+			wp_cache_delete( $user_id, 'user_meta' );
+			$due = (int) get_user_meta( (int) $user_id, self::META_SCHEDULED, true );
+			if ( $due <= 0 || $due > time() ) {
+				continue;
+			}
 			$removed += $this->execute( (int) $user_id ) ? 1 : 0;
 		}
 

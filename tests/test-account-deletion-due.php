@@ -53,6 +53,21 @@ $ok( array() === array_filter( $later, $gone ), 'accounts with a later date stay
 $ok( ! $gone( $zero ) && ! $gone( $cancelled ), 'a zero date and a cancelled request are left alone' );
 $ok( false === wp_next_scheduled( Service::CRON_HOOK, array( 'next-batch' ) ), 'a run that was not full plans no other one' );
 
+$first  = $user( 'zfirst' );
+$midway = $user( 'zmidway' );
+$plan( $first, time() - 2 * DAY_IN_SECONDS );
+$plan( $midway, time() - DAY_IN_SECONDS );
+$cancel = static function ( int $id ) use ( $first, $midway, $service ): void {
+	if ( $id === $first ) {
+		$service->cancel( get_userdata( $midway ) );
+	}
+};
+add_action( 'wcb_account_deletion_executing', $cancel );
+$service->process_due();
+remove_action( 'wcb_account_deletion_executing', $cancel );
+$ok( $gone( $first ) && ! $gone( $midway ), 'a request cancelled while the run is going is left alone' );
+wp_delete_user( $midway );
+
 foreach ( $later as $n => $id ) {
 	$plan( $id, time() - DAY_IN_SECONDS + $n );
 }

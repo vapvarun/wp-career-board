@@ -106,7 +106,7 @@ final class CommunityNotificationContract {
 			$payload['context'] = array(
 				'type'  => 'job',
 				'id'    => $job->ID,
-				'label' => html_entity_decode( wp_strip_all_tags( $job->post_title ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ),
+				'label' => html_entity_decode( wp_strip_all_tags( $job->post_title ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ), // decode-ok: a text label; the community plugin sanitises and escapes it.
 			);
 		}
 		return $payload;

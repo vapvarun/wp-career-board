@@ -86,7 +86,7 @@ Go to Career Board → Settings → Import and use the built-in migration tool. 
 * Fix      - When an application is refused, the job page shows and reads out the reason instead of leaving it above the screen.
 * Fix      - A job linked to a company shows that company's name in lists, feeds and the mobile app, as the job page does.
 * Fix      - Saved jobs in the mobile app show the company logo and whether you applied.
-* Fix      - An account whose deletion date has passed is deleted on time, even when many others wait for a later date.
+* Fix      - An account whose deletion date has passed is deleted on time, even when many others wait for a later date. A cancellation made while the job runs is respected.
 * Fix      - Blocking an employer also hides their companies, and their jobs in Saved, Recent, Featured and Similar jobs. Saves return after an unblock.
 * Fix      - A block in BuddyNext also hides that member's jobs, companies and resumes, and a block in the mobile app can be shared back. Needs a BuddyNext Pro version with this support.
 * Fix      - A company with a formatted description no longer shows its code in the mobile app.
