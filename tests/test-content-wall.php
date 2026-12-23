@@ -244,6 +244,7 @@ foreach ( array( 'bookmarks', 'saved-companies', 'saved-resumes', 'matches' ) as
 	$ok( 403 === $status || ( 'matches' === $list && 404 === $status ), "nor reads jobs or companies through {$list}" );
 }
 $ok( 403 === $get( "/wcb/v1/jobs/{$job}/bookmark", array(), 'POST' )->get_status() && ! get_user_meta( $held, '_wcb_bookmark' ), 'nor saves a job' );
+$ok( 'wcb_login_required' === ( $get( "/wcb/v1/jobs/{$job}/ai-cover-letter", array(), 'POST' )->get_data()['code'] ?? '' ), 'nor has a cover letter written from a job' );
 $as( $emp, true );
 $hold = static fn( bool $allowed, int $id ): bool => $allowed && $id !== $emp;
 add_filter( 'wcb_content_can_access', $hold, 11, 2 );
