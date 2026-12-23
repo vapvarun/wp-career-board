@@ -3,7 +3,7 @@ Contributors: wbcomdesigns
 Tags: job board, jobs, employment, career, gutenberg
 Requires at least: 6.9
 Tested up to: 7.1
-Stable tag: 1.8.7
+Stable tag: 1.9.0
 Requires PHP: 8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -62,7 +62,7 @@ Go to Career Board → Settings → Import and use the built-in migration tool. 
 
 == Changelog ==
 
-= 1.9.0 - TBD =
+= 1.9.0 - December 2026 =
 
 * New      - AI tools can do what an administrator does in the Jobs, Companies, Applications, Employers and Candidates lists: find by status, create a company, manage co-owners, export, trash, restore, suspend and dismiss reports.
 * New      - AI tools can add, rename, reorder and delete categories, job types, locations, experience levels, tags and company industries, for an administrator.

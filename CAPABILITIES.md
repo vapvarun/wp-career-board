@@ -1,10 +1,10 @@
 # WP Career Board (Free) — Capabilities
 
-Buyer-level rollup of what the Free plugin does. Verified against code on the `1.8.7` branch.
+Buyer-level rollup of what the Free plugin does. Verified against code on the `1.9.0` branch.
 Status legend: `YES` (shipped, code-verified) · `YES·partial` (works with a named limit) ·
 `PLANNED` (roadmap/card exists, unbuilt) · `NO` (absent, often by design) · `PRO` (delivered by the Pro plugin).
 
-**Last verified against code: 2026-12-23 (branch 1.8.7)**
+**Last verified against code: 2026-12-23 (branch 1.9.0)**
 Positioning: self-hosted, block-native, REST-first jobs + resume board — a next-gen alternative to WP Job Manager-class plugins. See [`wp-career-board-pro/CAPABILITIES.md`](../wp-career-board-pro/CAPABILITIES.md) for the Pro layer.
 
 ## Posting & listing jobs
@@ -83,6 +83,7 @@ Positioning: self-hosted, block-native, REST-first jobs + resume board — a nex
 | Run on multisite? | UNVERIFIED | no explicit multisite handling found |
 | Provide WP-CLI tooling? | YES | 6 commands (`wcb`, `job`, `application`, `company`, `migrate`, `scale`) |
 | Follow a private BuddyNext community's login rule and member blocks? | YES | `wcb_require_login_for_content` (BuddyNext 1.3.5), `wcb_hidden_author_ids` |
+| Let an AI tool run the job board for an administrator? | YES | 55 abilities on the WordPress Abilities API, administrators only; destructive ones ask for `confirm`; no member deletion, refunds or payouts (`core/class-ability-rows.php`) |
 | Keep editors, authors and contributors out of Career Board content? | YES | jobs, applications, companies, resumes and boards have their own capability types (`edit_wcb_jobs` and so on); administrators get them, other roles only through a role manager (`core/class-roles.php`) |
 
 ## Developer surface

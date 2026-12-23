@@ -2,6 +2,14 @@
 
 You can use this page to see recent changes that affect how you set up and run your job board. For the full history, see the changelog in `readme.txt`.
 
+## In 1.9.0
+
+* **AI tools do more.** For an administrator, an AI tool can now search the Jobs, Companies, Applications, Employers and Candidates lists, manage co-owners, export, trash and restore, suspend a member and dismiss reports. It can also edit categories, job types, locations, experience levels, tags and industries. See [Abilities for AI tools](../developer-guide/08-abilities.md).
+* **Short answers.** A list for an AI tool has 10 rows with the key facts and a link to the admin screen with the rest.
+* **Lists are up to date.** The job and company lists that load by filter or **Load more**, and the app, show a closed job, a verified company, a new logo or a renamed location at once.
+* **Applications search.** Searching by candidate name finds every match on large boards.
+* **Titles with signs.** Job, company and resume titles keep words in `< >` on multisite too, and **Quick Edit** shows them as typed.
+
 ## In 1.8.7
 
 * **AI tools.** An administrator can let an AI tool read and run the job board: jobs, companies, applications, settings, setup and demo content. See [Abilities for AI tools](../developer-guide/08-abilities.md).
