@@ -149,7 +149,7 @@ class AdminCandidates extends \WP_List_Table {
 	 * Apply a suspend/unsuspend action from the list table.
 	 *
 	 * Mirrors AdminEmployers: reuses the single _wcb_employer_banned flag that
-	 * both Abilities::gate() and candidate_gate() already read, so a suspended
+	 * both Access::gate() and candidate_gate() already read, so a suspended
 	 * candidate is denied every write at the permission chokepoint — including
 	 * a mobile client holding a valid Application Password.
 	 *
@@ -167,7 +167,7 @@ class AdminCandidates extends \WP_List_Table {
 			return;
 		}
 
-		if ( ! wp_is_ability_granted( 'wcb/manage-settings' ) ) { // phpcs:ignore -- ability polyfill, see core/abilities-api-polyfill.php
+		if ( ! \WCB\Core\Access::can( 'wcb/manage-settings' ) ) {
 			return;
 		}
 

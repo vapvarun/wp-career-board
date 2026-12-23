@@ -23,7 +23,7 @@ declare( strict_types=1 );
 
 defined( 'ABSPATH' ) || exit;
 
-$wcb_can_post_job = wp_is_ability_granted( 'wcb/post-jobs' );
+$wcb_can_post_job = \WCB\Core\Access::can( 'wcb/post-jobs' );
 
 if ( ! is_user_logged_in() || ! $wcb_can_post_job ) {
 	require WCB_DIR . 'templates/parts/post-job-gate.php';
@@ -80,7 +80,7 @@ if ( $wcb_edit_id > 0 ) {
 	$wcb_can_edit = $wcb_edit_job instanceof \WP_Post
 	&& 'wcb_job' === $wcb_edit_job->post_type
 	&& ( \WCB\Modules\Employers\EmployersModule::owns_job( $wcb_user_id, $wcb_edit_job )
-	|| wp_is_ability_granted( 'wcb/manage-settings' ) );
+	|| \WCB\Core\Access::can( 'wcb/manage-settings' ) );
 
 	if ( ! $wcb_can_edit ) {
 		echo '<p>' . esc_html__( 'You are not authorized to edit this job.', 'wp-career-board' ) . '</p>';
@@ -620,7 +620,6 @@ $wcb_step_labels = array(
 					</template>
 				</select>
 			</div>
-			
 
 			<div class="wcb-form-field">
 				<label class="wcb-form-label" for="wcb-job-title">

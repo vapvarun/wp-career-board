@@ -10,7 +10,7 @@ declare( strict_types=1 );
 
 defined( 'ABSPATH' ) || exit;
 
-$wcb_can_manage = wp_is_ability_granted( 'wcb/manage-company' );
+$wcb_can_manage = \WCB\Core\Access::can( 'wcb/manage-company' );
 // The identity line names the user's real role (site admin, employer).
 $wcb_role_labels = array(
 	/* translators: 1: the user's role on the board, 2: company name. */
@@ -256,7 +256,7 @@ wp_interactivity_state(
 		'companyId'             => $wcb_company_id,
 		// Co-owners (1.8.6): listed for everyone who runs the company; managed by its creator or an admin.
 		'companyOwners'         => $wcb_company_id ? \WCB\Modules\Employers\EmployersModule::company_owners( $wcb_company_id ) : array(),
-		'canManageOwners'       => $wcb_company instanceof \WP_Post && ( (int) $wcb_company->post_author === get_current_user_id() || wp_is_ability_granted( 'wcb/manage-settings' ) ), // phpcs:ignore WordPress.WP.Capabilities.Unknown -- polyfilled in core/abilities-api-polyfill.php.
+		'canManageOwners'       => $wcb_company instanceof \WP_Post && ( (int) $wcb_company->post_author === get_current_user_id() || \WCB\Core\Access::can( 'wcb/manage-settings' ) ),
 		'ownerSearch'           => '',
 		'ownerResults'          => array(),
 		'ownerError'            => '',
@@ -506,7 +506,7 @@ wp_interactivity_state(
 // Tabs this employer can use; the guard and the view module's router share it.
 // Saved Jobs/Companies follow the bookmark gate (the same one as the Save
 // buttons and the REST route), so an employer never gets a tab it can't fill.
-$wcb_can_bookmark = wp_is_ability_granted( 'wcb/bookmark-jobs' ); // phpcs:ignore WordPress.WP.Capabilities.Unknown -- polyfilled in core/abilities-api-polyfill.php.
+$wcb_can_bookmark = \WCB\Core\Access::can( 'wcb/bookmark-jobs' );
 $wcb_views        = array_values(
 	array_diff(
 		array( 'overview', 'jobs', 'post-job', 'applications', 'companies', 'company', 'saved-jobs', 'saved-companies', 'saved-resumes', 'settings', 'notifications', 'credits' ),

@@ -1110,7 +1110,7 @@
         "administrator"
       ],
       "ability_id": "wcb/post-jobs",
-      "where": "core/class-abilities.php:71"
+      "where": "core/class-access.php"
     },
     {
       "cap": "wcb_manage_company",
@@ -1119,7 +1119,7 @@
         "administrator"
       ],
       "ability_id": "wcb/manage-company",
-      "where": "core/class-abilities.php:87"
+      "where": "core/class-access.php"
     },
     {
       "cap": "wcb_view_applications",
@@ -1128,7 +1128,7 @@
         "administrator"
       ],
       "ability_id": "wcb/view-applications",
-      "where": "core/class-abilities.php:103"
+      "where": "core/class-access.php"
     },
     {
       "cap": "wcb_access_employer_dashboard",
@@ -1137,7 +1137,7 @@
         "administrator"
       ],
       "ability_id": "wcb/access-employer-dashboard",
-      "where": "core/class-abilities.php:119"
+      "where": "core/class-access.php"
     },
     {
       "cap": "wcb_apply_jobs",
@@ -1146,7 +1146,7 @@
         "administrator"
       ],
       "ability_id": "wcb/apply-jobs",
-      "where": "core/class-abilities.php:143"
+      "where": "core/class-access.php"
     },
     {
       "cap": "wcb_manage_resume",
@@ -1155,7 +1155,7 @@
         "administrator"
       ],
       "ability_id": "wcb/manage-resume",
-      "where": "core/class-abilities.php:159"
+      "where": "core/class-access.php"
     },
     {
       "cap": "wcb_bookmark_jobs",
@@ -1164,7 +1164,7 @@
         "administrator"
       ],
       "ability_id": "wcb/bookmark-jobs",
-      "where": "core/class-abilities.php:175"
+      "where": "core/class-access.php"
     },
     {
       "cap": "wcb_access_candidate_dashboard",
@@ -1173,7 +1173,7 @@
         "administrator"
       ],
       "ability_id": "wcb/access-candidate-dashboard",
-      "where": "core/class-abilities.php:191"
+      "where": "core/class-access.php"
     },
     {
       "cap": "wcb_moderate_jobs",
@@ -1182,7 +1182,7 @@
         "administrator"
       ],
       "ability_id": "wcb/moderate-jobs",
-      "where": "core/class-abilities.php:217"
+      "where": "core/class-access.php"
     },
     {
       "cap": "wcb_manage_settings",
@@ -1190,7 +1190,7 @@
         "administrator"
       ],
       "ability_id": "wcb/manage-settings",
-      "where": "core/class-abilities.php:244"
+      "where": "core/class-access.php"
     },
     {
       "cap": "wcb_view_analytics",
@@ -1198,7 +1198,7 @@
         "administrator"
       ],
       "ability_id": "wcb/view-analytics",
-      "where": "core/class-abilities.php:261"
+      "where": "core/class-access.php"
     },
     {
       "cap": "wcb_withdraw_application",
@@ -1207,7 +1207,7 @@
         "administrator"
       ],
       "ability_id": "wcb/withdraw-application",
-      "where": "core/class-abilities.php (1.2.0)"
+      "where": "core/class-access.php"
     }
   ],
   "services": [
@@ -3607,7 +3607,7 @@
       "type": "filter",
       "args_count": 1,
       "args_signature": [],
-      "where": "core/class-abilities.php:127",
+      "where": "core/class-access.php",
       "consumed_by": []
     },
     {

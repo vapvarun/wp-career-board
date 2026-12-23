@@ -429,17 +429,15 @@ final class Roles {
 	 * @return string
 	 */
 	public static function current_member_label(): string {
-		// phpcs:disable WordPress.WP.Capabilities.Unknown -- polyfilled in core/abilities-api-polyfill.php.
-		if ( wp_is_ability_granted( 'wcb/manage-settings' ) ) {
+		if ( \WCB\Core\Access::can( 'wcb/manage-settings' ) ) {
 			return __( 'Site admin', 'wp-career-board' );
 		}
-		if ( wp_is_ability_granted( 'wcb/manage-company' ) ) {
+		if ( \WCB\Core\Access::can( 'wcb/manage-company' ) ) {
 			return __( 'Employer', 'wp-career-board' );
 		}
-		if ( wp_is_ability_granted( 'wcb/moderate-jobs' ) ) {
+		if ( \WCB\Core\Access::can( 'wcb/moderate-jobs' ) ) {
 			return __( 'Job moderator', 'wp-career-board' );
 		}
-		// phpcs:enable
 		return __( 'Candidate', 'wp-career-board' );
 	}
 
@@ -450,8 +448,7 @@ final class Roles {
 	 * @return string
 	 */
 	public static function moderation_queue_url(): string {
-		// phpcs:ignore WordPress.WP.Capabilities.Unknown -- polyfilled in core/abilities-api-polyfill.php.
-		return is_user_logged_in() && wp_is_ability_granted( 'wcb/moderate-jobs' )
+		return is_user_logged_in() && \WCB\Core\Access::can( 'wcb/moderate-jobs' )
 			? admin_url( 'admin.php?page=wcb-jobs&post_status=pending' )
 			: '';
 	}

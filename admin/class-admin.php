@@ -78,8 +78,7 @@ class Admin {
 		if ( ! $screen || false === strpos( (string) $screen->id, 'wcb' ) || '1.8.0' === get_option( 'wcb_defaults_version' ) ) {
 			return;
 		}
-		// phpcs:ignore WordPress.WP.Capabilities.Unknown -- polyfilled in core/abilities-api-polyfill.php.
-		if ( ! wp_is_ability_granted( 'wcb/manage-settings' ) ) {
+		if ( ! \WCB\Core\Access::can( 'wcb/manage-settings' ) ) {
 			return;
 		}
 
@@ -139,8 +138,7 @@ class Admin {
 		if ( ! isset( $_GET['wcb_dismiss_defaults'] ) || ! check_admin_referer( 'wcb_dismiss_defaults' ) ) {
 			return;
 		}
-		// phpcs:ignore WordPress.WP.Capabilities.Unknown -- polyfilled in core/abilities-api-polyfill.php.
-		if ( wp_is_ability_granted( 'wcb/manage-settings' ) ) {
+		if ( \WCB\Core\Access::can( 'wcb/manage-settings' ) ) {
 			update_option( 'wcb_defaults_version', '1.8.0', false );
 		}
 		wp_safe_redirect( remove_query_arg( array( 'wcb_dismiss_defaults', '_wpnonce' ) ) );
@@ -162,8 +160,7 @@ class Admin {
 		if ( ! isset( $_GET['wcb_enable_expiry'] ) || ! check_admin_referer( 'wcb_enable_expiry' ) ) {
 			return;
 		}
-		// phpcs:ignore WordPress.WP.Capabilities.Unknown -- polyfilled in core/abilities-api-polyfill.php.
-		if ( wp_is_ability_granted( 'wcb/manage-settings' ) ) {
+		if ( \WCB\Core\Access::can( 'wcb/manage-settings' ) ) {
 			$settings                        = \WCB\Admin\Settings::all();
 			$settings['deadline_auto_close'] = true;
 			update_option( 'wcb_settings', $settings );
@@ -265,8 +262,7 @@ class Admin {
 		// add_submenu_page() does - and a non-empty submenu keeps the top-level
 		// menu, so subscribers and candidates saw a Career Board menu of
 		// taxonomy links. Only settings managers get them.
-		// phpcs:ignore WordPress.WP.Capabilities.Unknown -- polyfilled in core/abilities-api-polyfill.php.
-		if ( ! wp_is_ability_granted( 'wcb/manage-settings' ) ) {
+		if ( ! \WCB\Core\Access::can( 'wcb/manage-settings' ) ) {
 			return;
 		}
 		foreach ( $wcb_tax_links as $wcb_tax => $wcb_label ) {
@@ -396,7 +392,7 @@ class Admin {
 		if ( ! $prevent ) {
 			return $prevent;
 		}
-		return wp_is_ability_granted( 'wcb/moderate-jobs' ) ? false : $prevent; // phpcs:ignore -- ability polyfill, see core/abilities-api-polyfill.php
+		return \WCB\Core\Access::can( 'wcb/moderate-jobs' ) ? false : $prevent;
 	}
 
 
@@ -418,7 +414,7 @@ class Admin {
 			return;
 		}
 		// Only Job Moderators (moderate-jobs without manage-settings) are bounced.
-		if ( wp_is_ability_granted( 'wcb/manage-settings' ) || ! wp_is_ability_granted( 'wcb/moderate-jobs' ) ) { // phpcs:ignore -- ability polyfill, see core/abilities-api-polyfill.php
+		if ( \WCB\Core\Access::can( 'wcb/manage-settings' ) || ! \WCB\Core\Access::can( 'wcb/moderate-jobs' ) ) {
 			return;
 		}
 		$pagenow = isset( $GLOBALS['pagenow'] ) ? (string) $GLOBALS['pagenow'] : '';

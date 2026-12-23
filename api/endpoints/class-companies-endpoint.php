@@ -59,7 +59,7 @@ final class CompaniesEndpoint extends RestController {
 				),
 				// See the note on /jobs/{id}/bookmark - same ability, same gap.
 				'permission_callback' => static function (): bool {
-					return wp_is_ability_granted( 'wcb/bookmark-jobs' ); // phpcs:ignore WordPress.WP.Capabilities.Unknown -- polyfilled in core/abilities-api-polyfill.php.
+					return \WCB\Core\Access::can( 'wcb/bookmark-jobs' );
 				},
 			)
 		);

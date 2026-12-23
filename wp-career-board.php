@@ -29,7 +29,7 @@ define( 'WCB_EDD_ITEM_ID', 1659888 );
 // Licence and update host for WP Career Board and Pro; the SDK falls back to https://wbcomdesigns.com.
 define( 'WCB_LICENCE_HOST', 'https://updates.wbcomdesigns.com' );
 
-// Polyfill wp_is_ability_granted() — WP 6.9 core ships the Abilities API
+// Polyfill \WCB\Core\Access::can() — WP 6.9 core ships the Abilities API
 // registry but no top-level "is granted" helper. Loaded early so any block
 // render, REST controller, or admin page can call it. function_exists guard
 // inside the file means this yields the moment WP core ships the helper.
@@ -94,7 +94,7 @@ if ( is_readable( __DIR__ . '/libs/edd-sl-sdk/src/Registry.php' ) ) {
 	add_action(
 		'admin_notices',
 		static function (): void {
-			if ( ! function_exists( 'wp_is_ability_granted' ) || ! wp_is_ability_granted( 'wcb/manage-settings' ) ) { // phpcs:ignore WordPress.WP.Capabilities.Unknown -- polyfilled in core/abilities-api-polyfill.php.
+			if ( ! \WCB\Core\Access::can( 'wcb/manage-settings' ) ) {
 				return;
 			}
 			echo '<div class="notice wcb-notice notice-error"><p>' .

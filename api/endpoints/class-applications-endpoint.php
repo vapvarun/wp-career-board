@@ -215,7 +215,7 @@ final class ApplicationsEndpoint extends RestController {
 				// logged-in user, including a banned one, while the ability that
 				// exists to gate it went unused.
 				'permission_callback' => static function (): bool {
-					return wp_is_ability_granted( 'wcb/manage-resume' ); // phpcs:ignore WordPress.WP.Capabilities.Unknown -- polyfilled in core/abilities-api-polyfill.php.
+					return \WCB\Core\Access::can( 'wcb/manage-resume' );
 				},
 			)
 		);

@@ -28,7 +28,7 @@ if ( ! $wcb_job || 'wcb_job' !== $wcb_job->post_type ) {
 // A job named by attribute (block or shortcode, which employers can put in
 // their own descriptions) renders only once it has been published, unless the
 // viewer is its owner or staff. The single-job template keeps core's rules.
-$wcb_is_staff = wp_is_ability_granted( 'wcb/moderate-jobs' ); // phpcs:ignore WordPress.WP.Capabilities.Unknown -- polyfilled in core/abilities-api-polyfill.php.
+$wcb_is_staff = \WCB\Core\Access::can( 'wcb/moderate-jobs' );
 if (
 	! empty( $attributes['jobId'] )
 	&& ! in_array( $wcb_job->post_status, \WCB\Modules\Jobs\JobsMeta::VIEWABLE_STATUSES, true )
@@ -139,7 +139,7 @@ $wcb_post_ts  = (int) get_post_time( 'U', true, $wcb_job );
 $wcb_days_ago = (int) round( ( time() - $wcb_post_ts ) / DAY_IN_SECONDS );
 
 // ── Apply permission ──────────────────────────────────────────────────────────
-$wcb_can_apply = is_user_logged_in() && wp_is_ability_granted( 'wcb/apply-jobs' );
+$wcb_can_apply = is_user_logged_in() && \WCB\Core\Access::can( 'wcb/apply-jobs' );
 
 // Guests may apply unless Settings > Applications requires an account.
 $wcb_login_to_apply = ! is_user_logged_in() && \WCB\Admin\Settings::bool( 'apply_require_login', false );
@@ -148,7 +148,7 @@ $wcb_show_apply     = $wcb_can_apply || ( ! is_user_logged_in() && ! $wcb_login_
 // ── Job owner check — employers see "View Applications" instead of "Apply Now" ─
 $wcb_is_job_owner = is_user_logged_in()
 	&& ( get_current_user_id() === (int) $wcb_job->post_author
-		|| wp_is_ability_granted( 'wcb/manage-settings' ) );
+		|| \WCB\Core\Access::can( 'wcb/manage-settings' ) );
 
 if ( $wcb_is_job_owner ) {
 	$wcb_show_apply = false;
@@ -156,7 +156,7 @@ if ( $wcb_is_job_owner ) {
 
 // Suppress Apply Now for any employer — they post jobs, not apply to them.
 if ( $wcb_show_apply && is_user_logged_in() ) {
-	$wcb_is_employer_user = wp_is_ability_granted( 'wcb/post-jobs' );
+	$wcb_is_employer_user = \WCB\Core\Access::can( 'wcb/post-jobs' );
 	if ( $wcb_is_employer_user ) {
 		$wcb_show_apply = false;
 	}
@@ -565,7 +565,7 @@ wp_interactivity_state(
 				<?php endif; ?>
 			<?php endif; ?>
 
-			<?php if ( wp_is_ability_granted( 'wcb/bookmark-jobs' ) ) : // phpcs:ignore WordPress.WP.Capabilities.Unknown -- polyfilled; same gate as the bookmark route, so employers never see a button that 403s. ?>
+			<?php if ( \WCB\Core\Access::can( 'wcb/bookmark-jobs' ) ) : ?>
 				<button
 					type="button"
 					class="wcb-bookmark-hero-btn"

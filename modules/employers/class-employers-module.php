@@ -105,7 +105,7 @@ final class EmployersModule {
 			|| (int) $company->post_author !== $user_id || '0000-00-00 00:00:00' !== $company->post_date_gmt ) {
 			return;
 		}
-		if ( \WCB\Core\Abilities::is_banned( $user_id ) || \WCB\Modules\Account\EmailVerification::sign_in_refusal( $user_id ) ) {
+		if ( \WCB\Core\Access::is_banned( $user_id ) || \WCB\Modules\Account\EmailVerification::sign_in_refusal( $user_id ) ) {
 			return;
 		}
 		wp_update_post(

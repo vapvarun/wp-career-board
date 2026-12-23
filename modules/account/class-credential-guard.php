@@ -152,7 +152,7 @@ final class CredentialGuard {
 	 * @return bool
 	 */
 	private function guarded( int $user_id ): bool {
-		return $user_id > 0 && get_current_user_id() === $user_id && ! wp_is_ability_granted( 'wcb/manage-settings' ); // phpcs:ignore WordPress.WP.Capabilities.Unknown -- polyfilled in core/abilities-api-polyfill.php.
+		return $user_id > 0 && get_current_user_id() === $user_id && ! \WCB\Core\Access::can( 'wcb/manage-settings' );
 	}
 
 	/**

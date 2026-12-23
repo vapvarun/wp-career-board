@@ -65,40 +65,28 @@ All globals use `wcb_` — functions, options, hooks, meta keys, CPTs, taxonomie
 Namespace: `WCB\` (maps via `spl_autoload_register`).
 REST namespace: `wcb/v1`.
 
-### Permissions — Abilities API only
+### Permissions: `Access::can()` only
 
-Ability slugs use the WP 6.9 `namespace/slug` format. Free uses the `wcb/`
-namespace; Pro extends the same namespace (no `wcbp/` fork). The role cap
-underneath stays snake_case (`wcb_post_jobs` in `class-roles.php`) — that's
-a separate namespace from abilities.
+`core/class-access.php` holds every member permission in one table (`wcb/post-jobs` => `wcb_post_jobs`), with the ban
+and deletion checks in one place. Pro and add-ons add theirs on the `wcb_access_rules` filter.
 
 ```php
-// Define
-wp_register_ability( 'wcb/post-jobs', array(
-    'category'            => 'wcb',
-    'label'               => __( 'Post Jobs', 'wp-career-board' ),
-    'description'         => __( 'Allows an employer to submit job listings.', 'wp-career-board' ),
-    'permission_callback' => static function (): bool {
-        $user = wp_get_current_user();
-        return $user && ( $user->has_cap( 'wcb_post_jobs' ) || $user->has_cap( 'manage_options' ) );
-    },
-    'execute_callback'    => static function (): bool {
-        return true;
-    },
-) );
-
-// Check (uses our polyfill at core/abilities-api-polyfill.php — wraps
-// wp_get_ability($name)->check_permissions() until WP core ships the helper)
-if ( ! wp_is_ability_granted( 'wcb/post-jobs' ) ) { ... }
+if ( ! \WCB\Core\Access::can( 'wcb/post-jobs' ) ) { ... }
 
 // FORBIDDEN
-current_user_can( 'manage_options' );  // never
-current_user_can( 'edit_posts' );      // never
+current_user_can( 'manage_options' );  // never, except in class-access.php and class-abilities.php
 ```
 
-Note: WPCS does not yet recognize `wp_is_ability_granted` as a permission
-function. Until a custom sniff is configured, gating sites get a single
-`phpcs:ignore` comment citing the polyfill.
+`wp_is_ability_granted()` is deprecated since 1.8.7 and calls `Access::can()`.
+
+### Abilities (AI tools)
+
+`core/class-abilities.php` is the one registry, `core/class-ability-rows.php` its table; Pro adds rows on `wcb_abilities`.
+
+- Administrators only, checked once in the registry. A permission is never registered as an ability.
+- A row names a REST route or a service. It never holds a second copy of a rule.
+- State all four annotations, true to what the action does. An overwrite is destructive and takes `confirm`.
+- `tests/test-abilities.php` checks every row and runs each action; a new row needs a real run there.
 
 ### REST API
 - All endpoints extend `WCB\Api\REST_Controller`

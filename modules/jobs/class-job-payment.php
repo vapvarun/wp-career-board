@@ -124,8 +124,7 @@ final class JobPayment {
 	 * @return bool
 	 */
 	private static function exempt_by_default( int $job_id ): bool {
-		// phpcs:ignore WordPress.WP.Capabilities.Unknown -- polyfilled in core/abilities-api-polyfill.php.
-		return wp_is_ability_granted( 'wcb/manage-settings' )
+		return \WCB\Core\Access::can( 'wcb/manage-settings' )
 			|| ( $job_id > 0 && 0 === get_current_user_id() && self::is_admin_job( $job_id ) );
 	}
 

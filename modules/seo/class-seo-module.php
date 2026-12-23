@@ -444,7 +444,7 @@ class SeoModule {
 				'single'            => true,
 				'show_in_rest'      => true,
 				'sanitize_callback' => 'sanitize_text_field',
-				'auth_callback'     => static fn (): bool => wp_is_ability_granted( 'wcb/manage-settings' ), // phpcs:ignore -- ability polyfill, see core/abilities-api-polyfill.php
+				'auth_callback'     => static fn (): bool => \WCB\Core\Access::can( 'wcb/manage-settings' ),
 			)
 		);
 	}

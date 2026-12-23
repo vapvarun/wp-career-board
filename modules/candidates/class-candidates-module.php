@@ -149,7 +149,7 @@ final class CandidatesModule {
 	 */
 	public function hide_applicants_from_user_rest( array $args, \WP_REST_Request $request ): array {
 		unset( $request );
-		if ( empty( $args['has_published_posts'] ) || wp_is_ability_granted( 'wcb/manage-settings' ) ) { // phpcs:ignore WordPress.WP.Capabilities.Unknown -- polyfilled in core/abilities-api-polyfill.php.
+		if ( empty( $args['has_published_posts'] ) || \WCB\Core\Access::can( 'wcb/manage-settings' ) ) {
 			return $args;
 		}
 		$types                       = true === $args['has_published_posts'] ? get_post_types( array( 'show_in_rest' => true ) ) : (array) $args['has_published_posts'];
@@ -494,7 +494,7 @@ final class CandidatesModule {
 		if ( $viewer > 0 && $viewer === $owner ) {
 			return true;
 		}
-		if ( wp_is_ability_granted( 'wcb/manage-settings' ) ) { // phpcs:ignore WordPress.WP.Capabilities.Unknown -- polyfilled in core/abilities-api-polyfill.php.
+		if ( \WCB\Core\Access::can( 'wcb/manage-settings' ) ) {
 			return true;
 		}
 		// Only a published resume is ever readable by others: a trashed, draft or pending one stays private even if it was listed.
@@ -613,8 +613,7 @@ final class CandidatesModule {
 	 * @return bool
 	 */
 	public static function shows_candidate_data( string $status ): bool {
-		// phpcs:ignore WordPress.WP.Capabilities.Unknown -- polyfilled in core/abilities-api-polyfill.php.
-		return \WCB\Modules\Applications\ApplicationStatus::WITHDRAWN !== $status || wp_is_ability_granted( 'wcb/manage-settings' );
+		return \WCB\Modules\Applications\ApplicationStatus::WITHDRAWN !== $status || \WCB\Core\Access::can( 'wcb/manage-settings' );
 	}
 
 	/**
@@ -745,7 +744,7 @@ final class CandidatesModule {
 	 * @return bool
 	 */
 	private function can_see_unlisted_resumes(): bool {
-		return wp_is_ability_granted( 'wcb/manage-settings' ); // phpcs:ignore WordPress.WP.Capabilities.Unknown -- polyfilled in core/abilities-api-polyfill.php.
+		return \WCB\Core\Access::can( 'wcb/manage-settings' );
 	}
 
 	/**

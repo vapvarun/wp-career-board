@@ -49,7 +49,7 @@ wp_interactivity_state(
 );
 wp_enqueue_script_module( '@wcb/privacy' );
 
-$wcb_is_employer = wp_is_ability_granted( 'wcb/manage-company' );
+$wcb_is_employer = \WCB\Core\Access::can( 'wcb/manage-company' );
 ?>
 <div class="wcb-page-header wcb-page-header--section">
 	<h2 class="wcb-page-subtitle"><?php esc_html_e( 'Privacy & My Data', 'wp-career-board' ); ?></h2>

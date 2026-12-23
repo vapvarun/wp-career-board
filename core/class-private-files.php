@@ -344,8 +344,7 @@ final class PrivateFiles {
 		if ( $user_id > 0 && (int) $file->post_author === $user_id ) {
 			return true;
 		}
-		// phpcs:ignore WordPress.WP.Capabilities.Unknown -- polyfilled in core/abilities-api-polyfill.php.
-		if ( wp_is_ability_granted( 'wcb/manage-settings' ) || wp_is_ability_granted( 'wcb/moderate-jobs' ) ) {
+		if ( \WCB\Core\Access::can( 'wcb/manage-settings' ) || \WCB\Core\Access::can( 'wcb/moderate-jobs' ) ) {
 			return true;
 		}
 

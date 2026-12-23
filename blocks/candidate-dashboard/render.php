@@ -33,7 +33,7 @@ if ( ! is_user_logged_in() ) {
 	return;
 }
 
-$wcb_can_access_candidate_dashboard = wp_is_ability_granted( 'wcb/access-candidate-dashboard' );
+$wcb_can_access_candidate_dashboard = \WCB\Core\Access::can( 'wcb/access-candidate-dashboard' );
 
 if ( ! $wcb_can_access_candidate_dashboard ) {
 	$wcb_gate = array(
@@ -371,7 +371,7 @@ wp_interactivity_state(
 					if ( ! \WCB\Admin\Settings::bool( 'allow_withdraw', true ) ) {
 						return false;
 					}
-					return wp_is_ability_granted( 'wcb/withdraw-application' );
+					return \WCB\Core\Access::can( 'wcb/withdraw-application' );
 				}
 			)(),
 			// Site-default currency symbol — surfaced to the saved-search filter

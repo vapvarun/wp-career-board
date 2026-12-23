@@ -1,8 +1,7 @@
 <?php
 /**
- * Registers WCB abilities via the WordPress Abilities API.
- *
- * Gracefully degrades if the Abilities API is not available (WP < 6.9 or missing).
+ * What an administrator's AI tools can do on the job board, registered on the
+ * WordPress Abilities API (REST, MCP and the AI chat read it from there).
  *
  * @package WP_Career_Board
  * @since   1.0.0
@@ -17,150 +16,39 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Registers context-aware abilities for the job board.
+ * The one registry for Free and Pro. AbilityRows holds Free's rows; Pro and
+ * add-ons add theirs on `wcb_abilities`.
+ *
+ * A row names the REST route or the service that already does the job, so the
+ * rules live there and nowhere else. Every ability is for administrators only,
+ * and a route still runs its own permission check. Member permissions are in
+ * Access.
  *
  * @since 1.0.0
  */
 final class Abilities {
 
 	/**
+	 * The product's ability category and name prefix.
+	 */
+	public const CATEGORY = 'career-board';
+
+	/**
 	 * Whether an administrator has banned (suspended) this member.
 	 *
-	 * Pre-1.8.0 deletion requests locked through the same flag; they carry a
-	 * schedule but no lock key and are not a ban.
-	 *
 	 * @since 1.8.2
+	 * @deprecated 1.8.7 Use Access::is_banned().
 	 *
 	 * @param int $user_id User ID.
 	 * @return bool
 	 */
 	public static function is_banned( int $user_id ): bool {
-		if ( '1' !== (string) get_user_meta( $user_id, '_wcb_employer_banned', true ) ) {
-			return false;
-		}
-		$scheduled = '' !== (string) get_user_meta( $user_id, \WCB\Modules\Account\AccountDeletionService::META_SCHEDULED, true );
-		return ! ( $scheduled && ! metadata_exists( 'user', $user_id, \WCB\Modules\Account\AccountDeletionService::META_LOCKED ) );
+		_deprecated_function( __METHOD__, '1.8.7', '\WCB\Core\Access::is_banned()' );
+		return Access::is_banned( $user_id );
 	}
 
 	/**
-	 * Whether a suspension leaves this capability available.
-	 *
-	 * An administrator's ban (`_wcb_employer_banned`) removes everything. A
-	 * member who scheduled their own deletion is locked too, but keeps
-	 * dashboard access so they can reach the screen that cancels it. The two
-	 * are separate flags since 1.8.0: sharing one meant cancelling a deletion
-	 * lifted an administrator's ban.
-	 *
-	 * @since 1.8.0
-	 *
-	 * @param \WP_User $user Current user.
-	 * @param string   $cap  Capability being checked.
-	 * @return bool
-	 */
-	private static function member_may( \WP_User $user, string $cap ): bool {
-		if ( self::is_banned( $user->ID ) ) {
-			return false;
-		}
-		$scheduled = '' !== (string) get_user_meta( $user->ID, \WCB\Modules\Account\AccountDeletionService::META_SCHEDULED, true );
-		if ( $scheduled || '1' === (string) get_user_meta( $user->ID, \WCB\Modules\Account\AccountDeletionService::META_LOCKED, true ) ) {
-			return 'wcb_access_candidate_dashboard' === $cap;
-		}
-		return true;
-	}
-
-	/**
-	 * Permission chokepoint for every WCB ability.
-	 *
-	 * Encapsulates the three checks every ability needs:
-	 *   1. A logged-in user exists (anonymous requests fail closed).
-	 *   2. The user is not under an active employer ban — the
-	 *      `_wcb_employer_banned = '1'` user-meta strips every WCB ability
-	 *      regardless of cap. Closes the gap where banning an employer
-	 *      via admin persisted the meta but never enforced it (Basecamp
-	 *      9874928178).
-	 *   3. The user has either the specific cap OR the `manage_options`
-	 *      admin fallback.
-	 *
-	 * Cross-cutting checks (rate-limits, soft-deletes, account holds)
-	 * extend this method. Do NOT duplicate the shape across individual
-	 * permission_callbacks — every ability routes through here.
-	 *
-	 * @since 1.1.1
-	 *
-	 * @param string $cap Plugin-specific capability name (e.g. `wcb_post_jobs`).
-	 * @return bool
-	 */
-	private static function gate( string $cap ): bool {
-		$user = wp_get_current_user();
-		if ( ! $user || 0 === $user->ID ) {
-			return false;
-		}
-
-		if ( ! self::member_may( $user, $cap ) ) {
-			return false;
-		}
-
-		// phpcs:ignore WordPress.WP.Capabilities.Unknown -- $cap is a plugin-registered cap.
-		return $user->has_cap( $cap ) || $user->has_cap( 'manage_options' );
-	}
-
-	/**
-	 * Capability gate for the candidate-side experience (apply, resume, bookmark,
-	 * candidate dashboard, withdraw).
-	 *
-	 * By default ANY logged-in member is treated as a candidate: jobs and resumes
-	 * are commonly a side-feature of a community site, so members register as plain
-	 * members and never receive an explicit `wcb_candidate` role. Sites that DO want
-	 * to reserve the candidate experience for the role can opt in via the
-	 * `candidate_requires_role` option or the `wcb_candidate_requires_role` filter,
-	 * which restores the strict cap check. Banned employers stay denied either way.
-	 *
-	 * @since 1.3.1
-	 *
-	 * @param string $cap Plugin-specific candidate capability (e.g. `wcb_apply_jobs`).
-	 * @return bool
-	 */
-	private static function candidate_gate( string $cap ): bool {
-		$user = wp_get_current_user();
-		if ( ! $user || 0 === $user->ID ) {
-			return false;
-		}
-
-		if ( ! self::member_may( $user, $cap ) ) {
-			return false;
-		}
-
-		/**
-		 * Whether the candidate experience requires the explicit `wcb_candidate`
-		 * role/cap. Defaults to the `candidate_requires_role` option (off), so any
-		 * logged-in member can apply out of the box.
-		 *
-		 * @since 1.3.1
-		 *
-		 * @param bool $require_role True to restrict to the candidate cap.
-		 */
-		$require_role = (bool) apply_filters(
-			'wcb_candidate_requires_role',
-			\WCB\Admin\Settings::bool( 'candidate_requires_role', false )
-		);
-
-		if ( $require_role ) {
-			// phpcs:ignore WordPress.WP.Capabilities.Unknown -- $cap is a plugin-registered cap.
-			return $user->has_cap( $cap ) || $user->has_cap( 'manage_options' );
-		}
-
-		// Employers hire, they don't apply: a member who posts jobs needs the
-		// candidate cap too (admins keep it for testing).
-		// phpcs:ignore WordPress.WP.Capabilities.Unknown -- plugin-registered caps.
-		if ( $user->has_cap( 'wcb_post_jobs' ) && ! $user->has_cap( 'wcb_apply_jobs' ) && ! $user->has_cap( 'manage_options' ) ) {
-			return false;
-		}
-
-		return true;
-	}
-
-	/**
-	 * Register the WCB ability category.
+	 * Register the ability category.
 	 *
 	 * Must be called on the `wp_abilities_api_categories_init` action (WP 6.9+).
 	 *
@@ -172,17 +60,20 @@ final class Abilities {
 			return;
 		}
 
-		wp_register_ability_category(
-			'wcb',
-			array(
-				'label'       => __( 'WP Career Board', 'wp-career-board' ),
-				'description' => __( 'Abilities for the WP Career Board job board (employer, candidate, moderation, and admin actions).', 'wp-career-board' ),
-			)
+		$args = array(
+			'label'       => __( 'WP Career Board', 'wp-career-board' ),
+			'description' => __( 'Jobs, companies, applications, settings and setup of the job board.', 'wp-career-board' ),
 		);
+		wp_register_ability_category( self::CATEGORY, $args );
+
+		// A Pro older than 1.8.7 registers its permissions as abilities in the old category.
+		if ( defined( 'WCBP_VERSION' ) && ! has_filter( 'wcb_access_rules' ) ) {
+			wp_register_ability_category( 'wcb', $args );
+		}
 	}
 
 	/**
-	 * Register all WCB abilities.
+	 * Register every ability.
 	 *
 	 * Must be called on the `wp_abilities_api_init` action (WP 6.9+).
 	 *
@@ -193,208 +84,222 @@ final class Abilities {
 		if ( ! function_exists( 'wp_register_ability' ) ) {
 			return;
 		}
-
-		$this->register_employer_abilities();
-		$this->register_candidate_abilities();
-		$this->register_moderation_ability();
-		$this->register_admin_abilities();
+		foreach ( self::rows() as $name => $row ) {
+			wp_register_ability( $name, self::definition( (string) $name, $row ) );
+		}
 	}
 
 	/**
-	 * Register employer-related abilities.
+	 * Every row, keyed by ability name.
 	 *
-	 * @since 1.0.0
-	 * @return void
+	 * @since 1.8.7
+	 * @return array<string, array<string, mixed>>
 	 */
-	private function register_employer_abilities(): void {
-		wp_register_ability(
-			'wcb/post-jobs',
-			array(
-				'category'            => 'wcb',
-				'label'               => __( 'Post Jobs', 'wp-career-board' ),
-				'description'         => __( 'Allows an employer to submit job listings.', 'wp-career-board' ),
-				'permission_callback' => static fn(): bool => self::gate( 'wcb_post_jobs' ),
-				'execute_callback'    => static function (): bool {
-					return true;
-				},
-			)
-		);
-
-		wp_register_ability(
-			'wcb/manage-company',
-			array(
-				'category'            => 'wcb',
-				'label'               => __( 'Manage Company Profile', 'wp-career-board' ),
-				'description'         => __( 'Allows an employer to edit their company profile.', 'wp-career-board' ),
-				'permission_callback' => static fn(): bool => self::gate( 'wcb_manage_company' ),
-				'execute_callback'    => static function (): bool {
-					return true;
-				},
-			)
-		);
-
-		wp_register_ability(
-			'wcb/view-applications',
-			array(
-				'category'            => 'wcb',
-				'label'               => __( 'View Applications', 'wp-career-board' ),
-				'description'         => __( 'Allows an employer to view applications for their jobs.', 'wp-career-board' ),
-				'permission_callback' => static fn(): bool => self::gate( 'wcb_view_applications' ),
-				'execute_callback'    => static function (): bool {
-					return true;
-				},
-			)
-		);
-
-		wp_register_ability(
-			'wcb/access-employer-dashboard',
-			array(
-				'category'            => 'wcb',
-				'label'               => __( 'Access Employer Dashboard', 'wp-career-board' ),
-				'description'         => __( 'Allows an employer to access their management dashboard.', 'wp-career-board' ),
-				'permission_callback' => static fn(): bool => self::gate( 'wcb_access_employer_dashboard' ),
-				'execute_callback'    => static function (): bool {
-					return true;
-				},
-			)
-		);
+	public static function rows(): array {
+		/**
+		 * Filter the abilities of the job board.
+		 *
+		 * Each row, keyed `career-board/<verb>-<noun>`:
+		 * - label, description: translated text.
+		 * - annotations: readonly, destructive, idempotent, open_world. All four,
+		 *   true to what the action does; core picks the HTTP method from them.
+		 * - input, output: JSON schemas, see Abilities::input() and output().
+		 * - rest: array( METHOD, '/wcb/v1/path/{input_key}' ), or
+		 *   callback: a function that takes the input array and returns the
+		 *   result or a WP_Error.
+		 * - confirm: true when the caller must send `confirm: true`.
+		 * - previous: a GET route whose current values of the changed fields are
+		 *   returned as `previous`, for an action that overwrites.
+		 * - list: true when the route answers a bare list; returned as `items`.
+		 * - hide: result fields to leave out, such as a link that needs no sign-in.
+		 *
+		 * @since 1.8.7
+		 *
+		 * @param array<string, array<string, mixed>> $rows Abilities keyed by name.
+		 */
+		return (array) apply_filters( 'wcb_abilities', AbilityRows::all() );
 	}
 
 	/**
-	 * Register candidate-related abilities.
+	 * Input schema: an object that takes only the named properties.
 	 *
-	 * @since 1.0.0
-	 * @return void
+	 * @since 1.8.7
+	 *
+	 * @param array<string, array<string, mixed>> $properties Property schemas.
+	 * @param string[]                            $required   Required properties.
+	 * @return array<string, mixed>
 	 */
-	private function register_candidate_abilities(): void {
-		wp_register_ability(
-			'wcb/apply-jobs',
-			array(
-				'category'            => 'wcb',
-				'label'               => __( 'Apply to Jobs', 'wp-career-board' ),
-				'description'         => __( 'Allows a candidate to submit job applications.', 'wp-career-board' ),
-				'permission_callback' => static fn(): bool => self::candidate_gate( 'wcb_apply_jobs' ),
-				'execute_callback'    => static function (): bool {
-					return true;
-				},
-			)
+	public static function input( array $properties = array(), array $required = array() ): array {
+		$schema = array(
+			'type'                 => 'object',
+			'properties'           => $properties,
+			'additionalProperties' => false,
 		);
+		if ( $required ) {
+			$schema['required'] = $required;
+		} else {
+			$schema['default'] = array();
+		}
+		return $schema;
+	}
 
-		wp_register_ability(
-			'wcb/manage-resume',
+	/**
+	 * Output schema: an object; a route may send more properties than it names.
+	 *
+	 * @since 1.8.7
+	 *
+	 * @param array<string, array<string, mixed>> $properties Property schemas.
+	 * @param string[]                            $required   Properties always present.
+	 * @return array<string, mixed>
+	 */
+	public static function output( array $properties, array $required = array() ): array {
+		return array_filter(
 			array(
-				'category'            => 'wcb',
-				'label'               => __( 'Manage Resume', 'wp-career-board' ),
-				'description'         => __( 'Allows a candidate to create and update their resume.', 'wp-career-board' ),
-				'permission_callback' => static fn(): bool => self::candidate_gate( 'wcb_manage_resume' ),
-				'execute_callback'    => static function (): bool {
-					return true;
-				},
-			)
-		);
-
-		wp_register_ability(
-			'wcb/bookmark-jobs',
-			array(
-				'category'            => 'wcb',
-				'label'               => __( 'Bookmark Jobs', 'wp-career-board' ),
-				'description'         => __( 'Allows a candidate to save jobs to their bookmark list.', 'wp-career-board' ),
-				'permission_callback' => static fn(): bool => self::candidate_gate( 'wcb_bookmark_jobs' ),
-				'execute_callback'    => static function (): bool {
-					return true;
-				},
-			)
-		);
-
-		wp_register_ability(
-			'wcb/access-candidate-dashboard',
-			array(
-				'category'            => 'wcb',
-				'label'               => __( 'Access Candidate Dashboard', 'wp-career-board' ),
-				'description'         => __( 'Allows members to access the candidate dashboard.', 'wp-career-board' ),
-				// Any logged-in member by default (jobs/resumes are a community
-				// side-feature), or restricted to the wcb_candidate role when the
-				// candidate_requires_role option / wcb_candidate_requires_role filter
-				// is on. The dashboard block scopes all data to the current user, so
-				// a non-seeker simply sees their own (empty) applications.
-				'permission_callback' => static fn(): bool => self::candidate_gate( 'wcb_access_candidate_dashboard' ),
-				'execute_callback'    => static function (): bool {
-					return true;
-				},
-			)
-		);
-
-		wp_register_ability(
-			'wcb/withdraw-application',
-			array(
-				'category'            => 'wcb',
-				'label'               => __( 'Withdraw Application', 'wp-career-board' ),
-				'description'         => __( 'Allows a candidate to retract a previously submitted job application.', 'wp-career-board' ),
-				'permission_callback' => static fn(): bool => self::candidate_gate( 'wcb_withdraw_application' ),
-				'execute_callback'    => static function (): bool {
-					return true;
-				},
+				'type'       => 'object',
+				'properties' => $properties,
+				'required'   => $required,
 			)
 		);
 	}
 
 	/**
-	 * Register the job moderation ability.
+	 * A row as wp_register_ability() arguments.
 	 *
-	 * Gated on the wcb_moderate_jobs cap. Per-job scoping, when needed, is
-	 * applied by extensions via the wcb_moderate_jobs_ability_check filter
-	 * in ModerationModule — not baked into this global ability.
-	 *
-	 * @since 1.0.0
-	 * @return void
+	 * @param string               $name Ability name.
+	 * @param array<string, mixed> $row  Row, see rows().
+	 * @return array<string, mixed>
 	 */
-	private function register_moderation_ability(): void {
-		wp_register_ability(
-			'wcb/moderate-jobs',
-			array(
-				'category'            => 'wcb',
-				'label'               => __( 'Moderate Jobs', 'wp-career-board' ),
-				'description'         => __( 'Allows a moderator or admin to approve or reject job listings.', 'wp-career-board' ),
-				'permission_callback' => static fn(): bool => self::gate( 'wcb_moderate_jobs' ),
-				'execute_callback'    => static function (): bool {
-					return true;
-				},
-			)
+	private static function definition( string $name, array $row ): array {
+		$input  = (array) $row['input'];
+		$output = (array) $row['output'];
+		if ( ! empty( $row['confirm'] ) ) {
+			$input['properties']['confirm'] = array(
+				'type'        => 'boolean',
+				'enum'        => array( true ),
+				'description' => __( 'Must be true: this replaces or removes something that is live.', 'wp-career-board' ),
+			);
+			$input['required']              = array_merge( $input['required'] ?? array(), array( 'confirm' ) );
+			unset( $input['default'] );
+		}
+		if ( ! empty( $row['previous'] ) ) {
+			$output['properties']['previous'] = array(
+				'type'        => 'object',
+				'description' => __( 'The values before this change.', 'wp-career-board' ),
+			);
+		}
+		$row['input'] = $input;
+
+		return array(
+			'label'               => (string) $row['label'],
+			'description'         => (string) $row['description'],
+			'category'            => self::CATEGORY,
+			'input_schema'        => $input,
+			'output_schema'       => $output,
+			// First and for every row: administrators only. A route's own check runs when it is dispatched.
+			'permission_callback' => static fn(): bool => current_user_can( 'manage_options' ),
+			'execute_callback'    => static fn( $given = array() ) => self::run( $row, (array) $given ),
+			'meta'                => array(
+				/**
+				 * Filter whether an ability is offered to REST, MCP and AI chat clients.
+				 *
+				 * @since 1.8.7
+				 *
+				 * @param bool   $offered Whether clients can see and run it.
+				 * @param string $name    Ability name.
+				 */
+				'public'       => (bool) apply_filters( 'wcb_ability_public', true, $name ),
+				// WordPress before 7.1 does not read `public`.
+				'show_in_rest' => (bool) apply_filters( 'wcb_ability_public', true, $name ),
+				'annotations'  => (array) $row['annotations'],
+			),
 		);
 	}
 
 	/**
-	 * Register admin-only abilities.
+	 * Run a row for the current user.
 	 *
-	 * @since 1.0.0
-	 * @return void
+	 * @param array<string, mixed> $row   Row, see rows().
+	 * @param array<string, mixed> $input Validated input.
+	 * @return mixed|\WP_Error
 	 */
-	private function register_admin_abilities(): void {
-		wp_register_ability(
-			'wcb/manage-settings',
-			array(
-				'category'            => 'wcb',
-				'label'               => __( 'Manage Settings', 'wp-career-board' ),
-				'description'         => __( 'Allows an admin to configure the WP Career Board plugin.', 'wp-career-board' ),
-				'permission_callback' => static fn(): bool => self::gate( 'manage_options' ),
-				'execute_callback'    => static function (): bool {
-					return true;
-				},
-			)
+	private static function run( array $row, array $input ) {
+		// GET and DELETE bring every value as text.
+		$input = (array) rest_sanitize_value_from_schema( $input, $row['input'], 'input' );
+		unset( $input['confirm'] );
+
+		if ( isset( $row['callback'] ) ) {
+			return call_user_func( $row['callback'], $input );
+		}
+
+		$previous = array();
+		if ( ! empty( $row['previous'] ) ) {
+			$before = self::request( 'GET', (string) $row['previous'], $input, true );
+			if ( is_wp_error( $before ) ) {
+				return $before;
+			}
+			$previous = array_intersect_key( $before, array_diff_key( $input, array( 'id' => 0 ) ) );
+		}
+
+		$result = self::request( $row['rest'][0], $row['rest'][1], $input );
+		if ( is_wp_error( $result ) ) {
+			return $result;
+		}
+		if ( ! empty( $row['list'] ) ) {
+			$result = array( 'items' => array_values( $result ) );
+		}
+		$result = self::without( $result, (array) ( $row['hide'] ?? array() ) );
+		if ( ! empty( $row['previous'] ) ) {
+			$result['previous'] = (object) $previous;
+		}
+		return $result;
+	}
+
+	/**
+	 * Ask a REST route, in process and as the current user, so its own
+	 * validation, permission check and gates apply.
+	 *
+	 * @param string               $method    HTTP method.
+	 * @param string               $route     Route with `{key}` placeholders.
+	 * @param array<string, mixed> $input     Values.
+	 * @param bool                 $path_only Send only the values the path names.
+	 * @return array<string|int, mixed>|\WP_Error
+	 */
+	private static function request( string $method, string $route, array $input, bool $path_only = false ) {
+		$path = (string) preg_replace_callback(
+			'/\{(\w+)\}/',
+			static function ( array $m ) use ( &$input ): string {
+				$value = $input[ $m[1] ] ?? '';
+				unset( $input[ $m[1] ] );
+				return rawurlencode( (string) $value );
+			},
+			$route
 		);
 
-		// Reserved for Pro analytics feature.
-		wp_register_ability(
-			'wcb/view-analytics',
-			array(
-				'category'            => 'wcb',
-				'label'               => __( 'View Analytics', 'wp-career-board' ),
-				'description'         => __( 'Allows an admin to view job board analytics and reports.', 'wp-career-board' ),
-				'permission_callback' => static fn(): bool => self::gate( 'manage_options' ),
-				'execute_callback'    => static function (): bool {
-					return true;
-				},
-			)
-		);
+		$request = new \WP_REST_Request( $method, $path );
+		if ( ! $path_only ) {
+			'GET' === $method ? $request->set_query_params( $input ) : $request->set_body_params( $input );
+		}
+		$response = rest_do_request( $request );
+		return $response->is_error() ? $response->as_error() : (array) $response->get_data();
+	}
+
+	/**
+	 * A result without some fields, at any depth.
+	 *
+	 * @param array<string|int, mixed> $data Result.
+	 * @param string[]                 $keys Field names to drop.
+	 * @return array<string|int, mixed>
+	 */
+	private static function without( array $data, array $keys ): array {
+		if ( ! $keys ) {
+			return $data;
+		}
+		$data = array_diff_key( $data, array_flip( $keys ) );
+		foreach ( $data as $key => $value ) {
+			if ( is_array( $value ) ) {
+				$data[ $key ] = self::without( $value, $keys );
+			}
+		}
+		return $data;
 	}
 }

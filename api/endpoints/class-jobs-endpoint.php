@@ -109,7 +109,7 @@ final class JobsEndpoint extends RestController {
 				// bookmark. Identical behaviour by default - candidate_gate()
 				// allows any logged-in member unless the setting is on.
 				'permission_callback' => static function (): bool {
-					return wp_is_ability_granted( 'wcb/bookmark-jobs' ); // phpcs:ignore WordPress.WP.Capabilities.Unknown -- polyfilled in core/abilities-api-polyfill.php.
+					return \WCB\Core\Access::can( 'wcb/bookmark-jobs' );
 				},
 			)
 		);
@@ -1202,7 +1202,7 @@ final class JobsEndpoint extends RestController {
 	 */
 	public static function default_status( \WP_REST_Request $request, int $board_id = 0 ): string {
 		// Whoever approves jobs doesn't wait for their own approval.
-		if ( wp_is_ability_granted( 'wcb/moderate-jobs' ) ) { // phpcs:ignore WordPress.WP.Capabilities.Unknown -- polyfilled in core/abilities-api-polyfill.php.
+		if ( \WCB\Core\Access::can( 'wcb/moderate-jobs' ) ) {
 			return 'publish';
 		}
 		$auto_publish = \WCB\Admin\Settings::bool( 'auto_publish_jobs', false );

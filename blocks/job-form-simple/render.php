@@ -23,7 +23,7 @@ declare( strict_types=1 );
 
 defined( 'ABSPATH' ) || exit;
 
-$wcb_can_post_job = wp_is_ability_granted( 'wcb/post-jobs' );
+$wcb_can_post_job = \WCB\Core\Access::can( 'wcb/post-jobs' );
 
 if ( ! is_user_logged_in() || ! $wcb_can_post_job ) {
 	require WCB_DIR . 'templates/parts/post-job-gate.php';

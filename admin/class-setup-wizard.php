@@ -131,7 +131,7 @@ class SetupWizard extends \WCB\Api\RestController {
 	public function handle_install_demo(): void {
 		check_admin_referer( 'wcb_install_demo' );
 
-		if ( ! wp_is_ability_granted( 'wcb/manage-settings' ) ) { // phpcs:ignore WordPress.WP.Capabilities.Unknown -- polyfilled in core/abilities-api-polyfill.php.
+		if ( ! \WCB\Core\Access::can( 'wcb/manage-settings' ) ) {
 			wp_die( esc_html__( 'You do not have permission to do this.', 'wp-career-board' ) );
 		}
 
@@ -162,7 +162,7 @@ class SetupWizard extends \WCB\Api\RestController {
 	public static function can_redirect(): bool {
 		return ! wp_doing_ajax()
 			&& ! ( defined( 'WP_CLI' ) && WP_CLI )
-			&& wp_is_ability_granted( 'wcb/manage-settings' ); // phpcs:ignore WordPress.WP.Capabilities.Unknown -- polyfilled in core/abilities-api-polyfill.php.
+			&& \WCB\Core\Access::can( 'wcb/manage-settings' );
 	}
 
 	/**
