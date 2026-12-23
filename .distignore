@@ -68,6 +68,7 @@ phpunit.xml*
 !readme.txt
 /phpstan-buddypress-stubs.php
 /.wbcom-i18n.json
+/.wbcom-i18n-glossary.json
 /.gate-check-allow
 /cli/class-scale-command.php
 /libs/edd-sl-sdk/webpack.config.js

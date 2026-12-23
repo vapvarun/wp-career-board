@@ -5,7 +5,7 @@ msgstr ""
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
 "MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "POT-Creation-Date: 2026-11-20T18:35:25+00:00\n"
 "PO-Revision-Date: 2026-06-28T17:07:26+00:00\n"
@@ -1515,7 +1515,7 @@ msgstr "Constructor de Campos"
 
 #: admin/class-admin-settings.php:421
 msgid "AI Settings"
-msgstr "Configuración de AI"
+msgstr "Configuración de IA"
 
 #: admin/class-admin-settings.php:422
 msgid "Job feed"
@@ -2281,13 +2281,6 @@ msgstr "Abrir ajuste"
 msgid "Got it"
 msgstr "Entendido"
 
-#: admin/class-admin.php:258
-#: modules/jobs/class-jobs-module.php:378
-#: modules/jobs/class-jobs-module.php:379
-msgctxt "taxonomy general name"
-msgid "Job Categories"
-msgstr "Categorías de trabajo"
-
 #: admin/class-admin.php:259
 #: modules/jobs/class-jobs-module.php:392
 #: modules/jobs/class-jobs-module.php:393
@@ -2435,7 +2428,7 @@ msgstr "Constructor de Currículum Vitae  -  Perfiles de currículum de candidat
 
 #: admin/class-admin.php:757
 msgid "AI Job Descriptions  -  Auto-generate job posts with AI"
-msgstr "Descripciones de Empleos con IA  -  Generar automáticamente publicaciones de empleos con IA"
+msgstr "Descripciones de empleo con IA  -  Genera automáticamente anuncios de empleo con IA"
 
 #: admin/class-admin.php:761
 msgid "Credits System  -  Sell job post credits via Stripe"
@@ -2676,26 +2669,6 @@ msgstr "No se pudo cargar el registro de actividad."
 msgid "Page %1$s of %2$s (total: %3$s)"
 msgstr "Página %1$s de %2$s (total: %3$s)"
 
-#: admin/class-email-settings.php:93
-msgctxt "email-log status pill"
-msgid "Sent"
-msgstr "Enviado"
-
-#: admin/class-email-settings.php:94
-msgctxt "email-log status pill"
-msgid "Failed"
-msgstr "Error"
-
-#: admin/class-email-settings.php:95
-msgctxt "email-log status pill for admin Send Test rows"
-msgid "Sent (test)"
-msgstr "Enviado (prueba)"
-
-#: admin/class-email-settings.php:96
-msgctxt "email-log status pill for admin Send Test rows"
-msgid "Failed (test)"
-msgstr "Error (prueba)"
-
 #: admin/class-email-settings.php:114
 msgid "Email look"
 msgstr "Aspecto del correo"
@@ -2897,11 +2870,6 @@ msgstr "Página de archivo de trabajos"
 msgid "Contains the wcb/job-listings block. Used as the main job board."
 msgstr "Contiene el bloque wcb/job-listings. Se utiliza como el tablero de trabajos principal."
 
-#: admin/class-pages.php:58
-msgctxt "page title"
-msgid "Employer Dashboard"
-msgstr "Panel del empleador"
-
 #: admin/class-pages.php:61
 msgid "Employer Dashboard Page"
 msgstr "Página del panel de control del empleador"
@@ -2935,13 +2903,6 @@ msgstr "Página de directorio de empresas"
 msgid "Contains the wcb/company-archive block. Lists all employer company profiles."
 msgstr "Contiene el bloque wcb/company-archive. Lista todos los perfiles de empresas de empleadores."
 
-#: admin/class-pages.php:80
-#: blocks/job-form-simple/render.php:301
-#: blocks/job-form/render.php:481
-msgctxt "page title"
-msgid "Post a Job"
-msgstr "Publicar un trabajo"
-
 #: admin/class-pages.php:83
 msgid "Post a Job Page"
 msgstr "Página de publicación de trabajo"
@@ -2949,11 +2910,6 @@ msgstr "Página de publicación de trabajo"
 #: admin/class-pages.php:84
 msgid "Contains the wcb/job-form block. Employers use this to post new jobs."
 msgstr "Contiene el bloque wcb/job-form. Los empleadores lo usan para publicar nuevos trabajos."
-
-#: admin/class-pages.php:90
-msgctxt "page title"
-msgid "Join"
-msgstr "Únete"
 
 #: admin/class-pages.php:93
 msgid "Employer Registration Page"
@@ -4266,16 +4222,6 @@ msgstr "Solicita un trabajo y sigue su progreso aquí."
 msgid "Show saved"
 msgstr "Mostrar guardados"
 
-#: blocks/candidate-dashboard/render.php:812
-msgctxt "saved items switch: saved jobs"
-msgid "Jobs"
-msgstr "Empleos"
-
-#: blocks/candidate-dashboard/render.php:816
-msgctxt "saved items switch: saved companies"
-msgid "Companies"
-msgstr "Empresas"
-
 #: blocks/candidate-dashboard/render.php:854
 #: blocks/candidate-dashboard/render.php:907
 #: blocks/candidate-dashboard/render.php:1017
@@ -4628,13 +4574,6 @@ msgstr "Cargar más empleos"
 msgid "Company profile sidebar"
 msgstr "Barra lateral de perfil de empresa"
 
-#. translators: 1: the user's role on the board, 2: company name.
-#: blocks/employer-dashboard/render.php:17
-#, php-format
-msgctxt "member role at company"
-msgid "%1$s · %2$s"
-msgstr "%1$s · %2$s"
-
 #: blocks/employer-dashboard/render.php:24
 #: blocks/employer-dashboard/render.php:46
 #: core/class-plugin.php:765
@@ -4827,7 +4766,7 @@ msgstr[1] "Saldo bajo: %1$s créditos restantes."
 
 #: blocks/employer-dashboard/render.php:443
 msgid "Rank by AI fit"
-msgstr "Clasificar por compatibilidad con AI"
+msgstr "Ordenar por compatibilidad con IA"
 
 #: blocks/employer-dashboard/render.php:444
 msgid "Ranking…"
@@ -4902,21 +4841,6 @@ msgstr "Página pública"
 #: blocks/employer-dashboard/render.php:611
 msgid "Balance"
 msgstr "Saldo"
-
-#: blocks/employer-dashboard/render.php:634
-msgctxt "saved items menu: saved jobs"
-msgid "Jobs"
-msgstr "Trabajos"
-
-#: blocks/employer-dashboard/render.php:638
-msgctxt "saved items menu: saved companies"
-msgid "Companies"
-msgstr "Empresas"
-
-#: blocks/employer-dashboard/render.php:644
-msgctxt "saved items menu: saved resumes"
-msgid "Resumes"
-msgstr "Currículums"
 
 #: blocks/employer-dashboard/render.php:687
 msgid "Welcome! Let's get you set up."
@@ -5140,7 +5064,7 @@ msgstr "← Todos los candidatos"
 
 #: blocks/employer-dashboard/render.php:1078
 msgid "AI fit"
-msgstr "Ajuste AI"
+msgstr "Compatibilidad con IA"
 
 #: blocks/employer-dashboard/render.php:1083
 msgid "Rating and notes"
@@ -5681,7 +5605,7 @@ msgstr "Elige cualquier fecha hasta el %s, el máximo que permite este tablero."
 #: blocks/job-form-simple/render.php:265
 #: blocks/job-form/render.php:425
 msgid "Enter a job title first so AI can generate a description."
-msgstr "Introduce primero un título de trabajo para que AI pueda generar una descripción."
+msgstr "Escribe primero un título de empleo para que la IA pueda generar una descripción."
 
 #: blocks/job-form-simple/render.php:266
 #: blocks/job-form/render.php:426
@@ -5793,7 +5717,7 @@ msgstr "ej. Desarrollador Senior PHP"
 #: blocks/job-form-simple/render.php:439
 #: blocks/job-form/render.php:658
 msgid "Generate with AI"
-msgstr "Generar con AI"
+msgstr "Generar con IA"
 
 #: blocks/job-form-simple/render.php:440
 #: blocks/job-form/render.php:659
@@ -5930,20 +5854,10 @@ msgstr "Formato de texto"
 msgid "Bold"
 msgstr "Negrita"
 
-#: blocks/job-form/editor-toolbar.php:19
-msgctxt "bold button glyph"
-msgid "B"
-msgstr "B"
-
 #: blocks/job-form/editor-toolbar.php:20
 #: core/class-plugin.php:1242
 msgid "Italic"
 msgstr "Cursiva"
-
-#: blocks/job-form/editor-toolbar.php:20
-msgctxt "italic button glyph"
-msgid "I"
-msgstr "I"
 
 #: blocks/job-form/editor-toolbar.php:21
 msgid "Bulleted list"
@@ -5989,12 +5903,6 @@ msgstr "Actualizar Empleo"
 #, php-format
 msgid "Apply by %s"
 msgstr "Postúlate antes de %s"
-
-#: blocks/job-form/render.php:444
-#: templates/parts/job-category-field.php:50
-msgctxt "separator between category names"
-msgid ", "
-msgstr ", "
 
 #: blocks/job-form/render.php:462
 msgid "Basics"
@@ -7067,78 +6975,12 @@ msgstr "Trabajos por revisar (%s)"
 msgid "Jobs to review"
 msgstr "Trabajos por revisar"
 
-#. translators: %s: number of millions, already localised. Abbreviation for millions appended to a salary figure.
-#: core/class-salary-format.php:103
-#: core/class-salary-format.php:219
-#, php-format
-msgctxt "millions abbreviation"
-msgid "%sM"
-msgstr "%sM"
-
-#. translators: %s: number of thousands, already localised. Abbreviation for thousands appended to a salary figure.
-#: core/class-salary-format.php:114
-#: core/class-salary-format.php:217
-#, php-format
-msgctxt "thousands abbreviation"
-msgid "%sk"
-msgstr "%sk"
-
-#. translators: 1: currency symbol, 2: localised amount. Swap the order (and add a space) for locales that place the symbol after the amount, e.g. "%2$s %1$s".
-#: core/class-salary-format.php:132
-#: core/class-salary-format.php:213
-#, php-format
-msgctxt "currency symbol then amount"
-msgid "%1$s%2$s"
-msgstr "%1$s%2$s"
-
-#. translators: Abbreviation for "per month", appended to a salary figure.
-#: core/class-salary-format.php:145
-msgctxt "salary period"
-msgid "/mo"
-msgstr "/mes"
-
-#. translators: Abbreviation for "per hour", appended to a salary figure.
-#: core/class-salary-format.php:148
-msgctxt "salary period"
-msgid "/hr"
-msgstr "/h"
-
-#. translators: Abbreviation for "per year", appended to a salary figure.
-#: core/class-salary-format.php:151
-msgctxt "salary period"
-msgid "/yr"
-msgstr "/año"
-
-#. translators: 1: minimum salary, 2: maximum salary. En dash separator; change it if your locale uses another range mark.
-#: core/class-salary-format.php:185
-#: core/class-salary-format.php:221
-#, php-format
-msgctxt "salary range"
-msgid "%1$s–%2$s"
-msgstr "%1$s–%2$s"
-
-#. translators: %s: minimum salary. Trailing marker meaning "and above".
-#: core/class-salary-format.php:188
-#: core/class-salary-format.php:223
-#, php-format
-msgctxt "open-ended salary minimum"
-msgid "%s+"
-msgstr "%s+"
-
 #. translators: %s: maximum salary.
 #: core/class-salary-format.php:191
 #: core/class-salary-format.php:225
 #, php-format
 msgid "Up to %s"
 msgstr "Hasta %s"
-
-#. translators: 1: salary figure, 2: pay-period suffix such as "/yr".
-#: core/class-salary-format.php:198
-#: core/class-salary-format.php:215
-#, php-format
-msgctxt "salary figure then period"
-msgid "%1$s%2$s"
-msgstr "%1$s%2$s"
 
 #: core/class-taxonomy.php:109
 #: core/class-taxonomy.php:158
@@ -7649,13 +7491,6 @@ msgstr "Pendiente de revisión"
 msgid "Draft, not public"
 msgstr "Borrador, no público"
 
-#. translators: 1: the open jobs count, 2: the applications count (each already a phrase).
-#: modules/employers/class-employers-module.php:978
-#, php-format
-msgctxt "company card stats"
-msgid "%1$s · %2$s"
-msgstr "%1$s · %2$s"
-
 #. translators: %s: number of open jobs, already localised.
 #: modules/employers/class-employers-module.php:980
 #, php-format
@@ -7716,11 +7551,6 @@ msgstr "El registro de que se atendió esta solicitud de privacidad se conserva 
 msgid "Credits needed for this job: %1$d. Your balance: %2$d."
 msgstr "Créditos necesarios para este trabajo: %1$d. Tu saldo: %2$d."
 
-#: modules/jobs/class-jobs-expiry.php:150
-msgctxt "job post status"
-msgid "Expired"
-msgstr "Expirado"
-
 #. translators: %s: number of expired jobs
 #: modules/jobs/class-jobs-expiry.php:156
 #, php-format
@@ -7728,11 +7558,6 @@ msgid "Expired <span class=\"count\">(%s)</span>"
 msgid_plural "Expired <span class=\"count\">(%s)</span>"
 msgstr[0] "Expiradas <span class=\"count\">(%s)</span>"
 msgstr[1] "Expiradas <span class=\"count\">(%s)</span>"
-
-#: modules/jobs/class-jobs-expiry.php:176
-msgctxt "job post status"
-msgid "Closed"
-msgstr "Cerrado"
 
 #. translators: %s: number of closed jobs
 #: modules/jobs/class-jobs-expiry.php:182
@@ -7769,11 +7594,6 @@ msgstr "Usar como imagen para compartir"
 #: modules/jobs/class-jobs-module.php:379
 msgid "Job Category"
 msgstr "Categoría de trabajo"
-
-#: modules/jobs/class-jobs-module.php:393
-msgctxt "taxonomy singular name"
-msgid "Job Type"
-msgstr "Tipo de empleo"
 
 #: modules/jobs/class-jobs-module.php:407
 msgid "Job Tag"
@@ -8896,55 +8716,565 @@ msgstr "Deja en blanco cuando se use en la Barra lateral del Perfil de Empresa. 
 msgid "Anchored to company ID %s"
 msgstr "Anclado a empresa ID %s"
 
+#: admin/class-admin-import.php:68
+msgid "Copies your WP Job Manager jobs. Not copied: salary text that is not one amount (such as a range or \"Negotiable\"), daily and weekly pay periods, job images and custom fields. The import cannot be undone from here, and old job addresses do not redirect to the new ones."
+msgstr "Copia tus empleos de WP Job Manager. No se copian: el texto del salario que no sea una cantidad única (como un rango o «Negociable»), los periodos de pago diarios y semanales, las imágenes de los empleos ni los campos personalizados. La importación no se puede deshacer desde aquí, y las direcciones antiguas de los empleos no redirigen a las nuevas."
+
+#: admin/class-admin-import.php:80
+msgid "Salary (one amount)"
+msgstr "Salario (una cantidad)"
+
+#: admin/class-admin-import.php:214
+#: admin/class-admin-import.php:296
+msgid "Copies your WP Job Manager resumes. The photo and the first resume file are copied when they are stored on this site, and each imported resume stays private until the member makes it public. Categories, contact email and expiry date are stored but not shown. The import cannot be undone from here, and old resume addresses do not redirect to the new ones."
+msgstr "Copia tus currículums de WP Job Manager. La foto y el primer archivo del currículum se copian cuando están almacenados en este sitio, y cada currículum importado permanece privado hasta que el miembro lo haga público. Las categorías, el correo de contacto y la fecha de caducidad se guardan, pero no se muestran. La importación no se puede deshacer desde aquí, y las direcciones antiguas de los currículums no redirigen a las nuevas."
+
+#: admin/class-admin-jobs.php:1050
+msgid "Not approved, because the closing date has passed. The employer needs to set a new date first:"
+msgstr "No aprobado, porque la fecha de cierre ya ha pasado. El empleador debe establecer primero una nueva fecha:"
+
+#: admin/class-admin-meta-boxes.php:146
+#: blocks/employer-dashboard/render.php:1398
+msgid "Co-owners"
+msgstr "Copropietarios"
+
+#: admin/class-admin-meta-boxes.php:679
+#: admin/class-admin-meta-boxes.php:936
+msgid "No account matches that email or username, so no co-owner was added."
+msgstr "Ninguna cuenta coincide con ese correo o nombre de usuario, así que no se ha añadido ningún copropietario."
+
+#. translators: %s: the new co-owner's display name.
+#: admin/class-admin-meta-boxes.php:681
+#, php-format
+msgid "%s is now a co-owner."
+msgstr "%s ya es copropietario."
+
+#: admin/class-admin-meta-boxes.php:682
+#: admin/class-admin-meta-boxes.php:706
+msgid "(tick to remove)"
+msgstr "(marca para quitar)"
+
+#: admin/class-admin-meta-boxes.php:683
+msgid "The co-owner could not be added. Try again."
+msgstr "No se pudo añadir el copropietario. Inténtalo de nuevo."
+
+#: admin/class-admin-meta-boxes.php:704
+#: blocks/employer-dashboard/render.php:465
+msgid "Created the company"
+msgstr "Empresa creada"
+
+#: admin/class-admin-meta-boxes.php:712
+#: blocks/employer-dashboard/render.php:1418
+msgid "Add a co-owner"
+msgstr "Añadir un copropietario"
+
+#: admin/class-admin-meta-boxes.php:713
+msgid "Email or username"
+msgstr "Correo o nombre de usuario"
+
+#: admin/class-admin-meta-boxes.php:714
+msgid "Add co-owner"
+msgstr "Añadir copropietario"
+
+#: admin/class-admin-meta-boxes.php:717
+msgid "Only Employer accounts can be co-owners. They see and edit every job whose Company field names this company."
+msgstr "Solo las cuentas de empleador pueden ser copropietarias. Ven y editan todos los empleos cuyo campo Empresa indique esta empresa."
+
+#: admin/class-admin-meta-boxes.php:932
+msgid "The previous one is kept."
+msgstr "Se mantiene el anterior."
+
+#: admin/class-admin-meta-boxes.php:937
+msgid "That account is not an Employer account. Only Employer accounts can be co-owners."
+msgstr "Esa cuenta no es de empleador. Solo las cuentas de empleador pueden ser copropietarias."
+
+#: admin/class-admin-meta-boxes.php:938
+msgid "That person already runs this company."
+msgstr "Esa persona ya gestiona esta empresa."
+
+#. translators: %d: most co-owners a company can have.
+#: admin/class-admin-meta-boxes.php:940
+#: modules/employers/class-employers-module.php:396
+#, php-format
+msgid "A company can have up to %d co-owners."
+msgstr "Una empresa puede tener hasta %d copropietarios."
+
+#: api/class-rest-controller.php:154
+msgid "This application is in the trash. Restore it before changing its status."
+msgstr "Esta solicitud está en la papelera. Restaura su estado antes de cambiarlo."
+
+#: api/endpoints/class-applications-endpoint.php:174
+msgid "Only applications with this status, or `active` / `finished` for a group."
+msgstr "Solo solicitudes con este estado, o `active` / `finished` para un grupo."
+
+#: api/endpoints/class-auth-endpoint.php:84
+msgid "Phone name, shown beside this credential when app_name is not sent."
+msgstr "Nombre del teléfono, que se muestra junto a esta credencial cuando no se envía app_name."
+
+#: api/endpoints/class-candidates-endpoint.php:77
+msgid "Jobs per page. Without it, every saved job is sent."
+msgstr "Empleos por página. Si no se indica, se envían todos los empleos guardados."
+
+#: api/endpoints/class-employers-endpoint.php:972
+msgid "Submit for review"
+msgstr "Enviar para revisión"
+
+#: api/endpoints/class-employers-endpoint.php:991
+msgid "Returned by the site. Edit it and submit again."
+msgstr "Devuelto por el sitio. Edítalo y envíalo de nuevo."
+
+#: api/endpoints/class-employers-endpoint.php:993
+msgid "The closing date has passed. Set a new date so the job can go live."
+msgstr "La fecha de cierre ya ha pasado. Establece una nueva fecha para que el empleo pueda publicarse."
+
+#: api/endpoints/class-employers-endpoint.php:1584
+msgid "No company found with that ID."
+msgstr "No se encontró ninguna empresa con ese ID."
+
+#: api/endpoints/class-employers-endpoint.php:1652
+msgid "The person who created the company cannot be removed from it."
+msgstr "La persona que creó la empresa no puede ser eliminada de ella."
+
+#: api/endpoints/class-employers-endpoint.php:1655
+msgid "That person is not a co-owner of this company, or was already removed."
+msgstr "Esa persona no es copropietaria de esta empresa, o ya fue eliminada."
+
+#: api/endpoints/class-settings-endpoint.php:222
+msgid "The app is not available for this site yet. You can use the website."
+msgstr "La aplicación todavía no está disponible para este sitio. Puedes usar el sitio web."
+
+#: blocks/candidate-dashboard/render.php:227
+msgid "Alert saved. We will tell you when matching jobs are posted."
+msgstr "Alerta guardada. Te avisaremos cuando se publiquen empleos que coincidan."
+
+#: blocks/candidate-dashboard/render.php:1096
+msgid "New matching jobs come by email, in your notifications and to your phone if you use the app."
+msgstr "Los nuevos empleos que coincidan llegan por correo, en tus notificaciones y en tu teléfono si usas la aplicación."
+
+#. translators: %s: applicant's name.
+#: blocks/employer-dashboard/render.php:454
+#, php-format
+msgid "%s withdrew this application."
+msgstr "%s ha retirado esta solicitud."
+
+#. translators: %s: applicant's name.
+#: blocks/employer-dashboard/render.php:456
+#, php-format
+msgid "Mark %s as Hired?"
+msgstr "¿Marcar a %s como contratado?"
+
+#. translators: %s: applicant's name.
+#: blocks/employer-dashboard/render.php:458
+#, php-format
+msgid "Mark %s as Rejected?"
+msgstr "¿Marcar a %s como rechazado?"
+
+#. translators: %s: applicant's name.
+#: blocks/employer-dashboard/render.php:460
+#, php-format
+msgid "%s gets an email saying they were hired. You cannot undo this."
+msgstr "%s recibirá un correo indicando que ha sido contratado. No puedes deshacer esta acción."
+
+#. translators: %s: applicant's name.
+#: blocks/employer-dashboard/render.php:462
+#, php-format
+msgid "%s gets an email saying they were not selected. You cannot undo this."
+msgstr "%s recibirá un correo indicando que no ha sido seleccionado. No puedes deshacer esta acción."
+
+#: blocks/employer-dashboard/render.php:464
+msgid "Mark Rejected"
+msgstr "Marcar como rechazado"
+
+#: blocks/employer-dashboard/render.php:466
+msgid "Co-owner"
+msgstr "Copropietario"
+
+#: blocks/employer-dashboard/render.php:467
+msgid "No Employer account matches that name or email."
+msgstr "Ninguna cuenta de empleador coincide con ese nombre o correo."
+
+#. translators: %s: person's name.
+#: blocks/employer-dashboard/render.php:469
+#, php-format
+msgid "Remove %s as co-owner"
+msgstr "Quitar a %s como copropietario"
+
+#. translators: %s: person's name.
+#: blocks/employer-dashboard/render.php:471
+#, php-format
+msgid "Add %s as co-owner"
+msgstr "Añade a %s como copropietario"
+
+#. translators: %s: company names, comma separated.
+#: blocks/employer-dashboard/render.php:877
+#, php-format
+msgid "You co-own %s. Its jobs show here once their Company field names it; no job is linked yet."
+msgstr "Eres copropietario de %s. Sus ofertas aparecerán aquí cuando el campo Empresa las asocie; todavía no hay ninguna oferta vinculada."
+
+#: blocks/employer-dashboard/render.php:1074
+msgid "Their email, cover letter, answers and resume are no longer shared with you. Your team's rating and notes stay here."
+msgstr "Su correo, carta de presentación, respuestas y currículum ya no se comparten contigo. La valoración y las notas de tu equipo siguen aquí."
+
+#. translators: %s: company name.
+#: blocks/employer-dashboard/render.php:1402
+#, php-format
+msgid "Co-owners manage this company with you: they see and edit every job linked to %s, review its applications and can feature its jobs."
+msgstr "Los copropietarios gestionan esta empresa contigo: ven y editan todas las ofertas vinculadas a %s, revisan sus solicitudes y pueden destacar sus ofertas."
+
+#: blocks/employer-dashboard/render.php:1420
+msgid "Matching employers"
+msgstr "Empleadores coincidentes"
+
+#: blocks/employer-dashboard/render.php:1430
+msgid "Search by name, or type a full email address. Only Employer accounts can be added. A co-owner sees the jobs linked to this company, so check each job's Company field is set."
+msgstr "Busca por nombre o escribe una dirección de correo completa. Solo se pueden añadir cuentas de empleador. Un copropietario ve las ofertas vinculadas a esta empresa, así que comprueba que el campo Empresa de cada oferta esté definido."
+
+#. translators: %s: timezone the times are shown in, e.g. Asia/Kolkata
+#: core/class-applications-csv.php:63
+#, php-format
+msgid "Submitted (%s)"
+msgstr "Enviada (%s)"
+
+#: core/class-blocks.php:182
+msgid "You will not see each other's jobs, companies or resumes. You can unblock them in Settings."
+msgstr "No veréis las ofertas, empresas ni currículums del otro. Puedes desbloquearlos en la configuración."
+
+#. translators: 1: earliest year, 2: this year.
+#: core/class-company-meta-shape.php:262
+#, php-format
+msgid "Founded year: enter a year from %1$s to %2$s."
+msgstr "Año de fundación: introduce un año entre %1$s y %2$s."
+
+#: core/class-content-wall.php:148
+msgid "Finish setting up your account to see this job board."
+msgstr "Completa la configuración de tu cuenta para ver este tablón de ofertas."
+
+#: core/class-content-wall.php:151
+msgid "Your account does not have access to jobs on this site. Contact the site owner if you think this is a mistake."
+msgstr "Tu cuenta no tiene acceso a las ofertas de este sitio. Ponte en contacto con el propietario del sitio si crees que se trata de un error."
+
+#: core/class-content-wall.php:152
+msgid "This job board is for members. Sign in to see it."
+msgstr "Este tablón de ofertas es para miembros. Inicia sesión para verlo."
+
+#: core/class-form-custom-fields.php:426
+msgid "The end date is before the start date."
+msgstr "La fecha de fin es anterior a la de inicio."
+
+#: core/class-form-custom-fields.php:428
+msgid "The highest amount is below the lowest."
+msgstr "La cantidad más alta es inferior a la más baja."
+
+#: core/class-form-custom-fields.php:444
+msgid "Enter a number, like 1500 or 1.5."
+msgstr "Introduce un número, como 1500 o 1,5."
+
+#: core/class-form-custom-fields.php:445
+msgid "Enter an email address, like name@example.com."
+msgstr "Introduce una dirección de correo, como nombre@ejemplo.com."
+
+#: core/class-form-custom-fields.php:446
+msgid "Enter a date that exists, as year-month-day, like 2027-03-31."
+msgstr "Introduce una fecha válida en formato año-mes-día, como 2027-03-31."
+
+#: core/class-missing-block-notice.php:122
+msgid "This page needs WP Career Board Pro"
+msgstr "Esta página necesita WP Career Board Pro"
+
+#: core/class-missing-block-notice.php:123
+msgid "Its blocks come from Pro, which is not active, so visitors see an empty page. Activate Pro, or take this page out of your menu. Only administrators see this message."
+msgstr "Sus bloques proceden de Pro, que no está activo, así que los visitantes ven una página vacía. Activa Pro o quita esta página de tu menú. Solo los administradores ven este mensaje."
+
+#: core/class-missing-block-notice.php:124
+msgid "Go to Plugins"
+msgstr "Ir a Plugins"
+
+#: modules/account/class-email-verification.php:359
+msgid "Your email address is confirmed."
+msgstr "Tu dirección de correo está confirmada."
+
+#: modules/account/class-email-verification.php:360
+msgid "Email confirmed"
+msgstr "Correo confirmado"
+
+#: modules/applications/class-application-status.php:169
+msgid "Withdraw this application?"
+msgstr "¿Retirar esta solicitud?"
+
+#: modules/applications/class-application-status.php:170
+msgid "You can apply again while the job is open."
+msgstr "Puedes volver a solicitarla mientras la oferta esté abierta."
+
+#: modules/employers/class-employers-module.php:371
+msgid "No account matches that person."
+msgstr "No hay ninguna cuenta que coincida con esa persona."
+
+#. translators: %s: person's name.
+#: modules/employers/class-employers-module.php:378
+#, php-format
+msgid "%s is not an Employer account. Only Employer accounts can be co-owners."
+msgstr "%s no tiene una cuenta de empleador. Solo las cuentas de empleador pueden ser copropietarios."
+
+#. translators: %s: person's name.
+#: modules/employers/class-employers-module.php:387
+#, php-format
+msgid "%s already runs this company."
+msgstr "%s ya gestiona esta empresa."
+
+#: modules/moderation/class-moderation-module.php:385
+msgid "The closing date of this job has passed. The employer needs to set a new date before you can approve it."
+msgstr "La fecha de cierre de esta oferta ya ha pasado. El empleador debe establecer una nueva fecha antes de que puedas aprobarla."
+
+#. translators: {candidate_name} and {job_title} are merge tags: keep them as they are.
+#: modules/notifications/emails/class-email-app-withdrawn.php:60
+msgid "{candidate_name} withdrew their application for {job_title}"
+msgstr "{candidate_name} ha retirado su solicitud para {job_title}"
+
+#: modules/notifications/emails/class-email-job-late-review.php:42
+msgid "Closing Date Passed Before Approval (Employer)"
+msgstr "Fecha de cierre vencida antes de la aprobación (empleador)"
+
+#: modules/notifications/emails/class-email-job-late-review.php:60
+#: modules/notifications/emails/class-email-job-late-review.php:69
+msgid "Your job needs a new closing date"
+msgstr "Tu oferta necesita una nueva fecha de cierre"
+
+#. translators: 1: job title (bold), 2: closing date (bold)
+#: modules/notifications/emails/class-email-job-late-review.php:72
+#, php-format
+msgid "The closing date of %1$s was %2$s, and the job is not live yet. It cannot go live with a date that has passed."
+msgstr "La fecha de cierre de %1$s era %2$s y la oferta aún no está publicada. No puede publicarse con una fecha que ya ha pasado."
+
+#: modules/notifications/emails/class-email-job-late-review.php:76
+msgid "Still hiring? Edit the job and set a new closing date."
+msgstr "¿Sigues contratando? Edita la oferta y establece una nueva fecha de cierre."
+
+#: modules/notifications/emails/class-email-job-late-review.php:77
+msgid "Set a new date"
+msgstr "Establecer una nueva fecha"
+
+#: modules/notifications/emails/class-email-job-late-review.php:88
+msgid "Closing date that passed"
+msgstr "Fecha de cierre vencida"
+
+#. translators: %s: comma-separated tag names.
+#: templates/parts/job-tag-field.php:31
+#, php-format
+msgid "Suggested tags: %s"
+msgstr "Etiquetas sugeridas: %s"
+
+#: templates/parts/job-tag-field.php:56
+msgid "Suggested tags"
+msgstr "Etiquetas sugeridas"
+
+#: blocks/similar-companies-card/index.js:78
+msgid "On a company page it lists companies like that one. Elsewhere, choose a company in the block settings."
+msgstr "En una página de empresa, muestra empresas similares a esa. En otros lugares, elige una empresa en la configuración del bloque."
+
+#: admin/class-admin.php:258
+#: modules/jobs/class-jobs-module.php:378
+#: modules/jobs/class-jobs-module.php:379
+msgctxt "taxonomy general name"
+msgid "Job Categories"
+msgstr "Categorías de trabajo"
+
+#: admin/class-email-settings.php:93
+msgctxt "email-log status pill"
+msgid "Sent"
+msgstr "Enviado"
+
+#: admin/class-email-settings.php:94
+msgctxt "email-log status pill"
+msgid "Failed"
+msgstr "Error"
+
+#: admin/class-email-settings.php:95
+msgctxt "email-log status pill for admin Send Test rows"
+msgid "Sent (test)"
+msgstr "Enviado (prueba)"
+
+#: admin/class-email-settings.php:96
+msgctxt "email-log status pill for admin Send Test rows"
+msgid "Failed (test)"
+msgstr "Error (prueba)"
+
+#: admin/class-pages.php:58
+msgctxt "page title"
+msgid "Employer Dashboard"
+msgstr "Panel del empleador"
+
+#: admin/class-pages.php:80
+#: blocks/job-form-simple/render.php:301
+#: blocks/job-form/render.php:481
+msgctxt "page title"
+msgid "Post a Job"
+msgstr "Publicar un trabajo"
+
+#: admin/class-pages.php:90
+msgctxt "page title"
+msgid "Join"
+msgstr "Únete"
+
+#: blocks/candidate-dashboard/render.php:812
+msgctxt "saved items switch: saved jobs"
+msgid "Jobs"
+msgstr "Empleos"
+
+#: blocks/candidate-dashboard/render.php:816
+msgctxt "saved items switch: saved companies"
+msgid "Companies"
+msgstr "Empresas"
+
+#. translators: 1: the user's role on the board, 2: company name.
+#: blocks/employer-dashboard/render.php:17
+#, php-format
+msgctxt "member role at company"
+msgid "%1$s · %2$s"
+msgstr "%1$s · %2$s"
+
+#: blocks/employer-dashboard/render.php:634
+msgctxt "saved items menu: saved jobs"
+msgid "Jobs"
+msgstr "Trabajos"
+
+#: blocks/employer-dashboard/render.php:638
+msgctxt "saved items menu: saved companies"
+msgid "Companies"
+msgstr "Empresas"
+
+#: blocks/employer-dashboard/render.php:644
+msgctxt "saved items menu: saved resumes"
+msgid "Resumes"
+msgstr "Currículums"
+
+#: blocks/job-form/editor-toolbar.php:19
+msgctxt "bold button glyph"
+msgid "B"
+msgstr "B"
+
+#: blocks/job-form/editor-toolbar.php:20
+msgctxt "italic button glyph"
+msgid "I"
+msgstr "I"
+
+#: blocks/job-form/render.php:444
+#: templates/parts/job-category-field.php:50
+msgctxt "separator between category names"
+msgid ", "
+msgstr ", "
+
+#. translators: %s: number of millions, already localised. Abbreviation for millions appended to a salary figure.
+#: core/class-salary-format.php:103
+#: core/class-salary-format.php:219
+#, php-format
+msgctxt "millions abbreviation"
+msgid "%sM"
+msgstr "%sM"
+
+#. translators: %s: number of thousands, already localised. Abbreviation for thousands appended to a salary figure.
+#: core/class-salary-format.php:114
+#: core/class-salary-format.php:217
+#, php-format
+msgctxt "thousands abbreviation"
+msgid "%sk"
+msgstr "%sk"
+
+#. translators: 1: currency symbol, 2: localised amount. Swap the order (and add a space) for locales that place the symbol after the amount, e.g. "%2$s %1$s".
+#: core/class-salary-format.php:132
+#: core/class-salary-format.php:213
+#, php-format
+msgctxt "currency symbol then amount"
+msgid "%1$s%2$s"
+msgstr "%1$s%2$s"
+
+#. translators: Abbreviation for "per month", appended to a salary figure.
+#: core/class-salary-format.php:145
+msgctxt "salary period"
+msgid "/mo"
+msgstr "/mes"
+
+#. translators: Abbreviation for "per hour", appended to a salary figure.
+#: core/class-salary-format.php:148
+msgctxt "salary period"
+msgid "/hr"
+msgstr "/h"
+
+#. translators: Abbreviation for "per year", appended to a salary figure.
+#: core/class-salary-format.php:151
+msgctxt "salary period"
+msgid "/yr"
+msgstr "/año"
+
+#. translators: 1: minimum salary, 2: maximum salary. En dash separator; change it if your locale uses another range mark.
+#: core/class-salary-format.php:185
+#: core/class-salary-format.php:221
+#, php-format
+msgctxt "salary range"
+msgid "%1$s–%2$s"
+msgstr "%1$s–%2$s"
+
+#. translators: %s: minimum salary. Trailing marker meaning "and above".
+#: core/class-salary-format.php:188
+#: core/class-salary-format.php:223
+#, php-format
+msgctxt "open-ended salary minimum"
+msgid "%s+"
+msgstr "%s+"
+
+#. translators: 1: salary figure, 2: pay-period suffix such as "/yr".
+#: core/class-salary-format.php:198
+#: core/class-salary-format.php:215
+#, php-format
+msgctxt "salary figure then period"
+msgid "%1$s%2$s"
+msgstr "%1$s%2$s"
+
+#. translators: 1: the open jobs count, 2: the applications count (each already a phrase).
+#: modules/employers/class-employers-module.php:978
+#, php-format
+msgctxt "company card stats"
+msgid "%1$s · %2$s"
+msgstr "%1$s · %2$s"
+
+#: modules/jobs/class-jobs-expiry.php:150
+msgctxt "job post status"
+msgid "Expired"
+msgstr "Expirado"
+
+#: modules/jobs/class-jobs-expiry.php:176
+msgctxt "job post status"
+msgid "Closed"
+msgstr "Cerrado"
+
+#: modules/jobs/class-jobs-module.php:393
+msgctxt "taxonomy singular name"
+msgid "Job Type"
+msgstr "Tipo de empleo"
+
 #: blocks/candidate-dashboard/block.json
 msgctxt "block title"
 msgid "Candidate Dashboard"
 msgstr "Panel de Candidatos"
-
-#: blocks/candidate-dashboard/block.json
-msgctxt "block description"
-msgid "Tabbed candidate dashboard: My Applications and Saved Jobs."
-msgstr "Panel de control con pestañas del candidato: Mis Solicitudes y Empleos Guardados."
 
 #: blocks/company-archive/block.json
 msgctxt "block title"
 msgid "Company Archive"
 msgstr "Archivo de Empresas"
 
-#: blocks/company-archive/block.json
-msgctxt "block description"
-msgid "Interactive company directory with grid/list toggle and industry/size filters."
-msgstr "Directorio interactivo de empresas con cambio de cuadrícula/lista y filtros de industria/tamaño."
-
 #: blocks/company-profile/block.json
 msgctxt "block title"
 msgid "Company Profile"
 msgstr "Perfil de Empresa"
-
-#: blocks/company-profile/block.json
-msgctxt "block description"
-msgid "Public company profile with owner inline-edit and active job listings."
-msgstr "Perfil público de empresa con edición en línea del propietario y listados de empleos activos."
 
 #: blocks/employer-dashboard/block.json
 msgctxt "block title"
 msgid "Employer Dashboard"
 msgstr "Panel del Empleador"
 
-#: blocks/employer-dashboard/block.json
-msgctxt "block description"
-msgid "Tabbed employer dashboard: My Jobs and Company Profile."
-msgstr "Panel de control con pestañas del empleador: Mis Empleos y Perfil de Empresa."
-
 #: blocks/employer-registration/block.json
 msgctxt "block title"
 msgid "Employer Registration"
 msgstr "Registro de Empleador"
-
-#: blocks/employer-registration/block.json
-msgctxt "block description"
-msgid "Registration form for new employers to sign up and create their company profile."
-msgstr "Formulario de registro para que nuevos empleadores se registren y creen su perfil de empresa."
 
 #: blocks/featured-jobs/block.json
 msgctxt "block title"
@@ -8955,6 +9285,141 @@ msgstr "Trabajos Destacados"
 msgctxt "block title"
 msgid "Job Alerts CTA"
 msgstr "CTA de Alertas de Empleo"
+
+#: blocks/job-filters/block.json
+msgctxt "block title"
+msgid "Job Filters"
+msgstr "Filtros de Empleos"
+
+#: blocks/job-form-simple/block.json
+msgctxt "block title"
+msgid "Job Form (Single-Page)"
+msgstr "Formulario de Empleo (Una Página)"
+
+#: blocks/job-form/block.json
+msgctxt "block title"
+msgid "Job Form"
+msgstr "Formulario de Empleo"
+
+#: blocks/job-listings/block.json
+msgctxt "block title"
+msgid "Job Listings"
+msgstr "Listados de Empleos"
+
+#: blocks/job-search-hero/block.json
+msgctxt "block title"
+msgid "Job Search Hero"
+msgstr "Héroe de Búsqueda de Empleos"
+
+#: blocks/job-search/block.json
+msgctxt "block title"
+msgid "Job Search"
+msgstr "Búsqueda de Empleos"
+
+#: blocks/job-single/block.json
+msgctxt "block title"
+msgid "Job Single"
+msgstr "Empleo Individual"
+
+#: blocks/job-stats/block.json
+msgctxt "block title"
+msgid "Job Stats"
+msgstr "Estadísticas de Empleos"
+
+#: blocks/recent-jobs/block.json
+msgctxt "block title"
+msgid "Recent Jobs"
+msgstr "Empleos Recientes"
+
+#: blocks/similar-companies-card/block.json
+msgctxt "block title"
+msgid "Similar Companies"
+msgstr "Empresas Similares"
+
+#: blocks/candidate-dashboard/block.json
+msgctxt "block description"
+msgid "Tabbed candidate dashboard: My Applications and Saved Jobs."
+msgstr "Panel de control con pestañas del candidato: Mis Solicitudes y Empleos Guardados."
+
+#: blocks/company-archive/block.json
+msgctxt "block description"
+msgid "Interactive company directory with grid/list toggle and industry/size filters."
+msgstr "Directorio interactivo de empresas con cambio de cuadrícula/lista y filtros de industria/tamaño."
+
+#: blocks/company-profile/block.json
+msgctxt "block description"
+msgid "Public company profile with owner inline-edit and active job listings."
+msgstr "Perfil público de empresa con edición en línea del propietario y listados de empleos activos."
+
+#: blocks/employer-dashboard/block.json
+msgctxt "block description"
+msgid "Tabbed employer dashboard: My Jobs and Company Profile."
+msgstr "Panel de control con pestañas del empleador: Mis Empleos y Perfil de Empresa."
+
+#: blocks/employer-registration/block.json
+msgctxt "block description"
+msgid "Registration form for new employers to sign up and create their company profile."
+msgstr "Formulario de registro para que nuevos empleadores se registren y creen su perfil de empresa."
+
+#: blocks/job-filters/block.json
+msgctxt "block description"
+msgid "Taxonomy filter dropdowns for the job listings grid."
+msgstr "Menús desplegables de filtro de taxonomía para la cuadrícula de listados de empleos."
+
+#: blocks/job-form/block.json
+msgctxt "block description"
+msgid "Multi-step form for employers to post new jobs."
+msgstr "Formulario de varios pasos para que los empleadores publiquen nuevos empleos."
+
+#: blocks/job-listings/block.json
+msgctxt "block description"
+msgid "Reactive job listings grid with a Load more button and bookmark toggle."
+msgstr "Cuadrícula reactiva de empleos con botón Cargar más y marcador."
+
+#: blocks/job-search/block.json
+msgctxt "block description"
+msgid "Search bar for the job listings grid."
+msgstr "Barra de búsqueda para la cuadrícula de listados de empleos."
+
+#: blocks/job-single/block.json
+msgctxt "block description"
+msgid "Full job detail view with a slide-in application panel."
+msgstr "Vista completa de detalle de empleo con un panel de solicitud deslizable."
+
+#: blocks/featured-jobs/block.json
+msgctxt "block description"
+msgid "Shows your featured jobs as a grid of cards."
+msgstr "Muestra tus ofertas destacadas en una cuadrícula de tarjetas."
+
+#: blocks/job-alert-card/block.json
+msgctxt "block description"
+msgid "A sidebar card that invites candidates to get new jobs by email."
+msgstr "Una tarjeta de la barra lateral que invita a los candidatos a recibir nuevas ofertas por correo."
+
+#: blocks/job-form-simple/block.json
+msgctxt "block description"
+msgid "A one-page job posting form with every field on one screen, for sidebars, pop-ups or partner pages where the step-by-step form is too much."
+msgstr "Un formulario para publicar ofertas de empleo en una sola página, con todos los campos en una misma pantalla, para barras laterales, ventanas emergentes o páginas de socios donde el formulario paso a paso resulta excesivo."
+
+#: blocks/job-search-hero/block.json
+msgctxt "block description"
+msgid "A large job search box, with optional filters, side by side or stacked."
+msgstr "Un cuadro de búsqueda de empleo grande, con filtros opcionales, colocados uno al lado del otro o apilados."
+
+#: blocks/job-stats/block.json
+msgctxt "block description"
+msgid "A row of totals: open jobs, companies and candidates."
+msgstr "Una fila de totales: ofertas de empleo abiertas, empresas y candidatos."
+
+#: blocks/recent-jobs/block.json
+msgctxt "block description"
+msgid "A sidebar list of the newest jobs."
+msgstr "Una lista en la barra lateral con las ofertas de empleo más recientes."
+
+#: blocks/similar-companies-card/block.json
+msgctxt "block description"
+msgid "A sidebar card listing companies in the same industry. On a company page it picks that company; elsewhere, set the company in the block settings."
+msgstr "Una tarjeta en la barra lateral con las empresas del mismo sector. En la página de una empresa muestra esa empresa; en otros lugares, configura la empresa en los ajustes del bloque."
 
 #: blocks/job-alert-card/block.json
 #: blocks/similar-companies-card/block.json
@@ -8984,81 +9449,6 @@ msgctxt "block keyword"
 msgid "sidebar"
 msgstr "barra lateral"
 
-#: blocks/job-filters/block.json
-msgctxt "block title"
-msgid "Job Filters"
-msgstr "Filtros de Empleos"
-
-#: blocks/job-filters/block.json
-msgctxt "block description"
-msgid "Taxonomy filter dropdowns for the job listings grid."
-msgstr "Menús desplegables de filtro de taxonomía para la cuadrícula de listados de empleos."
-
-#: blocks/job-form-simple/block.json
-msgctxt "block title"
-msgid "Job Form (Single-Page)"
-msgstr "Formulario de Empleo (Una Página)"
-
-#: blocks/job-form/block.json
-msgctxt "block title"
-msgid "Job Form"
-msgstr "Formulario de Empleo"
-
-#: blocks/job-form/block.json
-msgctxt "block description"
-msgid "Multi-step form for employers to post new jobs."
-msgstr "Formulario de varios pasos para que los empleadores publiquen nuevos empleos."
-
-#: blocks/job-listings/block.json
-msgctxt "block title"
-msgid "Job Listings"
-msgstr "Listados de Empleos"
-
-#: blocks/job-listings/block.json
-msgctxt "block description"
-msgid "Reactive job listings grid with a Load more button and bookmark toggle."
-msgstr "Cuadrícula reactiva de empleos con botón Cargar más y marcador."
-
-#: blocks/job-search-hero/block.json
-msgctxt "block title"
-msgid "Job Search Hero"
-msgstr "Héroe de Búsqueda de Empleos"
-
-#: blocks/job-search/block.json
-msgctxt "block title"
-msgid "Job Search"
-msgstr "Búsqueda de Empleos"
-
-#: blocks/job-search/block.json
-msgctxt "block description"
-msgid "Search bar for the job listings grid."
-msgstr "Barra de búsqueda para la cuadrícula de listados de empleos."
-
-#: blocks/job-single/block.json
-msgctxt "block title"
-msgid "Job Single"
-msgstr "Empleo Individual"
-
-#: blocks/job-single/block.json
-msgctxt "block description"
-msgid "Full job detail view with a slide-in application panel."
-msgstr "Vista completa de detalle de empleo con un panel de solicitud deslizable."
-
-#: blocks/job-stats/block.json
-msgctxt "block title"
-msgid "Job Stats"
-msgstr "Estadísticas de Empleos"
-
-#: blocks/recent-jobs/block.json
-msgctxt "block title"
-msgid "Recent Jobs"
-msgstr "Empleos Recientes"
-
-#: blocks/similar-companies-card/block.json
-msgctxt "block title"
-msgid "Similar Companies"
-msgstr "Empresas Similares"
-
 #: blocks/similar-companies-card/block.json
 msgctxt "block keyword"
 msgid "companies"
@@ -9068,393 +9458,3 @@ msgstr "empresas"
 msgctxt "block keyword"
 msgid "similar"
 msgstr "similar"
-
-#: admin/class-admin-import.php:68
-msgid "Copies your WP Job Manager jobs. Not copied: salary text that is not one amount (such as a range or \"Negotiable\"), daily and weekly pay periods, job images and custom fields. The import cannot be undone from here, and old job addresses do not redirect to the new ones."
-msgstr ""
-
-#: admin/class-admin-import.php:80
-msgid "Salary (one amount)"
-msgstr ""
-
-#: admin/class-admin-import.php:214
-#: admin/class-admin-import.php:296
-msgid "Copies your WP Job Manager resumes. The photo and the first resume file are copied when they are stored on this site, and each imported resume stays private until the member makes it public. Categories, contact email and expiry date are stored but not shown. The import cannot be undone from here, and old resume addresses do not redirect to the new ones."
-msgstr ""
-
-#: admin/class-admin-jobs.php:1050
-msgid "Not approved, because the closing date has passed. The employer needs to set a new date first:"
-msgstr ""
-
-#: admin/class-admin-meta-boxes.php:146
-#: blocks/employer-dashboard/render.php:1398
-msgid "Co-owners"
-msgstr ""
-
-#: admin/class-admin-meta-boxes.php:679
-#: admin/class-admin-meta-boxes.php:936
-msgid "No account matches that email or username, so no co-owner was added."
-msgstr ""
-
-#. translators: %s: the new co-owner's display name.
-#: admin/class-admin-meta-boxes.php:681
-#, php-format
-msgid "%s is now a co-owner."
-msgstr ""
-
-#: admin/class-admin-meta-boxes.php:682
-#: admin/class-admin-meta-boxes.php:706
-msgid "(tick to remove)"
-msgstr ""
-
-#: admin/class-admin-meta-boxes.php:683
-msgid "The co-owner could not be added. Try again."
-msgstr ""
-
-#: admin/class-admin-meta-boxes.php:704
-#: blocks/employer-dashboard/render.php:465
-msgid "Created the company"
-msgstr ""
-
-#: admin/class-admin-meta-boxes.php:712
-#: blocks/employer-dashboard/render.php:1418
-msgid "Add a co-owner"
-msgstr ""
-
-#: admin/class-admin-meta-boxes.php:713
-msgid "Email or username"
-msgstr ""
-
-#: admin/class-admin-meta-boxes.php:714
-msgid "Add co-owner"
-msgstr ""
-
-#: admin/class-admin-meta-boxes.php:717
-msgid "Only Employer accounts can be co-owners. They see and edit every job whose Company field names this company."
-msgstr ""
-
-#: admin/class-admin-meta-boxes.php:932
-msgid "The previous one is kept."
-msgstr ""
-
-#: admin/class-admin-meta-boxes.php:937
-msgid "That account is not an Employer account. Only Employer accounts can be co-owners."
-msgstr ""
-
-#: admin/class-admin-meta-boxes.php:938
-msgid "That person already runs this company."
-msgstr ""
-
-#. translators: %d: most co-owners a company can have.
-#: admin/class-admin-meta-boxes.php:940
-#: modules/employers/class-employers-module.php:396
-#, php-format
-msgid "A company can have up to %d co-owners."
-msgstr ""
-
-#: api/class-rest-controller.php:154
-msgid "This application is in the trash. Restore it before changing its status."
-msgstr ""
-
-#: api/endpoints/class-applications-endpoint.php:174
-msgid "Only applications with this status, or `active` / `finished` for a group."
-msgstr ""
-
-#: api/endpoints/class-auth-endpoint.php:84
-msgid "Phone name, shown beside this credential when app_name is not sent."
-msgstr ""
-
-#: api/endpoints/class-candidates-endpoint.php:77
-msgid "Jobs per page. Without it, every saved job is sent."
-msgstr ""
-
-#: api/endpoints/class-employers-endpoint.php:972
-msgid "Submit for review"
-msgstr ""
-
-#: api/endpoints/class-employers-endpoint.php:991
-msgid "Returned by the site. Edit it and submit again."
-msgstr ""
-
-#: api/endpoints/class-employers-endpoint.php:993
-msgid "The closing date has passed. Set a new date so the job can go live."
-msgstr ""
-
-#: api/endpoints/class-employers-endpoint.php:1584
-msgid "No company found with that ID."
-msgstr ""
-
-#: api/endpoints/class-employers-endpoint.php:1652
-msgid "The person who created the company cannot be removed from it."
-msgstr ""
-
-#: api/endpoints/class-employers-endpoint.php:1655
-msgid "That person is not a co-owner of this company, or was already removed."
-msgstr ""
-
-#: api/endpoints/class-settings-endpoint.php:222
-msgid "The app is not available for this site yet. You can use the website."
-msgstr ""
-
-#: blocks/candidate-dashboard/render.php:227
-msgid "Alert saved. We will tell you when matching jobs are posted."
-msgstr ""
-
-#: blocks/candidate-dashboard/render.php:1096
-msgid "New matching jobs come by email, in your notifications and to your phone if you use the app."
-msgstr ""
-
-#. translators: %s: applicant's name.
-#: blocks/employer-dashboard/render.php:454
-#, php-format
-msgid "%s withdrew this application."
-msgstr ""
-
-#. translators: %s: applicant's name.
-#: blocks/employer-dashboard/render.php:456
-#, php-format
-msgid "Mark %s as Hired?"
-msgstr ""
-
-#. translators: %s: applicant's name.
-#: blocks/employer-dashboard/render.php:458
-#, php-format
-msgid "Mark %s as Rejected?"
-msgstr ""
-
-#. translators: %s: applicant's name.
-#: blocks/employer-dashboard/render.php:460
-#, php-format
-msgid "%s gets an email saying they were hired. You cannot undo this."
-msgstr ""
-
-#. translators: %s: applicant's name.
-#: blocks/employer-dashboard/render.php:462
-#, php-format
-msgid "%s gets an email saying they were not selected. You cannot undo this."
-msgstr ""
-
-#: blocks/employer-dashboard/render.php:464
-msgid "Mark Rejected"
-msgstr ""
-
-#: blocks/employer-dashboard/render.php:466
-msgid "Co-owner"
-msgstr ""
-
-#: blocks/employer-dashboard/render.php:467
-msgid "No Employer account matches that name or email."
-msgstr ""
-
-#. translators: %s: person's name.
-#: blocks/employer-dashboard/render.php:469
-#, php-format
-msgid "Remove %s as co-owner"
-msgstr ""
-
-#. translators: %s: person's name.
-#: blocks/employer-dashboard/render.php:471
-#, php-format
-msgid "Add %s as co-owner"
-msgstr ""
-
-#. translators: %s: company names, comma separated.
-#: blocks/employer-dashboard/render.php:877
-#, php-format
-msgid "You co-own %s. Its jobs show here once their Company field names it; no job is linked yet."
-msgstr ""
-
-#: blocks/employer-dashboard/render.php:1074
-msgid "Their email, cover letter, answers and resume are no longer shared with you. Your team's rating and notes stay here."
-msgstr ""
-
-#. translators: %s: company name.
-#: blocks/employer-dashboard/render.php:1402
-#, php-format
-msgid "Co-owners manage this company with you: they see and edit every job linked to %s, review its applications and can feature its jobs."
-msgstr ""
-
-#: blocks/employer-dashboard/render.php:1420
-msgid "Matching employers"
-msgstr ""
-
-#: blocks/employer-dashboard/render.php:1430
-msgid "Search by name, or type a full email address. Only Employer accounts can be added. A co-owner sees the jobs linked to this company, so check each job's Company field is set."
-msgstr ""
-
-#. translators: %s: timezone the times are shown in, e.g. Asia/Kolkata
-#: core/class-applications-csv.php:63
-#, php-format
-msgid "Submitted (%s)"
-msgstr ""
-
-#: core/class-blocks.php:182
-msgid "You will not see each other's jobs, companies or resumes. You can unblock them in Settings."
-msgstr ""
-
-#. translators: 1: earliest year, 2: this year.
-#: core/class-company-meta-shape.php:262
-#, php-format
-msgid "Founded year: enter a year from %1$s to %2$s."
-msgstr ""
-
-#: core/class-content-wall.php:148
-msgid "Finish setting up your account to see this job board."
-msgstr ""
-
-#: core/class-content-wall.php:151
-msgid "Your account does not have access to jobs on this site. Contact the site owner if you think this is a mistake."
-msgstr ""
-
-#: core/class-content-wall.php:152
-msgid "This job board is for members. Sign in to see it."
-msgstr ""
-
-#: core/class-form-custom-fields.php:426
-msgid "The end date is before the start date."
-msgstr ""
-
-#: core/class-form-custom-fields.php:428
-msgid "The highest amount is below the lowest."
-msgstr ""
-
-#: core/class-form-custom-fields.php:444
-msgid "Enter a number, like 1500 or 1.5."
-msgstr ""
-
-#: core/class-form-custom-fields.php:445
-msgid "Enter an email address, like name@example.com."
-msgstr ""
-
-#: core/class-form-custom-fields.php:446
-msgid "Enter a date that exists, as year-month-day, like 2027-03-31."
-msgstr ""
-
-#: core/class-missing-block-notice.php:122
-msgid "This page needs WP Career Board Pro"
-msgstr ""
-
-#: core/class-missing-block-notice.php:123
-msgid "Its blocks come from Pro, which is not active, so visitors see an empty page. Activate Pro, or take this page out of your menu. Only administrators see this message."
-msgstr ""
-
-#: core/class-missing-block-notice.php:124
-msgid "Go to Plugins"
-msgstr ""
-
-#: modules/account/class-email-verification.php:359
-msgid "Your email address is confirmed."
-msgstr ""
-
-#: modules/account/class-email-verification.php:360
-msgid "Email confirmed"
-msgstr ""
-
-#: modules/applications/class-application-status.php:169
-msgid "Withdraw this application?"
-msgstr ""
-
-#: modules/applications/class-application-status.php:170
-msgid "You can apply again while the job is open."
-msgstr ""
-
-#: modules/employers/class-employers-module.php:371
-msgid "No account matches that person."
-msgstr ""
-
-#. translators: %s: person's name.
-#: modules/employers/class-employers-module.php:378
-#, php-format
-msgid "%s is not an Employer account. Only Employer accounts can be co-owners."
-msgstr ""
-
-#. translators: %s: person's name.
-#: modules/employers/class-employers-module.php:387
-#, php-format
-msgid "%s already runs this company."
-msgstr ""
-
-#: modules/moderation/class-moderation-module.php:385
-msgid "The closing date of this job has passed. The employer needs to set a new date before you can approve it."
-msgstr ""
-
-#. translators: {candidate_name} and {job_title} are merge tags: keep them as they are.
-#: modules/notifications/emails/class-email-app-withdrawn.php:60
-msgid "{candidate_name} withdrew their application for {job_title}"
-msgstr ""
-
-#: modules/notifications/emails/class-email-job-late-review.php:42
-msgid "Closing Date Passed Before Approval (Employer)"
-msgstr ""
-
-#: modules/notifications/emails/class-email-job-late-review.php:60
-#: modules/notifications/emails/class-email-job-late-review.php:69
-msgid "Your job needs a new closing date"
-msgstr ""
-
-#. translators: 1: job title (bold), 2: closing date (bold)
-#: modules/notifications/emails/class-email-job-late-review.php:72
-#, php-format
-msgid "The closing date of %1$s was %2$s, and the job is not live yet. It cannot go live with a date that has passed."
-msgstr ""
-
-#: modules/notifications/emails/class-email-job-late-review.php:76
-msgid "Still hiring? Edit the job and set a new closing date."
-msgstr ""
-
-#: modules/notifications/emails/class-email-job-late-review.php:77
-msgid "Set a new date"
-msgstr ""
-
-#: modules/notifications/emails/class-email-job-late-review.php:88
-msgid "Closing date that passed"
-msgstr ""
-
-#. translators: %s: comma-separated tag names.
-#: templates/parts/job-tag-field.php:31
-#, php-format
-msgid "Suggested tags: %s"
-msgstr ""
-
-#: templates/parts/job-tag-field.php:56
-msgid "Suggested tags"
-msgstr ""
-
-#: blocks/similar-companies-card/index.js:78
-msgid "On a company page it lists companies like that one. Elsewhere, choose a company in the block settings."
-msgstr ""
-
-#: blocks/featured-jobs/block.json
-msgctxt "block description"
-msgid "Shows your featured jobs as a grid of cards."
-msgstr ""
-
-#: blocks/job-alert-card/block.json
-msgctxt "block description"
-msgid "A sidebar card that invites candidates to get new jobs by email."
-msgstr ""
-
-#: blocks/job-form-simple/block.json
-msgctxt "block description"
-msgid "A one-page job posting form with every field on one screen, for sidebars, pop-ups or partner pages where the step-by-step form is too much."
-msgstr ""
-
-#: blocks/job-search-hero/block.json
-msgctxt "block description"
-msgid "A large job search box, with optional filters, side by side or stacked."
-msgstr ""
-
-#: blocks/job-stats/block.json
-msgctxt "block description"
-msgid "A row of totals: open jobs, companies and candidates."
-msgstr ""
-
-#: blocks/recent-jobs/block.json
-msgctxt "block description"
-msgid "A sidebar list of the newest jobs."
-msgstr ""
-
-#: blocks/similar-companies-card/block.json
-msgctxt "block description"
-msgid "A sidebar card listing companies in the same industry. On a company page it picks that company; elsewhere, set the company in the block settings."
-msgstr ""

@@ -4,14 +4,16 @@
   "languagesDir": "languages",
   "engine": "claude",
   "model": "haiku",
+  "glossaryFile": ".wbcom-i18n-glossary.json",
+  "review": true,
   "batch": 40,
   "makeJson": true,
-  "protect": ["WP Career Board", "Career Board", "Pro", "WordPress", "BuddyPress", "WooCommerce", "Gutenberg", "REST", "API", "URL", "CSV", "AI", "PWA", "ATS", "HTML", "CSS"],
+  "protect": ["WP Career Board", "Career Board", "Pro", "WordPress", "BuddyPress", "WooCommerce", "Gutenberg", "REST", "API", "URL", "CSV", "PWA", "ATS", "HTML", "CSS"],
   "locales": [
     { "locale": "de_DE", "name": "German",  "register": "informal (du)" },
-    { "locale": "fr_FR", "name": "French",  "register": "informal (tu)" },
+    { "locale": "fr_FR", "name": "French",  "register": "informal (tu, never vous, site owners included)" },
     { "locale": "es_ES", "name": "Spanish", "register": "informal (tú)" },
     { "locale": "nl_NL", "name": "Dutch",   "register": "informal (je)" },
-    { "locale": "ko_KR", "name": "Korean",  "register": "polite (해요체)", "model": "sonnet" }
+    { "locale": "ko_KR", "name": "Korean",  "register": "polite (해요체)" }
   ]
 }
