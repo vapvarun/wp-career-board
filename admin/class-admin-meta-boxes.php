@@ -787,7 +787,10 @@ class AdminMetaBoxes {
 
 		// Company — prefer the select dropdown; fall back to the text input shown when no companies exist.
 		$company_id = isset( $_POST['wcb_company_id'] ) ? absint( $_POST['wcb_company_id'] ) : 0;
-		if ( $company_id > 0 ) {
+		if ( $company_id > 0 && \WCB\Modules\Employers\EmployersModule::company_left( $post_id ) === $company_id ) {
+			// The author changed and the company box did not: the job already moved with its new employer.
+			$company_id = 0;
+		} elseif ( $company_id > 0 ) {
 			$company_post = get_post( $company_id );
 			if ( $company_post instanceof \WP_Post && 'wcb_company' === $company_post->post_type ) {
 				update_post_meta( $post_id, '_wcb_company_id', $company_id );

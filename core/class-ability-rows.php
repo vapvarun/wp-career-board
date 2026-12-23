@@ -417,7 +417,7 @@ final class AbilityRows {
 				'input'       => Abilities::input(
 					array(
 						'id'          => self::id( $job ),
-						'employer_id' => self::id( __( 'User the job belongs to from now on. Needs an Employer account.', 'wp-career-board' ) ),
+						'employer_id' => self::id( __( 'User the job belongs to from now on. Needs an Employer account. The job moves to their company unless company_id is sent; if they have none, it has no company.', 'wp-career-board' ) ),
 						'deadline'    => array(
 							'type'        => 'string',
 							'description' => __( 'Last day to apply, YYYY-MM-DD. Empty: no closing date.', 'wp-career-board' ),
