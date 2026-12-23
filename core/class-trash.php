@@ -33,18 +33,35 @@ final class Trash {
 	);
 
 	/**
+	 * TYPES with what Pro and other plugins add.
+	 *
+	 * @since 1.9.0
+	 * @return array<string, string>
+	 */
+	public static function types(): array {
+		/**
+		 * Filter what can be moved to the trash, restored and deleted for good.
+		 *
+		 * @since 1.9.0
+		 *
+		 * @param array<string, string> $types Name => post type.
+		 */
+		return (array) apply_filters( 'wcb_trash_types', self::TYPES );
+	}
+
+	/**
 	 * Run one of the three actions on one record.
 	 *
 	 * @since 1.9.0
 	 *
 	 * @param string $action trash, untrash or delete. Restore and delete take a record that is in the trash.
-	 * @param string $type   Key of TYPES.
+	 * @param string $type   Key of types().
 	 * @param int    $id     Post ID.
 	 * @return true|\WP_Error
 	 */
 	public static function run( string $action, string $type, int $id ): bool|\WP_Error {
 		$post = get_post( $id );
-		if ( ! $post instanceof \WP_Post || ( self::TYPES[ $type ] ?? '' ) !== $post->post_type ) {
+		if ( ! $post instanceof \WP_Post || ( self::types()[ $type ] ?? '' ) !== $post->post_type ) {
 			return new \WP_Error( 'wcb_not_found', __( 'Nothing found with that ID.', 'wp-career-board' ), array( 'status' => 404 ) );
 		}
 		$in_trash = 'trash' === $post->post_status;

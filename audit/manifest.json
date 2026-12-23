@@ -25,8 +25,8 @@
     "tables": 3,
     "capabilities": 13,
     "services": 55,
-    "hooks_fired": 298,
-    "hooks_unique": 201,
+    "hooks_fired": 299,
+    "hooks_unique": 202,
     "cron": 12,
     "wp_cli": 7
   },
@@ -4715,6 +4715,14 @@
       "args_signature": [],
       "where": "core/class-members.php:153",
       "consumed_by": []
+    },
+    {
+      "name": "wcb_trash_types",
+      "type": "filter",
+      "args_count": 1,
+      "args_signature": [],
+      "where": "core/class-trash.php:49",
+      "consumed_by": ["wp-career-board-pro/modules/resume/class-resume-module.php"]
     }
   ],
   "buddypress_integration": {

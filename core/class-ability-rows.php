@@ -32,7 +32,7 @@ final class AbilityRows {
 	 * @return array<string, array<string, mixed>>
 	 */
 	public static function all(): array {
-		return self::jobs() + self::companies() + self::applications() + self::members() + self::trash() + self::settings() + self::site();
+		return self::jobs() + self::companies() + self::applications() + self::members() + self::trash() + self::lists() + self::settings() + self::site();
 	}
 
 	/**
@@ -785,7 +785,7 @@ final class AbilityRows {
 	private static function trash(): array {
 		$type   = array(
 			'type'        => 'string',
-			'enum'        => array_keys( Trash::TYPES ),
+			'enum'        => array_keys( Trash::types() ),
 			'description' => __( 'What it is.', 'wp-career-board' ),
 		);
 		$which  = Abilities::input(
@@ -824,7 +824,7 @@ final class AbilityRows {
 			),
 			'career-board/restore-from-trash' => array(
 				'label'       => __( 'Restore from the trash', 'wp-career-board' ),
-				'description' => __( 'Bring back a job, company or application. A job or company comes back as a draft, so publish it when it should be live.', 'wp-career-board' ),
+				'description' => __( 'Bring back what was moved to the trash. A job or company comes back as a draft, so publish it when it should be live.', 'wp-career-board' ),
 				'annotations' => self::marks( false, false, false, false ),
 				'input'       => $which,
 				'output'      => $output,
@@ -832,12 +832,174 @@ final class AbilityRows {
 			),
 			'career-board/delete-from-trash'  => array(
 				'label'       => __( 'Delete for good', 'wp-career-board' ),
-				'description' => __( 'Delete a job, company or application that is in the trash. This cannot be undone.', 'wp-career-board' ),
+				'description' => __( 'Delete something that is in the trash. This cannot be undone.', 'wp-career-board' ),
 				'annotations' => self::marks( false, true, true, false ),
 				'confirm'     => true,
 				'input'       => $which,
 				'output'      => $output,
 				'callback'    => static fn( array $given ) => $run( 'delete', $given ),
+			),
+		);
+	}
+
+	/**
+	 * The lists behind the job and company forms.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	private static function lists(): array {
+		$kind   = array(
+			'kind' => array(
+				'type'        => 'string',
+				'enum'        => array_keys( Terms::KINDS ),
+				'description' => __( 'Which list.', 'wp-career-board' ),
+			),
+		);
+		$id     = array( 'id' => self::id( __( 'Id of the entry, see list-terms.', 'wp-career-board' ) ) );
+		$name   = array(
+			'type'        => 'string',
+			'minLength'   => 1,
+			'maxLength'   => 200,
+			'description' => __( 'Name people see.', 'wp-career-board' ),
+		);
+		$write  = array( 'name' => $name ) + self::fields(
+			array(
+				'slug'        => array( 'string', __( 'Short name in links. Made from the name when left out.', 'wp-career-board' ) ),
+				'description' => array( 'string', __( 'Description, shown by some themes.', 'wp-career-board' ) ),
+			)
+		) + array(
+			'parent_id' => array(
+				'type'        => 'integer',
+				'minimum'     => 0,
+				'description' => __( 'Id of the entry above it, 0 for none. Categories and locations only.', 'wp-career-board' ),
+			),
+			'order'     => array(
+				'type'        => 'integer',
+				'minimum'     => -1,
+				'description' => __( 'Place in dropdowns and filters, the lowest first. -1 sorts it by name.', 'wp-career-board' ),
+			),
+		);
+		$term   = self::types(
+			array(
+				'id'          => 'integer',
+				'name'        => 'string',
+				'slug'        => 'string',
+				'description' => 'string',
+				'parent_id'   => 'integer',
+				'order'       => 'integer',
+				'jobs'        => 'integer',
+			)
+		);
+		$was    = self::types( array( 'previous' => 'object' ) );
+		$slug   = self::fields( array( 'slug' => array( 'string', __( 'Slug of the industry, see list-industries.', 'wp-career-board' ) ) ) );
+		$ind    = array(
+			'label'    => $name,
+			'position' => array(
+				'type'        => 'integer',
+				'minimum'     => 1,
+				'description' => __( 'Place in the list, from 1. A new one goes last when left out.', 'wp-career-board' ),
+			),
+		);
+		$all    = array(
+			'industries' => array(
+				'type'  => 'array',
+				'items' => Abilities::output(
+					self::types(
+						array(
+							'slug'  => 'string',
+							'label' => 'string',
+							'count' => 'integer',
+						)
+					),
+					array( 'slug', 'label', 'count' )
+				),
+			),
+		);
+		$result = self::types(
+			array(
+				'slug'            => 'string',
+				'companies_moved' => 'integer',
+			)
+		) + $all;
+
+		return array(
+			'career-board/list-terms'      => array(
+				'label'       => __( 'List categories, job types, locations, levels or tags', 'wp-career-board' ),
+				'description' => __( 'The entries of one list, with the number of live jobs that use each.', 'wp-career-board' ),
+				'annotations' => self::marks( true, false, true, false ),
+				'input'       => Abilities::input( $kind + self::fields( array( 'search' => array( 'string', __( 'Part of a name.', 'wp-career-board' ) ) ) ) + self::paging(), array( 'kind' ) ),
+				'output'      => self::page_of( 'terms', $term ),
+				'callback'    => array( Terms::class, 'find' ),
+			),
+			'career-board/create-term'     => array(
+				'label'       => __( 'Add a category, job type, location, level or tag', 'wp-career-board' ),
+				'description' => __( 'Add an entry to one of the lists employers and candidates choose from.', 'wp-career-board' ),
+				'annotations' => self::marks( false, false, false, false ),
+				'input'       => Abilities::input( $kind + $write, array( 'kind', 'name' ) ),
+				'output'      => Abilities::output( $term, array( 'id', 'name' ) ),
+				'callback'    => array( Terms::class, 'save' ),
+			),
+			'career-board/update-term'     => array(
+				'label'       => __( 'Change a category, job type, location, level or tag', 'wp-career-board' ),
+				'description' => __( 'Rename, move or reorder an entry. Fields left out stay. Every job that uses it shows the new name. A new slug changes its link.', 'wp-career-board' ),
+				'annotations' => self::marks( false, true, true, false ),
+				'confirm'     => true,
+				'input'       => Abilities::input( $kind + $id + $write, array( 'kind', 'id' ) ),
+				'output'      => Abilities::output( $term + $was, array( 'id', 'name' ) ),
+				'callback'    => array( Terms::class, 'save' ),
+			),
+			'career-board/delete-term'     => array(
+				'label'       => __( 'Delete a category, job type, location, level or tag', 'wp-career-board' ),
+				'description' => __( 'Delete an entry for good. Its jobs stay, without it. Entries under it move one level up.', 'wp-career-board' ),
+				'annotations' => self::marks( false, true, true, false ),
+				'confirm'     => true,
+				'input'       => Abilities::input( $kind + $id, array( 'kind', 'id' ) ),
+				'output'      => Abilities::output(
+					self::types(
+						array(
+							'deleted' => 'boolean',
+							'id'      => 'integer',
+							'name'    => 'string',
+							'jobs'    => 'integer',
+						)
+					),
+					array( 'deleted', 'id' )
+				),
+				'callback'    => array( Terms::class, 'delete' ),
+			),
+			'career-board/list-industries' => array(
+				'label'       => __( 'List the company industries', 'wp-career-board' ),
+				'description' => __( 'The industries a company can choose, in order, with how many companies use each. `orphans` are values companies have that are not in the list.', 'wp-career-board' ),
+				'annotations' => self::marks( true, false, true, false ),
+				'input'       => Abilities::input( array() ),
+				'output'      => Abilities::output( $all + array( 'orphans' => $all['industries'] ), array( 'industries' ) ),
+				'rest'        => array( 'GET', '/wcb/v1/admin/industries' ),
+			),
+			'career-board/create-industry' => array(
+				'label'       => __( 'Add a company industry', 'wp-career-board' ),
+				'description' => __( 'Add an industry to the list companies choose from.', 'wp-career-board' ),
+				'annotations' => self::marks( false, false, false, false ),
+				'input'       => Abilities::input( $ind, array( 'label' ) ),
+				'output'      => Abilities::output( $result, array( 'slug', 'industries' ) ),
+				'callback'    => static fn( array $given ) => Terms::industry( 'create', $given ),
+			),
+			'career-board/update-industry' => array(
+				'label'       => __( 'Rename or move a company industry', 'wp-career-board' ),
+				'description' => __( 'Change the name or the place of one industry. The others stay as they are.', 'wp-career-board' ),
+				'annotations' => self::marks( false, true, true, false ),
+				'confirm'     => true,
+				'input'       => Abilities::input( $slug + $ind, array( 'slug' ) ),
+				'output'      => Abilities::output( $result + $was, array( 'slug', 'industries' ) ),
+				'callback'    => static fn( array $given ) => Terms::industry( 'update', $given ),
+			),
+			'career-board/delete-industry' => array(
+				'label'       => __( 'Delete a company industry', 'wp-career-board' ),
+				'description' => __( 'Take an industry off the list. When companies use it, say in move_to what happens to them.', 'wp-career-board' ),
+				'annotations' => self::marks( false, true, true, false ),
+				'confirm'     => true,
+				'input'       => Abilities::input( $slug + self::fields( array( 'move_to' => array( 'string', __( 'Slug of the industry its companies get. Empty leaves them without one.', 'wp-career-board' ) ) ) ), array( 'slug' ) ),
+				'output'      => Abilities::output( $result, array( 'slug', 'industries' ) ),
+				'callback'    => static fn( array $given ) => Terms::industry( 'delete', $given ),
 			),
 		);
 	}

@@ -268,6 +268,7 @@ Two more filters shape API output: `wcb_admin_email_log_response` (`$response, $
 | `wcb_setup_steps` | Filter | Add a step to the setup state. Each has `id`, `label`, `done`, `where`, and optionally `missing` and `required`. |
 | `wcb_describe` | Filter | Change how the site describes the job board to AI tools. |
 | `wcb_member_row` | Filter | Change one employer or candidate in the `list-members` [ability](08-abilities.md). Args: `$row`, `$user`. |
+| `wcb_trash_types` | Filter | Add a type to what `restore-from-trash` and `delete-from-trash` accept. Args: `$types`, name to post type. |
 | `wcb_abilities` | Filter | Add, change or remove an [ability](08-abilities.md). Each row, keyed `career-board/<verb>-<noun>`, has `label`, `description`, `annotations`, `input`, `output`, and `rest` or `callback`. |
 | `wcb_ability_public` | Filter | Whether REST, MCP and AI tools are offered an ability. Args: `$offered, $name`. |
 | `wcb_settings_catalog` | Filter | Let administrators read and change a setting of your add-on through AI tools. |

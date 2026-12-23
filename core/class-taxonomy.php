@@ -33,7 +33,7 @@ final class Taxonomy {
 	/**
 	 * Term query argument: sort in the order of the website's own lists.
 	 */
-	private const SITE_ORDER = 'wcb_site_order';
+	public const SITE_ORDER = 'wcb_site_order';
 
 	/**
 	 * Taxonomies that get an Order field.
@@ -512,10 +512,23 @@ final class Taxonomy {
 			return;
 		}
 		$order = trim( sanitize_text_field( wp_unslash( $_POST['wcb_order'] ) ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
-		if ( '' === $order ) {
+		self::set_order( $term_id, '' === $order ? null : absint( $order ) );
+	}
+
+	/**
+	 * Set the position of a term.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param int      $term_id Term ID.
+	 * @param int|null $order   Position, the lowest first; null to sort by name.
+	 * @return void
+	 */
+	public static function set_order( int $term_id, ?int $order ): void {
+		if ( null === $order ) {
 			delete_term_meta( $term_id, self::ORDER_META );
 			return;
 		}
-		update_term_meta( $term_id, self::ORDER_META, absint( $order ) );
+		update_term_meta( $term_id, self::ORDER_META, $order );
 	}
 }

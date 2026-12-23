@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-23T15:42:34+00:00\n"
+"POT-Creation-Date: 2026-12-23T15:55:27+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: wp-career-board\n"
@@ -7381,7 +7381,7 @@ msgid "Restore from the trash"
 msgstr ""
 
 #: core/class-ability-rows.php:827
-msgid "Bring back a job, company or application. A job or company comes back as a draft, so publish it when it should be live."
+msgid "Bring back what was moved to the trash. A job or company comes back as a draft, so publish it when it should be live."
 msgstr ""
 
 #: core/class-ability-rows.php:834
@@ -7389,118 +7389,226 @@ msgid "Delete for good"
 msgstr ""
 
 #: core/class-ability-rows.php:835
-msgid "Delete a job, company or application that is in the trash. This cannot be undone."
-msgstr ""
-
-#: core/class-ability-rows.php:854
-msgid "Get settings"
+msgid "Delete something that is in the trash. This cannot be undone."
 msgstr ""
 
 #: core/class-ability-rows.php:855
-msgid "Settings of the job board with what each one does, its value, its default and what it accepts. Search for a word or give a section; without either, all settings are returned. A saved key is shown as ********."
+msgid "Which list."
 msgstr ""
 
-#: core/class-ability-rows.php:861
-msgid "Words to look for in the name and description."
+#: core/class-ability-rows.php:858
+msgid "Id of the entry, see list-terms."
 msgstr ""
 
-#: core/class-ability-rows.php:865
-msgid "A settings_sections id from describe, for example listings or emails."
+#: core/class-ability-rows.php:863
+msgid "Name people see."
 msgstr ""
 
-#: core/class-ability-rows.php:917
-msgid "Update settings"
+#: core/class-ability-rows.php:867
+msgid "Short name in links. Made from the name when left out."
 msgstr ""
 
-#: core/class-ability-rows.php:918
-msgid "Change one or more settings by id. When one value is not accepted, nothing is changed and the reason is returned. The result lists the old and new values, so a change can be put back."
+#: core/class-ability-rows.php:868
+msgid "Description, shown by some themes."
 msgstr ""
 
-#: core/class-ability-rows.php:926
-msgid "New values keyed by setting id, for example {\"jobs_per_page\": 24}. Read ids and accepted values with get-settings."
+#: core/class-ability-rows.php:874
+msgid "Id of the entry above it, 0 for none. Categories and locations only."
 msgstr ""
 
-#: core/class-ability-rows.php:931
-msgid "Check the values and list what would change, without saving."
+#: core/class-ability-rows.php:879
+msgid "Place in dropdowns and filters, the lowest first. -1 sorts it by name."
+msgstr ""
+
+#: core/class-ability-rows.php:894
+msgid "Slug of the industry, see list-industries."
+msgstr ""
+
+#: core/class-ability-rows.php:900
+msgid "Place in the list, from 1. A new one goes last when left out."
+msgstr ""
+
+#: core/class-ability-rows.php:927
+msgid "List categories, job types, locations, levels or tags"
+msgstr ""
+
+#: core/class-ability-rows.php:928
+msgid "The entries of one list, with the number of live jobs that use each."
+msgstr ""
+
+#: core/class-ability-rows.php:930
+msgid "Part of a name."
+msgstr ""
+
+#: core/class-ability-rows.php:935
+msgid "Add a category, job type, location, level or tag"
 msgstr ""
 
 #: core/class-ability-rows.php:936
-msgid "Must be true to change a setting get-settings marks with confirm."
+msgid "Add an entry to one of the lists employers and candidates choose from."
+msgstr ""
+
+#: core/class-ability-rows.php:943
+msgid "Change a category, job type, location, level or tag"
+msgstr ""
+
+#: core/class-ability-rows.php:944
+msgid "Rename, move or reorder an entry. Fields left out stay. Every job that uses it shows the new name. A new slug changes its link."
+msgstr ""
+
+#: core/class-ability-rows.php:952
+msgid "Delete a category, job type, location, level or tag"
+msgstr ""
+
+#: core/class-ability-rows.php:953
+msgid "Delete an entry for good. Its jobs stay, without it. Entries under it move one level up."
+msgstr ""
+
+#: core/class-ability-rows.php:971
+msgid "List the company industries"
+msgstr ""
+
+#: core/class-ability-rows.php:972
+msgid "The industries a company can choose, in order, with how many companies use each. `orphans` are values companies have that are not in the list."
+msgstr ""
+
+#: core/class-ability-rows.php:979
+msgid "Add a company industry"
+msgstr ""
+
+#: core/class-ability-rows.php:980
+msgid "Add an industry to the list companies choose from."
+msgstr ""
+
+#: core/class-ability-rows.php:987
+msgid "Rename or move a company industry"
+msgstr ""
+
+#: core/class-ability-rows.php:988
+msgid "Change the name or the place of one industry. The others stay as they are."
+msgstr ""
+
+#: core/class-ability-rows.php:996
+msgid "Delete a company industry"
+msgstr ""
+
+#: core/class-ability-rows.php:997
+msgid "Take an industry off the list. When companies use it, say in move_to what happens to them."
+msgstr ""
+
+#: core/class-ability-rows.php:1000
+msgid "Slug of the industry its companies get. Empty leaves them without one."
 msgstr ""
 
 #: core/class-ability-rows.php:1016
-msgid "Describe the job board"
+msgid "Get settings"
 msgstr ""
 
 #: core/class-ability-rows.php:1017
+msgid "Settings of the job board with what each one does, its value, its default and what it accepts. Search for a word or give a section; without either, all settings are returned. A saved key is shown as ********."
+msgstr ""
+
+#: core/class-ability-rows.php:1023
+msgid "Words to look for in the name and description."
+msgstr ""
+
+#: core/class-ability-rows.php:1027
+msgid "A settings_sections id from describe, for example listings or emails."
+msgstr ""
+
+#: core/class-ability-rows.php:1079
+msgid "Update settings"
+msgstr ""
+
+#: core/class-ability-rows.php:1080
+msgid "Change one or more settings by id. When one value is not accepted, nothing is changed and the reason is returned. The result lists the old and new values, so a change can be put back."
+msgstr ""
+
+#: core/class-ability-rows.php:1088
+msgid "New values keyed by setting id, for example {\"jobs_per_page\": 24}. Read ids and accepted values with get-settings."
+msgstr ""
+
+#: core/class-ability-rows.php:1093
+msgid "Check the values and list what would change, without saving."
+msgstr ""
+
+#: core/class-ability-rows.php:1098
+msgid "Must be true to change a setting get-settings marks with confirm."
+msgstr ""
+
+#: core/class-ability-rows.php:1178
+msgid "Describe the job board"
+msgstr ""
+
+#: core/class-ability-rows.php:1179
 msgid "What this product does, its version and licence, the demo content it can make and the sections of its settings. Read this first."
 msgstr ""
 
-#: core/class-ability-rows.php:1066
+#: core/class-ability-rows.php:1228
 msgid "Get setup state"
 msgstr ""
 
-#: core/class-ability-rows.php:1067
+#: core/class-ability-rows.php:1229
 msgid "Which setup steps are done, what is missing and where to fix it."
 msgstr ""
 
-#: core/class-ability-rows.php:1074
+#: core/class-ability-rows.php:1236
 msgid "Run setup"
 msgstr ""
 
-#: core/class-ability-rows.php:1075
+#: core/class-ability-rows.php:1237
 msgid "Create the missing pages and roles and mark setup finished. Pages and settings the owner chose stay as they are."
 msgstr ""
 
-#: core/class-ability-rows.php:1082
+#: core/class-ability-rows.php:1244
 msgid "List what would be done, without doing it."
 msgstr ""
 
-#: core/class-ability-rows.php:1099
+#: core/class-ability-rows.php:1261
 msgid "Get demo state"
 msgstr ""
 
-#: core/class-ability-rows.php:1100
+#: core/class-ability-rows.php:1262
 msgid "Whether demo content is on the site and how much of each kind."
 msgstr ""
 
-#: core/class-ability-rows.php:1115
+#: core/class-ability-rows.php:1277
 msgid "Add demo content"
 msgstr ""
 
-#: core/class-ability-rows.php:1116
+#: core/class-ability-rows.php:1278
 msgid "Add demo companies and jobs, and applications from the people you pass. Runs in steps: call again with the same input and step set to next_step until next_step is null. No email is sent."
 msgstr ""
 
-#: core/class-ability-rows.php:1124
+#: core/class-ability-rows.php:1286
 msgid "How many of each kind. Leave out for the defaults in describe."
 msgstr ""
 
-#: core/class-ability-rows.php:1137
+#: core/class-ability-rows.php:1299
 msgid "What the site is about. Companies closest to the business are chosen first."
 msgstr ""
 
-#: core/class-ability-rows.php:1145
+#: core/class-ability-rows.php:1307
 msgid "User ids of sample members. A third own the companies, the others apply. Needed for applications."
 msgstr ""
 
-#: core/class-ability-rows.php:1150
+#: core/class-ability-rows.php:1312
 msgid "Day the demo is dated around, YYYY-MM-DD. Today when left out."
 msgstr ""
 
-#: core/class-ability-rows.php:1155
+#: core/class-ability-rows.php:1317
 msgid "Count what would be made, without making it."
 msgstr ""
 
-#: core/class-ability-rows.php:1160
+#: core/class-ability-rows.php:1322
 msgid "The next_step of the call before."
 msgstr ""
 
-#: core/class-ability-rows.php:1182
+#: core/class-ability-rows.php:1344
 msgid "Remove demo content"
 msgstr ""
 
-#: core/class-ability-rows.php:1183
+#: core/class-ability-rows.php:1345
 msgid "Delete the demo companies, jobs, applications and logos for good. The site's own content stays; its own jobs linked to a demo company are kept without a company and named in notice."
 msgstr ""
 
@@ -8189,20 +8297,37 @@ msgstr ""
 msgid "Your theme has its own copy of the following WP Career Board templates, and they are older than the version the plugin now ships. Compare each copy with the plugin file listed under it and bring your copy up to date, so those pages keep working as intended."
 msgstr ""
 
+#: core/class-terms.php:91
+msgid "That parent is not in this list. Only categories and locations have parents."
+msgstr ""
+
+#: core/class-terms.php:135
+#: core/class-trash.php:77
+msgid "That did not work. Please try again."
+msgstr ""
+
+#: core/class-terms.php:153
+msgid "That name has no letters or numbers to make a slug of."
+msgstr ""
+
+#: core/class-terms.php:156
+msgid "That industry is already in the list."
+msgstr ""
+
+#: core/class-terms.php:235
+msgid "That entry is not in this list."
+msgstr ""
+
 #: core/class-text.php:411
 msgid "Enter a web address, like https://example.com/apply. For an email address, use Apply Email."
 msgstr ""
 
-#: core/class-trash.php:48
+#: core/class-trash.php:65
 msgid "Nothing found with that ID."
 msgstr ""
 
-#: core/class-trash.php:52
+#: core/class-trash.php:69
 msgid "This is not in the trash."
-msgstr ""
-
-#: core/class-trash.php:60
-msgid "That did not work. Please try again."
 msgstr ""
 
 #: demo/class-sample-data.php:116

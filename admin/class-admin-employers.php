@@ -33,7 +33,7 @@ class AdminEmployers extends \WP_List_Table {
 	use ListEmptyState;
 
 	/**
-	 * Memoized employer user-ID set (role holders ∪ job authors).
+	 * Memoized IDs of the users with the employer role.
 	 *
 	 * @since 1.7.0
 	 * @var int[]|null

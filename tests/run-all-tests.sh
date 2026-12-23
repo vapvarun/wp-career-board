@@ -170,6 +170,7 @@ echo ""
 
 echo "=== Abilities: what an administrator does in the lists ==="
 wp eval-file wp-content/plugins/wp-career-board/tests/test-abilities-admin-lists.php
+wp eval-file wp-content/plugins/wp-career-board/tests/test-abilities-form-lists.php
 wp eval-file wp-content/plugins/wp-career-board/tests/test-company-owners.php
 wp eval-file wp-content/plugins/wp-career-board/tests/test-job-returned-and-review-label.php
 wp eval-file wp-content/plugins/wp-career-board/tests/test-stored-language.php
