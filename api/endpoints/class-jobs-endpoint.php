@@ -2143,9 +2143,9 @@ final class JobsEndpoint extends RestController {
 			'board_id'        => array(
 				'validate_callback' => $rule( static fn ( $v ): bool => 0 === absint( $v ) || 'wcb_board' === get_post_type( absint( $v ) ), __( 'Unknown job board.', 'wp-career-board' ) ),
 			),
-			// Site administrators only; ignored from anyone else.
+			// Site administrators only; ignored from anyone else, who must not learn from an error whether a user is an employer.
 			'employer_id'     => array(
-				'validate_callback' => $rule( static fn ( $v ): bool => 0 === absint( $v ) || user_can( absint( $v ), 'wcb_post_jobs' ), __( 'That person does not have an Employer account.', 'wp-career-board' ) ),
+				'validate_callback' => $rule( fn ( $v ): bool => 0 === absint( $v ) || ! $this->check_ability( 'wcb/manage-settings' ) || user_can( absint( $v ), 'wcb_post_jobs' ), __( 'That person does not have an Employer account.', 'wp-career-board' ) ),
 			),
 			// One of the companies the employer runs; 0 or absent = their linked company (create) or no change (update).
 			'company_id'      => array(

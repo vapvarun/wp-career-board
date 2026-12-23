@@ -125,6 +125,15 @@ $r = new WP_REST_Request( 'PUT', "/wcb/v1/jobs/{$j['draft']}" );
 $r->set_body_params( array( 'employer_id' => $emp2, 'title' => "{$tag} draft" ) );
 rest_do_request( $r );
 $ok( $emp === (int) get_post_field( 'post_author', $j['draft'] ), 'an employer cannot hand a job to someone else' );
+// The answer must not tell a visitor who is an employer: the same for both ids.
+wp_set_current_user( 0 );
+$codes = array();
+foreach ( array( $emp, $cand ) as $who ) {
+	$r = new WP_REST_Request( 'PUT', "/wcb/v1/jobs/{$j['draft']}" );
+	$r->set_body_params( array( 'employer_id' => $who ) );
+	$codes[] = rest_do_request( $r )->get_status();
+}
+$ok( array( 401, 401 ) === $codes, 'a visitor cannot tell employers from others' . $see( $codes ) );
 wp_set_current_user( $admin );
 
 // Job fields the edit screen has.

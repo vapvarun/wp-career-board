@@ -67,7 +67,7 @@ final class Abilities {
 		wp_register_ability_category( self::CATEGORY, $args );
 
 		// A Pro older than 1.8.7 registers its permissions as abilities in the old category.
-		if ( defined( 'WCBP_VERSION' ) && ! has_filter( 'wcb_access_rules' ) ) {
+		if ( apply_filters( 'wcb_pro_active', false ) && ! has_filter( 'wcb_access_rules' ) ) {
 			wp_register_ability_category( 'wcb', $args );
 		}
 	}
