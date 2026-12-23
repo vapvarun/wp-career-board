@@ -83,13 +83,10 @@ $ok( array() === array_diff( array_keys( $titles ), $names ), 'My Applications s
 // The pages: text in the state, never a tag in the markup.
 $page = '';
 foreach ( $jobs as $id ) {
-	$GLOBALS['post'] = get_post( $id );
-	setup_postdata( $GLOBALS['post'] );
-	$page .= do_blocks( '<!-- wp:wp-career-board/job-single /-->' );
+	$page .= do_blocks( '<!-- wp:wp-career-board/job-single {"jobId":' . $id . '} /-->' );
 }
-wp_reset_postdata();
+$ok( str_contains( $page, 'QA Tester &lt;3' ), 'the job page escapes the title' );
 $page .= do_blocks( '<!-- wp:wp-career-board/job-listings /-->' );
-$ok( str_contains( $page, 'QA Tester &lt;3' ), 'pages escape the title' );
 $ok( ! str_contains( $page, '&amp;lt;' ), 'pages do not encode it twice' );
 $ok( ! str_contains( $page, '<script>window.qaTitle' ) && ! str_contains( $page, '<b>x</b>' ), 'no title becomes a tag' );
 
