@@ -89,17 +89,26 @@ final class Text {
 	/**
 	 * Keep a typed "<" encoded in job, company and resume titles, whoever saves them.
 	 *
-	 * WordPress lets an administrator store "<b>" in a title as a real tag.
+	 * WordPress lets an administrator store "<b>" in a title as a real tag, and
+	 * removes "<b>" when the user has no unfiltered_html (multisite). So a title
+	 * with "<" is encoded as it was sent, and then cleaned the way WordPress does.
 	 *
 	 * @since 1.8.7
+	 * @since 1.9.0 Reads the title as sent.
 	 *
-	 * @param array<string, mixed> $data Slashed post data (wp_insert_post_data).
+	 * @param array<string, mixed> $data    Slashed post data (wp_insert_post_data).
+	 * @param array<string, mixed> $postarr Sanitized data passed to wp_insert_post().
+	 * @param array<string, mixed> $raw     The same data before sanitizing.
 	 * @return array<string, mixed>
 	 */
-	public static function encode_post_title( array $data ): array {
-		if ( in_array( $data['post_type'] ?? '', self::TITLE_TYPES, true ) ) {
-			$data['post_title'] = str_replace( '<', '&lt;', (string) ( $data['post_title'] ?? '' ) );
+	public static function encode_post_title( array $data, array $postarr = array(), array $raw = array() ): array {
+		if ( ! in_array( $data['post_type'] ?? '', self::TITLE_TYPES, true ) ) {
+			return $data;
 		}
+		$sent               = (string) ( $raw['post_title'] ?? '' );
+		$data['post_title'] = str_contains( $sent, '<' )
+			? sanitize_post_field( 'post_title', str_replace( '<', '&lt;', $sent ), (int) ( $postarr['ID'] ?? 0 ), 'db' )
+			: str_replace( '<', '&lt;', (string) ( $data['post_title'] ?? '' ) );
 		return $data;
 	}
 
@@ -114,6 +123,32 @@ final class Text {
 	 */
 	public static function edit_box_title( $title, $post_id ): string {
 		return in_array( get_post_type( (int) $post_id ), self::TITLE_TYPES, true ) ? self::title( (string) $title ) : (string) $title;
+	}
+
+	/**
+	 * The Quick Edit title box shows the title as typed too. Core has no filter for it.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param string $hook Admin page.
+	 * @return void
+	 */
+	public static function quick_edit_title( string $hook ): void {
+		if ( 'edit.php' !== $hook || ! in_array( get_current_screen()->post_type ?? '', self::TITLE_TYPES, true ) ) {
+			return;
+		}
+		wp_add_inline_script(
+			'inline-edit-post',
+			"jQuery( function ( $ ) {
+	var edit = window.inlineEditPost.edit;
+	window.inlineEditPost.edit = function () {
+		var result = edit.apply( this, arguments ), box = $( '.inline-edit-row:visible input[name=\"post_title\"]' ), text = document.createElement( 'textarea' );
+		text.innerHTML = box.val() || '';
+		box.val( text.value );
+		return result;
+	};
+} );"
+		);
 	}
 
 	/**
