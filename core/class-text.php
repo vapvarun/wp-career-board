@@ -164,7 +164,8 @@ final class Text {
 	/**
 	 * HTML without block comments (<!-- wp:... -->), so WordPress finds no block to run.
 	 *
-	 * Repeated: removing one can join the halves of another.
+	 * Repeated, because removing one can join the halves of another; whatever is
+	 * then left of one becomes text.
 	 *
 	 * @since 1.8.7
 	 *
@@ -174,10 +175,9 @@ final class Text {
 	public static function without_block_comments( string $html ): string {
 		do {
 			$before = $html;
-			// A failed match must neither lose the text nor leave a block in it.
-			$html = preg_replace( '/<!--\s*\/?wp:.*?-->\s*/s', '', $before ) ?? str_replace( '<!--', '&lt;!--', $before );
+			$html   = preg_replace( '/<!--\s*\/?wp:.*?-->\s*/s', '', $before ) ?? $before;
 		} while ( $html !== $before );
-		return $html;
+		return (string) preg_replace( '/<!--(?=\s*\/?wp:)/', '&lt;!--', $html );
 	}
 
 	/**
