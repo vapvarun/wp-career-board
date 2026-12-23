@@ -154,6 +154,8 @@ final class Plugin {
 
 		add_action( 'rest_api_init', array( $this, 'register_rest_routes' ) );
 		// Every stored UTC time in a wcb/v1 response goes out as ISO 8601 with offset (Time Standard rule 7).
+		add_filter( 'wp_insert_post_data', array( Text::class, 'encode_post_title' ) );
+		add_filter( 'edit_post_title', array( Text::class, 'edit_box_title' ), 10, 2 );
 		add_filter( 'rest_request_after_callbacks', array( Time::class, 'iso_response_dates' ), 10, 3 );
 		add_filter( 'rest_request_after_callbacks', array( ConditionalGet::class, 'after_callbacks' ), 20, 3 );
 		add_action( 'init', array( $this, 'register_blocks' ) );
