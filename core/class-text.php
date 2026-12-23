@@ -52,10 +52,11 @@ final class Text {
 	}
 
 	/**
-	 * A stored title or company name as plain text: "&lt;3" is "<3".
+	 * A stored title, name or typed text field as plain text: "&lt;3" is "<3".
 	 *
-	 * WordPress stores a typed "<" encoded, so no markup can hide in a title. Use
-	 * this where the title is data (REST, block state, email subjects, CSV). It only
+	 * A typed "<" is stored encoded (WordPress does it for titles, line_to_save() and
+	 * lines_to_save() for other fields), so no markup can hide in it. Use this where
+	 * the text is data (REST, block state, email subjects, CSV). It only
 	 * decodes: escape the result when you print it as HTML, never strip tags from it.
 	 *
 	 * @since 1.8.8
@@ -81,6 +82,63 @@ final class Text {
 	 */
 	public static function title_to_save( string $typed, string $stored ): string {
 		return self::title( $stored ) === $typed ? $stored : sanitize_text_field( $typed );
+	}
+
+	/**
+	 * One typed line, ready to store: nothing typed is lost and no tag can hide in it.
+	 *
+	 * sanitize_text_field() alone removes everything between "<" and ">". Read it
+	 * back with title(). The caller passes plain text, never stored text.
+	 *
+	 * @since 1.8.8
+	 *
+	 * @param string $typed Plain text from a request.
+	 * @param int    $max   Longest text kept, in typed characters; 0 for no limit.
+	 * @return string
+	 */
+	public static function line_to_save( string $typed, int $max = 0 ): string {
+		return sanitize_text_field( self::encode( $typed, $max ) );
+	}
+
+	/**
+	 * Typed text with its line breaks, ready to store. See line_to_save().
+	 *
+	 * @since 1.8.8
+	 *
+	 * @param string $typed Plain text from a request.
+	 * @param int    $max   Longest text kept, in typed characters; 0 for no limit.
+	 * @return string
+	 */
+	public static function lines_to_save( string $typed, int $max = 0 ): string {
+		return sanitize_textarea_field( self::encode( $typed, $max ) );
+	}
+
+	/**
+	 * Encode "<", and "&" only where title() would read it as a code ("&lt;").
+	 *
+	 * @param string $typed Plain text.
+	 * @param int    $max   Longest text kept; 0 for no limit.
+	 * @return string
+	 */
+	private static function encode( string $typed, int $max ): string {
+		$typed = $max > 0 ? mb_substr( trim( $typed ), 0, $max ) : $typed;
+		return str_replace( '<', '&lt;', (string) preg_replace( '/&(?=#?[a-z0-9]+;)/i', '&amp;', $typed ) );
+	}
+
+	/**
+	 * A cover letter or bio from a request as plain text.
+	 *
+	 * The website's editor sends its blocks as HTML; every other client sends text,
+	 * where "<p>" is something the person typed. Only a value that is blocks from
+	 * start to end is read as HTML.
+	 *
+	 * @since 1.8.8
+	 *
+	 * @param string $sent Value from the request.
+	 * @return string Plain text; store it with lines_to_save().
+	 */
+	public static function from_request( string $sent ): string {
+		return preg_match( '#^\s*<(p|h[1-6]|ul|ol|blockquote)\b[^>]*>.*</(p|h[1-6]|ul|ol|blockquote)>\s*$#is', $sent ) ? self::from_editor( $sent ) : $sent;
 	}
 
 	/**
@@ -222,7 +280,7 @@ final class Text {
 		$html = (string) preg_replace( '#<li\b[^>]*>#i', "\n- ", $html );
 		$html = (string) preg_replace( '#<br\s*/?>#i', "\n", $html );
 		$html = (string) preg_replace( '#</(?:p|h[1-6]|ul|ol|blockquote|div)>#i', "\n\n", $html );
-		$text = html_entity_decode( wp_strip_all_tags( $html ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ); // decode-ok: callers pass it through sanitize_textarea_field().
+		$text = html_entity_decode( wp_strip_all_tags( $html ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ); // decode-ok: callers store it with lines_to_save().
 		$text = (string) preg_replace( '/[ \t]+\n/', "\n", $text );
 		return trim( (string) preg_replace( "/\n{3,}/", "\n\n", $text ) );
 	}

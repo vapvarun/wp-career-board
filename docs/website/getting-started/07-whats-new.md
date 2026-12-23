@@ -5,6 +5,7 @@ You can use this page to see recent changes that affect how you set up and run y
 ## In 1.8.8
 
 * **Titles with signs.** Job titles and company names with a `<` or `>` sign show as typed in lists, dashboards, forms, email subjects and exports.
+* **Typed text with signs.** Cover letters, bios, notes, answers to custom fields and company taglines keep a typed `<` or `>`, and the text between them. Text lost before 1.8.8 cannot be restored.
 
 ## In 1.8.7
 

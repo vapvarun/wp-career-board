@@ -110,7 +110,7 @@ $wcb_profile_view = '' !== $wcb_company_param;
 
 $wcb_company_name    = $wcb_company instanceof \WP_Post ? \WCB\Core\Text::title( $wcb_company->post_title ) : '';
 $wcb_company_desc    = $wcb_company instanceof \WP_Post ? $wcb_company->post_content : '';
-$wcb_company_tagline = $wcb_company_id ? (string) get_post_meta( $wcb_company_id, '_wcb_tagline', true ) : '';
+$wcb_company_tagline = $wcb_company_id ? \WCB\Core\Text::title( (string) get_post_meta( $wcb_company_id, '_wcb_tagline', true ) ) : '';
 $wcb_company_site    = $wcb_company_id ? (string) get_post_meta( $wcb_company_id, '_wcb_website', true ) : '';
 $wcb_company_ind     = $wcb_company_id ? (string) get_post_meta( $wcb_company_id, '_wcb_industry', true ) : '';
 $wcb_company_size    = $wcb_company_id ? (string) get_post_meta( $wcb_company_id, '_wcb_company_size', true ) : '';

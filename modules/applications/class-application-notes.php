@@ -60,6 +60,7 @@ final class ApplicationNotes {
 		return array_map(
 			static function ( array $note ) use ( $viewer, $staff ): array {
 				$user                = get_userdata( (int) $note['author'] );
+				$note['text']        = \WCB\Core\Text::title( (string) ( $note['text'] ?? '' ) );
 				$note['author_name'] = $user instanceof \WP_User ? $user->display_name : __( 'Former member', 'wp-career-board' );
 				$note['can_delete']  = self::can_delete( $note, $viewer, $staff );
 				return $note;

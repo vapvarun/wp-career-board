@@ -100,7 +100,7 @@ foreach ( $wcb_companies_raw as $wcb_co ) {
 		'has_logo'       => '' !== $wcb_logo_url,
 		'no_logo'        => '' === $wcb_logo_url,
 		'logo'           => $wcb_logo_url,
-		'tagline'        => (string) get_post_meta( $wcb_co_id, '_wcb_tagline', true ),
+		'tagline'        => \WCB\Core\Text::title( (string) get_post_meta( $wcb_co_id, '_wcb_tagline', true ) ),
 		// Bind the localised label sibling, matching the /wcb/v1/companies REST
 		// payload's `industry_label` field. view.js rebuilds state.companies
 		// straight from those REST objects on every filter/search, so the SSR

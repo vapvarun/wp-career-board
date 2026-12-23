@@ -110,7 +110,7 @@ final class ApplicationsCsv {
 						$shows ? ( $user instanceof \WP_User ? $user->user_email : (string) get_post_meta( $app_id, '_wcb_guest_email', true ) ) : '',
 						\WCB\Modules\Applications\ApplicationStatus::label( $status, \WCB\Modules\Applications\ApplicationStatus::AUDIENCE_ADMIN ),
 						Time::date_label( Time::post_date_utc( get_post( $app_id ) ), '', 'Y-m-d H:i:s' ),
-						$shows ? (string) get_post_meta( $app_id, '_wcb_cover_letter', true ) : '',
+						$shows ? Text::title( (string) get_post_meta( $app_id, '_wcb_cover_letter', true ) ) : '',
 						$shows && $attachment_id > 0 ? \WCB\Core\PrivateFiles::url( $attachment_id ) : '',
 						$shows ? implode(
 							"\n",

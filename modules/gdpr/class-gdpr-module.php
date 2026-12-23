@@ -364,7 +364,7 @@ class GdprModule {
 			foreach ( $answers as $answer ) {
 				$data[] = array(
 					'name'  => (string) ( $answer['label'] ?? '' ),
-					'value' => is_array( $answer['value'] ?? '' ) ? implode( ', ', $answer['value'] ) : (string) ( $answer['value'] ?? '' ),
+					'value' => esc_html( (string) $answer['value'] ),
 				);
 			}
 			$file = (int) get_post_meta( $id, '_wcb_resume_attachment_id', true );

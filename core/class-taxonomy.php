@@ -374,7 +374,7 @@ final class Taxonomy {
 				}
 				continue;
 			}
-			$word = is_scalar( $word ) ? trim( sanitize_text_field( (string) $word ) ) : '';
+			$word = is_scalar( $word ) ? trim( Text::line_to_save( (string) $word ) ) : '';
 			if ( '' === $word ) {
 				continue;
 			}

@@ -74,15 +74,16 @@
 	// preserves headings, paragraphs, and lists — so an AI description never
 	// collapses into one wall-of-text paragraph. Falls back to a paragraph when
 	// the Header / List tools aren't loaded so render never throws.
-	const htmlToBlocks = ( html ) => {
+	const htmlToBlocks = ( html, textOnly = false ) => {
 		const trimmed = String( html || '' ).trim();
 		if ( ! trimmed ) {
 			return { blocks: [] };
 		}
 
-		const hasHeader = typeof window.Header !== 'undefined';
+		const hasHeader = ! textOnly && typeof window.Header !== 'undefined';
 		const hasList   = typeof window.List !== 'undefined';
-		const inline    = ( s ) =>
+		// Plain text keeps its "#", "*" and line breaks: the save would drop the formatting.
+		const inline    = ( s ) => textOnly ? s :
 			s.replace( /\*\*([^*]+)\*\*/g, '<b>$1</b>' ).replace( /(^|\s)\*([^*\n]+)\*/g, '$1<i>$2</i>' );
 
 		const container = document.createElement( 'div' );
@@ -97,7 +98,7 @@
 					if ( ! lines.length ) {
 						return '';
 					}
-					if ( lines.length === 1 && /^#{1,6}\s+/.test( lines[ 0 ] ) ) {
+					if ( ! textOnly && lines.length === 1 && /^#{1,6}\s+/.test( lines[ 0 ] ) ) {
 						return '<h3>' + inline( lines[ 0 ].replace( /^#{1,6}\s+/, '' ) ) + '</h3>';
 					}
 					if ( lines.every( ( l ) => /^[-*•]\s+/.test( l ) ) ) {
@@ -107,7 +108,7 @@
 							'</ul>'
 						);
 					}
-					return '<p>' + inline( lines.join( ' ' ) ) + '</p>';
+					return '<p>' + inline( lines.join( textOnly ? '<br>' : ' ' ) ) + '</p>';
 				} )
 				.filter( Boolean )
 				.join( '' );
@@ -116,7 +117,7 @@
 		const blocks = [];
 		container.childNodes.forEach( ( node ) => {
 			if ( node.nodeType === 3 ) {
-				const text = ( node.textContent || '' ).trim();
+				const text = escapeHtml( ( node.textContent || '' ).trim() );
 				if ( text ) {
 					blocks.push( { type: 'paragraph', data: { text } } );
 				}
@@ -127,7 +128,7 @@
 			}
 			const tag = node.tagName.toLowerCase();
 			if ( /^h[1-6]$/.test( tag ) ) {
-				const text = node.textContent.trim();
+				const text = escapeHtml( node.textContent.trim() ); // textContent is decoded; the block is written as HTML.
 				if ( ! text ) {
 					return;
 				}
@@ -161,6 +162,24 @@
 			blocks.push( { type: 'paragraph', data: { text: trimmed.replace( /<\/?[^>]+>/g, '' ) } } );
 		}
 		return { blocks };
+	};
+
+	// A plain-text field holds text, where "<img onerror=...>" is something a person
+	// typed: escape it before htmlToBlocks() writes it as HTML. After an edit the
+	// textarea holds this editor's own HTML; read that back as text in an inert
+	// document first (same rule as Text::from_request() in PHP).
+	const textToBlocks = ( value ) => {
+		let text = String( value || '' );
+		if ( /^\s*<(p|h[1-6]|ul|ol|blockquote)\b[^>]*>[\s\S]*<\/(p|h[1-6]|ul|ol|blockquote)>\s*$/i.test( text ) ) {
+			const doc = new DOMParser().parseFromString( text, 'text/html' );
+			doc.querySelectorAll( 'br' ).forEach( ( el ) => el.replaceWith( '\n' ) );
+			text = Array.from( doc.body.children )
+				.map( ( el ) => /^[uo]l$/i.test( el.tagName )
+					? Array.from( el.children ).map( ( li ) => '- ' + li.textContent ).join( '\n' )
+					: el.textContent )
+				.join( '\n\n' );
+		}
+		return htmlToBlocks( escapeHtml( text ), true );
 	};
 
 	// A plain-text field (data-wcb-editor-format="text": cover letter, bio) is
@@ -427,10 +446,12 @@
 			} );
 		};
 
-		const editor = new window.EditorJS( {
+		const textOnly = 'text' === editorEl.dataset.wcbEditorFormat;
+		const toBlocks = textOnly ? textToBlocks : ( value ) => htmlToBlocks( value );
+		const editor   = new window.EditorJS( {
 			holder: holder.id,
-			tools: buildTools( 'text' === editorEl.dataset.wcbEditorFormat ),
-			data: htmlToBlocks( textarea.value ),
+			tools: buildTools( textOnly ),
+			data: toBlocks( textarea.value ),
 			placeholder: editorEl.dataset.placeholder || '',
 			i18n: { messages: window.wcbEditorI18n || {} },
 			// Editor.js pads this much below the last block; a short field (about, bio) grows with its text instead.
@@ -446,7 +467,7 @@
 
 		const rerenderFromTextarea = () => {
 			isSaving = true;
-			editor.isReady.then( () => editor.render( htmlToBlocks( textarea.value ) ) ).finally( () => {
+			editor.isReady.then( () => editor.render( toBlocks( textarea.value ) ) ).finally( () => {
 				lastRendered = textarea.value;
 				isSaving     = false;
 			} );

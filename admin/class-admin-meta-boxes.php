@@ -475,7 +475,7 @@ class AdminMetaBoxes {
 
 		$wcb_company_featured = '1' === (string) get_post_meta( $post->ID, '_wcb_featured', true );
 		$wcb_website          = (string) get_post_meta( $post->ID, '_wcb_website', true );
-		$wcb_tagline          = (string) get_post_meta( $post->ID, '_wcb_tagline', true );
+		$wcb_tagline          = \WCB\Core\Text::title( (string) get_post_meta( $post->ID, '_wcb_tagline', true ) );
 		$wcb_industry         = (string) get_post_meta( $post->ID, '_wcb_industry', true );
 		$wcb_company_size     = (string) get_post_meta( $post->ID, '_wcb_company_size', true );
 		$wcb_company_type     = \WCB\Core\CompanyMetaShape::type_slug( (string) get_post_meta( $post->ID, '_wcb_company_type', true ) );
@@ -1003,6 +1003,9 @@ class AdminMetaBoxes {
 		);
 		foreach ( $wcb_text_fields as $wcb_post_key => $wcb_meta_key ) {
 			$wcb_value = isset( $_POST[ $wcb_post_key ] ) ? sanitize_text_field( wp_unslash( $_POST[ $wcb_post_key ] ) ) : '';
+			if ( 'wcb_tagline' === $wcb_post_key ) {
+				$wcb_value = \WCB\Core\Text::line_to_save( (string) wp_unslash( $_POST[ $wcb_post_key ] ?? '' ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- line_to_save() sanitizes.
+			}
 			if ( in_array( $wcb_post_key, array( 'wcb_website', 'wcb_linkedin', 'wcb_twitter' ), true ) ) {
 				if ( \WCB\Core\Text::is_refused_url( $wcb_value ) ) {
 					$this->refused_urls[] = $wcb_post_key;

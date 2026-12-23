@@ -427,7 +427,7 @@ final class JobsEndpoint extends RestController {
 			$words                           = null === $status ? array() : \WCB\Modules\Applications\ApplicationStatus::payload( $status, \WCB\Modules\Applications\ApplicationStatus::AUDIENCE_CANDIDATE );
 			$job['application_status_label'] = $words['status_label'] ?? null;
 			$job['application_status_tone']  = $words['status_tone'] ?? null;
-			$job['viewer_can_apply']   = $can_apply && ! $is_owner && null === $status && ! empty( $job['accepting_applications'] );
+			$job['viewer_can_apply']         = $can_apply && ! $is_owner && null === $status && ! empty( $job['accepting_applications'] );
 		}
 		unset( $job );
 
@@ -562,7 +562,7 @@ final class JobsEndpoint extends RestController {
 		if ( 'publish' === $post->post_status ) {
 			$this->record_job_view( $post->ID );
 		}
-		$enriched        = $this->enrich_viewer_state( array( $this->prepare_item_for_response_array( $post ) ) );
+		$enriched = $this->enrich_viewer_state( array( $this->prepare_item_for_response_array( $post ) ) );
 		// Single job only: `description` stays the text as stored, for editing.
 		$single_response = rest_ensure_response( $enriched[0] + array( 'description_html' => \WCB\Core\Text::job_description( $post ) ) + $this->apply_questions( $post->ID ) );
 		// Viewer state makes the body user-specific, so it can no longer be
@@ -1591,7 +1591,7 @@ final class JobsEndpoint extends RestController {
 			'applicant_email'    => $candidate_user
 				? $candidate_user->user_email
 				: (string) get_post_meta( $p->ID, '_wcb_guest_email', true ),
-			'cover_letter'       => (string) get_post_meta( $p->ID, '_wcb_cover_letter', true ),
+			'cover_letter'       => \WCB\Core\Text::title( (string) get_post_meta( $p->ID, '_wcb_cover_letter', true ) ),
 			// Answers to the job's questions, labelled, for the applicant detail.
 			'custom_fields'      => \WCB\Core\FormCustomFields::labelled_values( $groups, $p->ID, 'post_meta', \WCB\Api\Endpoints\ApplicationsEndpoint::FIELD_META_PREFIX ),
 			'ai_score'           => '' !== (string) get_post_meta( $p->ID, '_wcbp_ai_scored_at', true ) ? (int) get_post_meta( $p->ID, '_wcbp_ai_fit_score', true ) : null,
@@ -1864,7 +1864,7 @@ final class JobsEndpoint extends RestController {
 
 		$rejection_reason = '';
 		if ( 'draft' === $post->post_status || 'trash' === $post->post_status ) {
-			$rejection_reason = (string) get_post_meta( $post->ID, '_wcb_rejection_reason', true );
+			$rejection_reason = \WCB\Core\Text::title( (string) get_post_meta( $post->ID, '_wcb_rejection_reason', true ) );
 		}
 
 		$wcb_created_gmt = \WCB\Core\Time::post_date_utc( $post );

@@ -576,7 +576,11 @@ final class EmployersEndpoint extends RestController {
 		foreach ( $meta_map as $param => $meta_key ) {
 			$value = $request->get_param( $param );
 			if ( null !== $value ) {
-				$value = in_array( $param, self::LINK_PARAMS, true ) ? \WCB\Core\Text::web_url( (string) $value ) : sanitize_text_field( (string) $value );
+				$value = match ( true ) {
+					in_array( $param, self::LINK_PARAMS, true ) => \WCB\Core\Text::web_url( (string) $value ),
+					'tagline' === $param                       => \WCB\Core\Text::line_to_save( (string) $value ),
+					default                                    => sanitize_text_field( (string) $value ),
+				};
 				update_post_meta( $company_id, $meta_key, 'company_type' === $param ? \WCB\Core\CompanyMetaShape::type_slug( $value ) : $value );
 			}
 		}
@@ -686,7 +690,11 @@ final class EmployersEndpoint extends RestController {
 		foreach ( $meta_map as $param => $meta_key ) {
 			$value = $request->get_param( $param );
 			if ( null !== $value ) {
-				$value = in_array( $param, self::LINK_PARAMS, true ) ? \WCB\Core\Text::web_url( (string) $value ) : sanitize_text_field( (string) $value );
+				$value = match ( true ) {
+					in_array( $param, self::LINK_PARAMS, true ) => \WCB\Core\Text::web_url( (string) $value ),
+					'tagline' === $param                       => \WCB\Core\Text::line_to_save( (string) $value ),
+					default                                    => sanitize_text_field( (string) $value ),
+				};
 				update_post_meta( $post->ID, $meta_key, 'company_type' === $param ? \WCB\Core\CompanyMetaShape::type_slug( $value ) : $value );
 				$changed = true;
 			}

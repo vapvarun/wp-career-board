@@ -90,11 +90,11 @@ final class ApplicationsEndpoint extends RestController {
 				array(
 					'methods'             => \WP_REST_Server::CREATABLE,
 					'callback'            => static function ( \WP_REST_Request $r ): \WP_REST_Response|\WP_Error {
-						$text = trim( sanitize_textarea_field( (string) $r->get_param( 'text' ) ) );
+						$text = \WCB\Core\Text::lines_to_save( (string) $r->get_param( 'text' ), 5000 );
 						if ( '' === $text ) {
 							return new \WP_Error( 'wcb_note_empty', __( 'Write a note first.', 'wp-career-board' ), array( 'status' => 400 ) );
 						}
-						\WCB\Modules\Applications\ApplicationNotes::add( (int) $r['id'], get_current_user_id(), mb_substr( $text, 0, 5000 ) );
+						\WCB\Modules\Applications\ApplicationNotes::add( (int) $r['id'], get_current_user_id(), $text );
 						return rest_ensure_response( \WCB\Modules\Applications\ApplicationNotes::notes( (int) $r['id'] ) );
 					},
 					'permission_callback' => array( $this, 'update_permissions_check' ),
@@ -465,7 +465,7 @@ final class ApplicationsEndpoint extends RestController {
 			update_post_meta(
 				$app_id,
 				'_wcb_cover_letter',
-				sanitize_textarea_field( \WCB\Core\Text::from_editor( (string) ( $request->get_param( 'cover_letter' ) ?? '' ) ) )
+				\WCB\Core\Text::lines_to_save( \WCB\Core\Text::from_request( (string) ( $request->get_param( 'cover_letter' ) ?? '' ) ) )
 			);
 
 			$resume_id = 0;
@@ -624,7 +624,7 @@ final class ApplicationsEndpoint extends RestController {
 			);
 		}
 
-		$note    = sanitize_textarea_field( (string) $request->get_param( 'note' ) );
+		$note    = \WCB\Core\Text::lines_to_save( (string) $request->get_param( 'note' ) );
 		$changed = \WCB\Modules\Applications\ApplicationLifecycle::transition( $post->ID, $new_status, 'employer_update', get_current_user_id(), $note );
 
 		return rest_ensure_response(
@@ -1313,7 +1313,7 @@ final class ApplicationsEndpoint extends RestController {
 			'id'               => $post->ID,
 			'job_id'           => $job_id,
 			'candidate_id'     => (int) get_post_meta( $post->ID, '_wcb_candidate_id', true ),
-			'cover_letter'     => (string) get_post_meta( $post->ID, '_wcb_cover_letter', true ),
+			'cover_letter'     => \WCB\Core\Text::title( (string) get_post_meta( $post->ID, '_wcb_cover_letter', true ) ),
 			// Answers to the questions the job asked. The candidate seeing their
 			// own submission back is correct; employer + admin inherit this key
 			// through prepare_for_employer()/prepare_for_admin().

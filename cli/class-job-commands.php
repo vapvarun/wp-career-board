@@ -221,7 +221,7 @@ class JobCommands extends AbstractCliCommand {
 			\WP_CLI::error( "No wcb_job found with ID {$job_id}." );
 		}
 
-		$reason = sanitize_textarea_field( \WP_CLI\Utils\get_flag_value( $assoc_args, 'reason', '' ) );
+		$reason = \WCB\Core\Text::lines_to_save( (string) \WP_CLI\Utils\get_flag_value( $assoc_args, 'reason', '' ) );
 
 		$result = wp_update_post(
 			array(

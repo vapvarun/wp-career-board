@@ -930,7 +930,7 @@ final class FormCustomFields {
 			// A half that was not sent keeps its stored value; one sent empty is cleared.
 			$halves    = $values + self::load_values( array( array( 'fields' => array( $fields[ $range_key ] ) ) ), $owner_id, $writer, $key_prefix );
 			$part_type = 'date_range' === $range_type ? 'date' : 'number';
-			$combined = (string) wp_json_encode(
+			$combined  = (string) wp_json_encode(
 				array(
 					$parts[0] => self::sanitise_value( $part_type, $halves[ $keys[0] ] ?? '' ),
 					$parts[1] => self::sanitise_value( $part_type, $halves[ $keys[1] ] ?? '' ),
@@ -1000,7 +1000,7 @@ final class FormCustomFields {
 			$lines = array_values(
 				array_filter(
 					array_map(
-						static fn ( $l ): string => sanitize_text_field( (string) $l ),
+						static fn ( $l ): string => Text::line_to_save( (string) $l ),
 						(array) $lines
 					),
 					static fn ( string $l ): bool => '' !== $l
@@ -1018,11 +1018,12 @@ final class FormCustomFields {
 		}
 
 		return match ( $type ) {
-			'textarea' => sanitize_textarea_field( $str ),
+			'textarea' => Text::lines_to_save( $str ),
 			'email'    => is_email( trim( $str ) ) && sanitize_email( trim( $str ) ) === trim( $str ) ? trim( $str ) : '',
 			'number'   => self::number( $str ),
 			'date'     => preg_match( '/^(\d{4})-(\d{2})-(\d{2})$/D', trim( $str ), $d ) && wp_checkdate( (int) $d[2], (int) $d[3], (int) $d[1], $str ) ? trim( $str ) : '',
-			default    => sanitize_text_field( $str ),
+			// A choice keeps the plain cleaning: it must stay equal to the field's own option.
+			default    => in_array( $type, self::CHOICE_TYPES, true ) ? sanitize_text_field( $str ) : Text::line_to_save( $str ),
 		};
 	}
 
@@ -1093,14 +1094,32 @@ final class FormCustomFields {
 				} elseif ( 'repeater' === $type ) {
 					// Join the stored JSON array back to one-per-line for the textarea.
 					$decoded        = is_string( $value ) && '' !== $value ? json_decode( $value, true ) : array();
-					$values[ $key ] = is_array( $decoded ) ? implode( "\n", array_map( 'strval', $decoded ) ) : ( is_scalar( $value ) ? (string) $value : '' );
+					$values[ $key ] = is_array( $decoded ) ? implode( "\n", array_map( static fn( $line ): string => Text::title( (string) $line ), $decoded ) ) : ( is_scalar( $value ) ? (string) $value : '' );
 				} else {
-					$values[ $key ] = is_scalar( $value ) ? (string) $value : '';
+					$values[ $key ] = is_scalar( $value ) ? self::plain( $type, (string) $value ) : '';
 				}
 			}
 		}
 
 		return $values;
+	}
+
+	/**
+	 * A stored answer as plain text. A choice stays as stored, so it still
+	 * matches the field's options; a list keeps its JSON form.
+	 *
+	 * @since 1.8.8
+	 *
+	 * @param string $type   Normalised field type.
+	 * @param string $stored Answer as stored.
+	 * @return string
+	 */
+	public static function plain( string $type, string $stored ): string {
+		if ( 'repeater' === $type ) {
+			$lines = json_decode( $stored, true );
+			return is_array( $lines ) ? (string) wp_json_encode( array_map( static fn( $line ): string => Text::title( (string) $line ), $lines ) ) : $stored;
+		}
+		return in_array( $type, self::CHOICE_TYPES, true ) ? $stored : Text::title( $stored );
 	}
 
 	/**

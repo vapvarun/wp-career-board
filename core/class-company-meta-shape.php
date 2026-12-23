@@ -124,7 +124,7 @@ final class CompanyMetaShape {
 		$industry = (string) get_post_meta( $company_id, '_wcb_industry', true );
 
 		return array(
-			'tagline'        => (string) get_post_meta( $company_id, '_wcb_tagline', true ),
+			'tagline'        => Text::title( (string) get_post_meta( $company_id, '_wcb_tagline', true ) ),
 			// Ship BOTH the raw slug (for enum/filtering) and the localised label.
 			// Before 1.5.1 only the slug was returned, so every REST consumer that
 			// displayed it (the company-archive chip, employer cards) showed the
