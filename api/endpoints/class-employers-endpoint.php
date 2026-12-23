@@ -439,12 +439,13 @@ final class EmployersEndpoint extends RestController {
 		// Created on the site's default role, then given ours on top of it.
 		\WCB\Core\Roles::grant_member_role( new \WP_User( (int) $user_id ), 'wcb_employer' );
 
-		// Create the employer's company profile and link it to the user.
+		// Create the employer's company profile and link it to the user. Not public while
+		// the account is held back: EmployersModule::publish_held_company() does that later.
 		$company_id = wp_insert_post(
 			array(
 				'post_type'   => 'wcb_company',
 				'post_title'  => $company_name,
-				'post_status' => 'publish',
+				'post_status' => \WCB\Modules\Account\EmailVerification::sign_in_refusal( (int) $user_id ) ? 'draft' : 'publish',
 				'post_author' => $user_id,
 			)
 		);

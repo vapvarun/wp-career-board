@@ -121,6 +121,8 @@ $join  = static function ( string $kind ) use ( $s, &$users, &$n, &$last ): int 
 	return $id;
 };
 
+$company = static fn( int $id ): string => (string) get_post_status( (int) get_user_meta( $id, '_wcb_company_id', true ) );
+
 foreach ( array( 'candidates', 'employers' ) as $kind ) {
 	$id = $join( $kind );
 	$ok( true === ( $early[ $id ] ?? null ), "{$kind}: the pending mark is there when user_register fires" );
@@ -156,6 +158,25 @@ unset( $old['email'] );
 update_user_meta( $id, EmailVerification::META, $old );
 $ok( EmailVerification::confirm( $id, $token ), 'a link sent before the update still works' );
 
+$id = $join( 'employers' );
+$ok( 'draft' === $company( $id ), 'the company of an unconfirmed employer is not public' );
+EmailVerification::confirm( $id, $token );
+$ok( 'publish' === $company( $id ), 'it is public once the email is confirmed' );
+wp_update_post(
+	array(
+		'ID'          => (int) get_user_meta( $id, '_wcb_company_id', true ),
+		'post_status' => 'draft',
+	)
+);
+do_action( 'wp_login', get_userdata( $id )->user_login, get_userdata( $id ) );
+$ok( 'draft' === $company( $id ), 'a company an administrator hid stays hidden when its owner signs in' );
+
+$id = $join( 'employers' );
+$was = $company( $id );
+update_user_meta( $id, '_wcb_employer_banned', '1' );
+EmailVerification::confirm( $id, $token );
+$ok( 'draft' === $was && ! EmailVerification::is_pending( $id ) && 'draft' === $company( $id ), "a banned employer's company stays hidden after confirming" );
+
 // Any plugin that refuses the sign-in: no session, a reason, and no welcome.
 $require = false;
 Settings::flush_cache();
@@ -180,9 +201,15 @@ foreach ( array( 'candidates', 'employers' ) as $kind ) {
 	$id      = $join( $kind );
 	$ok( 0 === $cookies && 'Held back.' === $last['sign_in_note'], "{$kind}: a refused account gets no session, and the reason" );
 	$ok( 0 === $greets( $id ), "{$kind}: a refused account gets no welcome" );
+	$held = 'employers' === $kind ? $company( $id ) : '';
 	remove_filter( 'wp_authenticate_user', $block );
+	if ( $held ) {
+		do_action( 'wp_login', get_userdata( $id )->user_login, get_userdata( $id ) );
+		$ok( 'draft' === $held && 'publish' === $company( $id ), 'held by any plugin: the company is public from the first sign-in' );
+	}
 	$id = $join( $kind );
 	$ok( 1 === $cookies && '' === $last['sign_in_note'] && 1 === $greets( $id ), "{$kind}: any other account is signed in and welcomed, as before" );
+	$ok( 'candidates' === $kind || 'publish' === $company( $id ), "{$kind}: and the company is public at once" );
 }
 $require = true;
 Settings::flush_cache();
@@ -223,7 +250,10 @@ if ( class_exists( '\BuddyNext\Auth\ApprovalGuard' ) ) {
 		$id = $join( $kind );
 		EmailVerification::confirm( $id, $token );
 		$ok( ! $listed( $id ) && 0 === $welcome( $id ) && null !== EmailVerification::sign_in_refusal( $id ), "BuddyNext, {$kind}: waiting for approval, still held after confirming, and may not sign in" );
+		$held = 'employers' === $kind ? $company( $id ) : '';
 		delete_user_meta( $id, 'bn_pending_approval' );
+		do_action( 'buddynext_member_approved', $id );
+		$ok( '' === $held || ( 'draft' === $held && 'publish' === $company( $id ) ), "BuddyNext, {$kind}: held twice, the company is public after both holds end" );
 		$ok( $listed( $id ) && null === EmailVerification::sign_in_refusal( $id ), "BuddyNext, {$kind}: approved, so listed and may sign in" );
 	}
 	$mode = 'open';
@@ -271,6 +301,22 @@ if ( class_exists( '\BuddyNext\Auth\ApprovalGuard' ) ) {
 	$token = '';
 	EmailVerification::resend( get_userdata( $id )->user_email );
 	$ok( '' !== $token && EmailVerification::confirm( $id, $token ), "BuddyNext's verification switched off: Career Board sends its own link" );
+
+	// Only BuddyNext verifies: there is no Career Board mark, so no wcb_email_verified.
+	$require = false;
+	Settings::flush_cache();
+	$bn_on = '1';
+	$fired = 0;
+	$id    = $join( 'employers' );
+	$ok( ! EmailVerification::is_pending( $id ), 'only BuddyNext verifies: no mark of our own' );
+	add_filter( 'wp_authenticate_user', $block );
+	$held_id = $join( 'employers' );
+	remove_filter( 'wp_authenticate_user', $block );
+	do_action( 'buddynext_user_verified', $held_id );
+	$ok( 0 === $fired && 'publish' === $company( $held_id ), 'only BuddyNext verifies: a held company is public after its confirmation' );
+	$bn_on   = '';
+	$require = true;
+	Settings::flush_cache();
 
 	$id      = $join( 'candidates' );
 	$require = false;

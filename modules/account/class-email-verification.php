@@ -93,6 +93,10 @@ class EmailVerification {
 	 * @return \WP_Error|null
 	 */
 	public static function sign_in_refusal( int $user_id ): ?\WP_Error {
+		// Ours first: block_unverified() only answers someone who typed the right password.
+		if ( self::is_required() && self::is_pending( $user_id ) ) {
+			return new \WP_Error( 'wcb_email_unverified', __( 'Please confirm your email address first. We sent you a link when you signed up.', 'wp-career-board' ) );
+		}
 		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core hook.
 		$checked = apply_filters( 'wp_authenticate_user', get_userdata( $user_id ), '' );
 		return is_wp_error( $checked ) ? $checked : null;
