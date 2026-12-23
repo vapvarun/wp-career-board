@@ -208,7 +208,10 @@ wcb_assert( array() === $wcb_ids( array( 'search' => "{$wcb_t2} paragraph" ) ), 
 wcb_assert( array( $wcb_marked ) === $wcb_ids( array( 'search' => "{$wcb_t2} kubernetes" ) ), 'control: a word in the text is found' );
 delete_post_meta( $wcb_marked, JobSearch::TEXT_META );
 wcb_assert( array( $wcb_marked ) === $wcb_ids( array( 'search' => "{$wcb_t2} kubernetes" ) ), 'a job not indexed yet is still found (falls back to its content)' );
-JobSearch::index_batch();
+// The batch takes the oldest jobs first, so a site with a queue needs more than one.
+for ( $wcb_i = 0; $wcb_i < 50 && '' === (string) get_post_meta( $wcb_marked, JobSearch::TEXT_META, true ); $wcb_i++ ) {
+	JobSearch::index_batch();
+}
 wcb_assert( '' !== (string) get_post_meta( $wcb_marked, JobSearch::TEXT_META, true ) && array() === $wcb_ids( array( 'search' => "{$wcb_t2} paragraph" ) ), 'the background backfill indexes it, and the markup word stops matching' );
 wcb_assert( ! JobSearch::text_matches( $wcb_marked, 'paragraph' ) && JobSearch::text_matches( $wcb_marked, 'kubernetes' ), 'alerts read the same plain text' );
 

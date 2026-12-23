@@ -701,7 +701,7 @@ class AdminMetaBoxes {
 			<?php foreach ( \WCB\Modules\Employers\EmployersModule::company_owners( $post->ID ) as $wcb_owner ) : ?>
 				<li>
 					<?php if ( $wcb_owner['creator'] ) : ?>
-						<strong><?php echo esc_html( $wcb_owner['name'] ); ?></strong> <span class="description"><?php esc_html_e( 'created the company', 'wp-career-board' ); ?></span>
+						<strong><?php echo esc_html( $wcb_owner['name'] ); ?></strong> <span class="description"><?php esc_html_e( 'Created the company', 'wp-career-board' ); ?></span>
 					<?php else : ?>
 						<label><input type="checkbox" name="wcb_remove_owners[]" value="<?php echo esc_attr( (string) $wcb_owner['id'] ); ?>" /> <?php echo esc_html( $wcb_owner['name'] ); ?> <span class="description"><?php esc_html_e( '(tick to remove)', 'wp-career-board' ); ?></span></label>
 					<?php endif; ?>
