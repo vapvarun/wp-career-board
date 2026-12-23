@@ -63,6 +63,31 @@ $ok( 0 === $find( "{$tag}' OR 1=1 -- " ), 'a quote is only a quote' );
 $csv = \WCB\Core\ApplicationsCsv::text( \WCB\Modules\Applications\ApplicationSearch::query_args( array( 'search' => "{$tag}g" ) ), 1 );
 $ok( str_contains( wp_json_encode( $csv ), "{$tag}g" ) && ! str_contains( wp_json_encode( $csv ), 'Person' ), 'the export holds the same row and no other' );
 
+// 510 people share one date, as after an import: two pages hold each of them once.
+$rows  = array();
+$write = new ReflectionMethod( \WCB\Core\ApplicationsCsv::class, 'write' );
+foreach ( array( array( 1, 2 ), array( 0 ) ) as $pages ) {
+	$ids = array();
+	foreach ( $pages as $page ) {
+		$out = fopen( 'php://temp', 'w+' );
+		$write->invoke( null, $out, \WCB\Modules\Applications\ApplicationSearch::query_args( array( 'search' => "{$tag} Person" ) ), null, $page, false );
+		rewind( $out );
+		fgetcsv( $out, null, ',', '"', '' );
+		while ( $line = fgetcsv( $out, null, ',', '"', '' ) ) {
+			$ids[] = (int) $line[0];
+		}
+	}
+	$ok( range( $post0 + $many - 1, $post0 ) === $ids, 'the export holds everyone once, newest first, pages ' . implode( ' and ', $pages ) . ', got ' . count( array_unique( $ids ) ) . ' of ' . count( $ids ) );
+}
+$lists = array();
+foreach ( array( 1, 2, 3, 4, 5, 6 ) as $page ) {
+	$request = new WP_REST_Request( 'GET', '/wcb/v1/applications' );
+	$request->set_query_params( array( 'search' => "{$tag} Person", 'per_page' => 100, 'page' => $page ) );
+	$data  = rest_do_request( $request )->get_data();
+	$lists = array_merge( $lists, array_column( $data['applications'] ?? $data, 'id' ) );
+}
+$ok( $many === count( array_unique( $lists ) ), 'the list pages hold everyone once, got ' . count( array_unique( $lists ) ) );
+
 // A changed name is found at once, also with a persistent object cache.
 $before = $find( "{$tag}renamed" );
 $wpdb->update( $wpdb->users, array( 'display_name' => "{$tag}renamed" ), array( 'ID' => $user0 ) );

@@ -35,11 +35,15 @@ final class ApplicationSearch {
 		$status = (string) ( $filters['status'] ?? '' );
 		$search = trim( (string) ( $filters['search'] ?? '' ) );
 
+		$order      = 'ASC' === ( $filters['order'] ?? '' ) ? 'ASC' : 'DESC';
 		$query_args = array(
 			'post_type'   => 'wcb_application',
 			'post_status' => empty( $filters['trash'] ) ? 'publish' : 'trash',
-			'orderby'     => 'date',
-			'order'       => 'ASC' === ( $filters['order'] ?? '' ) ? 'ASC' : 'DESC',
+			// The id too: an import gives many the same date, and pages would then repeat one and miss another.
+			'orderby'     => array(
+				'date' => $order,
+				'ID'   => $order,
+			),
 		);
 
 		$clauses = array( 'relation' => 'AND' );
