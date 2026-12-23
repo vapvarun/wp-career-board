@@ -512,19 +512,12 @@ $wcb_wrapper_class = 'wcb-form-simple' . ( $wcb_compact_attr ? ' wcb-form-simple
 				</div>
 			</div>
 
-			<div class="wcb-form-field">
-				<label class="wcb-form-label" for="wcb-simple-tags"><?php esc_html_e( 'Skills / Tags', 'wp-career-board' ); ?></label>
-				<input
-					id="wcb-simple-tags"
-					type="text"
-					class="wcb-field"
-					placeholder="<?php esc_attr_e( 'e.g. React, TypeScript, Node.js', 'wp-career-board' ); ?>"
-					data-wcb-field="tags"
-					data-wp-bind--value="state.tags"
-					data-wp-on--input="actions.updateField"
-				/>
-				<span class="wcb-form-hint"><?php esc_html_e( 'Comma-separated.', 'wp-career-board' ); ?></span>
-			</div>
+			<?php
+			$wcb_tagfield_form = 'wcb-job-form-simple';
+			$wcb_tagfield_id   = 'wcb-simple-tags';
+			$wcb_tagfield_hint = __( 'Comma-separated.', 'wp-career-board' );
+			require WCB_DIR . 'templates/parts/job-tag-field.php';
+			?>
 		</section>
 
 		<!-- ── Section 3: Compensation & Schedule ──────────────────── -->

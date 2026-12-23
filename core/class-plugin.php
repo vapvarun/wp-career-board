@@ -398,6 +398,15 @@ final class Plugin {
 				),
 				WCB_VERSION
 			);
+			wp_register_script_module(
+				'@wcb/job-tag-field',
+				WCB_URL . 'assets/js/modules/wcb-job-tag-field.js',
+				array(
+					array( 'id' => '@wordpress/interactivity' ),
+					array( 'id' => '@wcb/fetch' ),
+				),
+				WCB_VERSION
+			);
 		}
 
 		$blocks = array(

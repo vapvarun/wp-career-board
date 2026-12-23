@@ -90,6 +90,17 @@ $wcb_box = (string) ( wp_interactivity_state( 'wcb-job-form' )['tags'] ?? '' );
 wcb_assert( str_contains( $wcb_box, "{$wcb_s} Go++" ), 'the edit form shows the tag name' );
 wcb_assert( array( "{$wcb_s} C++, embedded", "{$wcb_s} Go++" ) === $wcb_put( array_map( 'trim', explode( ',', $wcb_box ) ) ), 'saving the form unchanged keeps the same tags' );
 
+// Suggestions while typing: both forms use the one shared field, and its two rules hold.
+foreach ( array( 'job-form', 'job-form-simple' ) as $wcb_form ) {
+	wcb_assert( str_contains( (string) file_get_contents( WCB_DIR . "blocks/{$wcb_form}/render.php" ), "'templates/parts/job-tag-field.php'" ), "{$wcb_form}: uses the shared tag field" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- local source file.
+}
+$wcb_tag_js = (string) preg_replace( '/^import .*$/m', '', (string) file_get_contents( WCB_DIR . 'assets/js/modules/wcb-job-tag-field.js' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- local source file.
+$wcb_tag_js = 'const store=()=>({state:{}});' . $wcb_tag_js . ';console.log(JSON.stringify([splitTags("Go, , re"),splitTags("Go, "),tagsToOffer(["React","GO","Red, blue"],["go"])]));';
+$wcb_tag_js = json_decode( (string) shell_exec( 'node --input-type=module -e ' . escapeshellarg( $wcb_tag_js ) . ' 2>/dev/null' ), true ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.system_calls_shell_exec -- test runner calls node on a repo file.
+wcb_assert( array( 'before' => array( 'Go' ), 'word' => 're' ) === ( $wcb_tag_js[0] ?? null ), 'the last word is the one being typed' );
+wcb_assert( array( 'before' => array( 'Go' ), 'word' => '' ) === ( $wcb_tag_js[1] ?? null ), 'after a comma nothing is searched' );
+wcb_assert( array( 'React' ) === ( $wcb_tag_js[2] ?? null ), 'a typed tag, and a tag with a comma in its name, are not offered' );
+
 wp_delete_post( $wcb_job, true );
 foreach ( get_terms( array( 'taxonomy' => 'wcb_tag', 'hide_empty' => false, 'search' => $wcb_s, 'fields' => 'ids' ) ) as $wcb_tid ) {
 	wp_delete_term( $wcb_tid, 'wcb_tag' );

@@ -585,6 +585,40 @@
 	}
 }
 
+/* ── Job form tag suggestions (templates/parts/job-tag-field.php) ───── */
+.wcb-tag-suggestions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--wcb-space-sm);
+	margin-block: var(--wcb-space-sm);
+}
+
+.wcb-tag-suggestions .wcb-tag-suggestions__tag {
+	max-width: 100%;
+	min-height: 40px;
+	margin: 0;
+	padding: var(--wcb-space-xs) var(--wcb-space-md);
+	border: 1px solid var(--wcb-border-strong);
+	border-radius: var(--wcb-radius-full);
+	background: var(--wcb-base);
+	color: var(--wcb-contrast);
+	font: inherit;
+	font-size: var(--wcb-text-sm);
+	overflow-wrap: anywhere;
+	cursor: pointer;
+}
+
+.wcb-tag-suggestions .wcb-tag-suggestions__tag:hover {
+	border-color: var(--wcb-primary);
+	background: var(--wcb-primary-soft);
+	color: var(--wcb-contrast);
+}
+
+.wcb-tag-suggestions .wcb-tag-suggestions__tag:focus-visible {
+	outline: 2px solid var(--wcb-primary);
+	outline-offset: 2px;
+}
+
 /* ── Job form categories (templates/parts/job-category-field.php) ─────
  *
  * The multi-pick shown when a job may have more than one category: chosen

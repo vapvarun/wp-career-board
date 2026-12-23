@@ -977,23 +977,12 @@ $wcb_step_labels = array(
 			</div>
 
 			<!-- Tags -->
-			<div class="wcb-form-field">
-				<label class="wcb-form-label" for="wcb-tags">
-					<?php esc_html_e( 'Skills / Tags', 'wp-career-board' ); ?>
-				</label>
-				<input
-					id="wcb-tags"
-					type="text"
-					class="wcb-field"
-					placeholder="<?php esc_attr_e( 'e.g. React, TypeScript, Node.js', 'wp-career-board' ); ?>"
-					data-wcb-field="tags"
-					data-wp-bind--value="state.tags"
-					data-wp-on--input="actions.updateField"
-				/>
-				<span class="wcb-form-hint">
-					<?php esc_html_e( 'Comma-separated. Helps candidates find your job via keyword search.', 'wp-career-board' ); ?>
-				</span>
-			</div>
+			<?php
+			$wcb_tagfield_form = 'wcb-job-form';
+			$wcb_tagfield_id   = 'wcb-tags';
+			$wcb_tagfield_hint = __( 'Comma-separated. Helps candidates find your job via keyword search.', 'wp-career-board' );
+			require WCB_DIR . 'templates/parts/job-tag-field.php';
+			?>
 
 			<?php
 			/**

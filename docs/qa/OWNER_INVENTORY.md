@@ -74,6 +74,7 @@ Shipped:
 - `templates/parts/dashboard-gate.php`
 - `templates/parts/email-preferences.php`
 - `templates/parts/job-category-field.php`
+- `templates/parts/job-tag-field.php`
 - `templates/parts/post-job-gate.php`
 - `templates/parts/privacy-settings.php`
 
