@@ -45,7 +45,7 @@ $wcb_post = static fn( string $type, string $status, int $author, array $meta = 
 );
 
 global $wpdb;
-$wpdb->query( 'START TRANSACTION' );
+$undo = require __DIR__ . '/rollback.php';
 register_shutdown_function( static fn() => $wpdb->query( 'ROLLBACK' ) );
 
 require_once ABSPATH . 'wp-admin/includes/user.php';
@@ -102,7 +102,7 @@ $wcb_gone = $wcb_post( 'wcb_application', 'publish', $wcb_cand, array( '_wcb_job
 $wcb_view = $wcb_one( $wcb_gone );
 $wcb_chk( 0 === ( $wcb_view['job_id'] ?? null ) && 0 === ( $wcb_view['jobId'] ?? null ) && 'Old job' === ( $wcb_view['job_title'] ?? '' ) && true === ( $wcb_view['job_removed'] ?? null ), 'a deleted job: job_id 0 and the title kept' );
 
-$wpdb->query( 'ROLLBACK' );
+$undo();
 wp_cache_flush();
 WP_CLI::log( "  Pass: {$wcb_pass}  Fail: {$wcb_fail}" );
 $wcb_fail > 0 ? WP_CLI::error( "{$wcb_fail} test(s) failed." ) : WP_CLI::success( 'The single application matches the list row; withdraw then apply again works.' );

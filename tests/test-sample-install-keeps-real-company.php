@@ -26,36 +26,32 @@ $ok   = static function ( bool $c, string $l ) use ( &$pass, &$fail ): void {
 };
 
 global $wpdb;
-$wpdb->query( 'START TRANSACTION' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+$undo = require __DIR__ . '/rollback.php';
 wp_set_current_user( 1 );
 
-$wizard = new \WCB\Admin\SetupWizard();
-$run    = new ReflectionMethod( $wizard, 'install_sample_data' );
-$run->setAccessible( true );
-
 // Learn how many sample companies a clean install makes.
-$run->invoke( $wizard );
+\WCB\Demo\SampleData::seed_all();
 $tracked = (array) get_option( 'wcb_sample_data_ids', array() );
-$wizard->remove_sample_data();
+\WCB\Demo\SampleData::remove();
 
 $real_co  = (int) wp_insert_post( array( 'post_type' => 'wcb_company', 'post_status' => 'publish', 'post_title' => 'SIK Roastworks', 'post_name' => 'roastworks' ) );
 $real_job = (int) wp_insert_post( array( 'post_type' => 'wcb_job', 'post_status' => 'publish', 'post_title' => 'SIK real job', 'post_name' => 'sik-real-job' ) );
 update_post_meta( $real_job, '_wcb_company_id', $real_co );
 
-$run->invoke( $wizard );
+\WCB\Demo\SampleData::seed_all();
 $ids = (array) get_option( 'wcb_sample_data_ids', array() );
 
 $ok( ! in_array( $real_co, array_map( 'intval', (array) ( $ids['companies'] ?? array() ) ), true ), 'the real company is not tracked as sample data' );
-$ok( ! \WCB\Admin\SetupWizard::is_sample_post( $real_co ), 'the real company is not a sample post' );
+$ok( ! \WCB\Demo\SampleData::is_sample( $real_co ), 'the real company is not a sample post' );
 $ok( count( (array) ( $ids['companies'] ?? array() ) ) === count( (array) ( $tracked['companies'] ?? array() ) ), 'every sample company was still created' );
 
 // Second run adds no duplicates.
 $count_before = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->posts} WHERE post_type = %s", 'wcb_company' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-$run->invoke( $wizard );
+\WCB\Demo\SampleData::seed_all();
 $count_after = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->posts} WHERE post_type = %s", 'wcb_company' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 $ok( $count_before === $count_after, 'running the installer again adds no duplicate company' );
 
-$wizard->remove_sample_data();
+\WCB\Demo\SampleData::remove();
 $ok( $real_co && null !== get_post( $real_co ) && 'publish' === get_post_status( $real_co ), 'Remove Sample Data leaves the real company published' );
 $ok( (string) $real_co === (string) get_post_meta( $real_job, '_wcb_company_id', true ), 'the real job still points at its company' );
 
@@ -66,14 +62,14 @@ foreach ( array( 'A', 'B', 'C', 'D', 'E' ) as $t ) {
 	$j = (int) wp_insert_post( array( 'post_type' => 'wcb_job', 'post_status' => 'publish', 'post_title' => 'SIK Own ' . $t ) );
 	update_post_meta( $j, '_wcb_company_id', $sample_co );
 }
-$result = $wizard->remove_sample_data();
+$result = \WCB\Demo\SampleData::remove();
 $notice = (string) ( $result['notice'] ?? '' );
 $ok( str_contains( $notice, '5 of your own jobs' ) && str_contains( $notice, 'and 2 more' ), 'five detached jobs: three named plus "and 2 more"' );
 $one = (int) wp_insert_post( array( 'post_type' => 'wcb_company', 'post_status' => 'publish', 'post_title' => 'SIK Sample Co 2' ) );
 update_post_meta( $one, '_wcb_sample', 1 );
 $j = (int) wp_insert_post( array( 'post_type' => 'wcb_job', 'post_status' => 'publish', 'post_title' => 'SIK Only One' ) );
 update_post_meta( $j, '_wcb_company_id', $one );
-$result = $wizard->remove_sample_data();
+$result = \WCB\Demo\SampleData::remove();
 $ok( ! str_contains( (string) ( $result['notice'] ?? '' ), 'more' ), 'a single detached job has no "and N more"' );
 
 // An ampersand or quote in a title reads as typed, not as &#038; or &#8217;.
@@ -81,10 +77,10 @@ $amp = (int) wp_insert_post( array( 'post_type' => 'wcb_company', 'post_status' 
 update_post_meta( $amp, '_wcb_sample', 1 );
 $j = (int) wp_insert_post( array( 'post_type' => 'wcb_job', 'post_status' => 'publish', 'post_title' => 'Mike & Co "Lead"' ) );
 update_post_meta( $j, '_wcb_company_id', $amp );
-$result = $wizard->remove_sample_data();
+$result = \WCB\Demo\SampleData::remove();
 $ok( str_contains( (string) ( $result['notice'] ?? '' ), 'Mike & Co "Lead"' ) && ! str_contains( (string) ( $result['notice'] ?? '' ), '&#' ), 'a job title with & and quotes is not shown entity-encoded' );
 
-$wpdb->query( 'ROLLBACK' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+$undo();
 wp_cache_flush();
 
 WP_CLI::log( '  Total: ' . ( $pass + $fail ) . "  Pass: {$pass}  Fail: {$fail}" );

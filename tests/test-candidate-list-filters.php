@@ -45,7 +45,7 @@ $wcb_post = static fn( string $type, string $status, int $author, array $meta = 
 );
 
 global $wpdb;
-$wpdb->query( 'START TRANSACTION' );
+$undo = require __DIR__ . '/rollback.php';
 register_shutdown_function( static fn() => $wpdb->query( 'ROLLBACK' ) );
 
 use WCB\Modules\Applications\ApplicationStatus;
@@ -130,7 +130,7 @@ $wcb_chk( 50 === count( $wcb_end['bookmarks'] ) && false === $wcb_end['has_more'
 $wcb_chk( $wcb_n === count( $wcb_saved( array() )['bookmarks'] ), 'saved: without per_page every job is sent, as before' );
 $wcb_chk( 400 === $wcb_do( 'GET', "/candidates/{$wcb_cand}/bookmarks", array( 'per_page' => 101 ) )->get_status(), 'saved: more than 100 a page is refused' );
 
-$wpdb->query( 'ROLLBACK' );
+$undo();
 wp_cache_flush();
 WP_CLI::log( "  Pass: {$wcb_pass}  Fail: {$wcb_fail}" );
 $wcb_fail > 0 ? WP_CLI::error( "{$wcb_fail} test(s) failed." ) : WP_CLI::success( 'Filters and paging are right at 2,000 rows.' );

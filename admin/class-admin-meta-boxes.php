@@ -322,8 +322,8 @@ class AdminMetaBoxes {
 
 		// A guessed company that is wizard sample data is not offered while a real one exists:
 		// the owner would save a real job against a company that Remove Sample Data deletes.
-		if ( $wcb_company_guessed && $wcb_company_id && \WCB\Admin\SetupWizard::is_sample_post( $wcb_company_id )
-			&& array_filter( array_keys( $wcb_companies ), static fn ( $wcb_id ) => ! \WCB\Admin\SetupWizard::is_sample_post( (int) $wcb_id ) ) ) {
+		if ( $wcb_company_guessed && $wcb_company_id && \WCB\Demo\SampleData::is_sample( $wcb_company_id )
+			&& array_filter( array_keys( $wcb_companies ), static fn ( $wcb_id ) => ! \WCB\Demo\SampleData::is_sample( (int) $wcb_id ) ) ) {
 			$wcb_company_id = 0;
 		}
 

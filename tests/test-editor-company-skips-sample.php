@@ -23,7 +23,7 @@ $ok   = static function ( bool $c, string $l ) use ( &$pass, &$fail ): void {
 };
 
 global $wpdb;
-$wpdb->query( 'START TRANSACTION' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+$undo = require __DIR__ . '/rollback.php';
 wp_set_current_user( 1 );
 
 $selected = static function ( int $job ): array {
@@ -45,7 +45,7 @@ $ok( array() === $selected( $job ), 'once a real company exists, a sample one is
 update_post_meta( $job, '_wcb_company_id', $sample );
 $ok( array( $sample ) === $selected( $job ), 'a job the owner linked to it explicitly keeps it' );
 
-$wpdb->query( 'ROLLBACK' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+$undo();
 wp_cache_flush();
 
 WP_CLI::log( '  Total: ' . ( $pass + $fail ) . "  Pass: {$pass}  Fail: {$fail}" );

@@ -457,7 +457,7 @@ class AdminSettings {
 		// sites — flag is false but `wcb-sample-` jobs / `*.example.com` companies /
 		// `_wcb_sample = 1` tagged posts still exist — also see the cleanup button
 		// instead of being stranded.
-		$wcb_has_sample = SetupWizard::has_sample_data();
+		$wcb_has_sample = \WCB\Demo\SampleData::present();
 
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only post-redirect flag.
 		if ( isset( $_GET['wcb_demo'] ) && 'installed' === sanitize_key( wp_unslash( $_GET['wcb_demo'] ) ) ) {

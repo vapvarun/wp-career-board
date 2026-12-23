@@ -40,6 +40,7 @@ final class SettingsCatalog {
 	public static function fields(): array {
 		$fields = array(
 			'auto_publish_jobs'          => array(
+				'confirm' => true,
 				'section' => 'listings',
 				'type'    => 'boolean',
 				'label'   => __( 'Auto-Publish Jobs', 'wp-career-board' ),
@@ -141,6 +142,7 @@ final class SettingsCatalog {
 				'help'    => __( 'On by default. A withdrawn application stays on the employer\'s applicant list with the status Withdrawn, and the employer can no longer change it. Turn off for boards that want apply-once-final flows (compliance, regulated hiring).', 'wp-career-board' ),
 			),
 			'require_email_verification' => array(
+				'confirm' => true,
 				'section' => 'signups',
 				'type'    => 'boolean',
 				'label'   => __( 'Email Verification', 'wp-career-board' ),
@@ -155,6 +157,7 @@ final class SettingsCatalog {
 				'help'    => __( 'Off by default: any logged-in member can apply and manage a resume (ideal when the job board is part of a community site). Turn on to reserve the candidate experience for users with the Candidate role.', 'wp-career-board' ),
 			),
 			'apply_require_login'        => array(
+				'confirm' => true,
 				'section' => 'signups',
 				'type'    => 'boolean',
 				'label'   => __( 'Require login to apply', 'wp-career-board' ),
@@ -178,6 +181,7 @@ final class SettingsCatalog {
 				'max'     => 3650,
 			),
 			'client_ip_header'           => array(
+				'confirm' => true,
 				'section' => 'advanced',
 				'type'    => 'choice',
 				'label'   => __( 'Visitor IP address', 'wp-career-board' ),
@@ -191,6 +195,7 @@ final class SettingsCatalog {
 				),
 			),
 			'remove_data_on_uninstall'   => array(
+				'confirm' => true,
 				'section' => 'advanced',
 				'type'    => 'boolean',
 				'label'   => __( 'Remove Data on Delete', 'wp-career-board' ),
@@ -216,12 +221,14 @@ final class SettingsCatalog {
 				'help'    => __( 'Sender name shown on all WCB notification emails. Defaults to your site name.', 'wp-career-board' ),
 			),
 			'from_email'                 => array(
+				'confirm' => true,
 				'section' => 'emails',
 				'type'    => 'email',
 				'label'   => __( 'From Email', 'wp-career-board' ),
 				'help'    => __( 'Sender address for all WCB emails. Defaults to the site admin email.', 'wp-career-board' ),
 			),
 			'notification_email'         => array(
+				'confirm' => true,
 				'section' => 'emails',
 				'type'    => 'email',
 				'label'   => __( 'Admin Notification Email', 'wp-career-board' ),
@@ -260,6 +267,7 @@ final class SettingsCatalog {
 				'help'    => __( 'Shown in the app so members can email you about abuse. It is public, so use a support address. Leave blank to show your privacy page instead.', 'wp-career-board' ),
 			),
 			'app_password_login'         => array(
+				'confirm' => true,
 				'section' => 'mobile-app',
 				'type'    => 'boolean',
 				'label'   => __( 'App Password Sign-In', 'wp-career-board' ),
@@ -273,6 +281,7 @@ final class SettingsCatalog {
 				'help'    => __( 'New sites end every job at its deadline. Sites set up before 1.8 list jobs past their deadline until this is on.', 'wp-career-board' ),
 			),
 			'users_can_register'         => array(
+				'confirm' => true,
 				'section' => 'signups',
 				'type'    => 'boolean',
 				'label'   => __( 'Open Sign-Up', 'wp-career-board' ),
@@ -300,7 +309,8 @@ final class SettingsCatalog {
 		 * A setting kept outside `wcb_settings` names its `option` (with `path`
 		 * when it sits inside an array), its `default` and its `sanitize`
 		 * callback. `secret` masks the value. `locked` is the reason it cannot be
-		 * changed now.
+		 * changed now. `confirm` marks one that opens the site or redirects mail or
+		 * money: a client must send `confirm: true` to change it.
 		 *
 		 * @since 1.8.7
 		 *
@@ -352,6 +362,7 @@ final class SettingsCatalog {
 				'type'        => (string) $field['type'],
 				'value'       => self::shown( $field, self::value( (string) $id, $field ) ),
 				'default'     => self::cast( $field, self::default_value( (string) $id, $field ) ),
+				'confirm'     => ! empty( $field['confirm'] ),
 			);
 			$text = strtolower( implode( ' ', array( $row['id'], $row['label'], $row['description'], $tab ) ) );
 			foreach ( $words as $word ) {
@@ -381,10 +392,11 @@ final class SettingsCatalog {
 	 * @since 1.8.7
 	 *
 	 * @param array<string, mixed> $changes Setting id => new value.
-	 * @param bool                 $dry_run Check and compare only.
+	 * @param bool                 $dry_run   Check and compare only.
+	 * @param bool                 $confirmed The caller confirmed settings marked `confirm`.
 	 * @return array<int, array{id: string, old: mixed, new: mixed}>|\WP_Error What changed.
 	 */
-	public static function save( array $changes, bool $dry_run = false ): array|\WP_Error {
+	public static function save( array $changes, bool $dry_run = false, bool $confirmed = false ): array|\WP_Error {
 		$fields  = self::fields();
 		$write   = array();
 		$changed = array();
@@ -408,6 +420,11 @@ final class SettingsCatalog {
 			$old = self::value( $id, $field );
 			if ( $old !== $new && ! empty( $field['locked'] ) ) {
 				$refused[ $id ] = $field['label'] . ': ' . $field['locked'];
+				continue;
+			}
+			if ( $old !== $new && ! empty( $field['confirm'] ) && ! $confirmed && ! $dry_run ) {
+				/* translators: %s: setting name. */
+				$refused[ $id ] = sprintf( __( '%s decides who gets in, where email or money goes, or what is deleted. Ask the administrator, then send confirm: true.', 'wp-career-board' ), $field['label'] );
 				continue;
 			}
 			if ( $old !== $new ) {

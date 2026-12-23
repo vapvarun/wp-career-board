@@ -104,7 +104,7 @@ $ok( $is_remote && ! str_contains( (string) wp_json_encode( $places ), 'Remote' 
 $found = get_posts( \WCB\Modules\Jobs\JobSearch::query_args( array( 'location' => 'remote' ), array( 'fields' => 'ids', 'posts_per_page' => -1, 'post__in' => array( $job ) ) ) );
 $ok( array( $job ) === $found, 'the location filter Remote still finds a job located Remote' );
 
-$ok( ! in_array( 'Remote', \WCB\Admin\SetupWizard::sample_terms()['wcb_location'], true ), 'the setup wizard seeds no "Remote" location term' );
+$ok( ! in_array( 'Remote', \WCB\Demo\SampleData::terms()['wcb_location'], true ), 'the setup wizard seeds no "Remote" location term' );
 
 wp_delete_post( $wjob, true );
 wp_delete_term( (int) $wiz['term_id'], 'wcb_location' );

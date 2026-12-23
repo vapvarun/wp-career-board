@@ -10,6 +10,7 @@ parameters:
         - blocks/
         - cli/
         - core/
+        - demo/
         - import/
         - integrations/
         - modules/

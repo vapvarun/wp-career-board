@@ -108,8 +108,9 @@ final class Abilities {
 		 *   callback: a function that takes the input array and returns the
 		 *   result or a WP_Error.
 		 * - confirm: true when the caller must send `confirm: true`.
-		 * - previous: a GET route whose current values of the changed fields are
-		 *   returned as `previous`, for an action that overwrites.
+		 * - previous: a GET route, or a function that takes the input array, whose
+		 *   current values of the changed fields are returned as `previous`, for an
+		 *   action that overwrites.
 		 * - list: true when the route answers a bare list; returned as `items`.
 		 * - hide: result fields to leave out, such as a link that needs no sign-in.
 		 *
@@ -225,7 +226,9 @@ final class Abilities {
 	private static function run( array $row, array $input ) {
 		// GET and DELETE bring every value as text.
 		$input = (array) rest_sanitize_value_from_schema( $input, $row['input'], 'input' );
-		unset( $input['confirm'] );
+		if ( ! empty( $row['confirm'] ) ) {
+			unset( $input['confirm'] );
+		}
 
 		if ( isset( $row['callback'] ) ) {
 			return call_user_func( $row['callback'], $input );
@@ -233,7 +236,7 @@ final class Abilities {
 
 		$previous = array();
 		if ( ! empty( $row['previous'] ) ) {
-			$before = self::request( 'GET', (string) $row['previous'], $input, true );
+			$before = is_string( $row['previous'] ) ? self::request( 'GET', $row['previous'], $input, true ) : call_user_func( $row['previous'], $input );
 			if ( is_wp_error( $before ) ) {
 				return $before;
 			}

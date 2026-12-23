@@ -45,7 +45,7 @@ $wcb_post = static fn( string $type, string $status, int $author, array $meta = 
 );
 
 global $wpdb;
-$wpdb->query( 'START TRANSACTION' );
+$undo = require __DIR__ . '/rollback.php';
 register_shutdown_function( static fn() => $wpdb->query( 'ROLLBACK' ) );
 
 $wcb_emp  = $wcb_user( 'wcb_employer' );
@@ -62,7 +62,7 @@ $wcb_chk( 0 === ( $wcb_read( $wcb_post( 'wcb_company', 'draft', $wcb_emp ) )['co
 $wcb_chk( 0 === ( $wcb_read( $wcb_post( 'wcb_company', 'trash', $wcb_emp ) )['company_id'] ?? null ), 'a company in the trash: 0' );
 $wcb_chk( 0 === ( $wcb_read( 0 )['company_id'] ?? null ), 'a job with no company: 0, even as a guest' );
 
-$wpdb->query( 'ROLLBACK' );
+$undo();
 wp_cache_flush();
 WP_CLI::log( "  Pass: {$wcb_pass}  Fail: {$wcb_fail}" );
 $wcb_fail > 0 ? WP_CLI::error( "{$wcb_fail} test(s) failed." ) : WP_CLI::success( 'A job sends a company id only when its page opens.' );

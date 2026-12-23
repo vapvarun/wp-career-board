@@ -40,9 +40,9 @@ $ok( \WCB\Admin\AdminEmployers::count_employers() === $before, 'authoring a job 
 $ok( \WCB\Admin\AdminEmployers::count_employers() === $before + 1, 'a user holding the Employer role is counted once' );
 
 global $wpdb;
-$mine = array_map( 'intval', (array) $wpdb->get_col( "SELECT p.ID FROM {$wpdb->posts} p WHERE p.ID IN ( {$j1}, {$j2}, {$j3} )" . \WCB\Admin\SetupWizard::own_job_sql() ) ); // phpcs:ignore
+$mine = array_map( 'intval', (array) $wpdb->get_col( "SELECT p.ID FROM {$wpdb->posts} p WHERE p.ID IN ( {$j1}, {$j2}, {$j3} )" . \WCB\Demo\SampleData::own_job_sql() ) ); // phpcs:ignore
 $ok( array( $j3 ) === $mine, 'own_job_sql keeps the real job and drops the marked and the old-slug sample jobs' );
-$ok( \WCB\Admin\SetupWizard::count_own_published_jobs() >= 1, 'a real published job counts as the first own job' );
+$ok( \WCB\Demo\SampleData::count_own_published_jobs() >= 1, 'a real published job counts as the first own job' );
 wp_delete_post( $j3, true );
 
 $list = new \WCB\Admin\AdminEmployers();

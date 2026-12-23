@@ -41,7 +41,7 @@ if ( ! $wpjm_ready ) {
 	register_post_type( 'job_listing', array( 'public' => false ) );
 }
 global $wpdb;
-$wpdb->query( 'START TRANSACTION' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+$undo = require __DIR__ . '/rollback.php';
 $src = (int) wp_insert_post( array( 'post_type' => 'job_listing', 'post_status' => 'publish', 'post_title' => 'LRI source job', 'post_content' => 'x' ) );
 update_post_meta( $src, '_company_name', 'LRI Co' );
 update_post_meta( $src, '_company_website', 'ana@portfolio.example' );
@@ -51,7 +51,7 @@ $res      = $importer->migrate_jobs_batch( 0, 5 );
 $joined   = implode( ' | ', (array) ( $res['warnings'] ?? array() ) );
 $ok( str_contains( $joined, 'Company website' ) && str_contains( $joined, 'application link' ), 'the import result lists both refused links as warnings' );
 $ok( $res['imported'] >= 1 && array() === $res['errors'], 'the job still imports, with no error' );
-$wpdb->query( 'ROLLBACK' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+$undo();
 wp_cache_flush();
 
 WP_CLI::log( '  Total: ' . ( $pass + $fail ) . "  Pass: {$pass}  Fail: {$fail}" );

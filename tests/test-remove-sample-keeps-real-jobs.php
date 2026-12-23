@@ -26,7 +26,7 @@ $ok   = static function ( bool $c, string $l ) use ( &$pass, &$fail ): void {
 };
 
 global $wpdb;
-$wpdb->query( 'START TRANSACTION' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+$undo = require __DIR__ . '/rollback.php';
 
 $co   = (int) wp_insert_post( array( 'post_type' => 'wcb_company', 'post_status' => 'publish', 'post_title' => 'RSK Sample Co' ) );
 update_post_meta( $co, '_wcb_sample', 1 );
@@ -42,8 +42,8 @@ $mk   = static function ( string $title, bool $sample ) use ( $co ): int {
 $real   = $mk( 'RSK My first job', false );
 $sample = $mk( 'RSK Sample job', true );
 
-$ok( \WCB\Admin\SetupWizard::is_sample_post( $co ) && ! \WCB\Admin\SetupWizard::is_sample_post( $real ), 'is_sample_post tells the sample company from the real job' );
-$result = ( new \WCB\Admin\SetupWizard() )->remove_sample_data();
+$ok( \WCB\Demo\SampleData::is_sample( $co ) && ! \WCB\Demo\SampleData::is_sample( $real ), 'is_sample_post tells the sample company from the real job' );
+$result = \WCB\Demo\SampleData::remove();
 
 $ok( null === get_post( $co ), 'the sample company is deleted' );
 $ok( null === get_post( $sample ), 'the sample job is deleted' );
@@ -53,7 +53,7 @@ $ok( '' === (string) get_post_meta( $real, '_wcb_closed_reason', true ), 'the re
 
 $ok( ! empty( $result['notice'] ) && str_contains( (string) $result['notice'], 'RSK My first job' ), 'the removal result names the real job it detached' );
 
-$wpdb->query( 'ROLLBACK' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+$undo();
 wp_cache_flush();
 
 WP_CLI::log( '  Total: ' . ( $pass + $fail ) . "  Pass: {$pass}  Fail: {$fail}" );

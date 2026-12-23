@@ -142,6 +142,14 @@ list( $s, $d ) = $run( 'career-board/update-settings', array( 'settings' => arra
 $ok( 200 === $s && $now === $d['changed'][0]['old'] && $new === WCB\Admin\Settings::int( 'jobs_per_page' ), "update-settings saves and returns the old value ({$s})" );
 list( $s, $d ) = $run( 'career-board/update-settings', array( 'settings' => array( 'jobs_per_page' => $new ) ) );
 $ok( 200 === $s && array() === $d['changed'], 'the same value again changes nothing' );
+$was  = WCB\Admin\Settings::bool( 'auto_publish_jobs' );
+$open = array( 'settings' => array( 'auto_publish_jobs' => ! $was ) );
+list( $s, $d ) = $run( 'career-board/update-settings', $open );
+$ok( 400 === $s && $was === WCB\Admin\Settings::bool( 'auto_publish_jobs' ), "a setting that opens the site needs confirm ({$s})" );
+list( $s ) = $run( 'career-board/update-settings', $open + array( 'dry_run' => true ) );
+$ok( 200 === $s && $was === WCB\Admin\Settings::bool( 'auto_publish_jobs' ), "its dry run does not ({$s})" );
+list( $s ) = $run( 'career-board/update-settings', $open + array( 'confirm' => true ) );
+$ok( 200 === $s && $was !== WCB\Admin\Settings::bool( 'auto_publish_jobs' ), "with confirm it is saved ({$s})" );
 list( $s ) = $run( 'career-board/update-settings', array( 'settings' => array() ) );
 $ok( 400 === $s, "no settings: 400 ({$s})" );
 false === $saved ? delete_option( 'wcb_settings' ) : update_option( 'wcb_settings', $saved );

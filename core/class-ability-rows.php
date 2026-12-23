@@ -11,6 +11,8 @@ declare( strict_types=1 );
 namespace WCB\Core;
 
 use WCB\Admin\SettingsCatalog;
+use WCB\Admin\Setup;
+use WCB\Demo\SampleData;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -30,7 +32,7 @@ final class AbilityRows {
 	 * @return array<string, array<string, mixed>>
 	 */
 	public static function all(): array {
-		return self::jobs() + self::companies() + self::applications() + self::settings();
+		return self::jobs() + self::companies() + self::applications() + self::settings() + self::site();
 	}
 
 	/**
@@ -548,6 +550,7 @@ final class AbilityRows {
 										'max'         => 'integer',
 									)
 								) + array(
+									'confirm' => array( 'type' => 'boolean' ),
 									'value'   => $value,
 									'default' => $value,
 									'choices' => array(
@@ -594,6 +597,11 @@ final class AbilityRows {
 							'default'     => false,
 							'description' => __( 'Check the values and list what would change, without saving.', 'wp-career-board' ),
 						),
+						'confirm'  => array(
+							'type'        => 'boolean',
+							'default'     => false,
+							'description' => __( 'Must be true to change a setting get-settings marks with confirm.', 'wp-career-board' ),
+						),
 					),
 					array( 'settings' )
 				),
@@ -616,7 +624,7 @@ final class AbilityRows {
 				),
 				'callback'    => static function ( array $input ) {
 					$dry_run = ! empty( $input['dry_run'] );
-					$changed = SettingsCatalog::save( $input['settings'], $dry_run );
+					$changed = SettingsCatalog::save( $input['settings'], $dry_run, ! empty( $input['confirm'] ) );
 					return is_wp_error( $changed ) ? $changed : array(
 						'changed' => $changed,
 						'dry_run' => $dry_run,
@@ -624,5 +632,258 @@ final class AbilityRows {
 				},
 			),
 		);
+	}
+
+	/**
+	 * The product, its setup and its demo.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	private static function site(): array {
+		$texts  = array(
+			'type'  => 'array',
+			'items' => array( 'type' => 'string' ),
+		);
+		$counts = array(
+			'type'                 => 'object',
+			'additionalProperties' => array( 'type' => 'integer' ),
+		);
+		$state  = Abilities::output(
+			array(
+				'complete' => array( 'type' => 'boolean' ),
+				'steps'    => array(
+					'type'  => 'array',
+					'items' => Abilities::output(
+						self::types(
+							array(
+								'id'       => 'string',
+								'label'    => 'string',
+								'done'     => 'boolean',
+								'required' => 'boolean',
+								'where'    => 'string',
+							)
+						) + array( 'missing' => $texts ),
+						array( 'id', 'label', 'done', 'required', 'missing', 'where' )
+					),
+				),
+			),
+			array( 'complete', 'steps' )
+		);
+		$kinds  = array_map(
+			static fn( array $kind ): array => array(
+				'type'    => 'integer',
+				'minimum' => 0,
+				'maximum' => $kind['max'],
+			),
+			SampleData::kinds()
+		);
+
+		return array(
+			'career-board/describe'        => array(
+				'label'       => __( 'Describe the job board', 'wp-career-board' ),
+				'description' => __( 'What this product does, its version and licence, the demo content it can make and the sections of its settings. Read this first.', 'wp-career-board' ),
+				'annotations' => self::marks( true, false, true, false ),
+				'input'       => Abilities::input(),
+				'output'      => Abilities::output(
+					self::types(
+						array(
+							'name'        => 'string',
+							'summary'     => 'string',
+							'version'     => 'string',
+							'pro'         => 'boolean',
+							'pro_version' => 'string',
+							'licence'     => 'string',
+						)
+					) + array(
+						'does'              => $texts,
+						'demo_kinds'        => array(
+							'type'  => 'array',
+							'items' => Abilities::output(
+								self::types(
+									array(
+										'id'      => 'string',
+										'label'   => 'string',
+										'default' => 'integer',
+										'max'     => 'integer',
+										'needs'   => 'string',
+									)
+								),
+								array( 'id', 'label', 'default' )
+							),
+						),
+						'settings_sections' => array(
+							'type'  => 'array',
+							'items' => Abilities::output(
+								self::types(
+									array(
+										'id'    => 'string',
+										'label' => 'string',
+									)
+								),
+								array( 'id', 'label' )
+							),
+						),
+						'needs'             => $texts,
+					),
+					array( 'name', 'summary', 'version', 'pro', 'licence', 'does', 'demo_kinds', 'settings_sections', 'needs' )
+				),
+				'callback'    => static fn(): array => Setup::describe(),
+			),
+			'career-board/get-setup-state' => array(
+				'label'       => __( 'Get setup state', 'wp-career-board' ),
+				'description' => __( 'Which setup steps are done, what is missing and where to fix it.', 'wp-career-board' ),
+				'annotations' => self::marks( true, false, true, false ),
+				'input'       => Abilities::input(),
+				'output'      => $state,
+				'callback'    => static fn(): array => Setup::state(),
+			),
+			'career-board/run-setup'       => array(
+				'label'       => __( 'Run setup', 'wp-career-board' ),
+				'description' => __( 'Create the missing pages and roles and mark setup finished. Pages and settings the owner chose stay as they are.', 'wp-career-board' ),
+				'annotations' => self::marks( false, false, true, false ),
+				'input'       => Abilities::input(
+					array(
+						'dry_run' => array(
+							'type'        => 'boolean',
+							'default'     => false,
+							'description' => __( 'List what would be done, without doing it.', 'wp-career-board' ),
+						),
+					)
+				),
+				'output'      => Abilities::output(
+					array(
+						'done'    => $texts,
+						'pages'   => $counts,
+						'notes'   => $texts,
+						'state'   => $state,
+						'dry_run' => array( 'type' => 'boolean' ),
+					),
+					array( 'done', 'pages', 'notes', 'state', 'dry_run' )
+				),
+				'callback'    => self::maps( static fn( array $input ): array => Setup::run( ! empty( $input['dry_run'] ) ) ),
+			),
+			'career-board/get-demo-state'  => array(
+				'label'       => __( 'Get demo state', 'wp-career-board' ),
+				'description' => __( 'Whether demo content is on the site and how much of each kind.', 'wp-career-board' ),
+				'annotations' => self::marks( true, false, true, false ),
+				'input'       => Abilities::input(),
+				'output'      => Abilities::output(
+					array(
+						'present'  => array( 'type' => 'boolean' ),
+						'complete' => array( 'type' => 'boolean' ),
+						'counts'   => $counts,
+						'build_id' => array( 'type' => 'string' ),
+					),
+					array( 'present', 'complete', 'counts', 'build_id' )
+				),
+				'callback'    => self::maps( static fn(): array => SampleData::state() ),
+			),
+			'career-board/seed-demo'       => array(
+				'label'       => __( 'Add demo content', 'wp-career-board' ),
+				'description' => __( 'Add demo companies and jobs, and applications from the people you pass. Runs in steps: call again with the same input and step set to next_step until next_step is null. No email is sent.', 'wp-career-board' ),
+				'annotations' => self::marks( false, false, true, false ),
+				'input'       => Abilities::input(
+					array(
+						'kinds'      => array(
+							'type'                 => 'object',
+							'properties'           => $kinds,
+							'additionalProperties' => false,
+							'description'          => __( 'How many of each kind. Leave out for the defaults in describe.', 'wp-career-board' ),
+						),
+						'profile'    => array(
+							'type'                 => 'object',
+							'properties'           => self::types(
+								array(
+									'business' => 'string',
+									'audience' => 'string',
+									'tone'     => 'string',
+									'language' => 'string',
+								)
+							),
+							'additionalProperties' => false,
+							'description'          => __( 'What the site is about. Companies closest to the business are chosen first.', 'wp-career-board' ),
+						),
+						'people'     => array(
+							'type'        => 'array',
+							'items'       => array(
+								'type'    => 'integer',
+								'minimum' => 1,
+							),
+							'description' => __( 'User ids of sample members. A third own the companies, the others apply. Needed for applications.', 'wp-career-board' ),
+						),
+						'start_date' => array(
+							'type'        => 'string',
+							'pattern'     => '^\\d{4}-\\d{2}-\\d{2}$',
+							'description' => __( 'Day the demo is dated around, YYYY-MM-DD. Today when left out.', 'wp-career-board' ),
+						),
+						'dry_run'    => array(
+							'type'        => 'boolean',
+							'default'     => false,
+							'description' => __( 'Count what would be made, without making it.', 'wp-career-board' ),
+						),
+						'step'       => array(
+							'type'        => 'string',
+							'pattern'     => '^\\d*$',
+							'description' => __( 'The next_step of the call before.', 'wp-career-board' ),
+						),
+					)
+				),
+				'output'      => Abilities::output(
+					array(
+						'created'   => array(
+							'type'                 => 'object',
+							'additionalProperties' => array(
+								'type'  => 'array',
+								'items' => array( 'type' => 'integer' ),
+							),
+						),
+						'counts'    => $counts,
+						'next_step' => array( 'type' => array( 'string', 'null' ) ),
+						'notes'     => $texts,
+					),
+					array( 'created', 'counts', 'next_step', 'notes' )
+				),
+				'callback'    => self::maps( array( SampleData::class, 'seed' ) ),
+			),
+			'career-board/remove-demo'     => array(
+				'label'       => __( 'Remove demo content', 'wp-career-board' ),
+				'description' => __( 'Delete the demo companies, jobs, applications and logos for good. The site\'s own content stays; its own jobs linked to a demo company are kept without a company and named in notice.', 'wp-career-board' ),
+				'annotations' => self::marks( false, true, true, false ),
+				'confirm'     => true,
+				'input'       => Abilities::input(),
+				'output'      => Abilities::output(
+					self::types(
+						array(
+							'jobs'         => 'integer',
+							'companies'    => 'integer',
+							'candidates'   => 'integer',
+							'applications' => 'integer',
+							'terms'        => 'integer',
+							'notice'       => 'string',
+						)
+					),
+					array( 'jobs', 'companies', 'applications' )
+				),
+				'callback'    => static fn(): array => SampleData::remove(),
+			),
+		);
+	}
+
+	/**
+	 * Run a service and send its empty maps as {} instead of [].
+	 *
+	 * @param callable $service Takes the input, returns an array or a WP_Error.
+	 * @return callable
+	 */
+	private static function maps( callable $service ): callable {
+		return static function ( array $input ) use ( $service ) {
+			$result = $service( $input );
+			foreach ( array( 'created', 'counts', 'pages' ) as $key ) {
+				if ( is_array( $result ) && isset( $result[ $key ] ) ) {
+					$result[ $key ] = (object) $result[ $key ];
+				}
+			}
+			return $result;
+		};
 	}
 }

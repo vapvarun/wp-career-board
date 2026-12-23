@@ -23,7 +23,7 @@ $ok   = static function ( bool $c, string $l ) use ( &$pass, &$fail ): void {
 };
 
 global $wpdb;
-$wpdb->query( 'START TRANSACTION' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+$undo = require __DIR__ . '/rollback.php';
 
 $emp = (int) wp_insert_user( array( 'user_login' => 'ajl_emp_' . wp_generate_password( 5, false ), 'user_pass' => wp_generate_password( 20 ), 'user_email' => 'ajl' . wp_generate_password( 5, false ) . '@example.test', 'role' => 'wcb_employer' ) );
 $co  = (int) wp_insert_post( array( 'post_type' => 'wcb_company', 'post_status' => 'publish', 'post_title' => 'AJL Co', 'post_author' => $emp ) );
@@ -49,7 +49,7 @@ wp_insert_post( array( 'post_type' => 'wcb_job', 'post_status' => 'publish', 'po
 $two = $message( 2 );
 $ok( str_contains( $two, 'You can have 2 active jobs at a time' ), 'a limit of 2 reads "2 active jobs"' );
 
-$wpdb->query( 'ROLLBACK' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+$undo();
 wp_cache_flush();
 
 WP_CLI::log( '  Total: ' . ( $pass + $fail ) . "  Pass: {$pass}  Fail: {$fail}" );
