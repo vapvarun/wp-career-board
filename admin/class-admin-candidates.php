@@ -193,19 +193,13 @@ class AdminCandidates extends \WP_List_Table {
 			exit;
 		}
 
-		foreach ( $user_ids as $user_id ) {
-			if ( 'resolve_flags' === $action ) {
-				\WCB\Modules\Moderation\ModerationModule::resolve_member_flags( $user_id );
-				continue;
-			}
-
-			if ( 'suspend' === $action ) {
-				update_user_meta( $user_id, '_wcb_employer_banned', '1' );
-				do_action( 'wcb_member_suspended', $user_id );
-			} else {
-				delete_user_meta( $user_id, '_wcb_employer_banned' );
-				do_action( 'wcb_member_unsuspended', $user_id );
-			}
+		$run = array(
+			'suspend'       => 'suspend',
+			'unsuspend'     => 'restore',
+			'resolve_flags' => 'dismiss_reports',
+		);
+		foreach ( isset( $run[ $action ] ) ? $user_ids : array() as $user_id ) {
+			\WCB\Core\Members::run( $run[ $action ], $user_id, 'candidate' );
 		}
 
 		wp_safe_redirect( add_query_arg( $this->return_args(), admin_url( 'admin.php?page=wcb-candidates' ) ) );
@@ -281,22 +275,12 @@ class AdminCandidates extends \WP_List_Table {
 		$order = isset( $_GET['order'] ) ? strtoupper( sanitize_text_field( wp_unslash( $_GET['order'] ) ) ) : 'DESC';
 		$order = in_array( $order, array( 'ASC', 'DESC' ), true ) ? $order : 'DESC';
 
-		$query_args = array(
-			'role__in' => array( 'wcb_candidate' ),
-			'orderby'  => $orderby,
-			'order'    => $order,
-			'number'   => $per_page,
-			'offset'   => ( $current_page - 1 ) * $per_page,
+		$query_args = \WCB\Core\Members::query_args( 'candidate', $search, $this->members_view() ) + array(
+			'orderby' => $orderby,
+			'order'   => $order,
+			'number'  => $per_page,
+			'offset'  => ( $current_page - 1 ) * $per_page,
 		);
-
-		if ( $search ) {
-			$query_args['search']         = '*' . $search . '*';
-			$query_args['search_columns'] = array( 'user_login', 'user_email', 'display_name' );
-		}
-
-		if ( $this->view_meta_query() ) {
-			$query_args['meta_query'] = $this->view_meta_query(); // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
-		}
 
 		$query       = new \WP_User_Query( $query_args );
 		$this->items = $query->get_results();

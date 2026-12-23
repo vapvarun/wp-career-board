@@ -51,9 +51,9 @@ final class SearchEndpoint extends RestController {
 	 * @since 1.0.0
 	 *
 	 * @param \WP_REST_Request $request Full request object.
-	 * @return \WP_REST_Response
+	 * @return \WP_REST_Response|\WP_Error
 	 */
-	public function search( \WP_REST_Request $request ): \WP_REST_Response {
+	public function search( \WP_REST_Request $request ): \WP_REST_Response|\WP_Error {
 		return ( new JobsEndpoint() )->get_items( $request );
 	}
 }

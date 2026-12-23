@@ -1473,25 +1473,12 @@ class AdminSettings {
 	 * @return void
 	 */
 	public function render_privacy_tab( array $settings = array() ): void { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- signature fixed by the wcb_settings_tab_{slug} action.
-		global $wpdb;
-
-		$table = $wpdb->prefix . 'wcb_gdpr_log';
-
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- admin-only audit view on a custom table.
-		$exists = (bool) $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $table ) );
-
 		$per_page = 50;
 		$paged    = isset( $_GET['wcb_log_page'] ) ? max( 1, absint( wp_unslash( $_GET['wcb_log_page'] ) ) ) : 1; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only pagination.
-		$offset   = ( $paged - 1 ) * $per_page;
-
-		$total = 0;
-		$rows  = array();
-
-		if ( $exists ) {
-			$total = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$table}" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- admin-only audit view; the only interpolation is $wpdb->prefix, so there is no user input to prepare.
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- admin-only audit view; LIMIT/OFFSET paginated.
-			$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT id, user_id, action, ip_hash, created_at FROM {$table} ORDER BY created_at DESC, id DESC LIMIT %d OFFSET %d", $per_page, $offset ) );
-		}
+		$log      = \WCB\Modules\Gdpr\GdprModule::requests( $paged, $per_page );
+		$exists   = $log['exists'];
+		$total    = $log['total'];
+		$rows     = $log['rows'];
 
 		$pages = (int) ceil( $total / $per_page );
 		?>
@@ -1500,14 +1487,7 @@ class AdminSettings {
 			// a 14-day grace window, and until now the owner could not see that a
 			// single one was pending - not who, not when, and not in time to answer a
 			// "I changed my mind" support message before the cron ran.
-			$wcb_pending = get_users(
-				array(
-					'meta_key'     => '_wcb_deletion_scheduled_at', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- admin-only view, bounded by the number of leaving members.
-					'meta_compare' => 'EXISTS',
-					'number'       => 50,
-					'fields'       => array( 'ID', 'user_login', 'user_email' ),
-				)
-			);
+			$wcb_pending = \WCB\Modules\Account\AccountDeletionService::pending( 1, 50 )['members'];
 			?>
 		<div class="wcb-settings-card">
 			<div class="wcb-settings-card-header">
@@ -1533,7 +1513,7 @@ class AdminSettings {
 				<tbody>
 				<?php foreach ( $wcb_pending as $wcb_member ) : ?>
 					<?php
-					$wcb_when = (int) get_user_meta( $wcb_member->ID, '_wcb_deletion_scheduled_at', true );
+					$wcb_when = (int) get_user_meta( $wcb_member->ID, \WCB\Modules\Account\AccountDeletionService::META_SCHEDULED, true );
 					$wcb_left = $wcb_when - time();
 					$wcb_undo = wp_nonce_url(
 						add_query_arg(

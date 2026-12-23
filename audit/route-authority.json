@@ -73,6 +73,12 @@
       "object_id": false,
       "writes": false
     },
+    "GET /wcb/v1/applications": {
+      "audience": "admin",
+      "permission_callback": "WCB\\Api\\Endpoints\\ApplicationsEndpoint::get_items_permissions_check",
+      "object_id": false,
+      "writes": false
+    },
     "GET /wcb/v1/applications/(?P<id>\\d+)": {
       "audience": "owner",
       "permission_callback": "WCB\\Api\\Endpoints\\ApplicationsEndpoint::get_item_permissions_check",

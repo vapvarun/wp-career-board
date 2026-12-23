@@ -95,15 +95,6 @@ final class ApplicationLifecycle {
 			3
 		);
 
-		// Site-wide status counts go stale when an application is created,
-		// trashed, restored or deleted, not only when its status changes.
-		$clear_counts = static function ( int $post_id ): void {
-			if ( 'wcb_application' === get_post_type( $post_id ) ) {
-				delete_transient( 'wcb_app_status_counts' );
-			}
-		};
-		add_action( 'save_post_wcb_application', $clear_counts );
-
 		// Restoring from Trash puts an application back where it was. Core
 		// restores every post as a draft (WP 5.6+), which hid restored
 		// applications from every list and count.
@@ -113,7 +104,6 @@ final class ApplicationLifecycle {
 			10,
 			3
 		);
-		add_action( 'delete_post', $clear_counts );
 	}
 
 	/**
@@ -487,8 +477,6 @@ final class ApplicationLifecycle {
 		$log   = (array) get_post_meta( $application_id, '_wcb_status_log', true );
 		$log[] = $entry;
 		update_post_meta( $application_id, '_wcb_status_log', array_values( array_filter( $log, 'is_array' ) ) );
-
-		delete_transient( 'wcb_app_status_counts' );
 
 		/**
 		 * Fires once after an application's status really changed.

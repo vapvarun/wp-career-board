@@ -233,12 +233,16 @@ final class CompanionInstaller {
 	private static function install_package( string $package ) {
 		require_once ABSPATH . 'wp-admin/includes/file.php';
 		require_once ABSPATH . 'wp-admin/includes/misc.php';
+		require_once ABSPATH . 'wp-admin/includes/template.php';
 		require_once ABSPATH . 'wp-admin/includes/plugin.php';
 		require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
 
 		// Resolve the filesystem method; surface a clear error rather than
 		// blocking on a credentials prompt we can't render in this context.
+		// It prints its form when it needs a password; over REST that would break the answer.
+		ob_start();
 		$creds = request_filesystem_credentials( '', '', false, '', null );
+		ob_end_clean();
 		if ( false === $creds || ! WP_Filesystem( $creds ) ) {
 			return new WP_Error( 'wcb_fs', __( 'WordPress needs filesystem access to install plugins. Configure direct file access or install from the Plugins screen.', 'wp-career-board' ) );
 		}

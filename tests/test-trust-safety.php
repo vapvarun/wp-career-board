@@ -122,14 +122,12 @@ $wcb_pending  = wcb_ts_post( 'wcb_job', $wcb_employer, 'pending' );
 $wcb_closed   = wcb_ts_post( 'wcb_job', $wcb_employer, 'wcb_closed' );
 
 WP_CLI::log( '--- ban hides ---' );
-$wcb_v    = (int) get_option( 'wcb_jobs_cache_v', 0 );
 $wcb_mark = $wcb_log_id();
 update_user_meta( $wcb_employer, '_wcb_employer_banned', '1' );
 wcb_assert( 'draft' === get_post_status( $wcb_live ) && 'draft' === get_post_status( $wcb_live2 ) && 'draft' === get_post_status( $wcb_pending ), 'live and pending jobs leave the site' );
 wcb_assert( 'draft' === get_post_status( $wcb_company ), 'company page leaves the site' );
 wcb_assert( 'wcb_closed' === get_post_status( $wcb_closed ), 'a closed job is left as it was' );
 wcb_assert( 'ban' === HiddenContent::reason( $wcb_live ) && 'pending' === get_post_meta( $wcb_pending, HiddenContent::META_STATUS, true ), 'each hidden post remembers why and what it was' );
-wcb_assert( $wcb_v < (int) get_option( 'wcb_jobs_cache_v', 0 ), 'job list cache version moves' );
 wcb_assert( 0 === wcb_ts_mail( $wcb_mark ), 'no email is sent' );
 $r = wcb_ts_rest( 'GET', '/wcb/v1/jobs/' . $wcb_live, array(), 0 );
 wcb_assert( 404 === $r->get_status(), 'a hidden job answers 404 to visitors (' . $r->get_status() . ')' );

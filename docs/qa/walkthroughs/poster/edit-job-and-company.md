@@ -35,7 +35,7 @@ covers: blocks/job-form (edit mode), blocks/employer-dashboard, PATCH /wcb/v1/jo
 4. Verify propagation across all three surfaces:
    - DB: `wp post get <job-id> --field=post_title` → `Revised: <original-title>`; `wp post meta get <job-id> _wcb_salary_max` → `99999`.
    - Public REST (anonymous): `GET $WCB_SITE/wp-json/wcb/v1/jobs/<job-id>` → `title` = `Revised: <original-title>`, `salary_max` = `99999` (not stale).
-   - Search index: `GET $WCB_SITE/wp-json/wcb/v1/search?q=Revised` → array includes an entry with `id === <job-id>`. (If cached, bump `wp option update wcb_jobs_cache_v $(($(wp option get wcb_jobs_cache_v) + 1))`.)
+   - Search index: `GET $WCB_SITE/wp-json/wcb/v1/search?q=Revised` → array includes an entry with `id === <job-id>`.
 
 5. Restore the title: `PATCH /wcb/v1/jobs/<job-id>` `{"title":"<original-title>"}` → expect HTTP 200.
 

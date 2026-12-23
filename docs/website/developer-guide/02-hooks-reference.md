@@ -45,8 +45,8 @@ Use these actions and filters to change how WP Career Board behaves, react to ev
 | Hook | Type | Use it to |
 |---|---|---|
 | `wcb_job_search_args` | Filter | Change the `WP_Query` arguments of every job search (REST, the listing's first paint, alerts). Put every value that changes the result in `$args`, because the REST cache key is built from them. Args: `$args, $params`. |
-| `wcb_jobs_post_filter` | Filter | Change the list of prepared job rows that `GET /jobs` returns, before it is cached. Every visitor gets the cached rows, so add public data only. Args: `$jobs, $query, $request`. |
-| `wcb_jobs_viewer_rows` | Filter | Add data only the person asking may see to the rows of `GET /jobs`. Runs on every request and is never cached. Since 1.8.7. Args: `$jobs, $viewer`. |
+| `wcb_jobs_post_filter` | Filter | Change the list of prepared job rows that `GET /jobs` returns. Add public data only. Args: `$jobs, $query, $request`. |
+| `wcb_jobs_viewer_rows` | Filter | Add data only the person asking may see to the rows of `GET /jobs`. Runs after `wcb_jobs_post_filter`. Since 1.8.7. Args: `$jobs, $viewer`. |
 | `wcb_jobs_collection_params` | Filter | Change the query parameters `GET /jobs` accepts. |
 | `wcb_jobs_allowed_meta_filters` | Filter | The meta keys the `metaFilter` block attribute may query. |
 | `wcb_job_listings_query_args` | Filter | Change the `WP_Query` arguments of the listings block's first paint. |
@@ -267,7 +267,9 @@ Two more filters shape API output: `wcb_admin_email_log_response` (`$response, $
 | `wcb_sample_data_removed` | Action | After demo content is removed. |
 | `wcb_setup_steps` | Filter | Add a step to the setup state. Each has `id`, `label`, `done`, `where`, and optionally `missing` and `required`. |
 | `wcb_describe` | Filter | Change how the site describes the job board to AI tools. |
-| `wcb_abilities` | Filter | Add, change or remove an [ability](08-abilities.md). Each row, keyed `career-board/<verb>-<noun>`, has `label`, `description`, `annotations`, `input`, `output`, and `rest` or `callback`. |
+| `wcb_member_row` | Filter | Change one employer or candidate in the `list-members` [ability](08-abilities.md). Args: `$row`, `$user`. |
+| `wcb_trash_types` | Filter | Add a type to what `restore-from-trash` and `delete-from-trash` accept. Args: `$types`, name to post type. |
+| `wcb_abilities` | Filter | Add, change or remove an [ability](08-abilities.md). Each row, keyed `career-board/<verb>-<noun>`, has `label`, `description`, `annotations`, `input`, `output`, and `rest` or `callback`. A list can also have `more`, a function that returns the admin screen for `more_url`, and `excerpt`, the fields to shorten. |
 | `wcb_ability_public` | Filter | Whether REST, MCP and AI tools are offered an ability. Args: `$offered, $name`. |
 | `wcb_settings_catalog` | Filter | Let administrators read and change a setting of your add-on through AI tools. |
 | `wcb_settings_changed` | Action | After settings changed outside a settings form. Args: `$changes` (setting id => new value). |

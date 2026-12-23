@@ -134,7 +134,6 @@ Permission strategy: `permission_callback` calls either `__return_true` (public 
 | `wcb_setup_complete` | flag | bool | Wizard completion |
 | `wcb_db_version` | flag | string | dbDelta version stamp |
 | `wcb_default_board_id` | flag | int | Default `wcb_board` |
-| `wcb_jobs_cache_v` | flag | int | Cache bust |
 | `wcb_sample_data_ids`, `wcb_sample_data_installed` | wizard | array, bool | Sample-data tracking |
 
 Settings tabs (filterable via `wcb_settings_tabs`): `listings`, `pages`, `notifications`, `emails`, `import`. Pro adds: `pipeline`, `credits`, `field-builder`, `ai-settings`, `job-feed`, `boards` (teasers in Free).

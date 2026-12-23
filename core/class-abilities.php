@@ -67,7 +67,7 @@ final class Abilities {
 		wp_register_ability_category( self::CATEGORY, $args );
 
 		// A Pro older than 1.8.7 registers its permissions as abilities in the old category.
-		if ( defined( 'WCBP_VERSION' ) && ! has_filter( 'wcb_access_rules' ) ) {
+		if ( apply_filters( 'wcb_pro_active', false ) && ! has_filter( 'wcb_access_rules' ) ) {
 			wp_register_ability_category( 'wcb', $args );
 		}
 	}
@@ -108,11 +108,19 @@ final class Abilities {
 		 *   callback: a function that takes the input array and returns the
 		 *   result or a WP_Error.
 		 * - confirm: true when the caller must send `confirm: true`.
+		 * - check: a function that takes the input array and returns a WP_Error when a
+		 *   name in it is unknown, where the route would leave it out without a word.
 		 * - previous: a GET route, or a function that takes the input array, whose
 		 *   current values of the changed fields are returned as `previous`, for an
 		 *   action that overwrites.
+		 * - send_as: input name => the name the route knows it by.
 		 * - list: true when the route answers a bare list; returned as `items`.
 		 * - hide: result fields to leave out, such as a link that needs no sign-in.
+		 * - more: for a list, a function that takes the input array and returns the
+		 *   admin screen with the whole list; the answer has it as `more_url`.
+		 * - excerpt: row fields of a list that are cut to 200 characters.
+		 * A list, an ability that takes per_page, returns 10 rows when none is asked,
+		 * and rows from a route hold only the fields of the output schema.
 		 *
 		 * @since 1.8.7
 		 *
@@ -177,7 +185,7 @@ final class Abilities {
 			$input['properties']['confirm'] = array(
 				'type'        => 'boolean',
 				'enum'        => array( true ),
-				'description' => __( 'Must be true: this replaces or removes something that is live.', 'wp-career-board' ),
+				'description' => __( 'Must be true: this replaces or removes something live, reaches people or another service, or changes credits.', 'wp-career-board' ),
 			);
 			$input['required']              = array_merge( $input['required'] ?? array(), array( 'confirm' ) );
 			unset( $input['default'] );
@@ -186,6 +194,12 @@ final class Abilities {
 			$output['properties']['previous'] = array(
 				'type'        => 'object',
 				'description' => __( 'The values before this change.', 'wp-career-board' ),
+			);
+		}
+		if ( isset( $row['more'] ) ) {
+			$output['properties']['more_url'] = array(
+				'type'        => 'string',
+				'description' => __( 'Admin screen with the whole list. Give this link when has_more is true. It keeps the search and the filters that screen has, so its results can differ a little.', 'wp-career-board' ),
 			);
 		}
 		$row['input'] = $input;
@@ -230,8 +244,23 @@ final class Abilities {
 			unset( $input['confirm'] );
 		}
 
+		$wrong = isset( $row['check'] ) ? call_user_func( $row['check'], $input ) : null;
+		if ( is_wp_error( $wrong ) ) {
+			return $wrong;
+		}
+
+		$paged = isset( $row['input']['properties']['per_page'] );
+		if ( $paged ) {
+			$input += array(
+				'page'     => 1,
+				'per_page' => AbilityRows::PER_PAGE,
+			);
+		}
+		$asked = $input;
+
 		if ( isset( $row['callback'] ) ) {
-			return call_user_func( $row['callback'], $input );
+			$result = call_user_func( $row['callback'], $input );
+			return $paged && is_array( $result ) ? self::listed( $result, $row, $asked ) : $result;
 		}
 
 		$previous = array();
@@ -243,6 +272,13 @@ final class Abilities {
 			$previous = array_intersect_key( $before, array_diff_key( $input, array( 'id' => 0 ) ) );
 		}
 
+		foreach ( (array) ( $row['send_as'] ?? array() ) as $given => $param ) {
+			if ( isset( $input[ $given ] ) ) {
+				$input[ $param ] = $input[ $given ];
+				unset( $input[ $given ] );
+			}
+		}
+
 		$result = self::request( $row['rest'][0], $row['rest'][1], $input );
 		if ( is_wp_error( $result ) ) {
 			return $result;
@@ -251,10 +287,57 @@ final class Abilities {
 			$result = array( 'items' => array_values( $result ) );
 		}
 		$result = self::without( $result, (array) ( $row['hide'] ?? array() ) );
+		if ( $paged ) {
+			$result = self::listed( self::trimmed( $result, (array) $row['output']['properties'] ), $row, $asked );
+		}
 		// Numbers read from a table are text; give the types the schema promises.
 		$result = (array) rest_sanitize_value_from_schema( $result, $row['output'], 'output' );
 		if ( ! empty( $row['previous'] ) ) {
 			$result['previous'] = (object) $previous;
+		}
+		return $result;
+	}
+
+	/**
+	 * A list from a route with only the fields its output schema names.
+	 *
+	 * @param array<string|int, mixed>            $result Answer of the route.
+	 * @param array<string, array<string, mixed>> $schema Output properties.
+	 * @return array<string|int, mixed>
+	 */
+	private static function trimmed( array $result, array $schema ): array {
+		$result = array_intersect_key( $result, $schema );
+		foreach ( $result as $key => $rows ) {
+			$fields = $schema[ $key ]['items']['properties'] ?? array();
+			if ( $fields && is_array( $rows ) ) {
+				$result[ $key ] = array_map( static fn( $item ): array => array_intersect_key( (array) $item, $fields ), $rows );
+			}
+		}
+		return $result;
+	}
+
+	/**
+	 * A list as every list ability answers it: short texts, whether there is more, and where.
+	 *
+	 * @param array<string|int, mixed> $result Rows and total.
+	 * @param array<string, mixed>     $row    Row, see rows().
+	 * @param array<string, mixed>     $asked  Input with page and per_page.
+	 * @return array<string|int, mixed>
+	 */
+	private static function listed( array $result, array $row, array $asked ): array {
+		foreach ( $result as $key => $items ) {
+			foreach ( is_array( $items ) ? $items : array() as $i => $item ) {
+				foreach ( (array) ( $row['excerpt'] ?? array() ) as $field ) {
+					$text = $item[ $field ] ?? '';
+					if ( is_string( $text ) && mb_strlen( $text ) > 200 ) {
+						$result[ $key ][ $i ][ $field ] = rtrim( mb_substr( $text, 0, 200 ) ) . '…';
+					}
+				}
+			}
+		}
+		$result += array( 'has_more' => (int) $asked['page'] * (int) $asked['per_page'] < (int) ( $result['total'] ?? 0 ) );
+		if ( isset( $row['more'] ) ) {
+			$result['more_url'] = (string) call_user_func( $row['more'], $asked );
 		}
 		return $result;
 	}
@@ -285,7 +368,19 @@ final class Abilities {
 			'GET' === $method ? $request->set_query_params( $input ) : $request->set_body_params( $input );
 		}
 		$response = rest_do_request( $request );
-		return $response->is_error() ? $response->as_error() : (array) $response->get_data();
+		if ( $response->is_error() ) {
+			return $response->as_error();
+		}
+		$data  = (array) $response->get_data();
+		$total = $response->get_headers()['X-WP-Total'] ?? null;
+		if ( null !== $total && ! array_is_list( $data ) ) {
+			// Some routes send the total only as a header.
+			$data += array(
+				'total' => (int) $total,
+				'pages' => (int) ( $response->get_headers()['X-WP-TotalPages'] ?? 1 ),
+			);
+		}
+		return $data;
 	}
 
 	/**

@@ -18,9 +18,7 @@ Every option the code reads, with the default it falls back to. **A blank defaul
 |---|---|---|---|---|
 | `wcb_settings` | `array(` | 7 |  | uninstall.php |
 | `wcb_default_board_id` | `0` | 5 |  | core/class-install.php |
-| `wcb_jobs_cache_v` | `0` | 5 |  | cli/class-scale-command.php |
 | `wcb_email_settings` | `array(` | 3 |  | wp-career-board.php |
-| `wcb_companies_cache_v` | `0` | 3 |  | api/endpoints/class-companies-endpoint.php |
 | `wcb_db_version` | `'0'` | 2 |  | core/class-install.php |
 | `wcb_sample_data_ids` | `array(` | 2 |  | admin/class-setup-wizard.php |
 | `wcb_posts_fulltext_supported` | `false` | 1 |  | core/class-title-search.php |

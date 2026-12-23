@@ -1005,17 +1005,17 @@ class AdminJobs extends \WP_List_Table {
 				if ( ! $can_trash || ! current_user_can( 'edit_post', $job_id ) ) {
 					continue;
 				}
-				wp_trash_post( $job_id );
+				\WCB\Core\Trash::run( 'trash', 'job', $job_id );
 			} elseif ( 'untrash' === $action ) {
 				if ( ! $can_trash || ! current_user_can( 'edit_post', $job_id ) ) {
 					continue;
 				}
-				wp_untrash_post( $job_id );
+				\WCB\Core\Trash::run( 'untrash', 'job', $job_id );
 			} elseif ( 'delete' === $action ) {
 				if ( ! $can_trash || ! current_user_can( 'delete_post', $job_id ) ) {
 					continue;
 				}
-				wp_delete_post( $job_id, true );
+				\WCB\Core\Trash::run( 'delete', 'job', $job_id );
 			}
 		}
 

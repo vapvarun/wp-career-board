@@ -44,29 +44,15 @@ trait ReportedMembers {
 	}
 
 	/**
-	 * Meta query for the active view, or none for All.
+	 * The active view as Members::query_args() names it, '' for All.
 	 *
-	 * @return array
+	 * @return string
 	 */
-	protected function view_meta_query(): array {
+	protected function members_view(): string {
 		if ( $this->reported_active() ) {
-			return $this->reported_meta_query();
+			return 'reported';
 		}
-		return $this->banned_active() ? $this->banned_meta_query() : array();
-	}
-
-	/**
-	 * Meta query matching suspended / banned members.
-	 *
-	 * @return array
-	 */
-	protected function banned_meta_query(): array {
-		return array(
-			array(
-				'key'   => '_wcb_employer_banned',
-				'value' => '1',
-			),
-		);
+		return $this->banned_active() ? 'suspended' : '';
 	}
 
 	/**
@@ -117,20 +103,6 @@ trait ReportedMembers {
 	}
 
 	/**
-	 * Meta query matching members with open reports.
-	 *
-	 * @return array
-	 */
-	protected function reported_meta_query(): array {
-		return array(
-			array(
-				'key'   => '_wcb_member_flag_status',
-				'value' => 'open',
-			),
-		);
-	}
-
-	/**
 	 * The All, Reported and Suspended / Banned view links. A view shows once it
 	 * has members, or while it is open.
 	 *
@@ -150,8 +122,8 @@ trait ReportedMembers {
 				'count_total' => true,
 			)
 		) )->get_total();
-		$reported = $count( $this->reported_meta_query() );
-		$banned   = $count( $this->banned_meta_query() );
+		$reported = $count( array( \WCB\Core\Members::VIEWS['reported'] ) );
+		$banned   = $count( array( \WCB\Core\Members::VIEWS['suspended'] ) );
 		$active   = $this->reported_active();
 		$views    = array(
 			'all' => sprintf(

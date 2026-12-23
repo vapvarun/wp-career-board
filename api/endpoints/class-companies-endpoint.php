@@ -188,7 +188,11 @@ final class CompaniesEndpoint extends RestController {
 	 * @param \WP_REST_Request $request Full request object.
 	 * @return \WP_REST_Response
 	 */
-	public function get_items( $request ): \WP_REST_Response {
+	public function get_items( $request ): \WP_REST_Response|\WP_Error {
+		$status = (string) ( $request->get_param( 'status' ) ?? 'publish' );
+		if ( 'publish' !== $status && ! $this->check_ability( 'wcb/manage-settings' ) ) {
+			return $this->permission_error();
+		}
 		// Sort parity with /jobs and /resumes - accepts orderby=date and
 		// order=ASC|DESC. Default newest-first to match the SSR first paint.
 		$orderby = sanitize_key( (string) ( $request->get_param( 'orderby' ) ?? 'date' ) );
@@ -198,7 +202,7 @@ final class CompaniesEndpoint extends RestController {
 
 		$args = array(
 			'post_type'      => 'wcb_company',
-			'post_status'    => 'publish',
+			'post_status'    => $status,
 			'posts_per_page' => min( (int) ( $request->get_param( 'per_page' ) ?? 20 ), 100 ),
 			'paged'          => max( (int) ( $request->get_param( 'page' ) ?? 1 ), 1 ),
 			'orderby'        => $orderby,
@@ -249,24 +253,8 @@ final class CompaniesEndpoint extends RestController {
 			}
 		}
 
-		// Before the cache key, so a member with blocks never shares a stored page.
 		$args  = \WCB\Core\Blocks::exclude( $args, get_current_user_id() );
 		$paged = max( (int) $args['paged'], 1 );
-
-		// Version-keyed list cache — mirrors the /jobs endpoint. The Companies
-		// directory is a public, paginated, filterable, searchable list (the
-		// highest-fan-out uncached read); the version bumps on every company
-		// save/delete so this never serves stale rows. See CACHING.md.
-		$cache_key    = $this->get_items_cache_key( $args );
-		$cached_value = get_transient( $cache_key );
-		if ( false !== $cached_value && is_array( $cached_value ) ) {
-			return $this->build_companies_response(
-				(array) ( $cached_value['companies'] ?? array() ),
-				(int) ( $cached_value['total'] ?? 0 ),
-				(int) ( $cached_value['pages'] ?? 0 ),
-				$paged
-			);
-		}
 
 		if ( ! empty( $args['wcb_company_search_term'] ) ) {
 			add_filter( 'posts_where', array( $this, 'restrict_company_search_to_title' ), 10, 2 );
@@ -282,15 +270,6 @@ final class CompaniesEndpoint extends RestController {
 		$pages = (int) $query->max_num_pages;
 
 		if ( empty( $query->posts ) ) {
-			set_transient(
-				$cache_key,
-				array(
-					'companies' => array(),
-					'total'     => 0,
-					'pages'     => 0,
-				),
-				5 * MINUTE_IN_SECONDS
-			);
 			return $this->build_companies_response( array(), 0, 0, $paged );
 		}
 
@@ -312,37 +291,7 @@ final class CompaniesEndpoint extends RestController {
 			$query->posts
 		);
 
-		set_transient(
-			$cache_key,
-			array(
-				'companies' => $companies,
-				'total'     => $total,
-				'pages'     => $pages,
-			),
-			5 * MINUTE_IN_SECONDS
-		);
-
 		return $this->build_companies_response( $companies, $total, $pages, $paged );
-	}
-
-	/**
-	 * Version-keyed cache key for a companies list page.
-	 *
-	 * Mirrors JobsEndpoint::get_items_cache_key(). The version segment
-	 * (`wcb_companies_cache_v`) is bumped on every company save/delete, so a
-	 * stale page is impossible without a manual transient flush. The key varies
-	 * by locale because prepare_item() can embed localised labels.
-	 *
-	 * @since 1.7.0
-	 *
-	 * @param array<string, mixed> $args WP_Query args (includes filters/search).
-	 * @return string
-	 */
-	private function get_items_cache_key( array $args ): string {
-		$version = (int) get_option( 'wcb_companies_cache_v', 0 );
-		$locale  = determine_locale();
-
-		return 'wcb_companies_' . $version . '_' . $locale . '_' . md5( (string) wp_json_encode( $args ) );
 	}
 
 	/**
@@ -497,6 +446,11 @@ final class CompaniesEndpoint extends RestController {
 	 */
 	public function get_collection_params(): array {
 		return array(
+			'status'   => array(
+				'type'        => 'string',
+				'enum'        => array( 'publish', 'draft', 'trash' ),
+				'description' => __( 'publish, the default, is what visitors see. The others are for administrators.', 'wp-career-board' ),
+			),
 			'search'   => array(
 				'type'              => 'string',
 				'sanitize_callback' => 'sanitize_text_field',
