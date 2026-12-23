@@ -66,6 +66,7 @@ Go to Career Board → Settings → Import and use the built-in migration tool. 
 
 * Fix      - Job titles and company names with a < or > sign show as typed in job lists, dashboards, forms, email subjects and exports.
 * Fix      - Cover letters, bios, notes, custom field answers and company taglines keep a typed < or >, and the text between them.
+* Fix      - The cover letter is shown as plain text in wp-admin.
 * Dev      - Titles, names and typed text in REST responses are plain text. Escape them before printing them as HTML. New WCB\Core\Text helpers: title(), line_to_save() and lines_to_save().
 
 = 1.8.7 - December 2026 =

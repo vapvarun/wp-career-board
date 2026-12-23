@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-23T11:12:59+00:00\n"
+"POT-Creation-Date: 2026-12-23T11:22:32+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: wp-career-board\n"
@@ -5369,14 +5369,14 @@ msgstr ""
 #: blocks/job-single/render.php:1157
 #: blocks/job-single/render.php:1176
 #: core/class-applications-csv.php:64
-#: modules/applications/widgets/class-cover-letter.php:43
-#: modules/applications/widgets/class-cover-letter.php:77
+#: modules/applications/widgets/class-cover-letter.php:44
+#: modules/applications/widgets/class-cover-letter.php:78
 #: modules/gdpr/class-gdpr-module.php:345
 msgid "Cover letter"
 msgstr ""
 
 #: blocks/employer-dashboard/render.php:1107
-#: modules/applications/widgets/class-cover-letter.php:79
+#: modules/applications/widgets/class-cover-letter.php:80
 msgid "No cover letter submitted."
 msgstr ""
 

@@ -113,6 +113,9 @@ $ok( $typed === ( $call( 'GET', "/wcb/v1/jobs/{$job}" )['rejection_reason'] ?? '
 wp_set_current_user( $admin );
 $html = ( new \WCB\Modules\Applications\Widgets\CoverLetter() )->render( array( 'application_id' => $app ) );
 $ok( ! str_contains( $html, '<script' ) && ! str_contains( $html, '<b>' ) && str_contains( $html, '&lt;script' ), 'the wp-admin letter is escaped' );
+update_post_meta( $app, '_wcb_cover_letter', Text::lines_to_save( "One a<b\nTwo\n\nThree" ) );
+$html = ( new \WCB\Modules\Applications\Widgets\CoverLetter() )->render( array( 'application_id' => $app ) );
+$ok( (bool) preg_match( '#<p>One a&lt;b<br ?/?>\s*Two</p>\s*<p>Three</p>#', $html ), 'and keeps its paragraphs and line breaks' );
 $export = wp_json_encode( \WCB\Modules\Gdpr\GdprModule::export_applications( array( 'user_id' => $cand, 'email' => "ty-wcb_candidate-{$s}@example.test" ) ), JSON_UNESCAPED_SLASHES );
 $ok( str_contains( $export, 'qaTyped' ) && ! str_contains( $export, '<script' ), 'the privacy export is escaped' );
 
