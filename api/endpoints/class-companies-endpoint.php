@@ -446,7 +446,7 @@ final class CompaniesEndpoint extends RestController {
 		$trust_info   = \WCB\Core\CompanyMetaShape::trust_badge_info( $trust );
 		$company_meta = \WCB\Core\CompanyMetaShape::serialize( $post->ID );
 		$job_count    = $job_counts[ (int) $post->ID ] ?? 0;
-		$name         = $post->post_title;
+		$name         = \WCB\Core\Text::title( $post->post_title );
 
 		$initials = \WCB\Core\CompanyMetaShape::initials( $name );
 

@@ -2,6 +2,10 @@
 
 You can use this page to see recent changes that affect how you set up and run your job board. For the full history, see the changelog in `readme.txt`.
 
+## In 1.8.8
+
+* **Titles with signs.** Job titles and company names with a `<` or `>` sign show as typed in lists, dashboards, forms, email subjects and exports.
+
 ## In 1.8.7
 
 * **Private communities.** When BuddyNext makes your community private, jobs, companies and resumes also need a login. A developer can keep the board public with the `wcb_require_login_for_content` filter.

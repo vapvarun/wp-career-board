@@ -3,7 +3,7 @@
   "plugin": {
     "slug": "wp-career-board",
     "name": "WP Career Board",
-    "version": "1.8.7",
+    "version": "1.8.8",
     "namespace": "WCB\\",
     "main_file": "wp-career-board.php",
     "text_domain": "wp-career-board",
@@ -4772,6 +4772,7 @@
     }
   ],
   "notes": {
+    "1.8.8-plain-titles": "2026-12-23 targeted delta, branch 1.8.8, card 10632595478. New Text::title() (stored title to plain text) and Text::title_to_save() (an unchanged title is not sanitized again). Titles and company names in REST, block state, email subjects, bell, CSV, mailto and share links are plain text; HTML output keeps the stored value with esc_html(). CommunityNotificationContract::build() sends \"<\" encoded because the community plugin strips tags. No route, table or option added.",
     "1.8.7-security-review": "2026-12-23 targeted delta, branch 1.8.7, release security review. ContentWall::REST_READS adds /candidates/{id}/(bookmarks|saved-companies|saved-resumes|matches); REST_WRITES adds /(jobs|companies|resumes)/{id}/bookmark, /jobs/{id}/ai-cover-letter and /ai/match. AccountDeletionService::process_due() reads the scheduled date again before each account. New SetupWizard::can_redirect() (Free and Pro first-run redirect): never on AJAX, WP-CLI or for a user who cannot run the wizard. No route, table or option added.",
     "1.8.7-payment-waived": "2026-12-23 targeted delta, branch 1.8.7, card 10631922417. JobPayment::charge() fires the new action wcb_job_payment_waived (job_id, event) when wcb_job_payment_exempt made it free and exempt_by_default() did not. No route, table or option.",
     "1.8.7-saved-resumes-count": "2026-12-23 targeted delta, branch 1.8.7, card 10631566546. Blocks::saved_ids() takes wcb_resume; the employer dashboard badge and GET /candidates/{id}/saved-resumes both use it. New CandidatesModule::readable_resumes( int[] ): resume_is_readable() per row, with has_applied_to() answered by one grouped query (private applied_among()). job-listings and job-single one-tap alerts send no frequency (card 10631366595). No new route, hook, table or option. Test: tests/test-saved-resumes-count.php.",

@@ -3,7 +3,7 @@ Contributors: wbcomdesigns
 Tags: job board, jobs, employment, career, gutenberg
 Requires at least: 6.9
 Tested up to: 7.1
-Stable tag: 1.8.7
+Stable tag: 1.8.8
 Requires PHP: 8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -61,6 +61,11 @@ Go to Career Board → Settings → Import and use the built-in migration tool. 
 6. Admin settings with tabbed configuration panels.
 
 == Changelog ==
+
+= 1.8.8 - December 2026 =
+
+* Fix      - Job titles and company names with a < or > sign show as typed in job lists, dashboards, forms, email subjects and exports.
+* Dev      - Titles and names in REST responses are plain text. Escape them before printing them as HTML. New WCB\Core\Text::title() helper.
 
 = 1.8.7 - December 2026 =
 

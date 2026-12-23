@@ -105,7 +105,7 @@ final class ApplicationsCsv {
 					array(
 						(string) $app_id,
 						(string) $job_id,
-						$job_id > 0 ? (string) get_post_field( 'post_title', $job_id ) : '',
+						$job_id > 0 ? Text::title( (string) get_post_field( 'post_title', $job_id ) ) : '',
 						$user instanceof \WP_User ? \WCB\Modules\Candidates\CandidatesModule::public_name( $user->ID ) : (string) get_post_meta( $app_id, '_wcb_guest_name', true ),
 						$shows ? ( $user instanceof \WP_User ? $user->user_email : (string) get_post_meta( $app_id, '_wcb_guest_email', true ) ) : '',
 						\WCB\Modules\Applications\ApplicationStatus::label( $status, \WCB\Modules\Applications\ApplicationStatus::AUDIENCE_ADMIN ),

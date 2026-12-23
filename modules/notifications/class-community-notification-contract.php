@@ -97,7 +97,8 @@ final class CommunityNotificationContract {
 			'actor_id'        => $actor_id,
 			'object_type'     => $object_type,
 			'object_id'       => $object_id,
-			'message'         => wp_strip_all_tags( $message ),
+			// BuddyNext strips tags from this text, which would cut "<3" and all after it.
+			'message'         => str_replace( '<', '&lt;', $message ),
 			'url'             => $job && self::opens_nothing( $url, $object_id, $recipient_id ) ? (string) get_permalink( $job ) : $url,
 			'group_key'       => isset( $context['group_key'] ) ? sanitize_key( (string) $context['group_key'] ) : sanitize_key( self::EMAIL_EVENTS[ $type ] ?? $type ) . '_' . $object_id,
 			'notification_id' => (int) ( $context['notification_id'] ?? 0 ),
@@ -106,7 +107,7 @@ final class CommunityNotificationContract {
 			$payload['context'] = array(
 				'type'  => 'job',
 				'id'    => $job->ID,
-				'label' => html_entity_decode( wp_strip_all_tags( $job->post_title ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ), // decode-ok: a text label; the community plugin sanitises and escapes it.
+				'label' => \WCB\Core\Text::title( wp_strip_all_tags( $job->post_title ) ), // A text label; the community plugin sanitises and escapes it.
 			);
 		}
 		return $payload;

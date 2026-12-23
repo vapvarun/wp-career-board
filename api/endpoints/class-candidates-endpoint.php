@@ -546,7 +546,7 @@ final class CandidatesEndpoint extends RestController {
 		\WCB\Core\CompanyMetaShape::prime_for_jobs( $jobs );
 
 		foreach ( $jobs as $post ) {
-			$company        = \WCB\Core\CompanyMetaShape::name_for_job( $post );
+			$company        = \WCB\Core\Text::title( \WCB\Core\CompanyMetaShape::name_for_job( $post ) );
 			$loc_term_objs  = get_the_terms( $post->ID, 'wcb_location' );
 			$type_term_objs = get_the_terms( $post->ID, 'wcb_job_type' );
 			$loc_names      = \WCB\Core\Locations::place_names( $loc_term_objs );
@@ -554,7 +554,7 @@ final class CandidatesEndpoint extends RestController {
 
 			$items[] = array(
 				'id'                     => $post->ID,
-				'title'                  => $post->post_title,
+				'title'                  => \WCB\Core\Text::title( $post->post_title ),
 				'permalink'              => get_permalink( $post->ID ),
 				'author'                 => (int) $post->post_author,
 				'company'                => $company,
@@ -621,13 +621,13 @@ final class CandidatesEndpoint extends RestController {
 
 			$items[] = array(
 				'id'        => $post->ID,
-				'title'     => $post->post_title,
+				'title'     => \WCB\Core\Text::title( $post->post_title ),
 				'permalink' => get_permalink( $post->ID ),
 				'industry'  => \WCB\Core\Industries::label( (string) get_post_meta( $post->ID, '_wcb_industry', true ) ),
 				'hq'        => (string) get_post_meta( $post->ID, '_wcb_hq_location', true ),
 				'tagline'   => (string) get_post_meta( $post->ID, '_wcb_tagline', true ),
 				'logo'      => \WCB\Core\CompanyMetaShape::logo_url( $post->ID ),
-				'initial'   => mb_strtoupper( mb_substr( $post->post_title, 0, 1 ) ),
+				'initial'   => mb_strtoupper( mb_substr( \WCB\Core\Text::title( $post->post_title ), 0, 1 ) ),
 			);
 		}
 
@@ -670,7 +670,7 @@ final class CandidatesEndpoint extends RestController {
 			foreach ( $resume_ids as $resume_id ) {
 				$post = get_post( $resume_id );
 				$candidate_id   = (int) $post->post_author;
-				$candidate_name = $candidate_id ? \WCB\Modules\Candidates\CandidatesModule::public_name( $candidate_id, $post->post_title ) : $post->post_title;
+				$candidate_name = $candidate_id ? \WCB\Modules\Candidates\CandidatesModule::public_name( $candidate_id, \WCB\Core\Text::title( $post->post_title ) ) : \WCB\Core\Text::title( $post->post_title );
 
 				// Job title + location live in `_wcb_resume_experience` (an
 				// array of work entries); the first entry is the most recent
@@ -689,7 +689,7 @@ final class CandidatesEndpoint extends RestController {
 
 				$items[] = array(
 					'id'        => $post->ID,
-					'title'     => $candidate_name ? $candidate_name : $post->post_title,
+					'title'     => $candidate_name,
 					'permalink' => get_permalink( $post->ID ),
 					'role'      => $job_title,
 					'location'  => $location,

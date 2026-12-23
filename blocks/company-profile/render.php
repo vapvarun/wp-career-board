@@ -344,7 +344,7 @@ wp_interactivity_state(
 			$wcb_jtype           = \WCB\Core\Taxonomy::names( get_the_terms( $wcb_jpost->ID, 'wcb_job_type' ) );
 			$wcb_cp_jobs_state[] = array(
 				'id'        => $wcb_jpost->ID,
-				'title'     => $wcb_jpost->post_title,
+				'title'     => \WCB\Core\Text::title( $wcb_jpost->post_title ),
 				'permalink' => (string) get_permalink( $wcb_jpost->ID ),
 				'type'      => implode( ', ', $wcb_jtype ),
 				'location'  => implode( ', ', $wcb_jloc ),

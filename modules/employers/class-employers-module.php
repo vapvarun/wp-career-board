@@ -891,11 +891,11 @@ final class EmployersModule {
 		// phpcs:enable
 		$companies = array();
 		foreach ( (array) $rows as $row ) {
-			$companies[ (int) $row->ID ] = (string) $row->post_title;
+			$companies[ (int) $row->ID ] = \WCB\Core\Text::title( (string) $row->post_title );
 		}
 		$linked = \WCB\Core\CompanyMetaShape::resolve_company_id( $user_id );
 		if ( $linked > 0 && ! isset( $companies[ $linked ] ) ) {
-			$companies[ $linked ] = (string) get_post_field( 'post_title', $linked );
+			$companies[ $linked ] = \WCB\Core\Text::title( (string) get_post_field( 'post_title', $linked ) );
 		}
 		return $companies;
 	}

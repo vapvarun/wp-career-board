@@ -52,6 +52,38 @@ final class Text {
 	}
 
 	/**
+	 * A stored title or company name as plain text: "&lt;3" is "<3".
+	 *
+	 * WordPress stores a typed "<" encoded, so no markup can hide in a title. Use
+	 * this where the title is data (REST, block state, email subjects, CSV). It only
+	 * decodes: escape the result when you print it as HTML, never strip tags from it.
+	 *
+	 * @since 1.8.8
+	 *
+	 * @param string $stored Title as stored.
+	 * @return string Plain text, not safe as HTML.
+	 */
+	public static function title( string $stored ): string {
+		return html_entity_decode( $stored, ENT_QUOTES | ENT_HTML5, 'UTF-8' ); // decode-ok: returned as text; every caller escapes or writes it as text.
+	}
+
+	/**
+	 * The title to save from an edit form: the stored one when it was not changed.
+	 *
+	 * The form shows title(). Sanitizing that again would remove a typed
+	 * "<b>" that was stored safely as "&lt;b&gt;".
+	 *
+	 * @since 1.8.8
+	 *
+	 * @param string $typed  Title from the request.
+	 * @param string $stored Title as stored.
+	 * @return string
+	 */
+	public static function title_to_save( string $typed, string $stored ): string {
+		return self::title( $stored ) === $typed ? $stored : sanitize_text_field( $typed );
+	}
+
+	/**
 	 * Show dash lists typed in the rich editor as bullet lists.
 	 *
 	 * The job and company editors start a new paragraph on every Enter, so a

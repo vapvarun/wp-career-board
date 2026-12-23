@@ -81,7 +81,7 @@ $wcb_companies_state = array();
 
 foreach ( $wcb_companies_raw as $wcb_co ) {
 	$wcb_co_id      = $wcb_co->ID;
-	$wcb_co_name    = $wcb_co->post_title;
+	$wcb_co_name    = \WCB\Core\Text::title( $wcb_co->post_title );
 	$wcb_logo_url   = (string) get_the_post_thumbnail_url( $wcb_co_id, 'thumbnail' );
 	$wcb_trust      = sanitize_key( (string) get_post_meta( $wcb_co_id, '_wcb_trust_level', true ) );
 	$wcb_size       = (string) get_post_meta( $wcb_co_id, '_wcb_company_size', true );

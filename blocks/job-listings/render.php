@@ -183,7 +183,7 @@ foreach ( $wcb_jobs_raw as $wcb_job_post ) {
 	$wcb_salary_currency  = (string) get_post_meta( $wcb_job_post->ID, '_wcb_salary_currency', true );
 	$wcb_salary_type_raw  = (string) get_post_meta( $wcb_job_post->ID, '_wcb_salary_type', true );
 	$wcb_salary_type      = in_array( $wcb_salary_type_raw, array( 'yearly', 'monthly', 'hourly' ), true ) ? $wcb_salary_type_raw : 'yearly';
-	$wcb_company_name_val = \WCB\Core\CompanyMetaShape::name_for_job( $wcb_job_post );
+	$wcb_company_name_val = \WCB\Core\Text::title( \WCB\Core\CompanyMetaShape::name_for_job( $wcb_job_post ) );
 	$wcb_author_id        = (int) $wcb_job_post->post_author;
 	// Prefer the job's own link — the author's user meta shows the poster's
 	// company, which is the wrong badge when an admin posts on an employer's
@@ -195,7 +195,7 @@ foreach ( $wcb_jobs_raw as $wcb_job_post ) {
 
 	$wcb_job_card = array(
 		'id'              => $wcb_job_post->ID,
-		'title'           => $wcb_job_post->post_title,
+		'title'           => \WCB\Core\Text::title( $wcb_job_post->post_title ),
 		'permalink'       => get_permalink( $wcb_job_post->ID ),
 		'company'         => $wcb_company_name_val,
 		'initials'        => \WCB\Core\CompanyMetaShape::initials( $wcb_company_name_val, $wcb_job_post->post_title ),

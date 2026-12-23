@@ -90,7 +90,7 @@ $wcb_co_owned = array_filter( $wcb_companies, static fn ( $name, $id ): bool => 
 
 // The main company stays in the sidebar, the Public Page link and Post a Job.
 $wcb_main_company_id = $wcb_company_id;
-$wcb_main_name       = $wcb_company instanceof \WP_Post ? $wcb_company->post_title : '';
+$wcb_main_name       = $wcb_company instanceof \WP_Post ? \WCB\Core\Text::title( $wcb_company->post_title ) : '';
 $wcb_main_logo       = $wcb_company_id ? (string) get_the_post_thumbnail_url( $wcb_company_id, 'medium' ) : '';
 
 // Company Profile edits another company the employer runs (?company=<id>) or
@@ -108,7 +108,7 @@ if ( $wcb_adding_company ) {
 }
 $wcb_profile_view = '' !== $wcb_company_param;
 
-$wcb_company_name    = $wcb_company instanceof \WP_Post ? $wcb_company->post_title : '';
+$wcb_company_name    = $wcb_company instanceof \WP_Post ? \WCB\Core\Text::title( $wcb_company->post_title ) : '';
 $wcb_company_desc    = $wcb_company instanceof \WP_Post ? $wcb_company->post_content : '';
 $wcb_company_tagline = $wcb_company_id ? (string) get_post_meta( $wcb_company_id, '_wcb_tagline', true ) : '';
 $wcb_company_site    = $wcb_company_id ? (string) get_post_meta( $wcb_company_id, '_wcb_website', true ) : '';

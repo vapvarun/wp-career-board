@@ -1274,9 +1274,9 @@ final class ApplicationsEndpoint extends RestController {
 				'status'           => $job_exists && 'trash' === $job->post_status && ! in_array( $status, \WCB\Modules\Applications\ApplicationStatus::terminal(), true ) ? \WCB\Modules\Applications\ApplicationStatus::JOB_REMOVED : $status,
 				// 0 when there is no job page to open.
 				'jobId'            => $job_opens ? $job_id : 0,
-				'jobTitle'         => $job_exists ? $job->post_title : ( $title_snapshot ? $title_snapshot : __( 'Job no longer available', 'wp-career-board' ) ),
+				'jobTitle'         => $job_exists ? \WCB\Core\Text::title( $job->post_title ) : ( $title_snapshot ? \WCB\Core\Text::title( $title_snapshot ) : __( 'Job no longer available', 'wp-career-board' ) ),
 				'jobPermalink'     => $job_opens ? (string) get_permalink( $job_id ) : '',
-				'company'          => (string) ( $job_exists ? \WCB\Core\CompanyMetaShape::name_for_job( $job ) : get_post_meta( $app->ID, '_wcb_company_name_snapshot', true ) ),
+				'company'          => \WCB\Core\Text::title( (string) ( $job_exists ? \WCB\Core\CompanyMetaShape::name_for_job( $job ) : get_post_meta( $app->ID, '_wcb_company_name_snapshot', true ) ) ),
 				// The job is gone for good, so DELETE removes the row. A trashed job can come back: Withdraw stays.
 				'jobRemoved'       => \WCB\Modules\Applications\ApplicationStatus::JOB_REMOVED === $status || ! $job_exists,
 				'canWithdraw'      => $can_withdraw,
@@ -1359,7 +1359,7 @@ final class ApplicationsEndpoint extends RestController {
 		return array_merge(
 			$base,
 			array(
-				'job_title'      => $base['job_title'] ?? get_the_title( $job_id ),
+				'job_title'      => $base['job_title'] ?? \WCB\Core\Text::title( (string) get_post_field( 'post_title', $job_id ) ),
 				'status_history' => $this->status_history_for_employer( $post ),
 			)
 		);

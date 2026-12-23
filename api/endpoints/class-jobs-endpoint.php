@@ -909,7 +909,7 @@ final class JobsEndpoint extends RestController {
 		$data       = array();
 		$title      = $request->get_param( 'title' );
 		if ( null !== $title ) {
-			$data['post_title'] = sanitize_text_field( $title );
+			$data['post_title'] = \WCB\Core\Text::title_to_save( (string) $title, $post->post_title );
 		}
 		$desc = $request->get_param( 'description' );
 		if ( null !== $desc ) {
@@ -1832,7 +1832,7 @@ final class JobsEndpoint extends RestController {
 		$salary_max   = (string) get_post_meta( $post->ID, '_wcb_salary_max', true );
 		$salary_type  = (string) get_post_meta( $post->ID, '_wcb_salary_type', true );
 		$salary_type  = in_array( $salary_type, array( 'yearly', 'monthly', 'hourly' ), true ) ? $salary_type : 'yearly';
-		$company_name = \WCB\Core\CompanyMetaShape::name_for_job( $post );
+		$company_name = \WCB\Core\Text::title( \WCB\Core\CompanyMetaShape::name_for_job( $post ) );
 		$author_id    = (int) $post->post_author;
 		$company_id   = \WCB\Core\CompanyMetaShape::for_job( $post );
 		$trust        = $company_id ? sanitize_key( (string) get_post_meta( $company_id, '_wcb_trust_level', true ) ) : '';
@@ -1871,7 +1871,7 @@ final class JobsEndpoint extends RestController {
 
 		$data = array(
 			'id'                     => $post->ID,
-			'title'                  => $post->post_title,
+			'title'                  => \WCB\Core\Text::title( $post->post_title ),
 			'description'            => $post->post_content,
 			'excerpt'                => \WCB\Core\Text::excerpt( $post->post_content, 25, '…' ),
 			// Map internal wcb_closed → public 'closed' so the dashboard JS

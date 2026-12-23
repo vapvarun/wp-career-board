@@ -84,7 +84,7 @@ $wcb_experiences = \WCB\Core\Taxonomy::options( 'wcb_experience' );
 $wcb_user_id      = get_current_user_id();
 $wcb_company_id   = \WCB\Core\CompanyMetaShape::resolve_company_id( $wcb_user_id );
 $wcb_company_post = $wcb_company_id ? get_post( $wcb_company_id ) : null;
-$wcb_company_name = ( $wcb_company_post instanceof \WP_Post ) ? $wcb_company_post->post_title : '';
+$wcb_company_name = ( $wcb_company_post instanceof \WP_Post ) ? \WCB\Core\Text::title( $wcb_company_post->post_title ) : '';
 // Company picker: the companies this employer runs.
 $wcb_companies = \WCB\Modules\Employers\EmployersModule::owned_companies( $wcb_user_id, true );
 

@@ -274,7 +274,7 @@ if ( $wcb_resumes_enabled ) {
 		$wcb_resume_pdf_id  = (int) get_post_meta( $wcb_r->ID, '_wcb_resume_attachment_id', true );
 		$wcb_user_resumes[] = array(
 			'id'     => $wcb_r->ID,
-			'title'  => $wcb_r->post_title,
+			'title'  => \WCB\Core\Text::title( $wcb_r->post_title ),
 			'hasPdf' => $wcb_resume_pdf_id > 0 && (bool) get_post( $wcb_resume_pdf_id ),
 		);
 	}
@@ -369,7 +369,7 @@ wp_interactivity_state(
 		'proActive'            => $wcb_resumes_enabled,
 		'careerBoardProActive' => $wcb_career_board_pro_active,
 		'jobPermalink'         => (string) get_permalink( $wcb_job_id ),
-		'jobTitle'             => $wcb_job->post_title,
+		'jobTitle'             => \WCB\Core\Text::title( $wcb_job->post_title ),
 		'linkCopied'           => false,
 		'isLoggedIn'           => is_user_logged_in(),
 		'guestName'            => '',
@@ -730,7 +730,7 @@ wp_interactivity_state(
 								<a
 									class="wcb-apply-email-link"
 									title="<?php echo esc_attr( $wcb_apply_email ); ?>"
-									href="<?php echo esc_url( 'mailto:' . $wcb_apply_email . '?subject=' . rawurlencode( sprintf( /* translators: %s: job title */ __( 'Application for %s', 'wp-career-board' ), $wcb_job->post_title ) ) ); ?>"
+									href="<?php echo esc_url( 'mailto:' . $wcb_apply_email . '?subject=' . rawurlencode( sprintf( /* translators: %s: job title */ __( 'Application for %s', 'wp-career-board' ), \WCB\Core\Text::title( $wcb_job->post_title ) ) ) ); ?>"
 								><?php echo esc_html( $wcb_apply_email ); ?></a>
 							</dd>
 						</div>
@@ -814,7 +814,7 @@ wp_interactivity_state(
 			?>
 			<?php
 			$wcb_share_url    = rawurlencode( (string) get_permalink( $wcb_job_id ) );
-			$wcb_share_title  = rawurlencode( $wcb_job->post_title );
+			$wcb_share_title  = rawurlencode( \WCB\Core\Text::title( $wcb_job->post_title ) );
 			$wcb_twitter_url  = 'https://x.com/intent/tweet?text=' . $wcb_share_title . '&url=' . $wcb_share_url;
 			$wcb_linkedin_url = 'https://www.linkedin.com/sharing/share-offsite/?url=' . $wcb_share_url;
 			?>

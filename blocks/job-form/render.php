@@ -61,7 +61,7 @@ foreach ( $wcb_categories as $wcb_term ) {
 $wcb_user_id      = get_current_user_id();
 $wcb_company_id   = \WCB\Core\CompanyMetaShape::resolve_company_id( $wcb_user_id );
 $wcb_company_post = $wcb_company_id ? get_post( $wcb_company_id ) : null;
-$wcb_company_name = ( $wcb_company_post instanceof \WP_Post ) ? $wcb_company_post->post_title : '';
+$wcb_company_name = ( $wcb_company_post instanceof \WP_Post ) ? \WCB\Core\Text::title( $wcb_company_post->post_title ) : '';
 
 // ── Edit mode — pre-populate from existing job ──────────────────────────────
 // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only param, no state mutation.
@@ -107,7 +107,7 @@ if ( $wcb_job_company > 0 && in_array( get_post_status( $wcb_job_company ), \WCB
 	$wcb_company_id = $wcb_job_company;
 	if ( ! isset( $wcb_companies[ $wcb_job_company ] ) ) {
 		// Raw title: companyNames feeds data-wp-text, which would print '&#038;'.
-		$wcb_companies[ $wcb_job_company ] = (string) get_post_field( 'post_title', $wcb_job_company );
+		$wcb_companies[ $wcb_job_company ] = \WCB\Core\Text::title( (string) get_post_field( 'post_title', $wcb_job_company ) );
 	}
 }
 $wcb_company_name = $wcb_companies[ $wcb_company_id ] ?? $wcb_company_name;
@@ -280,7 +280,7 @@ $wcb_initial_state = apply_filters(
 		'editJobId'         => $wcb_edit_id,
 		'editBoardId'       => $wcb_edit_board_id,
 		'step'              => 1,
-		'title'             => $wcb_edit_job ? $wcb_edit_job->post_title : '',
+		'title'             => $wcb_edit_job ? \WCB\Core\Text::title( $wcb_edit_job->post_title ) : '',
 		'description'       => $wcb_edit_job ? $wcb_edit_job->post_content : '',
 		'salaryMin'         => $wcb_edit_job ? (string) get_post_meta( $wcb_edit_id, '_wcb_salary_min', true ) : '',
 		'salaryMax'         => $wcb_edit_job ? (string) get_post_meta( $wcb_edit_id, '_wcb_salary_max', true ) : '',
