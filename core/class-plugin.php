@@ -192,6 +192,7 @@ final class Plugin {
 
 		// Text in our blocks is printed as typed.
 		\WCB\Core\BlockOutput::boot();
+		\WCB\Core\MemberText::boot();
 
 		// Mobile-app credential acquisition (Wbcom App Auth standard).
 		// AppAuthorizeAccess keeps core's authorize screen usable — the app's

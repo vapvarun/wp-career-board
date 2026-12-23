@@ -50,16 +50,6 @@ final class JobsModule {
 		add_filter( 'the_content_feed', array( $this, 'append_job_meta_to_feed' ) );
 		add_filter( 'the_content', array( $this, 'inject_job_single' ) );
 		add_filter( 'body_class', array( $this, 'add_job_body_class' ) );
-		add_filter( 'wp_insert_post_data', array( self::class, 'literal_description' ), 10, 3 );
-		add_action( 'delete_user', array( self::class, 'on_author_deleted' ), 10, 2 );
-		add_action(
-			'remove_user_from_blog',
-			static function ( $user_id, $blog_id, $reassign ): void {
-				self::on_author_deleted( (int) $user_id, $reassign );
-			},
-			10,
-			3
-		);
 		JobSearch::boot();
 		// Any job save (REST, wp-admin, cron, CLI) invalidates the cached REST
 		// job lists. Registered here, not with the REST routes, which only
@@ -88,65 +78,6 @@ final class JobsModule {
 		add_action( 'wp_logout', array( self::class, 'flag_draft_cleanup' ) );
 		add_action( 'login_enqueue_scripts', array( self::class, 'enqueue_draft_cleanup' ) );
 		add_action( 'wp_enqueue_scripts', array( self::class, 'enqueue_draft_cleanup' ) );
-	}
-
-	/**
-	 * `wp_insert_post_data`: keep "[" as a character in a job's description,
-	 * unless both the job's author and the person changing the text may use
-	 * unfiltered HTML.
-	 *
-	 * A save that leaves the text alone (a status change by cron) keeps it. That
-	 * is read from the unsanitized data, because kses may rewrite the text.
-	 *
-	 * @since 1.8.7
-	 *
-	 * @param array<string, mixed> $data    Slashed post data about to be saved.
-	 * @param array<string, mixed> $postarr Sanitized data passed to wp_insert_post().
-	 * @param array<string, mixed> $raw     The same data before sanitizing.
-	 * @return array<string, mixed>
-	 */
-	public static function literal_description( array $data, array $postarr, array $raw = array() ): array {
-		if ( 'wcb_job' !== ( $data['post_type'] ?? '' ) ) {
-			return $data;
-		}
-		$old     = get_post( (int) ( $postarr['ID'] ?? 0 ) ? (int) $postarr['ID'] : -1 );
-		$same    = $old && wp_unslash( (string) ( $raw['post_content'] ?? '' ) ) === $old->post_content;
-		$trusted = ! $old || user_can( (int) $old->post_author, 'unfiltered_html' ); // phpcs:ignore WordPress.WP.Capabilities -- a property of the author, not a permission gate.
-		if ( ! $trusted || ( ! $same && ! current_user_can( 'unfiltered_html' ) ) ) { // phpcs:ignore WordPress.WP.Capabilities -- the core capability that decides who may save raw HTML.
-			$data['post_content'] = \WCB\Core\Text::literal_brackets( (string) $data['post_content'] );
-		}
-		return $data;
-	}
-
-	/**
-	 * Before WordPress gives a deleted member's jobs to another user, keep "["
-	 * in their descriptions as a character. WordPress moves them in one query,
-	 * so no post filter runs.
-	 *
-	 * @since 1.8.7
-	 *
-	 * @param int      $user_id  User being deleted.
-	 * @param int|null $reassign User receiving the content, or null.
-	 * @return void
-	 */
-	public static function on_author_deleted( int $user_id, $reassign ): void {
-		if ( ! $reassign || user_can( $user_id, 'unfiltered_html' ) ) { // phpcs:ignore WordPress.WP.Capabilities -- a property of the author, not a permission gate.
-			return;
-		}
-		global $wpdb;
-		$last = 0;
-		do {
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- every status, in batches; the author index covers it.
-			$rows = $wpdb->get_results( $wpdb->prepare( "SELECT ID, post_content FROM {$wpdb->posts} WHERE post_author = %d AND post_type = 'wcb_job' AND ID > %d AND post_content LIKE %s ORDER BY ID LIMIT 200", $user_id, $last, '%[%' ) );
-			foreach ( $rows as $row ) {
-				$last = (int) $row->ID;
-				$text = \WCB\Core\Text::literal_brackets( $row->post_content );
-				if ( $text !== $row->post_content ) {
-					$wpdb->update( $wpdb->posts, array( 'post_content' => $text ), array( 'ID' => $last ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- wp_update_post() would mail and re-date every job.
-					clean_post_cache( $last );
-				}
-			}
-		} while ( $rows );
 	}
 
 	/**

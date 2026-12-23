@@ -162,6 +162,25 @@ final class Text {
 	}
 
 	/**
+	 * HTML without block comments (<!-- wp:... -->), so WordPress finds no block to run.
+	 *
+	 * Repeated: removing one can join the halves of another.
+	 *
+	 * @since 1.8.7
+	 *
+	 * @param string $html HTML.
+	 * @return string
+	 */
+	public static function without_block_comments( string $html ): string {
+		do {
+			$before = $html;
+			// A failed match must neither lose the text nor leave a block in it.
+			$html = preg_replace( '/<!--\s*\/?wp:.*?-->\s*/s', '', $before ) ?? str_replace( '<!--', '&lt;!--', $before );
+		} while ( $html !== $before );
+		return $html;
+	}
+
+	/**
 	 * Show dash lists typed in the rich editor as bullet lists.
 	 *
 	 * The job and company editors start a new paragraph on every Enter, so a
@@ -214,7 +233,7 @@ final class Text {
 		// Convert common markdown patterns (bold, italic, headings, lists) that users
 		// naturally type in the frontend textarea to HTML.
 		// Block-editor descriptions carry <!-- wp:* --> comments; wpautop turns each into an empty paragraph.
-		$html    = self::dash_lists( (string) preg_replace( '/<!--\s*\/?wp:.*?-->\s*/s', '', $job->post_content ) );
+		$html    = self::dash_lists( self::without_block_comments( $job->post_content ) );
 		$html    = (string) preg_replace( '/\*\*(.+?)\*\*/s', '<strong>$1</strong>', $html );
 		$html    = (string) preg_replace( '/(?<!\*)\*(?![\*\s])(.+?)(?<!\s)\*(?!\*)/m', '<em>$1</em>', $html );
 		$html    = (string) preg_replace( '/^## (.+)$/m', '<h4>$1</h4>', $html );
@@ -267,7 +286,7 @@ final class Text {
 	 */
 	public static function company_description( \WP_Post $company ): string {
 		// Block-editor text carries <!-- wp:* --> comments; wpautop turns each into an empty paragraph.
-		$html = (string) preg_replace( '/<!--\s*\/?wp:.*?-->\s*/s', '', $company->post_content );
+		$html = self::without_block_comments( $company->post_content );
 		if ( '' === trim( wp_strip_all_tags( $html ) ) && ! preg_match( '/<(?:img|video|audio)\b/i', $html ) ) {
 			return '';
 		}
