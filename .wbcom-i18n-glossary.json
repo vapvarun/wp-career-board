@@ -213,6 +213,24 @@
       "es_ES": "IA",
       "nl_NL": "AI",
       "ko_KR": "AI"
+    },
+    "Settings > Connectors": {
+      "meaning": "a WordPress core menu path; use WordPress core's own words exactly",
+      "de_DE": "Einstellungen > Konnektoren",
+      "fr_FR": "Réglages > Connecteurs",
+      "es_ES": "Ajustes > Conectores"
+    },
+    "Connectors": {
+      "meaning": "the WordPress core screen where AI providers are connected",
+      "de_DE": "Konnektoren",
+      "fr_FR": "Connecteurs",
+      "es_ES": "Conectores"
+    },
+    "Matching (embeddings)": {
+      "meaning": "the label of the switch for the AI matching feature. Wherever a text names this feature as 'matching', use the same noun as this label: de Matching (never Abgleich), fr appariement (never mise en correspondance), es coincidencia (never emparejamiento)",
+      "de_DE": "Matching (Embeddings)",
+      "fr_FR": "Appariement (embeddings)",
+      "es_ES": "Coincidencia (embeddings)"
     }
   }
 }

@@ -222,7 +222,7 @@ Two more filters shape API output: `wcb_admin_email_log_response` (`$response, $
 
 | Hook | Type | Use it to |
 |---|---|---|
-| `wcb_require_login_for_content` | Filter | Return `true` to put jobs, companies and resumes behind a login; `false` at a late priority keeps them public. Default `false`. BuddyNext returns `true` while its Private Community setting is on. |
+| `wcb_require_login_for_content` | Filter | Return `true` to put jobs, companies and resumes behind a login; `false` at a late priority keeps them public. Default `false`. BuddyNext 1.3.5 and later return `true` while its Private Community setting is on. |
 | `wcb_content_can_access` | Filter | Who gets through that login. Args: `$allowed` (default: signed in), `$user_id` (`0` for a guest). |
 | `wcb_hold_page_url` | Filter | The page on your site where a signed-in member who is refused can fix it, such as confirming an email address. They are sent there instead of seeing "no access". Args: `$url` (default empty). Never return a login page. |
 | `wcb_walled_blocks` | Filter | The blocks that login covers. Args: `$blocks`, block name => `true` to show a sign-in card in its place, `false` to show nothing. |

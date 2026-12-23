@@ -82,7 +82,7 @@ Positioning: self-hosted, block-native, REST-first jobs + resume board — a nex
 | Multilingual (WPML / Polylang)? | YES | documented compat |
 | Run on multisite? | UNVERIFIED | no explicit multisite handling found |
 | Provide WP-CLI tooling? | YES | 6 commands (`wcb`, `job`, `application`, `company`, `migrate`, `scale`) |
-| Follow a private BuddyNext community's login rule and member blocks? | YES | `wcb_require_login_for_content`, `wcb_hidden_author_ids` |
+| Follow a private BuddyNext community's login rule and member blocks? | YES | `wcb_require_login_for_content` (BuddyNext 1.3.5), `wcb_hidden_author_ids` |
 | Keep editors, authors and contributors out of Career Board content? | YES | jobs, applications, companies, resumes and boards have their own capability types (`edit_wcb_jobs` and so on); administrators get them, other roles only through a role manager (`core/class-roles.php`) |
 
 ## Developer surface

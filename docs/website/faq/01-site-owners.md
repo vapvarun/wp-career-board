@@ -30,7 +30,7 @@ Yes, unless you turn on **Require login to apply** under **Settings > Sign-ups**
 
 ## Can only members see the job board?
 
-Yes, with BuddyNext. While its **Private Community** setting is on, visitors who are not signed in cannot see jobs, companies or resumes. A job link asks them to sign in and then opens the job. Jobs also leave the site search, the sitemap, feeds and Google. Images attached to them, such as company logos, leave the public media list too. An image file still opens for anyone who has its direct address. Your registration pages stay open. If you use a page cache, clear it after you change the setting.
+Yes, with BuddyNext 1.3.5 or later. While its **Private Community** setting is on, visitors who are not signed in cannot see jobs, companies or resumes. A job link asks them to sign in and then opens the job. Jobs also leave the site search, the sitemap, feeds and Google. Images attached to them, such as company logos, leave the public media list too. An image file still opens for anyone who has its direct address. Your registration pages stay open. If you use a page cache, clear it after you change the setting.
 
 To keep the job board public on a private community, add this to a small plugin or your child theme's `functions.php`:
 
