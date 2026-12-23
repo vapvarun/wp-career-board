@@ -106,6 +106,7 @@ Go to Career Board → Settings → Import and use the built-in migration tool. 
 * Fix      - The Saved resumes badge on the employer dashboard counts only the resumes the list shows.
 * Fix      - Saving a job alert with one tap no longer changes how often an alert you already have is sent.
 * Fix      - The Saved jobs, Saved companies and Saved resumes numbers in the employer dashboard go down when you remove one.
+* Fix      - Installing another plugin with WP-CLI right after activating Career Board no longer stops without installing it.
 * Fix      - A job tag such as C++ or C# is saved as typed instead of as C, a number typed as a tag stays a tag, and editing a job shows tag names.
 * Security - Erasing a person's data, or deleting their account, also covers applications in the Trash and the name in an application's address.
 * Security - Job lists keep answers meant for employers or administrators out of the copy shared with visitors.

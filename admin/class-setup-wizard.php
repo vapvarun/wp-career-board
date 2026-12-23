@@ -151,13 +151,28 @@ class SetupWizard extends \WCB\Api\RestController {
 	}
 
 	/**
+	 * Whether this request is an admin screen opened by someone who can run the wizard.
+	 *
+	 * `admin_init` also runs for AJAX, admin-post and WP-CLI, where a redirect
+	 * ends the request: `wp plugin install` stopped without installing anything.
+	 *
+	 * @since  1.8.7
+	 * @return bool
+	 */
+	public static function can_redirect(): bool {
+		return ! wp_doing_ajax()
+			&& ! ( defined( 'WP_CLI' ) && WP_CLI )
+			&& current_user_can( 'wcb_manage_settings' ); // phpcs:ignore WordPress.WP.Capabilities.Unknown -- wcb_manage_settings is a registered WCB custom capability.
+	}
+
+	/**
 	 * Redirect to the wizard page on first activation.
 	 *
 	 * @since  1.0.0
 	 * @return void
 	 */
 	public function maybe_redirect(): void {
-		if ( ! get_transient( 'wcb_activation_redirect' ) ) {
+		if ( ! self::can_redirect() || ! get_transient( 'wcb_activation_redirect' ) ) {
 			return;
 		}
 
