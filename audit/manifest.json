@@ -1473,7 +1473,7 @@
       "key": "core.taxonomy",
       "class": "WCB\\Core\\Taxonomy",
       "added": "1.8.1",
-      "purpose": "Ordered, nested term options for every job taxonomy dropdown/filter; Order term meta (wcb_order) with an Order field on each term screen; seniority default for experience levels"
+      "purpose": "Ordered, nested term options for every job taxonomy dropdown/filter; Order term meta (wcb_order) with an Order field on each term screen; seniority default for experience levels. /wp/v2/wcb_* lists use the same order when a request names no orderby or order (rest_{taxonomy}_query)"
     },
     {
       "key": "core.dashboard_tabs",
