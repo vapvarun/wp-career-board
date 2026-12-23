@@ -193,7 +193,9 @@ Fire side effects on key plugin events:
 ## One signal per notification
 
 `wcb_notification_created` fires once per notification-worthy event. Free
-fires it when an email is sent; an add-on that records the same event
+fires it when an email is due. With that email switched off, by the owner or
+the member, it still fires for an event about a community object (one with an
+`object_type`), since 1.8.7. An add-on that records the same event
 (Pro's bell) returns false from
 `wcb_email_announces_notification( bool $announce, string $email_id, int $user_id )`
 and fires the signal itself, so push and BuddyNext never receive an event
@@ -372,6 +374,11 @@ third-party anti-spam plugins see these sign-ups too. When the
 **Email Verification** setting is on (default for new installs), the new
 account stays signed out until the link in the "Confirm your email address"
 email is opened; sign-in is refused with `wcb_email_unverified` until then.
+The mark (`_wcb_email_unverified` user meta) is set before `user_register`
+fires, and is added to BuddyNext's `buddynext_member_hold_meta_keys`, so the
+account is not listed or welcomed there yet. Opening the link also marks the
+address confirmed in BuddyNext. A link counts only for the address it was sent
+to (1.8.7).
 Becoming an employer or candidate adds the member role and keeps every role
 the member already has, including the site's default role (1.8.3).
 

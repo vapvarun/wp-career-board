@@ -48,6 +48,8 @@ Every email ships with a ready-made body. Leave the **Message body (HTML)** fiel
 
 Members can switch off the optional emails they receive. In Free these are Application Deadline Reminder (candidates), and Job Ending Soon and Closing Date Passed Before Approval (employers). A member opens **Settings** in their dashboard and clears the box under **Email Notifications**. Emails about their account and applications always send. WP Career Board Pro adds more optional emails to the same list.
 
+Switching an email off, here or under **Settings → Emails**, stops only the email. If the site also shows Career Board notices in a bell (BuddyNext or WP Career Board Pro), the notice still arrives there. BuddyNext has its own switch for each kind of notice.
+
 ## Send test email
 
 Each row has a **Send test** button. It sends a copy of that email to your admin address with sample values, so you can see the rendered email before any real applicant does.

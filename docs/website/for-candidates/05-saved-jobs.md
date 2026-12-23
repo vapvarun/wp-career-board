@@ -22,7 +22,7 @@ Click **Remove** on the job. Any application you already sent is not affected.
 
 ## Deadline reminders
 
-If a job you saved has an application deadline and you have not applied, you get a reminder email 3 days and 1 day before the deadline. You can turn this off under **Candidate Dashboard > Settings > Email Notifications**. See [Profile, account and notifications](./11-profile-and-account.md).
+If a job you saved has an application deadline and you have not applied, you get a reminder email 3 days and 1 day before the deadline. You can turn the email off under **Candidate Dashboard > Settings > Email Notifications**. On a site with BuddyNext, the reminder still shows in your notifications. See [Profile, account and notifications](./11-profile-and-account.md).
 
 ## Saved companies and saved resumes
 

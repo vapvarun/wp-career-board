@@ -72,6 +72,9 @@ Go to Career Board → Settings → Import and use the built-in migration tool. 
 * Improve  - The app sign-in shows the site's logo and colour, and names the phone in Application Passwords.
 * Improve  - Company, applicant, saved candidate and blocked member lists, and the Recent Jobs and Similar Companies blocks, load with far fewer database queries.
 * Fix      - The mobile app lists experience levels by seniority, and job types, categories and locations in the order you set, as the website does.
+* Fix      - A new account that has not confirmed its email is no longer listed or welcomed as a BuddyNext member, and confirming once is enough for both plugins.
+* Fix      - An email confirmation link no longer confirms an address the account was changed to after the link was sent.
+* Fix      - Switching an email off no longer removes the notice from the BuddyNext notifications.
 * Fix      - Closed and expired jobs can be opened in the mobile app, marked as no longer taking applications.
 * Fix      - Signing in to the mobile app before confirming your email now says so.
 * Fix      - A wrong number, email or date in a custom field is refused with the question named, instead of being saved empty.
