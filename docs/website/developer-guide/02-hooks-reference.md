@@ -262,8 +262,15 @@ Two more filters shape API output: `wcb_admin_email_log_response` (`$response, $
 | `wcb_wizard_completed` | Action | After the wizard's last step. |
 | `wcb_wizard_force_render` | Filter | Show the wizard even when setup is complete. |
 | `wcb_wizard_complete_redirect` | Filter | The URL the wizard redirects to when it finishes. |
-| `wcb_sample_data_installed` | Action | After the wizard installs sample content. Args: `$created_ids`. |
-| `wcb_sample_data_removed` | Action | After the wizard removes sample content. |
+| `wcb_demo_content` | Filter | Reword or replace demo content before it is created. Args: `$items, $kind` (`companies`, `jobs` or `applications`), `$profile` (`business`, `audience`, `tone`, `language`). |
+| `wcb_sample_data_installed` | Action | After demo content is added, from the wizard, the Import tab, WP-CLI or an AI tool. Args: `$created_ids`. |
+| `wcb_sample_data_removed` | Action | After demo content is removed. |
+| `wcb_setup_steps` | Filter | Add a step to the setup state. Each has `id`, `label`, `done`, `where`, and optionally `missing` and `required`. |
+| `wcb_describe` | Filter | Change how the site describes the job board to AI tools. |
+| `wcb_abilities` | Filter | Add, change or remove an [ability](08-abilities.md). Each row, keyed `career-board/<verb>-<noun>`, has `label`, `description`, `annotations`, `input`, `output`, and `rest` or `callback`. |
+| `wcb_ability_public` | Filter | Whether REST, MCP and AI tools are offered an ability. Args: `$offered, $name`. |
+| `wcb_settings_catalog` | Filter | Let administrators read and change a setting of your add-on through AI tools. |
+| `wcb_settings_changed` | Action | After settings changed outside a settings form. Args: `$changes` (setting id => new value). |
 | `wcb_registered_emails` | Filter | Add an email object to the email registry. See the [cookbook](05-extension-cookbook.md). |
 | `wcb_email_template_dirs` | Filter | Add a folder searched for `{slug}.php` email templates. A theme file at `{theme}/wp-career-board/emails/{slug}.php` still wins first. |
 | `wcb_apply_ai_notice` | Filter | The notice above **Submit Application** when applications may be screened with AI. An empty string shows nothing. Args: `$text, $job_id`. |

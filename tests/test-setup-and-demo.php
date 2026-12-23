@@ -107,6 +107,8 @@ $mails = 0;
 
 list( $code ) = $run( 'seed-demo', array( 'kinds' => array( 'boats' => 2 ) ) );
 $ok( 400 === $code, 'an unknown kind is refused' );
+list( , $r ) = $run( 'seed-demo', array( 'kinds' => array( 'applications' => 4 ) ) );
+$ok( null === $r['next_step'] && ! SampleData::state()['present'], 'nothing to create does not count as installed' );
 list( $code ) = $run( 'seed-demo', array( 'people' => array( 99999999 ) ) );
 $ok( 400 === $code, 'an unknown person is refused' );
 list( $code ) = $run( 'seed-demo', array( 'start_date' => 'tomorrow' ) );

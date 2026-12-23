@@ -57,6 +57,16 @@ Import legacy job-board content into Career Board, and move files.
 | `wp wcb migrate wpjm-resumes [--dry-run] [--limit=<n>] [--offset=<n>] [--status=<status>]` | Import resumes from WP Job Manager Resume Manager. That plugin must be active. `--status` is `publish`, `pending` or `any` (default `publish`) |
 | `wp wcb migrate files` | Move existing candidate files (resumes, generated CVs) into private storage now. The plugin also does this in the background, 50 files per cron pass |
 
+## `wp wcb demo`
+
+Add demo content to look around with, and take it away again.
+
+| Subcommand | Purpose |
+|---|---|
+| `wp wcb demo seed [--companies=<n>] [--jobs=<n>] [--applications=<n>] [--people=<ids>] [--dry-run]` | Add demo companies and jobs. Defaults: 3 companies, 8 jobs. Applications need `--people`, the user IDs of the members who apply. No email is sent. Running it again adds nothing |
+| `wp wcb demo status` | Show whether demo content is on the site, with counts |
+| `wp wcb demo remove` | Delete the demo content. The site's own content stays |
+
 ## `wp wcb scale`
 
 Create a large synthetic dataset and time the main queries against a budget, to check how the plugin performs on a big site.

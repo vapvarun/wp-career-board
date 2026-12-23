@@ -4,6 +4,7 @@ You can use this page to see recent changes that affect how you set up and run y
 
 ## In 1.8.7
 
+* **AI tools.** An administrator can let an AI tool read and run the job board: jobs, companies, applications, settings, setup and demo content. See [Abilities for AI tools](../developer-guide/08-abilities.md).
 * **Private communities.** When BuddyNext makes your community private, jobs, companies and resumes also need a login. A developer can keep the board public with the `wcb_require_login_for_content` filter.
 * **New accounts.** Accounts from the sign-up forms wait for approval when BuddyNext approves new members, and members get one confirmation email instead of two. Both need BuddyNext 1.3.5. A new employer's company page stays hidden until they have confirmed their email or been approved. See [Emails and accounts](../troubleshooting/03-emails-and-accounts.md).
 * **Closing dates.** Employers get an email when a job's closing date passes before it goes live, with a switch under **Emails**. A job whose closing date has passed can no longer be approved, and **My Jobs** says why it waits. See [Manage jobs](../for-employers/03-manage-jobs.md).

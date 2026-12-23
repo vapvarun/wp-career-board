@@ -1,0 +1,114 @@
+# Abilities for AI tools
+
+You can let an AI tool, such as Claude or another MCP client, read and run your job board for you. The plugin registers its actions with the WordPress Abilities API, so your own code can call the same actions over REST or in PHP.
+
+Only administrators can run them. Every other member, and every visitor, is refused.
+
+## Connect an AI tool
+
+1. Install and activate the [MCP Adapter](https://github.com/WordPress/mcp-adapter) plugin on your site.
+2. Create an application password for your administrator account under **Users > Profile**.
+3. In your AI tool, add the MCP server `https://example.com/wp-json/mcp/mcp-adapter-default-server` and sign in with your username and that application password.
+4. Ask it to describe the job board. It reads `career-board/describe` and knows what it can do.
+
+The tool acts as your account. Remove the application password to take its access away.
+
+## Abilities
+
+All names start with `career-board/`. Free registers 24.
+
+| Method | Ability | What it does |
+|---|---|---|
+| `GET` | `list-jobs` | Search the published jobs by keyword, category, type, location, company, salary or remote. |
+| `GET` | `get-job` | One job with its text, company, salary, deadline and status. |
+| `POST` | `create-job` | Post a job. Send status draft to prepare it without publishing. |
+| `POST` | `update-job` | Change the given fields of a job; the others stay. Returns the values it replaced. Needs `confirm`. |
+| `DELETE` | `delete-job` | Move a job to the trash. Its open applications are closed. Needs `confirm`. |
+| `POST` | `approve-job` | Publish a job that waits for review. The employer is emailed. |
+| `POST` | `reject-job` | Take a job off the site and email the employer the reason. Needs `confirm`. |
+| `POST` | `resolve-job-flag` | Dismiss the reports members made about a job, or take the job off the site. Needs `confirm`. |
+| `GET` | `list-companies` | The companies on the job board. |
+| `GET` | `get-company` | One company with its profile, trust level and number of open jobs. |
+| `DELETE` | `update-company` | Change the given fields of a company; the others stay. Returns the values it replaced. Needs `confirm`. |
+| `DELETE` | `set-company-trust` | Give a company the verified, trusted or premium badge, or take it away with an empty value. Needs `confirm`. |
+| `DELETE` | `delete-company` | Move a company to the trash. Its jobs are closed. Needs `confirm`. |
+| `GET` | `list-applications` | The applications a job received, with a count per status. |
+| `GET` | `get-application` | One application with its cover letter, answers, status and history. |
+| `POST` | `update-application-status` | Move an application to another status. The candidate is emailed. Needs `confirm`. |
+| `GET` | `get-settings` | Settings of the job board with what each one does, its value, its default and what it accepts. Search for a word or give a section; without either, all settings are returned. A saved key is shown as ********. |
+| `POST` | `update-settings` | Change one or more settings by id. When one value is not accepted, nothing is changed and the reason is returned. The result lists the old and new values, so a change can be put back. |
+| `GET` | `describe` | What this product does, its version and licence, the demo content it can make and the sections of its settings. Read this first. |
+| `GET` | `get-setup-state` | Which setup steps are done, what is missing and where to fix it. |
+| `POST` | `run-setup` | Create the missing pages and roles and mark setup finished. Pages and settings the owner chose stay as they are. |
+| `GET` | `get-demo-state` | Whether demo content is on the site and how much of each kind. |
+| `POST` | `seed-demo` | Add demo companies and jobs, and applications from the people you pass. Runs in steps: call again with the same input and step set to next_step until next_step is null. No email is sent. |
+| `DELETE` | `remove-demo` | Delete the demo companies, jobs, applications and logos for good. The site's own content stays; its own jobs linked to a demo company are kept without a company and named in notice. Needs `confirm`. |
+
+WP Career Board Pro adds 10:
+
+| Method | Ability | What it does |
+|---|---|---|
+| `GET` | `list-resumes` | Search the resume directory by words, skill, location or experience. |
+| `GET` | `get-resume` | One resume with its summary, experience, education, skills and other sections. |
+| `GET` | `list-boards` | The job boards of this site. Each has its own pipeline stages. |
+| `GET` | `list-board-stages` | The stages an application passes on a board, in order. |
+| `POST` | `create-board-stage` | Add a stage to a board. Returns its id. |
+| `DELETE` | `update-board-stage` | Change the name, colour, place or outcome of a stage. Returns the values it replaced. Needs `confirm`. |
+| `DELETE` | `delete-board-stage` | Delete a stage. Its applications move to the first other stage of the board. Needs `confirm`. |
+| `GET` | `get-job-pipeline` | The stages of a job with the applications in each. Give stage_id and page to read further in one stage. |
+| `POST` | `move-application-stage` | Move an application in the pipeline of its job. A Hired or Rejected stage changes the status too, and the candidate is emailed. Needs `confirm`. |
+| `GET` | `get-employer-credits` | The credit balance of an employer and the entries behind it. |
+
+## Run one over REST
+
+Use `/wp-json/wp-abilities/v1/abilities/career-board/<name>/run` with the method from the table. A wrong method answers `405`.
+
+`GET` and `DELETE` take their input in the address, `POST` takes it as JSON:
+
+```bash
+# Search jobs
+curl -g -u admin:APP_PASSWORD \
+  "https://example.com/wp-json/wp-abilities/v1/abilities/career-board/list-jobs/run?input[search]=designer"
+
+# See what a settings change would do, without saving it
+curl -u admin:APP_PASSWORD -X POST -H "Content-Type: application/json" \
+  -d '{"input":{"settings":{"jobs_per_page":24},"dry_run":true}}' \
+  "https://example.com/wp-json/wp-abilities/v1/abilities/career-board/update-settings/run"
+```
+
+The second call answers `{"changed":[{"id":"jobs_per_page","old":12,"new":24}],"dry_run":true}`.
+
+`/wp-json/wp-abilities/v1/abilities` lists every ability with its input and output schema.
+
+## Settings
+
+- `get-settings` lists each setting with its id, its value, what it accepts and the screen it is on. Saved keys show as `********`.
+- `update-settings` is all or nothing. When one value is not accepted, it answers `400` with the reason and changes nothing.
+- The answer lists the old and new values, so you can put a change back.
+- A setting marked `confirm` decides who gets in, where email or money goes, or what is deleted. It changes only when the call sends `"confirm": true`.
+
+Payment gateway keys, credit packs and coupons are not in the list. Change them on their own screens.
+
+## Demo content
+
+`seed-demo` adds demo companies and jobs with logos that ship in the plugin. No email is sent and no user account is created.
+
+- Without input it adds 3 companies and 8 jobs. Set your own numbers with `kinds`, for example `{"companies":10,"jobs":40}`.
+- Applications need `people`: the ids of members who apply.
+- Large sets run in steps. While the answer has a `next_step`, call again with the same input and `step` set to that value.
+- A second run adds nothing.
+- `remove-demo` deletes only what was added. Your own content stays.
+
+The same content is behind **Install Sample Data** under **Career Board > Settings > Import**, the setup wizard and [`wp wcb demo`](04-wp-cli.md).
+
+## Change it from your own plugin
+
+Keep an ability away from REST, MCP and AI tools:
+
+```php
+add_filter( 'wcb_ability_public', function ( $offered, $name ) {
+    return 'career-board/remove-demo' === $name ? false : $offered;
+}, 10, 2 );
+```
+
+Add your own with the `wcb_abilities` filter, and make a setting of your add-on readable with `wcb_settings_catalog`. See the [Hooks reference](02-hooks-reference.md).

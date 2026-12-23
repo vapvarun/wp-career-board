@@ -130,7 +130,8 @@ final class SampleData {
 
 		$notes = array();
 		$plan  = self::plan( (array) ( $options['kinds'] ?? array() ), array_map( 'strval', (array) ( $options['profile'] ?? array() ) ), count( $people ), $notes );
-		if ( $dry_run ) {
+		// Nothing to create (applications without people): do not mark the demo as installed.
+		if ( $dry_run || ! $plan ) {
 			return array(
 				'created'   => array(),
 				'counts'    => array_count_values( array_column( $plan, 0 ) ),
