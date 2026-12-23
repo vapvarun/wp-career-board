@@ -56,12 +56,13 @@ All names start with `career-board/`. Free registers 36.
 | `POST` | `seed-demo` | Add demo companies and jobs, and applications from the people you pass. Runs in steps: call again with the same input and step set to next_step until next_step is null. No email is sent. |
 | `DELETE` | `remove-demo` | Delete the demo companies, jobs, applications and logos for good. The site's own content stays; its own jobs linked to a demo company are kept without a company and named in notice. Needs `confirm`. |
 
-WP Career Board Pro adds 10:
+WP Career Board Pro adds 11:
 
 | Method | Ability | What it does |
 |---|---|---|
 | `GET` | `list-resumes` | Search the resume directory by words, skill, location or experience. |
 | `GET` | `get-resume` | One resume with its summary, experience, education, skills and other sections. |
+| `DELETE` | `set-resume-access` | Give a member access to the resume directory, or take it away. It counts only while the directory is set to approved employers only. Needs `confirm`. |
 | `GET` | `list-boards` | The job boards of this site. Each has its own pipeline stages. |
 | `GET` | `list-board-stages` | The stages an application passes on a board, in order. |
 | `POST` | `create-board-stage` | Add a stage to a board. Returns its id. |
@@ -100,6 +101,7 @@ With Pro and credits on, `approve-job`, or `update-job` that publishes an employ
 
 - `list-jobs` shows published jobs. With a `status` it shows what the **Jobs** screen shows: `pending`, `draft`, `closed`, `expired`, `rejected`, `reported`, `awaiting_payment`, `trash` or `any`.
 - `delete-job`, `delete-company` and `delete-application` move to the trash. `restore-from-trash` brings one back. `delete-from-trash` deletes it for good, and refuses anything that is not in the trash.
+- `create-job` and `update-job` take the answers to your extra form fields in `custom_fields`, by field key. With Pro they also take `board_id`.
 - `suspend-member` is **Ban** for an employer and **Suspend** for a candidate. It refuses your own account.
 - `export-applications` returns the same columns as the CSV download, 500 rows a page. The address of an uploaded resume is left empty.
 

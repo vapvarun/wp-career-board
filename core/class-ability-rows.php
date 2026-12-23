@@ -245,6 +245,11 @@ final class AbilityRows {
 				'type'        => 'string',
 				'description' => __( 'Address applications are sent to. It is saved, but never shown in results.', 'wp-career-board' ),
 			),
+			'custom_fields'   => array(
+				'type'                 => 'object',
+				'additionalProperties' => array( 'type' => array( 'string', 'number', 'boolean', 'array' ) ),
+				'description'          => __( 'Answers to the extra fields of the job form, by field key. A key that is left out keeps its answer.', 'wp-career-board' ),
+			),
 		);
 	}
 
@@ -339,7 +344,14 @@ final class AbilityRows {
 				'rest'        => array( 'PUT', '/wcb/v1/jobs/{id}' ),
 				'previous'    => static function ( array $input ) {
 					$job = rest_do_request( new \WP_REST_Request( 'GET', '/wcb/v1/jobs/' . (int) $input['id'] ) );
-					return $job->is_error() ? $job->as_error() : array( 'employer_id' => (int) $job->get_data()['author'] ) + $job->get_data();
+					if ( $job->is_error() ) {
+						return $job->as_error();
+					}
+					$groups = (array) apply_filters( 'wcb_job_form_fields', array(), (int) get_post_meta( (int) $input['id'], '_wcb_board_id', true ) );
+					return array(
+						'employer_id'   => (int) $job->get_data()['author'],
+						'custom_fields' => (object) array_intersect_key( FormCustomFields::load_values( $groups, (int) $input['id'] ), (array) ( $input['custom_fields'] ?? array() ) ),
+					) + $job->get_data();
 				},
 			),
 			'career-board/delete-job'       => array(

@@ -141,6 +141,13 @@ $ok( 200 === $c && '1' === get_post_meta( $one, '_wcb_featured', true ) && has_t
 list( $c ) = $run( 'update-job', array( 'id' => $one, 'deadline' => '' ) + $yes );
 $ok( 200 === $c && '' === (string) get_post_meta( $one, '_wcb_deadline', true ) && 'publish' === get_post_status( $one ), "no closing date {$c}" );
 
+// Extra job fields: the ones left out keep their answer.
+add_filter( 'wcb_job_form_fields', static fn( $g ) => array_merge( (array) $g, array( array( 'label' => 'Extra', 'fields' => array( array( 'key' => 'wcbt_shift', 'label' => 'Shift', 'type' => 'text' ), array( 'key' => 'wcbt_team', 'label' => 'Team', 'type' => 'text' ) ) ) ) ) );
+update_post_meta( $one, 'wcbt_shift', 'Morning' );
+update_post_meta( $one, 'wcbt_team', 'Bakery' );
+list( $c, $d ) = $run( 'update-job', array( 'id' => $one, 'custom_fields' => array( 'wcbt_shift' => 'Night' ) ) + $yes );
+$ok( 200 === $c && 'Night' === get_post_meta( $one, 'wcbt_shift', true ) && 'Bakery' === get_post_meta( $one, 'wcbt_team', true ) && array( 'wcbt_shift' => 'Morning' ) === ( $d['previous']['custom_fields'] ?? null ), "one extra field changed {$c}" . $see( $d ) );
+
 // Applications.
 $mkapp = static function ( int $job, int $who, string $status ) use ( $tag ): int {
 	return wp_insert_post( array( 'post_type' => 'wcb_application', 'post_title' => "{$tag} app", 'post_status' => 'publish', 'post_author' => $who, 'meta_input' => array( '_wcb_job_id' => $job, '_wcb_candidate_id' => $who, '_wcb_status' => $status, '_wcb_cover_letter' => "{$tag} letter" ) ) );
