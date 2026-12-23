@@ -68,6 +68,7 @@ Go to Career Board → Settings → Import and use the built-in migration tool. 
 * New      - AI tools can add, rename, reorder and delete categories, job types, locations, experience levels, tags and company industries, for an administrator.
 * New      - AI tools can read the email log, preview and test emails, read privacy requests, keep an account that waits for deletion, import from WP Job Manager and install companion plugins, for an administrator.
 * Improve  - Pending account deletions on the Privacy tab are listed soonest first.
+* Fix      - Searching applications by candidate name finds every match on large boards. It stopped at 500 people.
 * Fix      - An AI tool that sends a mistyped form field key for a job or resume gets an error instead of a success that saved nothing.
 * Dev      - GET /wcb/v1/applications lists applications across all jobs for administrators, and /jobs and /companies take a status.
 * Dev      - Filter wcb_member_row changes a member in the list-members result.
