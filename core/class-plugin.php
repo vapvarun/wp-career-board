@@ -190,6 +190,9 @@ final class Plugin {
 		// A page whose blocks are gone (Pro deactivated) says so instead of rendering blank.
 		\WCB\Core\MissingBlockNotice::boot();
 
+		// Text in our blocks is printed as typed.
+		\WCB\Core\BlockOutput::boot();
+
 		// Mobile-app credential acquisition (Wbcom App Auth standard).
 		// AppAuthorizeAccess keeps core's authorize screen usable — the app's
 		// deep-link scheme survives esc_url() there, and a WooCommerce-style
