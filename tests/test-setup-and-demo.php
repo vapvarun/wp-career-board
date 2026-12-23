@@ -5,8 +5,8 @@
  *
  * Run: wp eval-file wp-content/plugins/wp-career-board/tests/test-setup-and-demo.php
  *
- * Runs inside a transaction that is rolled back, because removing sample data
- * deletes every sample post on the site.
+ * Run it on a throwaway site: it removes the demo. It rolls back at the end, but
+ * that is a second safety, not a reason to run it on a shared one.
  *
  * @package WP_Career_Board
  */
