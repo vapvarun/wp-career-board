@@ -129,7 +129,7 @@ final class CandidatesEndpoint extends RestController {
 					),
 					'email'      => array(
 						'type'              => 'string',
-						'sanitize_callback' => 'sanitize_email',
+						'sanitize_callback' => array( \WCB\Core\Text::class, 'email' ),
 					),
 					'password'   => array(
 						'type' => 'string',

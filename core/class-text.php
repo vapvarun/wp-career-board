@@ -446,4 +446,20 @@ final class Text {
 			? __( 'Enter a web address, like https://example.com/apply. For an email address, use Apply Email.', 'wp-career-board' )
 			: __( 'Enter a full web address, like https://example.com', 'wp-career-board' );
 	}
+
+	/**
+	 * An email address someone typed, or '' when it is not one as typed.
+	 *
+	 * Core's sanitize_email() drops spaces and stray characters first, so "me@example.com
+	 * I have" became another, valid-looking address. Cleaning may not change it here.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param mixed $typed Typed value.
+	 * @return string
+	 */
+	public static function email( $typed ): string {
+		$typed = is_string( $typed ) ? trim( $typed ) : '';
+		return is_email( $typed ) && sanitize_email( $typed ) === $typed ? $typed : '';
+	}
 }

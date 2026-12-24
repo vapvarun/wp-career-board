@@ -65,7 +65,7 @@ final class EmployersEndpoint extends RestController {
 					'email'        => array(
 						'type'              => 'string',
 						'format'            => 'email',
-						'sanitize_callback' => 'sanitize_email',
+						'sanitize_callback' => array( \WCB\Core\Text::class, 'email' ),
 					),
 					'company_name' => array(
 						'type'              => 'string',

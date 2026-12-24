@@ -63,6 +63,21 @@ final class ApplicationsMeta {
 			);
 		}
 	}
+
+	/**
+	 * The title a new application is saved with. Erasing a person's data resets it.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param string $applicant Applicant's name.
+	 * @param string $job_title Job title, as stored.
+	 * @return string
+	 */
+	public static function post_title( string $applicant, string $job_title ): string {
+		/* translators: 1: applicant's name, 2: job title */
+		return sprintf( __( 'Application: %1$s for %2$s', 'wp-career-board' ), $applicant, $job_title );
+	}
+
 	/**
 	 * Who applied, as the admin screens name them.
 	 *

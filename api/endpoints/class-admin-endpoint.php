@@ -230,6 +230,7 @@ final class AdminEndpoint extends RestController {
 			'deadline_date'  => \WCB\Core\Time::date_label( time() + 3 * DAY_IN_SECONDS ),
 			'job_url'        => home_url( '/' ),
 			'dashboard_url'  => home_url( '/' ),
+			'button_label'   => __( 'View My Applications', 'wp-career-board' ),
 			'repost_url'     => home_url( '/' ),
 			'approve_url'    => admin_url( 'edit.php?post_type=wcb_job' ),
 			'topup_url'      => home_url( '/' ),

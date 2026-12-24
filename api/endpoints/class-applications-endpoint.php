@@ -388,12 +388,12 @@ final class ApplicationsEndpoint extends RestController {
 
 			// Guest submission: require name + valid email.
 			$guest_name  = sanitize_text_field( (string) ( $request->get_param( 'guest_name' ) ?? '' ) );
-			$guest_email = sanitize_email( (string) ( $request->get_param( 'guest_email' ) ?? '' ) );
+			$guest_email = \WCB\Core\Text::email( $request->get_param( 'guest_email' ) );
 
 			if ( ! $guest_name ) {
 				return new \WP_Error( 'wcb_guest_name_required', __( 'Name is required.', 'wp-career-board' ), array( 'status' => 400 ) );
 			}
-			if ( ! is_email( $guest_email ) ) {
+			if ( '' === $guest_email ) {
 				return new \WP_Error( 'wcb_guest_email_invalid', __( 'A valid email address is required.', 'wp-career-board' ), array( 'status' => 400 ) );
 			}
 			// The email has an account: apply signed in, so the application
@@ -464,8 +464,7 @@ final class ApplicationsEndpoint extends RestController {
 					);
 				}
 
-				/* translators: 1: guest name, 2: job post ID */
-				$post_title = sprintf( __( 'Application: %1$s → Job %2$d', 'wp-career-board' ), $guest_name, $job_id );
+				$post_title = \WCB\Modules\Applications\ApplicationsMeta::post_title( $guest_name, $job->post_title );
 			} else {
 				// Prevent duplicate applications for logged-in candidates.
 				$existing = get_posts(
@@ -504,8 +503,7 @@ final class ApplicationsEndpoint extends RestController {
 					);
 				}
 
-				/* translators: 1: candidate user ID, 2: job post ID */
-				$post_title = sprintf( __( 'Application: User %1$d → Job %2$d', 'wp-career-board' ), $candidate_id, $job_id );
+				$post_title = \WCB\Modules\Applications\ApplicationsMeta::post_title( wp_get_current_user()->display_name, $job->post_title );
 			}
 
 			$wcb_app_data = array(

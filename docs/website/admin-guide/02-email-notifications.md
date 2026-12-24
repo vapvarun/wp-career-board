@@ -30,7 +30,7 @@ Free sends these emails. Each one can be switched off and edited under **Career 
 | **Account Deletion Cancelled** | Member | They (or an admin) cancel the deletion |
 | **Account Deleted** | Member | Just before the account is deleted, at the end of the grace period |
 
-Guests who applied with an email address get the guest confirmation, status and not-selected emails. A guest who left no email cannot be notified.
+Guests who applied with an email address get the guest confirmation, status and not-selected emails. In these emails `{dashboard_url}` opens the job page for a guest, because the dashboard needs an account, and `{button_label}` is the button text that fits: **View job** for a guest, **View My Applications** for a member. If the job page is gone, the button opens the jobs page. A guest who left no email cannot be notified.
 
 Every email is written in the recipient's own language: dates, numbers and status names follow the recipient's locale, not the locale of whoever triggered it. Members get their profile language. A guest gets the language they applied or saved a job alert in (older guest applications get the site language). The notification address gets the language of the account with that address, or the site language when no account has it.
 
@@ -69,7 +69,7 @@ Use placeholders in subjects and bodies. They are replaced when the email sends.
 |---|---|
 | Application Confirmation, Application Received, Application Withdrawn | `{candidate_name}` `{job_title}` `{dashboard_url}` |
 | Application Confirmation (Guest) | `{guest_name}` `{job_title}` `{job_url}` |
-| Application Status Changed | `{candidate_name}` `{job_title}` `{new_status}` `{dashboard_url}` |
+| Application Status Changed | `{candidate_name}` `{job_title}` `{new_status}` `{dashboard_url}` `{button_label}` |
 | Application Not Selected | `{candidate_name}` `{job_title}` `{jobs_url}` `{dashboard_url}` |
 | Application Deadline Reminder | `{job_title}` `{company_name}` `{days_left}` `{deadline_date}` `{job_url}` |
 | Job Approved | `{job_title}` `{job_url}` |

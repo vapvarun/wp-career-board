@@ -55,7 +55,7 @@ final class AccountEndpoint extends RestController {
 						),
 						'email'            => array(
 							'type'              => 'string',
-							'sanitize_callback' => 'sanitize_email',
+							'sanitize_callback' => array( \WCB\Core\Text::class, 'email' ),
 						),
 						'current_password' => array(
 							'type' => 'string',
