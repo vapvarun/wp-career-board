@@ -51,7 +51,7 @@ wp_enqueue_script( 'wcb-confirm-modal' );
 
 $wcb_candidate_id = get_current_user_id();
 $wcb_current_user = wp_get_current_user();
-$wcb_display_name = $wcb_current_user->display_name;
+$wcb_display_name = \WCB\Core\Text::title( $wcb_current_user->display_name );
 // The photo from the candidate's most recently edited resume (any status: it
 // is their own dashboard). No photo keeps the initials, never a grey Gravatar.
 $wcb_own_photo     = get_posts(
@@ -314,7 +314,7 @@ wp_interactivity_state(
 			'profileBio'              => \WCB\Core\Text::title( (string) get_the_author_meta( 'description', $wcb_candidate_id ) ),
 			'profileEmail'            => $wcb_current_user->user_email,
 			// Account Settings panel — editable display name + email + password.
-			'accountName'             => $wcb_current_user->display_name,
+			'accountName'             => $wcb_display_name,
 			'accountEmail'            => $wcb_current_user->user_email,
 			'accountEmailSaved'       => $wcb_current_user->user_email,
 			'accountEmailPassword'    => '',

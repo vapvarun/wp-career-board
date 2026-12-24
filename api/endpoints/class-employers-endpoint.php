@@ -65,7 +65,7 @@ final class EmployersEndpoint extends RestController {
 					'email'        => array(
 						'type'              => 'string',
 						'format'            => 'email',
-						'sanitize_callback' => 'sanitize_email',
+						'sanitize_callback' => array( \WCB\Core\Text::class, 'email' ),
 					),
 					'company_name' => array(
 						'type'              => 'string',
@@ -309,7 +309,7 @@ final class EmployersEndpoint extends RestController {
 			$company_id = wp_insert_post(
 				array(
 					'post_type'   => 'wcb_company',
-					'post_title'  => $company_name,
+					'post_title'  => wp_slash( $company_name ),
 					'post_status' => 'publish',
 					'post_author' => $user_id,
 				)
@@ -325,7 +325,7 @@ final class EmployersEndpoint extends RestController {
 				foreach ( $reg_meta as $param => $meta_key ) {
 					$val = $request->get_param( $param );
 					if ( $val ) {
-						update_post_meta( $company_id, $meta_key, 'website' === $param ? \WCB\Core\Text::web_url( (string) $val ) : sanitize_text_field( (string) $val ) );
+						update_post_meta( $company_id, $meta_key, wp_slash( 'website' === $param ? \WCB\Core\Text::web_url( (string) $val ) : sanitize_text_field( (string) $val ) ) );
 					}
 				}
 				\WCB\Core\Locations::sync_company_hq( (int) $company_id, (string) $request->get_param( 'hq' ) );
@@ -422,9 +422,9 @@ final class EmployersEndpoint extends RestController {
 				'user_login'   => $username,
 				'user_email'   => $email,
 				'user_pass'    => $password,
-				'first_name'   => $first_name,
-				'last_name'    => $last_name,
-				'display_name' => trim( $first_name . ' ' . $last_name ),
+				'first_name'   => wp_slash( $first_name ),
+				'last_name'    => wp_slash( $last_name ),
+				'display_name' => wp_slash( trim( $first_name . ' ' . $last_name ) ),
 				'meta_input'   => \WCB\Modules\Account\EmailVerification::signup_meta(),
 			)
 		);
@@ -444,7 +444,7 @@ final class EmployersEndpoint extends RestController {
 		$company_id = wp_insert_post(
 			array(
 				'post_type'   => 'wcb_company',
-				'post_title'  => $company_name,
+				'post_title'  => wp_slash( $company_name ),
 				'post_status' => \WCB\Modules\Account\EmailVerification::sign_in_refusal( (int) $user_id ) ? 'draft' : 'publish',
 				'post_author' => $user_id,
 			)
@@ -462,7 +462,7 @@ final class EmployersEndpoint extends RestController {
 			foreach ( $reg_meta as $param => $meta_key ) {
 				$val = $request->get_param( $param );
 				if ( $val ) {
-					update_post_meta( $company_id, $meta_key, 'website' === $param ? \WCB\Core\Text::web_url( (string) $val ) : sanitize_text_field( (string) $val ) );
+					update_post_meta( $company_id, $meta_key, wp_slash( 'website' === $param ? \WCB\Core\Text::web_url( (string) $val ) : sanitize_text_field( (string) $val ) ) );
 				}
 			}
 			\WCB\Core\Locations::sync_company_hq( (int) $company_id, (string) $request->get_param( 'hq' ) );
@@ -560,8 +560,8 @@ final class EmployersEndpoint extends RestController {
 		$company_id = wp_insert_post(
 			array(
 				'post_type'    => 'wcb_company',
-				'post_title'   => $name,
-				'post_content' => wp_kses_post( (string) ( $request->get_param( 'description' ) ?? '' ) ),
+				'post_title'   => wp_slash( $name ),
+				'post_content' => wp_slash( wp_kses_post( (string) ( $request->get_param( 'description' ) ?? '' ) ) ),
 				'post_status'  => 'publish',
 				'post_author'  => $owner_id,
 			),
@@ -591,7 +591,7 @@ final class EmployersEndpoint extends RestController {
 					'tagline' === $param                       => \WCB\Core\Text::line_to_save( (string) $value ),
 					default                                    => sanitize_text_field( (string) $value ),
 				};
-				update_post_meta( $company_id, $meta_key, 'company_type' === $param ? \WCB\Core\CompanyMetaShape::type_slug( $value ) : $value );
+				update_post_meta( $company_id, $meta_key, wp_slash( 'company_type' === $param ? \WCB\Core\CompanyMetaShape::type_slug( $value ) : $value ) );
 			}
 		}
 		$hq_value = $request->get_param( 'hq' );
@@ -721,7 +721,7 @@ final class EmployersEndpoint extends RestController {
 					'tagline' === $param                       => \WCB\Core\Text::line_to_save( (string) $value ),
 					default                                    => sanitize_text_field( (string) $value ),
 				};
-				update_post_meta( $post->ID, $meta_key, 'company_type' === $param ? \WCB\Core\CompanyMetaShape::type_slug( $value ) : $value );
+				update_post_meta( $post->ID, $meta_key, wp_slash( 'company_type' === $param ? \WCB\Core\CompanyMetaShape::type_slug( $value ) : $value ) );
 				$changed = true;
 			}
 		}
@@ -743,7 +743,7 @@ final class EmployersEndpoint extends RestController {
 		// Without this, a tagline/industry/size/hq-only save leaves the public
 		// company directory serving stale brand data until the transient expires.
 		if ( $changed ) {
-			wp_update_post( $data );
+			wp_update_post( wp_slash( $data ) );
 		}
 
 		// Adopt any of the owner's still-unlinked jobs. Create-time backfill only

@@ -119,8 +119,7 @@ class EmailAppRejected extends AbstractEmail {
 		if ( ! $to || ! $vars ) {
 			return;
 		}
-		$archive          = \WCB\Admin\Pages::get_id( 'jobs_archive_page' );
-		$vars['jobs_url'] = $archive > 0 ? (string) get_permalink( $archive ) : home_url( '/' );
+		$vars['jobs_url'] = EmailAppStatus::jobs_url();
 		$this->send(
 			$to['email'],
 			$vars,

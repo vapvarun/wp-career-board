@@ -234,7 +234,7 @@ final class EmployersModule {
 		if ( $company > 0 ) {
 			update_post_meta( $job_id, '_wcb_company_id', $company );
 			// Raw title: get_the_title() turns '&' into '&#038;', which the cards print as text.
-			update_post_meta( $job_id, '_wcb_company_name', (string) get_post_field( 'post_title', $company ) );
+			update_post_meta( $job_id, '_wcb_company_name', wp_slash( (string) get_post_field( 'post_title', $company ) ) );
 		} else {
 			delete_post_meta( $job_id, '_wcb_company_id' );
 			delete_post_meta( $job_id, '_wcb_company_name' );

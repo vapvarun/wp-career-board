@@ -55,7 +55,7 @@ final class AccountEndpoint extends RestController {
 						),
 						'email'            => array(
 							'type'              => 'string',
-							'sanitize_callback' => 'sanitize_email',
+							'sanitize_callback' => array( \WCB\Core\Text::class, 'email' ),
 						),
 						'current_password' => array(
 							'type' => 'string',
@@ -95,7 +95,7 @@ final class AccountEndpoint extends RestController {
 
 		return rest_ensure_response(
 			array(
-				'display_name'  => $user->display_name,
+				'display_name'  => \WCB\Core\Text::title( $user->display_name ),
 				'email'         => $user->user_email,
 				'email_optout'  => AbstractEmail::opted_out( $user->ID ),
 				// What `email_optout` can hold, per side of hiring, as the two
@@ -145,7 +145,7 @@ final class AccountEndpoint extends RestController {
 
 		$display_name = $request->get_param( 'display_name' );
 		if ( null !== $display_name && '' !== trim( (string) $display_name ) ) {
-			$update['display_name'] = trim( (string) $display_name );
+			$update['display_name'] = wp_slash( trim( (string) $display_name ) );
 		}
 
 		$email = $request->get_param( 'email' );
@@ -227,7 +227,7 @@ final class AccountEndpoint extends RestController {
 
 		$fresh    = get_userdata( $user_id );
 		$response = array(
-			'display_name'     => $fresh->display_name,
+			'display_name'     => \WCB\Core\Text::title( $fresh->display_name ),
 			'email'            => $fresh->user_email,
 			'password_changed' => $password_changed,
 		);

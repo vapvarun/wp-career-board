@@ -76,6 +76,11 @@ Go to Career Board → Settings → Import and use the built-in migration tool. 
 * Fix      - A job given to another employer moves to that employer's company, so the old company can no longer edit it or read its applicants.
 * Fix      - Applications with the same date keep one order, so no page repeats one or leaves one out, and the CSV export of a large board is faster.
 * Fix      - An AI tool that sends a mistyped form field key for a job or resume gets an error instead of a success that saved nothing.
+* Fix      - Text with a backslash, such as C:\temp or DOMAIN\user, is kept as typed in names, bios, cover letters, answers, notes, companies, jobs and imports. The backslashes were dropped.
+* Fix      - A person's name with "&" reads as typed in the app, on the dashboards, in applications and in exports. It showed as code.
+* Fix      - A mistyped email with a space or a stray character is refused when someone applies as a guest or signs up. It was changed into another address and accepted.
+* Fix      - The status email sends a guest to the job page, not to a dashboard that needs an account.
+* Fix      - New applications are titled with the applicant's and the job's names, not their numbers. Earlier applications keep their title.
 * Dev      - GET /wcb/v1/applications lists applications across all jobs for administrators, and /jobs and /companies take a status.
 * Dev      - Filter wcb_member_row changes a member in the list-members result.
 * Dev      - Filter wcb_trash_types adds a post type to what the abilities can trash, restore and delete.

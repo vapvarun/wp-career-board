@@ -717,7 +717,7 @@ final class JobsEndpoint extends RestController {
 			return $wcb_post_data;
 		}
 
-		$job_id = wp_insert_post( $wcb_post_data, true );
+		$job_id = wp_insert_post( wp_slash( $wcb_post_data ), true );
 
 		if ( is_wp_error( $job_id ) ) {
 			return $job_id;
@@ -775,7 +775,7 @@ final class JobsEndpoint extends RestController {
 			$wcb_company = get_post( $wcb_company_id );
 			if ( $wcb_company instanceof \WP_Post && 'wcb_company' === $wcb_company->post_type ) {
 				update_post_meta( $job_id, '_wcb_company_id', $wcb_company_id );
-				update_post_meta( $job_id, '_wcb_company_name', $wcb_company->post_title );
+				update_post_meta( $job_id, '_wcb_company_name', wp_slash( $wcb_company->post_title ) );
 			}
 		}
 
@@ -786,13 +786,13 @@ final class JobsEndpoint extends RestController {
 		// post meta for display fidelity (term names get sanitized).
 		$wcb_loc_custom = sanitize_text_field( (string) ( $request->get_param( 'location_custom' ) ?? '' ) );
 		if ( '' !== $wcb_loc_custom ) {
-			$wcb_term = term_exists( $wcb_loc_custom, 'wcb_location' );
+			$wcb_term = term_exists( wp_slash( $wcb_loc_custom ), 'wcb_location' );
 			if ( ! $wcb_term ) {
-				$wcb_term = wp_insert_term( $wcb_loc_custom, 'wcb_location' );
+				$wcb_term = wp_insert_term( wp_slash( $wcb_loc_custom ), 'wcb_location' );
 			}
 			if ( ! is_wp_error( $wcb_term ) && isset( $wcb_term['term_id'] ) ) {
 				wp_set_object_terms( $job_id, array( (int) $wcb_term['term_id'] ), 'wcb_location', true );
-				update_post_meta( $job_id, '_wcb_location_custom', $wcb_loc_custom );
+				update_post_meta( $job_id, '_wcb_location_custom', wp_slash( $wcb_loc_custom ) );
 			}
 		}
 		// Persist filter-injected custom fields (Pro Field Builder + add-ons
@@ -1039,7 +1039,7 @@ final class JobsEndpoint extends RestController {
 				}
 			}
 
-			wp_update_post( $data );
+			wp_update_post( wp_slash( $data ) );
 
 			// Notify when an expired or closed listing was just republished —
 			// Pro hooks this to debit credits and refresh the listing window.
@@ -1093,7 +1093,7 @@ final class JobsEndpoint extends RestController {
 		if ( $wcb_company_id ) {
 			update_post_meta( $post->ID, '_wcb_company_id', $wcb_company_id );
 			// Raw title: get_the_title() turns '&' into '&#038;', which the cards print as text.
-			update_post_meta( $post->ID, '_wcb_company_name', (string) get_post_field( 'post_title', $wcb_company_id ) );
+			update_post_meta( $post->ID, '_wcb_company_name', wp_slash( (string) get_post_field( 'post_title', $wcb_company_id ) ) );
 		}
 
 		// Apply destination — sanitize identically to create_item().
@@ -1124,14 +1124,14 @@ final class JobsEndpoint extends RestController {
 		if ( null !== $wcb_loc_custom ) {
 			$wcb_loc_custom = sanitize_text_field( (string) $wcb_loc_custom );
 			if ( '' !== $wcb_loc_custom ) {
-				$wcb_term = term_exists( $wcb_loc_custom, 'wcb_location' );
+				$wcb_term = term_exists( wp_slash( $wcb_loc_custom ), 'wcb_location' );
 				if ( ! $wcb_term ) {
-					$wcb_term = wp_insert_term( $wcb_loc_custom, 'wcb_location' );
+					$wcb_term = wp_insert_term( wp_slash( $wcb_loc_custom ), 'wcb_location' );
 				}
 				if ( ! is_wp_error( $wcb_term ) && isset( $wcb_term['term_id'] ) ) {
 					// Added to the request's own locations; on its own it replaces the job's.
 					wp_set_object_terms( $post->ID, array( (int) $wcb_term['term_id'] ), 'wcb_location', $request->has_param( 'locations' ) );
-					update_post_meta( $post->ID, '_wcb_location_custom', $wcb_loc_custom );
+					update_post_meta( $post->ID, '_wcb_location_custom', wp_slash( $wcb_loc_custom ) );
 				}
 			} else {
 				delete_post_meta( $post->ID, '_wcb_location_custom' );

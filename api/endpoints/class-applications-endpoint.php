@@ -388,12 +388,12 @@ final class ApplicationsEndpoint extends RestController {
 
 			// Guest submission: require name + valid email.
 			$guest_name  = sanitize_text_field( (string) ( $request->get_param( 'guest_name' ) ?? '' ) );
-			$guest_email = sanitize_email( (string) ( $request->get_param( 'guest_email' ) ?? '' ) );
+			$guest_email = \WCB\Core\Text::email( $request->get_param( 'guest_email' ) );
 
 			if ( ! $guest_name ) {
 				return new \WP_Error( 'wcb_guest_name_required', __( 'Name is required.', 'wp-career-board' ), array( 'status' => 400 ) );
 			}
-			if ( ! is_email( $guest_email ) ) {
+			if ( '' === $guest_email ) {
 				return new \WP_Error( 'wcb_guest_email_invalid', __( 'A valid email address is required.', 'wp-career-board' ), array( 'status' => 400 ) );
 			}
 			// The email has an account: apply signed in, so the application
@@ -464,8 +464,7 @@ final class ApplicationsEndpoint extends RestController {
 					);
 				}
 
-				/* translators: 1: guest name, 2: job post ID */
-				$post_title = sprintf( __( 'Application: %1$s → Job %2$d', 'wp-career-board' ), $guest_name, $job_id );
+				$post_title = \WCB\Modules\Applications\ApplicationsMeta::post_title( $guest_name, $job->post_title );
 			} else {
 				// Prevent duplicate applications for logged-in candidates.
 				$existing = get_posts(
@@ -504,8 +503,7 @@ final class ApplicationsEndpoint extends RestController {
 					);
 				}
 
-				/* translators: 1: candidate user ID, 2: job post ID */
-				$post_title = sprintf( __( 'Application: User %1$d → Job %2$d', 'wp-career-board' ), $candidate_id, $job_id );
+				$post_title = \WCB\Modules\Applications\ApplicationsMeta::post_title( wp_get_current_user()->display_name, $job->post_title );
 			}
 
 			$wcb_app_data = array(
@@ -533,7 +531,7 @@ final class ApplicationsEndpoint extends RestController {
 				return $wcb_app_data;
 			}
 
-			$app_id = wp_insert_post( $wcb_app_data, true );
+			$app_id = wp_insert_post( wp_slash( $wcb_app_data ), true );
 
 			if ( is_wp_error( $app_id ) ) {
 				return $app_id;
@@ -558,19 +556,19 @@ final class ApplicationsEndpoint extends RestController {
 			// history stays readable if the job post is deleted later.
 			$snapshot_job = get_post( $job_id );
 			if ( $snapshot_job instanceof \WP_Post ) {
-				update_post_meta( $app_id, '_wcb_job_title_snapshot', (string) $snapshot_job->post_title );
-				update_post_meta( $app_id, '_wcb_company_name_snapshot', \WCB\Core\CompanyMetaShape::name_for_job( $snapshot_job ) );
+				update_post_meta( $app_id, '_wcb_job_title_snapshot', wp_slash( (string) $snapshot_job->post_title ) );
+				update_post_meta( $app_id, '_wcb_company_name_snapshot', wp_slash( \WCB\Core\CompanyMetaShape::name_for_job( $snapshot_job ) ) );
 			}
 			update_post_meta(
 				$app_id,
 				'_wcb_cover_letter',
-				\WCB\Core\Text::lines_to_save( \WCB\Core\Text::from_request( (string) ( $request->get_param( 'cover_letter' ) ?? '' ) ) )
+				wp_slash( \WCB\Core\Text::lines_to_save( \WCB\Core\Text::from_request( (string) ( $request->get_param( 'cover_letter' ) ?? '' ) ) ) )
 			);
 
 			$resume_id = 0;
 
 			if ( $is_guest ) {
-				update_post_meta( $app_id, '_wcb_guest_name', $guest_name );
+				update_post_meta( $app_id, '_wcb_guest_name', wp_slash( $guest_name ) );
 				update_post_meta( $app_id, '_wcb_guest_email', $guest_email );
 			} else {
 				// Validate resume belongs to the current candidate before storing.

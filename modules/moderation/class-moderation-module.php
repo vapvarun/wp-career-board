@@ -453,7 +453,7 @@ class ModerationModule extends \WCB\Api\RestController {
 			return $result;
 		}
 
-		update_post_meta( $job_id, '_wcb_rejection_reason', $reason );
+		update_post_meta( $job_id, '_wcb_rejection_reason', wp_slash( $reason ) );
 
 		/**
 		 * Fires after a job listing is rejected by a moderator.

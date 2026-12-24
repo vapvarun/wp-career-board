@@ -375,8 +375,7 @@ foreach ( $wcb_data['applications'] as $a ) {
 		array(
 			'post_type'     => 'wcb_application',
 			'post_status'   => 'publish',
-			/* translators: 1: candidate user ID, 2: job ID. Same format the apply endpoint writes. */
-			'post_title'    => sprintf( __( 'Application: User %1$d → Job %2$d', 'wp-career-board' ), $who['user'], $job ),
+			'post_title'    => \WCB\Modules\Applications\ApplicationsMeta::post_title( (string) get_the_author_meta( 'display_name', $who['user'] ), (string) get_post_field( 'post_title', $job ) ),
 			'post_author'   => $who['user'],
 			'post_date'     => wp_date( 'Y-m-d H:i:s', $when ),
 			'post_date_gmt' => gmdate( 'Y-m-d H:i:s', $when ),

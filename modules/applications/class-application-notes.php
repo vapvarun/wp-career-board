@@ -61,7 +61,7 @@ final class ApplicationNotes {
 			static function ( array $note ) use ( $viewer, $staff ): array {
 				$user                = get_userdata( (int) $note['author'] );
 				$note['text']        = \WCB\Core\Text::title( (string) ( $note['text'] ?? '' ) );
-				$note['author_name'] = $user instanceof \WP_User ? $user->display_name : __( 'Former member', 'wp-career-board' );
+				$note['author_name'] = $user instanceof \WP_User ? \WCB\Core\Text::title( $user->display_name ) : __( 'Former member', 'wp-career-board' );
 				$note['can_delete']  = self::can_delete( $note, $viewer, $staff );
 				return $note;
 			},
@@ -88,7 +88,7 @@ final class ApplicationNotes {
 		// Its own meta row: a plain INSERT, so concurrent adds can't overwrite
 		// each other the way a read-modify-write of one list did
 		// (Basecamp 10350213909).
-		add_post_meta( $app_id, self::NOTES, $note );
+		add_post_meta( $app_id, self::NOTES, wp_slash( $note ) );
 
 		return $note;
 	}

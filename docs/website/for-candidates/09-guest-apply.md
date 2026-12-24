@@ -6,7 +6,7 @@ You can apply to a job with just your name, email and a resume, without creating
 
 1. Open a job page.
 2. Click **Apply now**.
-3. Enter **Your Name** and **Your Email**.
+3. Enter **Your Name** and **Your Email**. An address with a space or a stray character is refused, so check it before you send.
 4. Click **Click to upload resume** and choose a PDF, DOC or DOCX file. The default size limit is 5 MB, and the site owner can raise it up to 20 MB.
 5. Optional: write a cover letter.
 6. Click **Submit Application**.
@@ -20,7 +20,7 @@ It depends on the site. By default a resume is required, and you cannot submit w
 ## Emails you get
 
 - A confirmation email when you apply.
-- An email when the employer changes your status, including a "not selected" email if you are not chosen.
+- An email when the employer changes your status, including a "not selected" email if you are not chosen. Its button opens the job page or the job list, so you do not need an account.
 
 ## Limits
 

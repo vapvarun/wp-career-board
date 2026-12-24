@@ -259,7 +259,7 @@ final class Locations {
 			return (int) $existing->term_id;
 		}
 
-		$created = wp_insert_term( $name, 'wcb_location', array( 'slug' => $slug ) );
+		$created = wp_insert_term( wp_slash( $name ), 'wcb_location', array( 'slug' => $slug ) );
 		if ( is_wp_error( $created ) ) {
 			// Race: another request may have created the term between the
 			// term_by() lookup and the insert. Re-resolve on the slug.

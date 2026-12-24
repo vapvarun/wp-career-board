@@ -760,7 +760,7 @@ class AdminMetaBoxes {
 				$this->refused_urls[] = 'apply_url';
 				continue;
 			}
-			update_post_meta( $post_id, '_wcb_' . $field, $value );
+			update_post_meta( $post_id, '_wcb_' . $field, wp_slash( $value ) );
 		}
 		\WCB\Modules\Jobs\JobsMeta::order_salary( $post_id );
 
@@ -794,14 +794,14 @@ class AdminMetaBoxes {
 			$company_post = get_post( $company_id );
 			if ( $company_post instanceof \WP_Post && 'wcb_company' === $company_post->post_type ) {
 				update_post_meta( $post_id, '_wcb_company_id', $company_id );
-				update_post_meta( $post_id, '_wcb_company_name', $company_post->post_title );
+				update_post_meta( $post_id, '_wcb_company_name', wp_slash( $company_post->post_title ) );
 			}
 		} elseif ( isset( $_POST['wcb_company_name'] ) ) {
 			// Fallback text input (shown only when no wcb_company posts exist yet).
 			$company_name = \WCB\Core\Text::line_to_save( (string) wp_unslash( $_POST['wcb_company_name'] ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- line_to_save() sanitizes it.
 			delete_post_meta( $post_id, '_wcb_company_id' );
 			if ( '' !== $company_name ) {
-				update_post_meta( $post_id, '_wcb_company_name', $company_name );
+				update_post_meta( $post_id, '_wcb_company_name', wp_slash( $company_name ) );
 			} else {
 				delete_post_meta( $post_id, '_wcb_company_name' );
 			}
@@ -825,7 +825,7 @@ class AdminMetaBoxes {
 				// card echoes as text, so a stored entity renders literally — a company
 				// called "Marks & Spencer" showed as "Marks &#038; Spencer".
 				$wcb_author_company = get_post( $author_company_id );
-				update_post_meta( $post_id, '_wcb_company_name', $wcb_author_company ? $wcb_author_company->post_title : '' );
+				update_post_meta( $post_id, '_wcb_company_name', $wcb_author_company ? wp_slash( $wcb_author_company->post_title ) : '' );
 			}
 		}
 
@@ -1020,7 +1020,7 @@ class AdminMetaBoxes {
 				$this->bad_founded = true;
 				continue;
 			}
-			update_post_meta( $post_id, $wcb_meta_key, $wcb_value );
+			update_post_meta( $post_id, $wcb_meta_key, wp_slash( $wcb_value ) );
 		}
 
 		// Mirror the HQ value into the wcb_location taxonomy so the employer's

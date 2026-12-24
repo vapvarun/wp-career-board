@@ -319,9 +319,9 @@ wp_interactivity_state(
 		'actionableStatuses'    => \WCB\Modules\Applications\ApplicationStatus::employer_actionable(),
 		'appsError'             => '',
 		'employerEmail'         => wp_get_current_user()->user_email,
-		'displayName'           => wp_get_current_user()->display_name,
+		'displayName'           => \WCB\Core\Text::title( wp_get_current_user()->display_name ),
 		// Account Settings panel — editable display name + email + password.
-		'accountName'           => wp_get_current_user()->display_name,
+		'accountName'           => \WCB\Core\Text::title( wp_get_current_user()->display_name ),
 		'accountEmail'          => wp_get_current_user()->user_email,
 		'accountEmailSaved'     => wp_get_current_user()->user_email,
 		'accountEmailPassword'  => '',

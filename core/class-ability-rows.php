@@ -1392,7 +1392,7 @@ final class AbilityRows {
 							static fn( \WP_User $user ): array => array(
 								'id'         => $user->ID,
 								'login'      => $user->user_login,
-								'name'       => $user->display_name,
+								'name'       => \WCB\Core\Text::title( $user->display_name ),
 								'email'      => $user->user_email,
 								'deletes_at' => gmdate( 'c', (int) get_user_meta( $user->ID, AccountDeletionService::META_SCHEDULED, true ) ),
 							),

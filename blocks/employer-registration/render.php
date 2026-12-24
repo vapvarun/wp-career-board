@@ -73,12 +73,12 @@ if ( ! $wcb_user && ! get_option( 'users_can_register' ) ) {
 
 $wcb_login_url    = wp_login_url( get_permalink() ?? '' );
 $wcb_is_logged_in = (bool) $wcb_user;
-$wcb_first_name   = $wcb_user ? (string) $wcb_user->first_name : '';
-$wcb_last_name    = $wcb_user ? (string) $wcb_user->last_name : '';
+$wcb_first_name   = $wcb_user ? \WCB\Core\Text::title( (string) $wcb_user->first_name ) : '';
+$wcb_last_name    = $wcb_user ? \WCB\Core\Text::title( (string) $wcb_user->last_name ) : '';
 $wcb_user_email   = $wcb_user ? (string) $wcb_user->user_email : '';
 
 if ( $wcb_user && '' === trim( $wcb_first_name . $wcb_last_name ) ) {
-	$display        = (string) $wcb_user->display_name;
+	$display        = \WCB\Core\Text::title( (string) $wcb_user->display_name );
 	$parts          = preg_split( '/\s+/', trim( $display ), 2 );
 	$wcb_first_name = $parts[0] ?? '';
 	$wcb_last_name  = $parts[1] ?? '';

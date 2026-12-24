@@ -489,8 +489,7 @@ final class SampleData {
 		return self::insert(
 			array(
 				'post_type'   => 'wcb_application',
-				/* translators: 1: candidate user ID, 2: job ID. Same format the apply endpoint writes. */
-				'post_title'  => sprintf( __( 'Application: User %1$d → Job %2$d', 'wp-career-board' ), $who, $job->ID ),
+				'post_title'  => \WCB\Modules\Applications\ApplicationsMeta::post_title( (string) get_the_author_meta( 'display_name', $who ), $job->post_title ),
 				'post_name'   => $slug,
 				'post_author' => $who,
 				'meta_input'  => array(

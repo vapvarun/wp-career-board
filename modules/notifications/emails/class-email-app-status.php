@@ -73,7 +73,7 @@ class EmailAppStatus extends AbstractEmail {
 				'<strong>{job_title}</strong>',
 				'<strong>{new_status}</strong>'
 			) . '</p>'
-			. self::button( __( 'View My Applications', 'wp-career-board' ), '{dashboard_url}' );
+			. self::button( '{button_label}', '{dashboard_url}' );
 	}
 
 	/**
@@ -86,7 +86,8 @@ class EmailAppStatus extends AbstractEmail {
 			'candidate_name' => __( 'Candidate name', 'wp-career-board' ),
 			'job_title'      => __( 'Job title', 'wp-career-board' ),
 			'new_status'     => __( 'New application status', 'wp-career-board' ),
-			'dashboard_url'  => __( 'Candidate dashboard URL', 'wp-career-board' ),
+			'dashboard_url'  => __( 'Candidate dashboard URL (the job page for a guest)', 'wp-career-board' ),
+			'button_label'   => __( 'Button text that fits the link', 'wp-career-board' ),
 		);
 	}
 
@@ -130,7 +131,7 @@ class EmailAppStatus extends AbstractEmail {
 	 * Merge values shared by the status emails.
 	 *
 	 * @param int                 $app_id Application ID.
-	 * @param array{name:string} $to     Recipient.
+	 * @param array{email:string, name:string, user_id:int} $to Recipient.
 	 * @return array<string, string>|null Null when the job title is gone.
 	 */
 	public static function vars( int $app_id, array $to ): ?array {
@@ -140,11 +141,33 @@ class EmailAppStatus extends AbstractEmail {
 			return null;
 		}
 		$dashboard = \WCB\Admin\Pages::get_id( 'candidate_dashboard_page' );
+		$link      = $dashboard > 0 ? (string) get_permalink( $dashboard ) : home_url( '/' );
+		$label     = __( 'View My Applications', 'wp-career-board' );
+		// The dashboard needs an account; a guest without one gets a page they can open.
+		if ( 0 === $to['user_id'] && ! email_exists( $to['email'] ) ) {
+			$job_id   = (int) get_post_meta( $app_id, '_wcb_job_id', true );
+			$has_page = in_array( get_post_status( $job_id ), \WCB\Modules\Jobs\JobsMeta::VIEWABLE_STATUSES, true );
+			$link     = $has_page ? (string) get_permalink( $job_id ) : self::jobs_url();
+			$label    = $has_page ? __( 'View job', 'wp-career-board' ) : __( 'Browse open jobs', 'wp-career-board' );
+		}
 		return array(
 			'candidate_name' => $to['name'],
 			'job_title'      => $job_title,
-			'dashboard_url'  => $dashboard > 0 ? (string) get_permalink( $dashboard ) : home_url( '/' ),
+			'dashboard_url'  => $link,
+			'button_label'   => $label,
 		);
+	}
+
+	/**
+	 * The jobs page, or the home page when none is set.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @return string
+	 */
+	public static function jobs_url(): string {
+		$archive = \WCB\Admin\Pages::get_id( 'jobs_archive_page' );
+		return $archive > 0 ? (string) get_permalink( $archive ) : home_url( '/' );
 	}
 
 	/**
@@ -163,14 +186,13 @@ class EmailAppStatus extends AbstractEmail {
 		if ( in_array( $new_status, array( \WCB\Modules\Applications\ApplicationStatus::WITHDRAWN, \WCB\Modules\Applications\ApplicationStatus::REJECTED ), true ) ) {
 			return;
 		}
-		$to   = self::recipient( $app_id );
-		$vars = $to ? self::vars( $app_id, $to ) : null;
-		if ( ! $to || ! $vars ) {
+		$to = self::recipient( $app_id );
+		if ( ! $to || ! self::vars( $app_id, $to ) ) {
 			return;
 		}
 		$this->send(
 			$to['email'],
-			static fn(): array => $vars + array( 'new_status' => \WCB\Modules\Applications\ApplicationStatus::label( $new_status, \WCB\Modules\Applications\ApplicationStatus::AUDIENCE_CANDIDATE ) ),
+			static fn(): array => (array) self::vars( $app_id, $to ) + array( 'new_status' => \WCB\Modules\Applications\ApplicationStatus::label( $new_status, \WCB\Modules\Applications\ApplicationStatus::AUDIENCE_CANDIDATE ) ),
 			$to['user_id'],
 			array(
 				'object_type' => 'application',

@@ -147,7 +147,7 @@ class MembersEndpoint extends RestController {
 		$reasons[ $reason ] = (int) ( $reasons[ $reason ] ?? 0 ) + 1;
 
 		update_user_meta( $target->ID, '_wcb_member_flag_reporters', $reporters );
-		update_user_meta( $target->ID, '_wcb_member_flag_reasons', $reasons );
+		update_user_meta( $target->ID, '_wcb_member_flag_reasons', wp_slash( $reasons ) );
 		update_user_meta( $target->ID, '_wcb_member_flag_count', count( $reporters ) );
 		update_user_meta( $target->ID, '_wcb_member_flag_status', 'open' );
 
@@ -239,7 +239,7 @@ class MembersEndpoint extends RestController {
 		foreach ( $users as $user ) {
 			$out[] = array(
 				'id'          => (int) $user->ID,
-				'name'        => $user->display_name,
+				'name'        => \WCB\Core\Text::title( $user->display_name ),
 				'avatar'      => get_avatar_url( $user->ID ),
 				'profile_url' => (string) get_author_posts_url( $user->ID ),
 			);

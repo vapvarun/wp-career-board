@@ -934,9 +934,9 @@ final class FormCustomFields {
 			}
 
 			if ( 'user_meta' === $writer ) {
-				update_user_meta( $owner_id, $key_prefix . $key, $sanitised );
+				update_user_meta( $owner_id, $key_prefix . $key, wp_slash( $sanitised ) );
 			} else {
-				update_post_meta( $owner_id, $key_prefix . $key, $sanitised );
+				update_post_meta( $owner_id, $key_prefix . $key, wp_slash( $sanitised ) );
 			}
 			++$count;
 		}
@@ -971,9 +971,9 @@ final class FormCustomFields {
 			}
 
 			if ( 'user_meta' === $writer ) {
-				update_user_meta( $owner_id, $key_prefix . $range_key, $combined );
+				update_user_meta( $owner_id, $key_prefix . $range_key, wp_slash( $combined ) );
 			} else {
-				update_post_meta( $owner_id, $key_prefix . $range_key, $combined );
+				update_post_meta( $owner_id, $key_prefix . $range_key, wp_slash( $combined ) );
 			}
 			++$count;
 		}
@@ -1046,7 +1046,7 @@ final class FormCustomFields {
 
 		return match ( $type ) {
 			'textarea' => Text::lines_to_save( $str ),
-			'email'    => is_email( trim( $str ) ) && sanitize_email( trim( $str ) ) === trim( $str ) ? trim( $str ) : '',
+			'email'    => Text::email( $str ),
 			'number'   => self::number( $str ),
 			'date'     => preg_match( '/^(\d{4})-(\d{2})-(\d{2})$/D', trim( $str ), $d ) && wp_checkdate( (int) $d[2], (int) $d[3], (int) $d[1], $str ) ? trim( $str ) : '',
 			// A choice keeps the plain cleaning: it must stay equal to the field's own option.
