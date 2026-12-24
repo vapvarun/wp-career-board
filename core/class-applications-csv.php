@@ -24,8 +24,8 @@ final class ApplicationsCsv {
 	/**
 	 * Stream a CSV of the applications a query selects.
 	 *
-	 * Walks the query 500 IDs at a time so "export all" on a large board never
-	 * loads every row at once. Every cell is guarded against spreadsheet
+	 * Reads the ids once, then the rows 500 at a time, so "export all" on a large
+	 * board never loads every row at once. Every cell is guarded against spreadsheet
 	 * formula injection (a cover letter starting with "=" opens as text).
 	 *
 	 * Columns: ID, Job ID, Job Title, Applicant Name, Applicant Email,
@@ -86,7 +86,7 @@ final class ApplicationsCsv {
 	 * @param callable|null       $can_export Per-row check; null checks as the admin screen does.
 	 * @param int                 $only_page  One page of 500, or 0 for every row.
 	 * @param bool                $links      Include the resume address.
-	 * @return int Rows found on the last page read.
+	 * @return int Rows found.
 	 */
 	private static function write( $out, array $query_args, ?callable $can_export, int $only_page = 0, bool $links = true ): int {
 		$can_export = $can_export ?? static fn ( int $app_id ): bool => current_user_can( 'edit_post', $app_id ); // phpcs:ignore WordPress.WP.Capabilities -- admin screen default, as before.
@@ -110,23 +110,23 @@ final class ApplicationsCsv {
 		// The job's questions, looked up once per job rather than once per row.
 		$question_groups = array();
 
-		$page = max( 1, $only_page );
-		do {
-			$batch_args = array_merge(
-				$query_args,
-				array(
-					'fields'         => 'ids',
-					// phpcs:ignore WordPress.WP.PostsPerPage.posts_per_page_posts_per_page -- bounded batch.
-					'posts_per_page' => 500,
-					'paged'          => $page,
-					'no_found_rows'  => true,
+		// One read of the ids: asking again for every 500 rows repeats a slow search each time.
+		$all = wp_parse_id_list(
+			get_posts(
+				array_merge(
+					$query_args,
+					array(
+						'fields'         => 'ids',
+						'posts_per_page' => $only_page > 0 ? 500 : -1,
+						'paged'          => max( 1, $only_page ),
+						'no_found_rows'  => true,
+					)
 				)
-			);
-			$ids        = wp_parse_id_list( get_posts( $batch_args ) );
-			if ( $ids ) {
-				update_postmeta_cache( $ids );
-				cache_users( array_filter( array_map( static fn( $id ) => (int) get_post_meta( $id, '_wcb_candidate_id', true ), $ids ) ) );
-			}
+			)
+		);
+		foreach ( array_chunk( $all, 500 ) as $ids ) {
+			update_postmeta_cache( $ids );
+			cache_users( array_filter( array_map( static fn( $id ) => (int) get_post_meta( $id, '_wcb_candidate_id', true ), $ids ) ) );
 
 			foreach ( $ids as $app_id ) {
 				if ( ! $can_export( (int) $app_id ) ) {
@@ -167,12 +167,9 @@ final class ApplicationsCsv {
 					)
 				);
 			}
+		}
 
-			$wcb_batch = count( $ids );
-			++$page;
-		} while ( 500 === $wcb_batch && 0 === $only_page );
-
-		return $wcb_batch;
+		return count( $all );
 	}
 
 	/**

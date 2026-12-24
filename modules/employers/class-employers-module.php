@@ -62,6 +62,7 @@ final class EmployersModule {
 		add_filter( 'wp_insert_post_data', array( self::class, 'plain_company_title' ), 10, 1 );
 		add_action( 'before_delete_post', array( self::class, 'on_company_deleted' ), 10, 2 );
 		add_action( 'post_updated', array( self::class, 'on_company_author_change' ), 10, 3 );
+		add_action( 'post_updated', array( self::class, 'on_job_author_change' ), 10, 3 );
 		add_action( 'updated_post_meta', array( self::class, 'on_company_owner_meta_change' ), 10, 3 );
 		add_action( 'deleted_post_meta', array( self::class, 'on_company_owner_meta_change' ), 10, 3 );
 		add_action( 'delete_user', array( self::class, 'on_company_author_deleted' ), 10, 2 );
@@ -196,6 +197,62 @@ final class EmployersModule {
 		if ( $post instanceof \WP_Post && 'wcb_company' === $post->post_type && 'trash' !== $post->post_status ) {
 			self::close_company_jobs( $post_id );
 		}
+	}
+
+	/**
+	 * Jobs handed to another person in this request, and the company each one left.
+	 *
+	 * @var array<int, int>
+	 */
+	private static array $handed_over = array();
+
+	/**
+	 * A job handed to another employer goes with its company, or whoever runs the old company
+	 * keeps the job and its applicants (owns_job()).
+	 *
+	 * The company stays when the new person runs it too, or is a site administrator, who posts for
+	 * other companies. An employer with no company gets the job without one. Every way to change
+	 * the author passes here: REST, the job screen, quick and bulk edit, the abilities.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param int      $job_id Job.
+	 * @param \WP_Post $after  The job now.
+	 * @param \WP_Post $before The job before.
+	 * @return void
+	 */
+	public static function on_job_author_change( int $job_id, \WP_Post $after, \WP_Post $before ): void {
+		$employer = (int) $after->post_author;
+		$old      = (int) get_post_meta( $job_id, '_wcb_company_id', true );
+		if ( 'wcb_job' !== $after->post_type || $employer === (int) $before->post_author || $old <= 0
+			|| user_can( $employer, 'manage_options' ) || isset( self::owned_companies( $employer )[ $old ] ) ) {
+			return;
+		}
+		self::$handed_over[ $job_id ] = $old;
+
+		$company = \WCB\Core\CompanyMetaShape::resolve_company_id( $employer );
+		if ( $company > 0 ) {
+			update_post_meta( $job_id, '_wcb_company_id', $company );
+			// Raw title: get_the_title() turns '&' into '&#038;', which the cards print as text.
+			update_post_meta( $job_id, '_wcb_company_name', (string) get_post_field( 'post_title', $company ) );
+		} else {
+			delete_post_meta( $job_id, '_wcb_company_id' );
+			delete_post_meta( $job_id, '_wcb_company_name' );
+		}
+	}
+
+	/**
+	 * The company a job left when it was handed over in this request, or 0.
+	 *
+	 * The job screen posts its company box unchanged with the new author, and must not put it back.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param int $job_id Job.
+	 * @return int
+	 */
+	public static function company_left( int $job_id ): int {
+		return self::$handed_over[ $job_id ] ?? 0;
 	}
 
 	/**

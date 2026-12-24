@@ -61,8 +61,8 @@ msgstr "candidatures"
 #: admin/class-admin-applications.php:65
 #: admin/class-admin-applications.php:70
 #: admin/class-admin-candidates.php:115
-#: admin/class-admin-jobs.php:135
-#: admin/class-admin-jobs.php:881
+#: admin/class-admin-jobs.php:140
+#: admin/class-admin-jobs.php:970
 #: admin/class-admin-settings.php:302
 #: admin/class-admin-settings.php:854
 #: admin/class-admin.php:207
@@ -144,7 +144,7 @@ msgstr[1] "Postes"
 #: admin/class-admin-candidates.php:113
 #: admin/class-admin-companies.php:128
 #: admin/class-admin-employers.php:132
-#: admin/class-admin-jobs.php:132
+#: admin/class-admin-jobs.php:137
 #: admin/class-admin-meta-boxes.php:183
 #: admin/class-email-settings.php:274
 #: admin/class-email-settings.php:296
@@ -165,7 +165,7 @@ msgstr "Changer le statut"
 
 #: admin/class-admin-applications.php:134
 #: admin/class-admin-companies.php:129
-#: admin/class-admin-jobs.php:137
+#: admin/class-admin-jobs.php:142
 #: admin/class-admin-settings.php:1576
 msgid "Date"
 msgstr "Date"
@@ -176,16 +176,16 @@ msgstr "Date"
 #: admin/class-admin-candidates.php:378
 #: admin/class-admin-companies.php:155
 #: admin/class-admin-companies.php:447
-#: admin/class-admin-jobs.php:165
-#: admin/class-admin-jobs.php:556
+#: admin/class-admin-jobs.php:170
+#: admin/class-admin-jobs.php:578
 msgid "Restore"
 msgstr "Restaurer"
 
 #: admin/class-admin-applications.php:160
 #: admin/class-admin-companies.php:156
 #: admin/class-admin-companies.php:454
-#: admin/class-admin-jobs.php:166
-#: admin/class-admin-jobs.php:563
+#: admin/class-admin-jobs.php:171
+#: admin/class-admin-jobs.php:585
 msgid "Delete Permanently"
 msgstr "Supprimer définitivement"
 
@@ -211,13 +211,13 @@ msgstr "Exporter en CSV"
 
 #: admin/class-admin-applications.php:170
 #: admin/class-admin-companies.php:160
-#: admin/class-admin-jobs.php:182
+#: admin/class-admin-jobs.php:187
 msgid "Move to Trash"
 msgstr "Placer dans la corbeille"
 
 #: admin/class-admin-applications.php:331
 #: admin/class-admin-companies.php:322
-#: admin/class-admin-jobs.php:316
+#: admin/class-admin-jobs.php:326
 #: admin/class-reported-members.php:133
 #: blocks/employer-dashboard/render.php:835
 #: blocks/employer-dashboard/render.php:975
@@ -229,9 +229,9 @@ msgstr "Tous"
 #: admin/class-admin-companies.php:329
 #: admin/class-admin-companies.php:436
 #: admin/class-admin-companies.php:526
-#: admin/class-admin-jobs.php:326
-#: admin/class-admin-jobs.php:545
-#: admin/class-admin-jobs.php:711
+#: admin/class-admin-jobs.php:336
+#: admin/class-admin-jobs.php:567
+#: admin/class-admin-jobs.php:800
 msgid "Trash"
 msgstr "Corbeille"
 
@@ -258,7 +258,7 @@ msgstr "Sélectionner une candidature"
 
 #: admin/class-admin-applications.php:437
 #: admin/class-admin-companies.php:426
-#: admin/class-admin-jobs.php:478
+#: admin/class-admin-jobs.php:500
 msgid "View"
 msgstr "Afficher"
 
@@ -397,7 +397,7 @@ msgstr "Sélectionner un candidat"
 #: admin/class-admin-candidates.php:360
 #: admin/class-admin-companies.php:418
 #: admin/class-admin-employers.php:451
-#: admin/class-admin-jobs.php:470
+#: admin/class-admin-jobs.php:492
 #: admin/class-email-settings.php:188
 #: blocks/candidate-dashboard/render.php:1004
 #: blocks/employer-dashboard/render.php:911
@@ -437,7 +437,7 @@ msgstr "entreprises"
 #: blocks/employer-dashboard/render.php:591
 #: blocks/employer-dashboard/render.php:1173
 #: demo/class-sample-data.php:66
-#: modules/employers/class-employers-module.php:831
+#: modules/employers/class-employers-module.php:888
 msgid "Companies"
 msgstr "Entreprises"
 
@@ -496,8 +496,8 @@ msgstr "Niveau de confiance"
 
 #: admin/class-admin-companies.php:327
 #: admin/class-admin-companies.php:524
-#: admin/class-admin-jobs.php:321
-#: admin/class-admin-jobs.php:706
+#: admin/class-admin-jobs.php:331
+#: admin/class-admin-jobs.php:795
 #: api/endpoints/class-employers-endpoint.php:1852
 #: blocks/employer-dashboard/render.php:480
 msgid "Published"
@@ -505,8 +505,8 @@ msgstr "Publié"
 
 #: admin/class-admin-companies.php:328
 #: admin/class-admin-companies.php:525
-#: admin/class-admin-jobs.php:323
-#: admin/class-admin-jobs.php:708
+#: admin/class-admin-jobs.php:333
+#: admin/class-admin-jobs.php:797
 #: api/endpoints/class-employers-endpoint.php:1853
 #: blocks/employer-dashboard/render.php:481
 #: blocks/employer-dashboard/render.php:837
@@ -611,14 +611,14 @@ msgid "Select all employers"
 msgstr "Sélectionner tous les employeurs"
 
 #: admin/class-admin-employers.php:129
-#: admin/class-admin-jobs.php:134
-#: admin/class-admin-jobs.php:880
+#: admin/class-admin-jobs.php:139
+#: admin/class-admin-jobs.php:969
 #: admin/class-admin-meta-boxes.php:414
 #: blocks/employer-dashboard/render.php:588
 #: blocks/job-form-simple/render.php:393
 #: blocks/job-form/render.php:609
 #: blocks/job-stats/render.php:51
-#: modules/employers/class-employers-module.php:832
+#: modules/employers/class-employers-module.php:889
 #: modules/jobs/class-jobs-module.php:227
 msgid "Company"
 msgid_plural "Companies"
@@ -662,7 +662,7 @@ msgid "Select employer"
 msgstr "Sélectionner un employeur"
 
 #: admin/class-admin-employers.php:459
-#: modules/employers/class-employers-module.php:835
+#: modules/employers/class-employers-module.php:892
 msgid "View company"
 msgstr "Afficher l'entreprise"
 
@@ -883,7 +883,7 @@ msgstr[1] "%s nouvelles pages d'entreprise"
 #. translators: %s: number of applications to import.
 #. translators: %s: number of applications, already localised.
 #: admin/class-admin-import.php:366
-#: modules/employers/class-employers-module.php:977
+#: modules/employers/class-employers-module.php:1034
 #, php-format
 msgid "%s application"
 msgid_plural "%s applications"
@@ -942,16 +942,16 @@ msgid "Manage job listings, approve pending submissions, and track active postin
 msgstr "Gère les annonces de poste, approuve les soumissions en attente et suis les publications actives."
 
 #. translators: %s: employer display name
-#: admin/class-admin-jobs.php:100
+#: admin/class-admin-jobs.php:105
 #, php-format
 msgid "Employer: %s"
 msgstr "Employeur : %s"
 
-#: admin/class-admin-jobs.php:102
+#: admin/class-admin-jobs.php:107
 msgid "Show all employers"
 msgstr "Afficher tous les employeurs"
 
-#: admin/class-admin-jobs.php:111
+#: admin/class-admin-jobs.php:116
 #: blocks/job-listings/render.php:543
 #: blocks/job-search-hero/render.php:57
 #: blocks/job-search-hero/render.php:64
@@ -961,54 +961,54 @@ msgstr "Afficher tous les employeurs"
 msgid "Search jobs"
 msgstr "Cherche les postes"
 
-#: admin/class-admin-jobs.php:111
+#: admin/class-admin-jobs.php:116
 msgid "Job title or company…"
 msgstr "Titre du poste ou entreprise…"
 
-#: admin/class-admin-jobs.php:130
+#: admin/class-admin-jobs.php:135
 msgid "Select all jobs"
 msgstr "Sélectionne tous les postes"
 
-#: admin/class-admin-jobs.php:131
+#: admin/class-admin-jobs.php:136
 #: blocks/job-alert-card/index.js:23
 #: blocks/similar-companies-card/index.js:46
 msgid "Title"
 msgstr "Titre"
 
-#: admin/class-admin-jobs.php:133
+#: admin/class-admin-jobs.php:138
 msgid "Flags"
 msgstr "Signalements"
 
-#: admin/class-admin-jobs.php:136
+#: admin/class-admin-jobs.php:141
 msgid "Author"
 msgstr "Auteur"
 
-#: admin/class-admin-jobs.php:172
-#: admin/class-admin-jobs.php:486
+#: admin/class-admin-jobs.php:177
+#: admin/class-admin-jobs.php:508
 #: admin/class-admin.php:630
 #: admin/class-admin.php:845
 msgid "Approve"
 msgstr "Approuver"
 
-#: admin/class-admin-jobs.php:176
+#: admin/class-admin-jobs.php:181
 msgid "Dismiss flags"
 msgstr "Ignorer les signalements"
 
-#: admin/class-admin-jobs.php:322
+#: admin/class-admin-jobs.php:332
 #: admin/class-admin.php:595
 #: admin/class-admin.php:605
 msgid "Pending Review"
 msgstr "En attente d'examen"
 
-#: admin/class-admin-jobs.php:324
-#: admin/class-admin-jobs.php:709
+#: admin/class-admin-jobs.php:334
+#: admin/class-admin-jobs.php:798
 #: api/endpoints/class-employers-endpoint.php:1857
 #: blocks/employer-dashboard/render.php:482
 msgid "Expired"
 msgstr "Expiré"
 
-#: admin/class-admin-jobs.php:325
-#: admin/class-admin-jobs.php:710
+#: admin/class-admin-jobs.php:335
+#: admin/class-admin-jobs.php:799
 #: api/endpoints/class-employers-endpoint.php:1856
 #: blocks/employer-dashboard/render.php:478
 #: blocks/employer-dashboard/render.php:839
@@ -1017,99 +1017,99 @@ msgstr "Expiré"
 msgid "Closed"
 msgstr "Fermé"
 
-#: admin/class-admin-jobs.php:362
+#: admin/class-admin-jobs.php:372
 msgid "Flagged"
 msgstr "Signalé"
 
-#: admin/class-admin-jobs.php:385
-#: admin/class-admin-jobs.php:716
+#: admin/class-admin-jobs.php:395
+#: admin/class-admin-jobs.php:805
 #: blocks/employer-dashboard/render.php:484
 msgid "Awaiting payment"
 msgstr "En attente de paiement"
 
-#: admin/class-admin-jobs.php:405
+#: admin/class-admin-jobs.php:427
 #: blocks/job-listings/render.php:919
 msgid "No jobs match your filters"
 msgstr "Aucune offre ne correspond à tes filtres"
 
-#: admin/class-admin-jobs.php:411
+#: admin/class-admin-jobs.php:433
 #: blocks/employer-dashboard/render.php:871
 msgid "No jobs yet"
 msgstr "Aucun poste pour l'instant"
 
-#: admin/class-admin-jobs.php:412
+#: admin/class-admin-jobs.php:434
 msgid "Post your first job listing to get started."
 msgstr "Publie ta première offre d'emploi pour commencer."
 
-#: admin/class-admin-jobs.php:414
+#: admin/class-admin-jobs.php:436
 #: modules/jobs/class-jobs-module.php:320
 msgid "Add New Job"
 msgstr "Ajouter un nouvel emploi"
 
-#: admin/class-admin-jobs.php:436
+#: admin/class-admin-jobs.php:458
 msgid "Select job"
 msgstr "Sélectionner un emploi"
 
-#: admin/class-admin-jobs.php:491
+#: admin/class-admin-jobs.php:513
 #: admin/class-admin.php:631
 #: admin/class-admin.php:848
 #: modules/applications/widgets/class-quick-actions.php:108
 msgid "Reject"
 msgstr "Rejeter"
 
-#: admin/class-admin-jobs.php:514
+#: admin/class-admin-jobs.php:536
 msgid "Dismiss flag"
 msgstr "Ignorer le signalement"
 
-#: admin/class-admin-jobs.php:531
+#: admin/class-admin-jobs.php:553
 msgid "Unpublish"
 msgstr "Dépublier"
 
-#: admin/class-admin-jobs.php:587
+#: admin/class-admin-jobs.php:609
 #: templates/parts/category-picker.php:48
 msgid "All categories"
 msgstr "Toutes les catégories"
 
-#: admin/class-admin-jobs.php:588
+#: admin/class-admin-jobs.php:610
 msgid "All job types"
 msgstr "Tous les types de contrat"
 
-#: admin/class-admin-jobs.php:589
+#: admin/class-admin-jobs.php:611
 #: blocks/job-filters/render.php:91
 #: blocks/job-search-hero/render.php:88
 msgid "All locations"
 msgstr "Tous les lieux"
 
-#: admin/class-admin-jobs.php:653
+#: admin/class-admin-jobs.php:675
 #: core/class-plugin.php:1234
 msgid "Filter"
 msgstr "Filtrer"
 
-#: admin/class-admin-jobs.php:707
+#: admin/class-admin-jobs.php:796
 #: api/endpoints/class-employers-endpoint.php:1854
 #: blocks/employer-dashboard/render.php:479
 #: blocks/employer-dashboard/render.php:838
 msgid "Pending"
 msgstr "En attente"
 
-#: admin/class-admin-jobs.php:720
+#: admin/class-admin-jobs.php:809
 msgid "Hidden: employer banned"
 msgstr "Masqué : employeur banni"
 
-#: admin/class-admin-jobs.php:722
+#: admin/class-admin-jobs.php:811
 msgid "Hidden: reported"
 msgstr "Masqué : signalé"
 
-#: admin/class-admin-jobs.php:747
+#: admin/class-admin-jobs.php:836
 msgid "Google will not list this job until you add a city or mark it remote."
 msgstr "Google ne référencera pas cette offre tant que tu n'auras pas ajouté une ville ou indiqué qu'elle est à distance."
 
-#: admin/class-admin-jobs.php:748
+#: admin/class-admin-jobs.php:837
 msgid "No location"
 msgstr "Aucune localisation"
 
 #. translators: %d: number of reports.
-#: admin/class-admin-jobs.php:783
+#: admin/class-admin-jobs.php:872
 #: admin/class-reported-members.php:175
 #, php-format
 msgid "%d report"
@@ -1389,11 +1389,11 @@ msgstr "Premium ◆"
 msgid "\"Verified\" shows the checkmark badge on job listings."
 msgstr "« Vérifié » affiche un badge de coche sur les annonces d'emploi."
 
-#: admin/class-admin-meta-boxes.php:929
+#: admin/class-admin-meta-boxes.php:932
 msgid "The web address was not saved, so the previous one is kept."
 msgstr "L'adresse web n'a pas été enregistrée, l'ancienne est donc conservée."
 
-#: admin/class-admin-meta-boxes.php:948
+#: admin/class-admin-meta-boxes.php:951
 msgid "The deadline is in the past, so it was not saved. Choose today or a later date."
 msgstr "La date limite est passée, elle n'a donc pas été enregistrée. Choisis aujourd'hui ou une date ultérieure."
 
@@ -3482,7 +3482,7 @@ msgstr "Candidat introuvable."
 #: api/endpoints/class-employers-endpoint.php:1063
 #: api/endpoints/class-employers-endpoint.php:1188
 #: api/endpoints/class-employers-endpoint.php:1549
-#: modules/employers/class-employers-module.php:362
+#: modules/employers/class-employers-module.php:419
 msgid "Company not found."
 msgstr "Entreprise introuvable."
 
@@ -7386,32 +7386,32 @@ msgstr "Nouveau CV"
 msgid "A candidate"
 msgstr "Un candidat"
 
-#: modules/employers/class-employers-module.php:833
+#: modules/employers/class-employers-module.php:890
 msgid "Add New Company"
 msgstr "Ajouter une nouvelle entreprise"
 
-#: modules/employers/class-employers-module.php:834
+#: modules/employers/class-employers-module.php:891
 msgid "Edit Company"
 msgstr "Modifier l'entreprise"
 
-#: modules/employers/class-employers-module.php:836
+#: modules/employers/class-employers-module.php:893
 msgid "No companies found."
 msgstr "Aucune entreprise trouvée."
 
-#: modules/employers/class-employers-module.php:837
+#: modules/employers/class-employers-module.php:894
 msgid "No companies found in Trash."
 msgstr "Aucune entreprise trouvée dans la corbeille."
 
-#: modules/employers/class-employers-module.php:953
+#: modules/employers/class-employers-module.php:1010
 msgid "Waiting for review"
 msgstr "En attente d'examen"
 
-#: modules/employers/class-employers-module.php:954
+#: modules/employers/class-employers-module.php:1011
 msgid "Draft, not public"
 msgstr "Brouillon, non public"
 
 #. translators: %s: number of open jobs, already localised.
-#: modules/employers/class-employers-module.php:975
+#: modules/employers/class-employers-module.php:1032
 #, php-format
 msgid "%s open job"
 msgid_plural "%s open jobs"
@@ -8648,7 +8648,7 @@ msgstr "Salaire (montant unique)"
 msgid "Copies your WP Job Manager resumes. The photo and the first resume file are copied when they are stored on this site, and each imported resume stays private until the member makes it public. Categories, contact email and expiry date are stored but not shown. The import cannot be undone from here, and old resume addresses do not redirect to the new ones."
 msgstr "Copie tes CV de WP Job Manager. La photo et le premier fichier de CV sont copiés lorsqu'ils sont stockés sur ce site, et chaque CV importé reste privé jusqu'à ce que le membre le rende public. Les catégories, l'e-mail de contact et la date d'expiration sont enregistrés mais non affichés. L'import ne peut pas être annulé depuis cette page, et les anciennes adresses des CV ne redirigent pas vers les nouvelles."
 
-#: admin/class-admin-jobs.php:1050
+#: admin/class-admin-jobs.php:1139
 msgid "Not approved, because the closing date has passed. The employer needs to set a new date first:"
 msgstr "Non approuvée, car la date de clôture est dépassée. L'employeur doit d'abord définir une nouvelle date :"
 
@@ -8658,7 +8658,7 @@ msgid "Co-owners"
 msgstr "Co-propriétaires"
 
 #: admin/class-admin-meta-boxes.php:679
-#: admin/class-admin-meta-boxes.php:936
+#: admin/class-admin-meta-boxes.php:939
 msgid "No account matches that email or username, so no co-owner was added."
 msgstr "Aucun compte ne correspond à cet e-mail ou à ce nom d'utilisateur, aucun co-propriétaire n'a donc été ajouté."
 
@@ -8699,21 +8699,21 @@ msgstr "Ajouter un co-propriétaire"
 msgid "Only Employer accounts can be co-owners. They see and edit every job whose Company field names this company."
 msgstr "Seuls les comptes employeur peuvent être co-propriétaires. Ils voient et modifient toutes les offres dont le champ Entreprise mentionne cette entreprise."
 
-#: admin/class-admin-meta-boxes.php:932
+#: admin/class-admin-meta-boxes.php:935
 msgid "The previous one is kept."
 msgstr "Le précédent est conservé."
 
-#: admin/class-admin-meta-boxes.php:937
+#: admin/class-admin-meta-boxes.php:940
 msgid "That account is not an Employer account. Only Employer accounts can be co-owners."
 msgstr "Ce compte n'est pas un compte employeur. Seuls les comptes employeur peuvent être co-propriétaires."
 
-#: admin/class-admin-meta-boxes.php:938
+#: admin/class-admin-meta-boxes.php:941
 msgid "That person already runs this company."
 msgstr "Cette personne dirige déjà cette entreprise."
 
 #. translators: %d: most co-owners a company can have.
-#: admin/class-admin-meta-boxes.php:940
-#: modules/employers/class-employers-module.php:391
+#: admin/class-admin-meta-boxes.php:943
+#: modules/employers/class-employers-module.php:448
 #, php-format
 msgid "A company can have up to %d co-owners."
 msgstr "Une entreprise peut avoir jusqu'à %d co-propriétaires."
@@ -8924,18 +8924,18 @@ msgstr "Retirer cette candidature ?"
 msgid "You can apply again while the job is open."
 msgstr "Tu peux postuler à nouveau tant que l’offre est ouverte."
 
-#: modules/employers/class-employers-module.php:366
+#: modules/employers/class-employers-module.php:423
 msgid "No account matches that person."
 msgstr "Aucun compte ne correspond à cette personne."
 
 #. translators: %s: person's name.
-#: modules/employers/class-employers-module.php:373
+#: modules/employers/class-employers-module.php:430
 #, php-format
 msgid "%s is not an Employer account. Only Employer accounts can be co-owners."
 msgstr "%s n’est pas un compte Employeur. Seuls les comptes Employeur peuvent être co-propriétaires."
 
 #. translators: %s: person's name.
-#: modules/employers/class-employers-module.php:382
+#: modules/employers/class-employers-module.php:439
 #, php-format
 msgid "%s already runs this company."
 msgstr "%s gère déjà cette entreprise."
@@ -9149,7 +9149,7 @@ msgid "%1$s%2$s"
 msgstr "%1$s%2$s"
 
 #. translators: 1: the open jobs count, 2: the applications count (each already a phrase).
-#: modules/employers/class-employers-module.php:973
+#: modules/employers/class-employers-module.php:1030
 #, php-format
 msgctxt "company card stats"
 msgid "%1$s · %2$s"
@@ -9719,10 +9719,6 @@ msgstr ""
 
 #: core/class-ability-rows.php:413
 msgid "Change the given fields of a job; the others stay. Returns the values it replaced."
-msgstr ""
-
-#: core/class-ability-rows.php:420
-msgid "User the job belongs to from now on. Needs an Employer account."
 msgstr ""
 
 #: core/class-ability-rows.php:423
@@ -10496,4 +10492,16 @@ msgstr ""
 
 #: demo/class-sample-data.php:408
 msgid "Benefits"
+msgstr ""
+
+#: admin/class-admin-jobs.php:95
+msgid "The employer of these jobs does not run the company named on them, often because the job was handed over before version 1.9.0. Whoever runs that company can still edit the job and read its applicants. If that is wrong, open the job and choose the right company. No job is moved automatically."
+msgstr "L’employeur de ces offres ne gère pas l’entreprise qui y figure, souvent parce que l’offre a été transférée avant la version 1.9.0. La personne qui gère cette entreprise peut encore modifier l’offre et consulter ses candidats. Si c’est une erreur, ouvrez l’offre et choisissez la bonne entreprise. Aucune offre n’est déplacée automatiquement."
+
+#: admin/class-admin-jobs.php:407
+msgid "Another company"
+msgstr "Autre entreprise"
+
+#: core/class-ability-rows.php:420
+msgid "User the job belongs to from now on. Needs an Employer account. The job moves to their company unless company_id is sent; if they have none, it has no company."
 msgstr ""

@@ -67,11 +67,14 @@ Go to Career Board → Settings → Import and use the built-in migration tool. 
 * New      - AI tools can do what an administrator does in the Jobs, Companies, Applications, Employers and Candidates lists: find by status, create a company, manage co-owners, export, trash, restore, suspend and dismiss reports.
 * New      - AI tools can add, rename, reorder and delete categories, job types, locations, experience levels, tags and company industries, for an administrator.
 * New      - AI tools can read the email log, preview and test emails, read privacy requests, keep an account that waits for deletion, import from WP Job Manager and install companion plugins, for an administrator.
+* New      - The Jobs list has an "Another company" view: jobs that name a company their employer does not run.
 * Improve  - Lists for AI tools are short: 10 rows with the key facts, and a link to the admin screen with the rest.
 * Improve  - Pending account deletions on the Privacy tab are listed soonest first.
 * Fix      - Job and company lists that load by filter or Load more, and in the app, show a closed job, a verified company, a new logo or a renamed location at once. They could be five minutes behind.
 * Fix      - Searching applications by candidate name finds every match on large boards. It stopped at 500 people.
 * Fix      - Job, company and resume titles keep words in < > when an administrator without the unfiltered HTML right saves them, as on multisite. Quick Edit shows such a title as typed.
+* Fix      - A job given to another employer moves to that employer's company, so the old company can no longer edit it or read its applicants.
+* Fix      - Applications with the same date keep one order, so no page repeats one or leaves one out, and the CSV export of a large board is faster.
 * Fix      - An AI tool that sends a mistyped form field key for a job or resume gets an error instead of a success that saved nothing.
 * Dev      - GET /wcb/v1/applications lists applications across all jobs for administrators, and /jobs and /companies take a status.
 * Dev      - Filter wcb_member_row changes a member in the list-members result.

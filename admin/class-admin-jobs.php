@@ -90,6 +90,11 @@ class AdminJobs extends \WP_List_Table {
 			</div>
 
 			<?php $this->late_notice(); ?>
+			<?php if ( $this->other_company_view() ) : ?>
+				<div class="notice wcb-notice notice-info">
+					<p><?php esc_html_e( 'The employer of these jobs does not run the company named on them, often because the job was handed over before version 1.9.0. Whoever runs that company can still edit the job and read its applicants. If that is wrong, open the job and choose the right company. No job is moved automatically.', 'wp-career-board' ); ?></p>
+				</div>
+			<?php endif; ?>
 			<?php $this->views(); ?>
 
 			<?php if ( $this->author_filter() > 0 ) : ?>
@@ -256,8 +261,12 @@ class AdminJobs extends \WP_List_Table {
 			$query_args['post_status'] = 'pending';
 			$query_args['meta_key']    = \WCB\Modules\Jobs\JobPayment::AWAITING; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
 			$query_args['meta_value']  = '1'; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
+		} elseif ( $this->other_company_view() ) {
+			$query_args['wcb_other_company'] = true;
+			$query_args['cache_results']     = false; // Core's result cache does not notice a company linked to an account.
 		}
 
+		add_filter( 'posts_where', array( self::class, 'other_company_where' ), 10, 2 );
 		$query       = new \WP_Query( $query_args );
 		$this->items = $query->posts;
 
@@ -308,11 +317,12 @@ class AdminJobs extends \WP_List_Table {
 		$views = array();
 
 		$awaiting_active = $this->awaiting_view();
+		$other_active    = $this->other_company_view();
 
 		$views['all'] = sprintf(
 			'<a href="%s"%s>%s <span class="count">(%d)</span></a>',
 			esc_url( $base_url ),
-			'' === $current && ! $flag_active && ! $awaiting_active ? ' class="current"' : '',
+			'' === $current && ! $flag_active && ! $awaiting_active && ! $other_active ? ' class="current"' : '',
 			esc_html__( 'All', 'wp-career-board' ),
 			$all
 		);
@@ -387,6 +397,18 @@ class AdminJobs extends \WP_List_Table {
 			);
 		}
 
+		// "Another company" view — the employer does not run the company the job names.
+		$other_count = self::other_company_count( $author );
+		if ( $other_count > 0 || $other_active ) {
+			$views['other_company'] = sprintf(
+				'<a href="%s"%s>%s <span class="count">(%d)</span></a>',
+				esc_url( add_query_arg( 'wcb_company', 'other', $base_url ) ),
+				$other_active ? ' class="current"' : '',
+				esc_html__( 'Another company', 'wp-career-board' ),
+				$other_count
+			);
+		}
+
 		return $views;
 	}
 
@@ -401,7 +423,7 @@ class AdminJobs extends \WP_List_Table {
 	 * @return void
 	 */
 	public function no_items(): void {
-		if ( $this->list_filtered( array( 's', 'post_status', 'author', 'wcb_flag', 'wcb_payment', 'wcb_category', 'wcb_job_type', 'wcb_location' ) ) ) {
+		if ( $this->list_filtered( array( 's', 'post_status', 'author', 'wcb_flag', 'wcb_payment', 'wcb_company', 'wcb_category', 'wcb_job_type', 'wcb_location' ) ) ) {
 			$this->filtered_empty_state( 'briefcase', __( 'No jobs match your filters', 'wp-career-board' ), 'wcb-jobs' );
 			return;
 		}
@@ -691,6 +713,73 @@ class AdminJobs extends \WP_List_Table {
 	private function awaiting_view(): bool {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only view filter.
 		return isset( $_GET['wcb_payment'] ) && 'awaiting' === sanitize_key( wp_unslash( $_GET['wcb_payment'] ) );
+	}
+
+	/**
+	 * Whether the "Another company" view is active.
+	 *
+	 * @since 1.9.0
+	 * @return bool
+	 */
+	private function other_company_view(): bool {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only view filter.
+		return isset( $_GET['wcb_company'] ) && 'other' === sanitize_key( wp_unslash( $_GET['wcb_company'] ) );
+	}
+
+	/**
+	 * How many jobs name a company their employer does not run.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param int $author Only this employer's jobs, 0 for all.
+	 * @return int
+	 */
+	public static function other_company_count( int $author = 0 ): int {
+		add_filter( 'posts_where', array( self::class, 'other_company_where' ), 10, 2 );
+		$query = new \WP_Query(
+			array(
+				'post_type'         => 'wcb_job',
+				'post_status'       => array( 'publish', 'pending', 'draft', 'wcb_expired', 'wcb_closed' ),
+				'author'            => $author,
+				'posts_per_page'    => 1,
+				'fields'            => 'ids',
+				'wcb_other_company' => true,
+				'cache_results'     => false, // Core's result cache does not notice a company linked to an account.
+			)
+		);
+		return (int) $query->found_posts;
+	}
+
+	/**
+	 * Keep the jobs that name a company their employer does not run: EmployersModule::owned_companies() in SQL.
+	 *
+	 * An administrator posts for other companies, so their jobs are left out.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param string    $where Conditions so far.
+	 * @param \WP_Query $query Query.
+	 * @return string
+	 */
+	public static function other_company_where( $where, $query ) {
+		if ( ! $query->get( 'wcb_other_company' ) ) {
+			return $where;
+		}
+		global $wpdb;
+		$admins = array_map(
+			'intval',
+			get_users(
+				array(
+					'capability' => 'manage_options',
+					'fields'     => 'ID',
+				)
+			)
+		);
+		$where .= " AND EXISTS ( SELECT 1 FROM {$wpdb->postmeta} jc INNER JOIN {$wpdb->posts} co ON co.ID = jc.meta_value AND co.post_type = 'wcb_company'
+			WHERE jc.post_id = {$wpdb->posts}.ID AND jc.meta_key = '_wcb_company_id' AND co.post_author <> {$wpdb->posts}.post_author
+			AND NOT EXISTS ( SELECT 1 FROM {$wpdb->postmeta} cw WHERE cw.post_id = co.ID AND cw.meta_key = '_wcb_company_owner' AND cw.meta_value = {$wpdb->posts}.post_author )
+			AND NOT EXISTS ( SELECT 1 FROM {$wpdb->usermeta} uc WHERE uc.user_id = {$wpdb->posts}.post_author AND uc.meta_key = '_wcb_company_id' AND uc.meta_value = co.ID ) )";
+		return $admins ? $where . " AND {$wpdb->posts}.post_author NOT IN (" . implode( ',', $admins ) . ')' : $where;
 	}
 
 	/**
@@ -1065,7 +1154,7 @@ class AdminJobs extends \WP_List_Table {
 	 * @return array<string, string>
 	 */
 	private function view_args(): array {
-		return $this->list_args( array( 'post_status', 'author' ) );
+		return $this->list_args( array( 'post_status', 'author', 'wcb_company' ) );
 	}
 
 	/**
