@@ -239,7 +239,7 @@ class MembersEndpoint extends RestController {
 		foreach ( $users as $user ) {
 			$out[] = array(
 				'id'          => (int) $user->ID,
-				'name'        => $user->display_name,
+				'name'        => \WCB\Core\Text::title( $user->display_name ),
 				'avatar'      => get_avatar_url( $user->ID ),
 				'profile_url' => (string) get_author_posts_url( $user->ID ),
 			);

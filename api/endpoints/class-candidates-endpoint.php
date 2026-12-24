@@ -771,7 +771,7 @@ final class CandidatesEndpoint extends RestController {
 		$raw_resume_data = get_user_meta( $user->ID, '_wcb_resume_data', true );
 		$data            = array(
 			'id'                 => $user->ID,
-			'display_name'       => $user->display_name,
+			'display_name'       => \WCB\Core\Text::title( $user->display_name ),
 			'bio'                => \WCB\Core\Text::title( $user->description ),
 			'profile_visibility' => $raw_visibility ? $raw_visibility : 'public',
 			'avatar'             => \WCB\Modules\Candidates\CandidatesModule::avatar_url( $user->ID ),

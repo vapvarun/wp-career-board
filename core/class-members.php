@@ -134,7 +134,7 @@ final class Members {
 	private static function row( \WP_User $user ): array {
 		$row = array(
 			'id'           => $user->ID,
-			'name'         => $user->display_name,
+			'name'         => \WCB\Core\Text::title( $user->display_name ),
 			'email'        => $user->user_email,
 			'registered'   => $user->user_registered,
 			'company_id'   => (int) get_user_meta( $user->ID, '_wcb_company_id', true ),

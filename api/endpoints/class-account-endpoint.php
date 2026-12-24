@@ -95,7 +95,7 @@ final class AccountEndpoint extends RestController {
 
 		return rest_ensure_response(
 			array(
-				'display_name'  => $user->display_name,
+				'display_name'  => \WCB\Core\Text::title( $user->display_name ),
 				'email'         => $user->user_email,
 				'email_optout'  => AbstractEmail::opted_out( $user->ID ),
 				// What `email_optout` can hold, per side of hiring, as the two
@@ -227,7 +227,7 @@ final class AccountEndpoint extends RestController {
 
 		$fresh    = get_userdata( $user_id );
 		$response = array(
-			'display_name'     => $fresh->display_name,
+			'display_name'     => \WCB\Core\Text::title( $fresh->display_name ),
 			'email'            => $fresh->user_email,
 			'password_changed' => $password_changed,
 		);

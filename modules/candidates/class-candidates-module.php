@@ -311,7 +311,7 @@ final class CandidatesModule {
 	 *
 	 * @param int    $user_id  User ID.
 	 * @param string $fallback Text when no real name exists ('' = "A candidate").
-	 * @return string Plain text, never a login.
+	 * @return string Plain text, never a login. Not safe as HTML: escape it when printed.
 	 */
 	public static function public_name( int $user_id, string $fallback = '' ): string {
 		$fallback = '' !== $fallback ? $fallback : __( 'A candidate', 'wp-career-board' );
@@ -321,10 +321,10 @@ final class CandidatesModule {
 		}
 		$name = trim( (string) $user->display_name );
 		if ( '' !== $name && ! in_array( strtolower( $name ), array_map( 'strtolower', array( $user->user_login, $user->user_nicename, $user->user_email ) ), true ) ) {
-			return $name;
+			return \WCB\Core\Text::title( $name );
 		}
 		$full = trim( $user->first_name . ' ' . $user->last_name );
-		return '' !== $full ? $full : $fallback;
+		return '' !== $full ? \WCB\Core\Text::title( $full ) : $fallback;
 	}
 
 	/**
