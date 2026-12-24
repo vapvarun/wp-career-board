@@ -92,7 +92,7 @@ class AdminJobs extends \WP_List_Table {
 			<?php $this->late_notice(); ?>
 			<?php if ( $this->other_company_view() ) : ?>
 				<div class="notice wcb-notice notice-info">
-					<p><?php esc_html_e( 'The employer of these jobs does not run the company named on them, often because the job was handed over before version 1.9.1. Whoever runs that company can still edit the job and read its applicants. If that is wrong, open the job and choose the right company. No job is moved automatically.', 'wp-career-board' ); ?></p>
+					<p><?php esc_html_e( 'The employer of these jobs does not run the company named on them, often because the job was handed over before version 1.9.0. Whoever runs that company can still edit the job and read its applicants. If that is wrong, open the job and choose the right company. No job is moved automatically.', 'wp-career-board' ); ?></p>
 				</div>
 			<?php endif; ?>
 			<?php $this->views(); ?>
@@ -718,7 +718,7 @@ class AdminJobs extends \WP_List_Table {
 	/**
 	 * Whether the "Another company" view is active.
 	 *
-	 * @since 1.9.1
+	 * @since 1.9.0
 	 * @return bool
 	 */
 	private function other_company_view(): bool {
@@ -729,7 +729,7 @@ class AdminJobs extends \WP_List_Table {
 	/**
 	 * How many jobs name a company their employer does not run.
 	 *
-	 * @since 1.9.1
+	 * @since 1.9.0
 	 *
 	 * @param int $author Only this employer's jobs, 0 for all.
 	 * @return int
@@ -755,7 +755,7 @@ class AdminJobs extends \WP_List_Table {
 	 *
 	 * An administrator posts for other companies, so their jobs are left out.
 	 *
-	 * @since 1.9.1
+	 * @since 1.9.0
 	 *
 	 * @param string    $where Conditions so far.
 	 * @param \WP_Query $query Query.

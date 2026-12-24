@@ -49,6 +49,12 @@ Admins have full control over all jobs from **WP Career Board → Jobs**:
 - **Edit** any job (correct errors, add missing info)
 - **Trash** or **Delete Permanently** spam or low-quality listings (administrators only). Deleting a job with many applicants finishes quickly: its open applications are marked **Job removed** in background batches of 200, and candidates are still told, using the job title saved with their application. The applications stay in the candidate's history. Open the **Trash** view above the Jobs or Companies list to see trashed items. There, **Restore** brings an item back and **Delete Permanently** removes it for good. When a filter matches nothing, the list says "No jobs match your filters" and offers **Clear filters**
 
+## Jobs that name another company {#another-company}
+
+A job given to another employer moves to that employer's company. If they have no company, the job has none until you or they choose one. The company stays the same when the new employer also runs it, or is an administrator.
+
+Jobs handed over before version 1.9.0 can still name the old company, and whoever runs that company can edit the job and read its applicants. To find them, open **WP Career Board → Jobs** and click **Another company** at the top of the list. The view appears, with a count, only when there are such jobs. Open a job and choose the right company. No job is moved automatically.
+
 ## Reported jobs (flagged) {#reported-jobs-flagged}
 
 Any logged-in member who does not own the job can report a published job from

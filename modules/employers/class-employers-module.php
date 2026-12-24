@@ -214,7 +214,7 @@ final class EmployersModule {
 	 * other companies. An employer with no company gets the job without one. Every way to change
 	 * the author passes here: REST, the job screen, quick and bulk edit, the abilities.
 	 *
-	 * @since 1.9.1
+	 * @since 1.9.0
 	 *
 	 * @param int      $job_id Job.
 	 * @param \WP_Post $after  The job now.
@@ -246,7 +246,7 @@ final class EmployersModule {
 	 *
 	 * The job screen posts its company box unchanged with the new author, and must not put it back.
 	 *
-	 * @since 1.9.1
+	 * @since 1.9.0
 	 *
 	 * @param int $job_id Job.
 	 * @return int

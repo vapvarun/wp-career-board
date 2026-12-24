@@ -1,10 +1,10 @@
 <?php
 /**
- * A job handed to another employer leaves the old one's reach (1.9.1).
+ * A job handed to another employer leaves the old one's reach (1.9.0).
  *
  * Run: wp eval-file wp-content/plugins/wp-career-board/tests/test-job-hand-over.php
  *
- * Until 1.9.1 only the author changed. The job kept the old company, so the old
+ * Until 1.9.0 only the author changed. The job kept the old company, so the old
  * employer still read the applicants' names, emails and letters.
  *
  * @package WP_Career_Board
@@ -110,7 +110,7 @@ $id = $job();
 $save( $id, array( 'wcb_company_id' => (string) $old_co ), $old );
 $ok( $old_co === $co( $id ), 'job screen: saving without a new author changes nothing' );
 
-// Jobs handed over before 1.9.1 kept the old company: the owner finds them in the Jobs list, nothing moves.
+// Jobs handed over before 1.9.0 kept the old company: the owner finds them in the Jobs list, nothing moves.
 require_once ABSPATH . 'wp-admin/includes/class-wp-list-table.php';
 $n     = static fn( int $who ): int => \WCB\Admin\AdminJobs::other_company_count( $who );
 $stale = static function ( int $author ) use ( $job, $old_co ): int {

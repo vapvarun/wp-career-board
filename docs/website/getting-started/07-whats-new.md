@@ -8,6 +8,7 @@ You can use this page to see recent changes that affect how you set up and run y
 * **Short answers.** A list for an AI tool has 10 rows with the key facts and a link to the admin screen with the rest.
 * **Lists are up to date.** The job and company lists that load by filter or **Load more**, and the app, show a closed job, a verified company, a new logo or a renamed location at once.
 * **Applications search.** Searching by candidate name finds every match on large boards.
+* **Handing over a job.** A job given to another employer moves to that employer's company. The Jobs list has an **Another company** view for jobs that still name one their employer does not run. See [Moderation](../admin-guide/03-moderation.md#another-company).
 * **Titles with signs.** Job, company and resume titles keep words in `< >` on multisite too, and **Quick Edit** shows them as typed.
 
 ## In 1.8.7
