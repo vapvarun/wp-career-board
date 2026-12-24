@@ -292,7 +292,7 @@ msgstr "Afficher uniquement les candidatures de ce poste"
 
 #: admin/class-admin-applications.php:533
 #: admin/class-admin.php:667
-#: modules/applications/class-applications-meta.php:111
+#: modules/applications/class-applications-meta.php:126
 msgid "(deleted)"
 msgstr "(supprimé)"
 
@@ -2583,7 +2583,7 @@ msgid "Saving…"
 msgstr "Enregistrement en cours…"
 
 #: admin/class-admin.php:902
-#: api/endpoints/class-admin-endpoint.php:582
+#: api/endpoints/class-admin-endpoint.php:583
 msgid "Industries saved."
 msgstr "Secteurs enregistrés."
 
@@ -2965,13 +2965,13 @@ msgid "Could not save. Check your connection and try again."
 msgstr "Enregistrement impossible. Vérifie ta connexion et réessaie."
 
 #. translators: %d: number of jobs not named in the list
-#: demo/class-sample-data.php:859
+#: demo/class-sample-data.php:858
 #, php-format
 msgid "and %d more"
 msgstr "et %d autres"
 
 #. translators: 1: number of jobs, 2: their titles
-#: demo/class-sample-data.php:862
+#: demo/class-sample-data.php:861
 #, php-format
 msgid "%1$d of your own jobs was linked to a sample company. It stays published without a company: %2$s. Choose a company for it in the job editor."
 msgid_plural "%1$d of your own jobs were linked to a sample company. They stay published without a company: %2$s. Choose a company for each in the job editor."
@@ -3233,40 +3233,40 @@ msgstr "Titre d'offre d'exemple"
 msgid "Shortlisted"
 msgstr "Pré-sélectionné(e)"
 
-#: api/endpoints/class-admin-endpoint.php:236
+#: api/endpoints/class-admin-endpoint.php:237
 msgid "Listing did not meet the posting guidelines."
 msgstr "L'offre ne respectait pas les règles de publication."
 
-#: api/endpoints/class-admin-endpoint.php:247
+#: api/endpoints/class-admin-endpoint.php:248
 msgid "5 credits held for a job listing have been returned to your account."
 msgstr "5 crédits bloqués pour une offre ont été restitués à ton compte."
 
-#: api/endpoints/class-admin-endpoint.php:255
+#: api/endpoints/class-admin-endpoint.php:256
 msgid "Sample reported listing"
 msgstr "Exemple d'annonce signalée"
 
 #. translators: %s: requested email id
-#: api/endpoints/class-admin-endpoint.php:295
+#: api/endpoints/class-admin-endpoint.php:296
 #, php-format
 msgid "No registered email matches id \"%s\"."
 msgstr "Aucune adresse e-mail enregistrée ne correspond à l'id \"%s\"."
 
-#: api/endpoints/class-admin-endpoint.php:475
+#: api/endpoints/class-admin-endpoint.php:476
 msgid "Keep at least one industry - company forms need something to offer."
 msgstr "Garde au moins un secteur : les formulaires entreprise ont besoin d'une option."
 
 #. translators: %s: industry slug.
-#: api/endpoints/class-admin-endpoint.php:530
+#: api/endpoints/class-admin-endpoint.php:531
 #, php-format
 msgid "Cannot move companies to \"%s\" - it is not in the saved list."
 msgstr "Impossible de déplacer les entreprises vers « %s » : il n'est pas dans la liste enregistrée."
 
-#: api/endpoints/class-admin-endpoint.php:539
+#: api/endpoints/class-admin-endpoint.php:540
 msgid "Some industries are still in use. Choose what happens to those companies before saving."
 msgstr "Certains secteurs sont encore utilisés. Choisis ce qu'il advient de ces entreprises avant d'enregistrer."
 
 #. translators: %s: number of companies moved to another industry.
-#: api/endpoints/class-admin-endpoint.php:586
+#: api/endpoints/class-admin-endpoint.php:587
 #, php-format
 msgid "Industries saved. %s company updated."
 msgid_plural "Industries saved. %s companies updated."
@@ -3313,93 +3313,79 @@ msgstr "Cet e-mail a déjà un compte. Connecte-toi pour postuler."
 msgid "Your application is still being submitted. Please wait a moment and check your applications."
 msgstr "Ta candidature est encore en cours d'envoi. Attends un instant et consulte tes candidatures."
 
-#. translators: 1: guest name, 2: job post ID
-#: api/endpoints/class-applications-endpoint.php:468
-#, php-format
-msgid "Application: %1$s → Job %2$d"
-msgstr "Candidature : %1$s → Emploi %2$d"
-
-#: api/endpoints/class-applications-endpoint.php:502
+#: api/endpoints/class-applications-endpoint.php:501
 msgid "You have already applied to this job."
 msgstr "Tu as déjà postulé pour cet emploi."
 
-#. translators: 1: candidate user ID, 2: job post ID
-#. translators: 1: candidate user ID, 2: job ID. Same format the apply endpoint writes.
-#: api/endpoints/class-applications-endpoint.php:508
-#: demo/class-sample-data.php:493
-#, php-format
-msgid "Application: User %1$d → Job %2$d"
-msgstr "Candidature : Utilisateur %1$d → Emploi %2$d"
-
-#: api/endpoints/class-applications-endpoint.php:584
+#: api/endpoints/class-applications-endpoint.php:582
 msgid "Invalid resume."
 msgstr "CV invalide."
 
-#: api/endpoints/class-applications-endpoint.php:615
+#: api/endpoints/class-applications-endpoint.php:613
 msgid "We couldn't attach this resume. Open it in the resume builder and use 'Download as PDF', or upload a file below, before applying."
 msgstr "Nous n'avons pas pu joindre ce CV. Ouvre-le dans le générateur de CV et utilise « Télécharger en PDF », ou télécharge un fichier ci-dessous, avant de postuler."
 
-#: api/endpoints/class-applications-endpoint.php:623
+#: api/endpoints/class-applications-endpoint.php:621
 msgid "A resume is required to apply for this job."
 msgstr "Un CV est requis pour postuler à cet emploi."
 
-#: api/endpoints/class-applications-endpoint.php:674
-#: api/endpoints/class-applications-endpoint.php:694
-#: api/endpoints/class-applications-endpoint.php:868
+#: api/endpoints/class-applications-endpoint.php:672
+#: api/endpoints/class-applications-endpoint.php:692
+#: api/endpoints/class-applications-endpoint.php:866
 msgid "Application not found."
 msgstr "Candidature introuvable."
 
-#: api/endpoints/class-applications-endpoint.php:710
+#: api/endpoints/class-applications-endpoint.php:708
 msgid "Invalid status."
 msgstr "Statut invalide."
 
-#: api/endpoints/class-applications-endpoint.php:721
+#: api/endpoints/class-applications-endpoint.php:719
 msgid "This application is closed (withdrawn, position closed or job removed), so its status can no longer change."
 msgstr "Cette candidature est close (retirée, poste fermé ou offre supprimée), son statut ne peut plus changer."
 
-#: api/endpoints/class-applications-endpoint.php:1376
+#: api/endpoints/class-applications-endpoint.php:1374
 msgid "Job no longer available"
 msgstr "Emploi n'est plus disponible"
 
-#: api/endpoints/class-applications-endpoint.php:892
+#: api/endpoints/class-applications-endpoint.php:890
 msgid "This application already has an outcome and can no longer be withdrawn."
 msgstr "Cette candidature a déjà un résultat et ne peut plus être retirée."
 
-#: api/endpoints/class-applications-endpoint.php:940
-#: api/endpoints/class-applications-endpoint.php:1038
+#: api/endpoints/class-applications-endpoint.php:938
+#: api/endpoints/class-applications-endpoint.php:1036
 msgid "No file provided."
 msgstr "Aucun fichier fourni."
 
-#: api/endpoints/class-applications-endpoint.php:975
-#: api/endpoints/class-applications-endpoint.php:983
-#: api/endpoints/class-applications-endpoint.php:990
+#: api/endpoints/class-applications-endpoint.php:973
+#: api/endpoints/class-applications-endpoint.php:981
+#: api/endpoints/class-applications-endpoint.php:988
 msgid "Invalid resume attachment."
 msgstr "Pièce jointe CV invalide."
 
-#: api/endpoints/class-applications-endpoint.php:1030
+#: api/endpoints/class-applications-endpoint.php:1028
 msgid "Only PDF, DOC, and DOCX files are allowed."
 msgstr "Seuls les fichiers PDF, DOC et DOCX sont autorisés."
 
 #. translators: %d: max file size in MB
-#: api/endpoints/class-applications-endpoint.php:1047
+#: api/endpoints/class-applications-endpoint.php:1045
 #, php-format
 msgid "File must be under %d MB."
 msgstr "Le fichier doit faire moins de %d Mo."
 
-#: api/endpoints/class-applications-endpoint.php:1126
+#: api/endpoints/class-applications-endpoint.php:1124
 msgid "Please sign in to apply for this job."
 msgstr "Connecte-toi pour postuler à ce poste."
 
-#: api/endpoints/class-applications-endpoint.php:1140
+#: api/endpoints/class-applications-endpoint.php:1138
 msgid "You do not have permission to apply for jobs."
 msgstr "Tu n'as pas la permission de postuler pour des emplois."
 
-#: api/endpoints/class-applications-endpoint.php:1225
-#: api/endpoints/class-applications-endpoint.php:1233
+#: api/endpoints/class-applications-endpoint.php:1223
+#: api/endpoints/class-applications-endpoint.php:1231
 msgid "Application withdrawal is not enabled on this site."
 msgstr "Le retrait de candidature n'est pas activé sur ce site."
 
-#: api/endpoints/class-applications-endpoint.php:1504
+#: api/endpoints/class-applications-endpoint.php:1502
 msgid "Hiring team"
 msgstr "Équipe de recrutement"
 
@@ -4210,6 +4196,7 @@ msgstr "Recommandé pour toi"
 #: blocks/job-listings/render.php:898
 #: modules/jobs/class-jobs-module.php:322
 #: modules/notifications/emails/class-email-app-guest.php:76
+#: modules/notifications/emails/class-email-app-status.php:151
 #: modules/notifications/emails/class-email-job-approved.php:74
 msgid "View job"
 msgstr "Voir l'offre"
@@ -7247,12 +7234,12 @@ msgstr "Emploi supprimé"
 msgid "Position closed"
 msgstr "Poste fermé"
 
-#: modules/applications/class-applications-meta.php:95
+#: modules/applications/class-applications-meta.php:110
 #: modules/gdpr/class-gdpr-module.php:419
 msgid "Deleted candidate"
 msgstr "Candidat supprimé"
 
-#: modules/applications/class-applications-meta.php:104
+#: modules/applications/class-applications-meta.php:119
 msgid "(unknown)"
 msgstr "(inconnu)"
 
@@ -7745,8 +7732,9 @@ msgstr "Salut %1$s, ta candidature pour %2$s a été soumise avec succès. L'emp
 msgid "You can track this and all of your applications from your dashboard at any time."
 msgstr "Tu peux suivre cette candidature et toutes tes candidatures depuis ton tableau de bord à tout moment."
 
+#: api/endpoints/class-admin-endpoint.php:233
 #: modules/notifications/emails/class-email-app-confirmation.php:76
-#: modules/notifications/emails/class-email-app-status.php:76
+#: modules/notifications/emails/class-email-app-status.php:145
 msgid "View My Applications"
 msgstr "Voir mes candidatures"
 
@@ -7760,7 +7748,6 @@ msgstr "Nom du candidat"
 
 #: modules/notifications/emails/class-email-app-confirmation.php:88
 #: modules/notifications/emails/class-email-app-rejected.php:90
-#: modules/notifications/emails/class-email-app-status.php:89
 msgid "Candidate dashboard URL"
 msgstr "URL du tableau de bord du candidat"
 
@@ -7839,6 +7826,7 @@ msgid "This is not a judgement of your abilities. We encourage you to apply for 
 msgstr "Ce n'est pas un jugement sur tes compétences. Nous t'encourageons à postuler à d'autres rôles qui correspondent à ton expérience, et te souhaitons beaucoup de succès dans ta recherche."
 
 #: modules/notifications/emails/class-email-app-rejected.php:77
+#: modules/notifications/emails/class-email-app-status.php:151
 msgid "Browse open jobs"
 msgstr "Parcourir les postes ouverts"
 
@@ -10504,4 +10492,18 @@ msgstr "Autre entreprise"
 
 #: core/class-ability-rows.php:420
 msgid "User the job belongs to from now on. Needs an Employer account. The job moves to their company unless company_id is sent; if they have none, it has no company."
+msgstr ""
+
+#. translators: 1: applicant's name, 2: job title
+#: modules/applications/class-applications-meta.php:78
+#, php-format
+msgid "Application: %1$s for %2$s"
+msgstr ""
+
+#: modules/notifications/emails/class-email-app-status.php:89
+msgid "Candidate dashboard URL (the job page for a guest)"
+msgstr ""
+
+#: modules/notifications/emails/class-email-app-status.php:90
+msgid "Button text that fits the link"
 msgstr ""
