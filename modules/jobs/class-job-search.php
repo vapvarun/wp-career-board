@@ -121,7 +121,7 @@ final class JobSearch {
 		if ( wp_is_post_revision( $post_id ) || wp_is_post_autosave( $post_id ) ) {
 			return;
 		}
-		update_post_meta( $post_id, self::TEXT_META, self::plain_text( $post->post_content ) );
+		update_post_meta( $post_id, self::TEXT_META, wp_slash( self::plain_text( $post->post_content ) ) );
 	}
 
 	/**
@@ -140,7 +140,7 @@ final class JobSearch {
 			)
 		);
 		foreach ( array_map( 'intval', $ids ) as $id ) {
-			update_post_meta( $id, self::TEXT_META, self::plain_text( (string) get_post_field( 'post_content', $id ) ) );
+			update_post_meta( $id, self::TEXT_META, wp_slash( self::plain_text( (string) get_post_field( 'post_content', $id ) ) ) );
 		}
 		if ( count( $ids ) === self::INDEX_BATCH && ! wp_next_scheduled( self::INDEX_HOOK ) ) {
 			wp_schedule_single_event( time() + 60, self::INDEX_HOOK );

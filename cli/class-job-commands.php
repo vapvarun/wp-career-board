@@ -235,7 +235,7 @@ class JobCommands extends AbstractCliCommand {
 			\WP_CLI::error( $result->get_error_message() );
 		}
 
-		update_post_meta( $job_id, '_wcb_rejection_reason', $reason );
+		update_post_meta( $job_id, '_wcb_rejection_reason', wp_slash( $reason ) );
 
 		/**
 		 * Fires after a job listing is rejected.

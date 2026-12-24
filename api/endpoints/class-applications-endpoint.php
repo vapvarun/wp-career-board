@@ -533,7 +533,7 @@ final class ApplicationsEndpoint extends RestController {
 				return $wcb_app_data;
 			}
 
-			$app_id = wp_insert_post( $wcb_app_data, true );
+			$app_id = wp_insert_post( wp_slash( $wcb_app_data ), true );
 
 			if ( is_wp_error( $app_id ) ) {
 				return $app_id;
@@ -558,19 +558,19 @@ final class ApplicationsEndpoint extends RestController {
 			// history stays readable if the job post is deleted later.
 			$snapshot_job = get_post( $job_id );
 			if ( $snapshot_job instanceof \WP_Post ) {
-				update_post_meta( $app_id, '_wcb_job_title_snapshot', (string) $snapshot_job->post_title );
-				update_post_meta( $app_id, '_wcb_company_name_snapshot', \WCB\Core\CompanyMetaShape::name_for_job( $snapshot_job ) );
+				update_post_meta( $app_id, '_wcb_job_title_snapshot', wp_slash( (string) $snapshot_job->post_title ) );
+				update_post_meta( $app_id, '_wcb_company_name_snapshot', wp_slash( \WCB\Core\CompanyMetaShape::name_for_job( $snapshot_job ) ) );
 			}
 			update_post_meta(
 				$app_id,
 				'_wcb_cover_letter',
-				\WCB\Core\Text::lines_to_save( \WCB\Core\Text::from_request( (string) ( $request->get_param( 'cover_letter' ) ?? '' ) ) )
+				wp_slash( \WCB\Core\Text::lines_to_save( \WCB\Core\Text::from_request( (string) ( $request->get_param( 'cover_letter' ) ?? '' ) ) ) )
 			);
 
 			$resume_id = 0;
 
 			if ( $is_guest ) {
-				update_post_meta( $app_id, '_wcb_guest_name', $guest_name );
+				update_post_meta( $app_id, '_wcb_guest_name', wp_slash( $guest_name ) );
 				update_post_meta( $app_id, '_wcb_guest_email', $guest_email );
 			} else {
 				// Validate resume belongs to the current candidate before storing.

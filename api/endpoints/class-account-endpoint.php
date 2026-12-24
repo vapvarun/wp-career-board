@@ -145,7 +145,7 @@ final class AccountEndpoint extends RestController {
 
 		$display_name = $request->get_param( 'display_name' );
 		if ( null !== $display_name && '' !== trim( (string) $display_name ) ) {
-			$update['display_name'] = trim( (string) $display_name );
+			$update['display_name'] = wp_slash( trim( (string) $display_name ) );
 		}
 
 		$email = $request->get_param( 'email' );

@@ -142,7 +142,7 @@ class WpjmImporter {
 					'post_status'    => 'any',
 					'fields'         => 'ids',
 					'posts_per_page' => 1,
-					'title'          => $name,
+					'title'          => wp_slash( $name ),
 				)
 			);
 		}
@@ -158,12 +158,12 @@ class WpjmImporter {
 				array(
 					'post_type'   => 'wcb_company',
 					'post_status' => 'publish',
-					'post_title'  => $name,
+					'post_title'  => wp_slash( $name ),
 					'post_author' => $this->resolve_author( $source ),
 					'meta_input'  => array_filter(
 						array(
 							'_wcb_website'           => $website,
-							'_wcb_tagline'           => sanitize_text_field( (string) get_post_meta( $source->ID, '_company_tagline', true ) ),
+							'_wcb_tagline'           => wp_slash( sanitize_text_field( (string) get_post_meta( $source->ID, '_company_tagline', true ) ) ),
 							'_wcb_twitter'           => sanitize_text_field( (string) get_post_meta( $source->ID, '_company_twitter', true ) ),
 							'_wcb_migrated_source'   => 'wp-job-manager',
 						)
@@ -358,9 +358,9 @@ class WpjmImporter {
 		$new_id = wp_insert_post(
 			array(
 				'post_type'     => 'wcb_job',
-				'post_title'    => $source->post_title,
-				'post_content'  => $source->post_content,
-				'post_excerpt'  => $source->post_excerpt,
+				'post_title'    => wp_slash( $source->post_title ),
+				'post_content'  => wp_slash( $source->post_content ),
+				'post_excerpt'  => wp_slash( $source->post_excerpt ),
 				'post_status'   => self::job_status( $source ),
 				'post_author'   => (int) $source->post_author,
 				'post_date'     => $source->post_date,
@@ -385,7 +385,7 @@ class WpjmImporter {
 		foreach ( $meta_map as $wpjm_key => $wcb_key ) {
 			$value = get_post_meta( $source_id, $wpjm_key, true );
 			if ( '' !== $value && false !== $value ) {
-				update_post_meta( $new_id, $wcb_key, $value );
+				update_post_meta( $new_id, $wcb_key, wp_slash( $value ) );
 			}
 		}
 
@@ -400,7 +400,7 @@ class WpjmImporter {
 		// Set location as taxonomy term (not postmeta).
 		$wpjm_location = (string) get_post_meta( $source_id, '_job_location', true );
 		if ( $wpjm_location ) {
-			wp_set_object_terms( $new_id, $wpjm_location, 'wcb_location' );
+			wp_set_object_terms( $new_id, wp_slash( $wpjm_location ), 'wcb_location' );
 		}
 
 		// WPJM stores one free-text salary ("$80,000", "80k"): it becomes both
@@ -600,9 +600,9 @@ class WpjmImporter {
 		$new_id = wp_insert_post(
 			array(
 				'post_type'     => 'wcb_resume',
-				'post_title'    => $source->post_title,
-				'post_content'  => $source->post_content,
-				'post_excerpt'  => $source->post_excerpt,
+				'post_title'    => wp_slash( $source->post_title ),
+				'post_content'  => wp_slash( $source->post_content ),
+				'post_excerpt'  => wp_slash( $source->post_excerpt ),
 				'post_status'   => 'publish' === $source->post_status ? 'publish' : 'pending',
 				'post_author'   => $this->resolve_author( $source ),
 				'post_date'     => $source->post_date,
@@ -628,7 +628,7 @@ class WpjmImporter {
 		foreach ( $meta_map as $wpjm_key => $wcb_key ) {
 			$value = get_post_meta( $source_id, $wpjm_key, true );
 			if ( '' !== $value && false !== $value ) {
-				update_post_meta( $new_id, $wcb_key, $value );
+				update_post_meta( $new_id, $wcb_key, wp_slash( $value ) );
 			}
 		}
 
@@ -653,7 +653,7 @@ class WpjmImporter {
 					'_candidate_experience' => '_wcb_experience',
 					'_links'                => '_wcb_links',
 				);
-				update_post_meta( $new_id, $wcb_key_map[ $array_key ], $data );
+				update_post_meta( $new_id, $wcb_key_map[ $array_key ], wp_slash( $data ) );
 			}
 		}
 
@@ -662,7 +662,7 @@ class WpjmImporter {
 			$terms = get_the_terms( $source_id, 'resume_category' );
 			if ( ! empty( $terms ) && ! is_wp_error( $terms ) ) {
 				$term_names = wp_list_pluck( $terms, 'name' );
-				update_post_meta( $new_id, '_wcb_resume_categories', $term_names );
+				update_post_meta( $new_id, '_wcb_resume_categories', wp_slash( $term_names ) );
 			}
 		}
 
@@ -913,7 +913,7 @@ class WpjmImporter {
 				'post_title'  => sprintf(
 					/* translators: %s: candidate name. */
 					__( 'Application: %s', 'wp-career-board' ),
-					$name
+					wp_slash( $name )
 				),
 				'post_author' => $user_id,
 				'post_date'   => $source->post_date,
@@ -926,11 +926,11 @@ class WpjmImporter {
 		update_post_meta( $app_id, '_wcb_job_id', $job_id );
 		update_post_meta( $app_id, '_wcb_candidate_id', $user_id );
 		update_post_meta( $app_id, '_wcb_status', self::APPLICATION_STATUSES[ $source->post_status ] ?? 'submitted' );
-		update_post_meta( $app_id, '_wcb_cover_letter', sanitize_textarea_field( $letter ) );
-		update_post_meta( $app_id, '_wcb_job_title_snapshot', get_the_title( $job_id ) );
-		update_post_meta( $app_id, '_wcb_company_name_snapshot', (string) get_post_meta( $job_id, '_wcb_company_name', true ) );
+		update_post_meta( $app_id, '_wcb_cover_letter', wp_slash( sanitize_textarea_field( $letter ) ) );
+		update_post_meta( $app_id, '_wcb_job_title_snapshot', wp_slash( get_the_title( $job_id ) ) );
+		update_post_meta( $app_id, '_wcb_company_name_snapshot', wp_slash( (string) get_post_meta( $job_id, '_wcb_company_name', true ) ) );
 		if ( ! $user_id ) {
-			update_post_meta( $app_id, '_wcb_guest_name', $name );
+			update_post_meta( $app_id, '_wcb_guest_name', wp_slash( $name ) );
 			update_post_meta( $app_id, '_wcb_guest_email', $email );
 		}
 		update_post_meta( $app_id, '_wcb_migrated_from', $source_id );
@@ -972,7 +972,7 @@ class WpjmImporter {
 			if ( $existing ) {
 				$target_term_ids[] = $existing->term_id;
 			} else {
-				$new_term = wp_insert_term( $term->name, $target_tax, array( 'slug' => $term->slug ) );
+				$new_term = wp_insert_term( wp_slash( $term->name ), $target_tax, array( 'slug' => $term->slug ) );
 				if ( ! is_wp_error( $new_term ) ) {
 					$target_term_ids[] = $new_term['term_id'];
 				}

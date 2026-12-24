@@ -476,7 +476,7 @@ final class ApplicationLifecycle {
 		}
 		$log   = (array) get_post_meta( $application_id, '_wcb_status_log', true );
 		$log[] = $entry;
-		update_post_meta( $application_id, '_wcb_status_log', array_values( array_filter( $log, 'is_array' ) ) );
+		update_post_meta( $application_id, '_wcb_status_log', wp_slash( array_values( array_filter( $log, 'is_array' ) ) ) );
 
 		/**
 		 * Fires once after an application's status really changed.

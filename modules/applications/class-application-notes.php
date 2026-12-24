@@ -88,7 +88,7 @@ final class ApplicationNotes {
 		// Its own meta row: a plain INSERT, so concurrent adds can't overwrite
 		// each other the way a read-modify-write of one list did
 		// (Basecamp 10350213909).
-		add_post_meta( $app_id, self::NOTES, $note );
+		add_post_meta( $app_id, self::NOTES, wp_slash( $note ) );
 
 		return $note;
 	}

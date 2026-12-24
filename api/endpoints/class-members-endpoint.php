@@ -147,7 +147,7 @@ class MembersEndpoint extends RestController {
 		$reasons[ $reason ] = (int) ( $reasons[ $reason ] ?? 0 ) + 1;
 
 		update_user_meta( $target->ID, '_wcb_member_flag_reporters', $reporters );
-		update_user_meta( $target->ID, '_wcb_member_flag_reasons', $reasons );
+		update_user_meta( $target->ID, '_wcb_member_flag_reasons', wp_slash( $reasons ) );
 		update_user_meta( $target->ID, '_wcb_member_flag_count', count( $reporters ) );
 		update_user_meta( $target->ID, '_wcb_member_flag_status', 'open' );
 

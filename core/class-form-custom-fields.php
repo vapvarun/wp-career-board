@@ -934,9 +934,9 @@ final class FormCustomFields {
 			}
 
 			if ( 'user_meta' === $writer ) {
-				update_user_meta( $owner_id, $key_prefix . $key, $sanitised );
+				update_user_meta( $owner_id, $key_prefix . $key, wp_slash( $sanitised ) );
 			} else {
-				update_post_meta( $owner_id, $key_prefix . $key, $sanitised );
+				update_post_meta( $owner_id, $key_prefix . $key, wp_slash( $sanitised ) );
 			}
 			++$count;
 		}
@@ -971,9 +971,9 @@ final class FormCustomFields {
 			}
 
 			if ( 'user_meta' === $writer ) {
-				update_user_meta( $owner_id, $key_prefix . $range_key, $combined );
+				update_user_meta( $owner_id, $key_prefix . $range_key, wp_slash( $combined ) );
 			} else {
-				update_post_meta( $owner_id, $key_prefix . $range_key, $combined );
+				update_post_meta( $owner_id, $key_prefix . $range_key, wp_slash( $combined ) );
 			}
 			++$count;
 		}

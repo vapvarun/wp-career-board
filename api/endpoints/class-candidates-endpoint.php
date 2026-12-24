@@ -281,9 +281,9 @@ final class CandidatesEndpoint extends RestController {
 				'user_login'   => $username,
 				'user_email'   => $email,
 				'user_pass'    => $password,
-				'first_name'   => $first_name,
-				'last_name'    => $last_name,
-				'display_name' => trim( $first_name . ' ' . $last_name ),
+				'first_name'   => wp_slash( $first_name ),
+				'last_name'    => wp_slash( $last_name ),
+				'display_name' => wp_slash( trim( $first_name . ' ' . $last_name ) ),
 				'meta_input'   => \WCB\Modules\Account\EmailVerification::signup_meta(),
 			)
 		);
@@ -475,7 +475,7 @@ final class CandidatesEndpoint extends RestController {
 			wp_update_user(
 				array(
 					'ID'          => $user_id,
-					'description' => \WCB\Core\Text::lines_to_save( \WCB\Core\Text::from_request( (string) $bio ) ),
+					'description' => wp_slash( \WCB\Core\Text::lines_to_save( \WCB\Core\Text::from_request( (string) $bio ) ) ),
 				)
 			);
 		}
@@ -497,7 +497,7 @@ final class CandidatesEndpoint extends RestController {
 					$safe_resume[ sanitize_key( (string) $key ) ] = self::resume_value( (string) $key, $value );
 				}
 			}
-			update_user_meta( $user_id, '_wcb_resume_data', $safe_resume );
+			update_user_meta( $user_id, '_wcb_resume_data', wp_slash( $safe_resume ) );
 		}
 
 		// `resume_data` — partial-update key used by the candidate dashboard
@@ -510,7 +510,7 @@ final class CandidatesEndpoint extends RestController {
 			foreach ( $resume_data_partial as $key => $value ) {
 				$existing[ sanitize_key( (string) $key ) ] = self::resume_value( (string) $key, $value );
 			}
-			update_user_meta( $user_id, '_wcb_resume_data', $existing );
+			update_user_meta( $user_id, '_wcb_resume_data', wp_slash( $existing ) );
 		}
 
 		// Persist filter-injected custom fields (Pro Field Builder + add-ons).
