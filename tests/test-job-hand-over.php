@@ -48,6 +48,7 @@ $old_co    = $company( 'Old Company', $old );
 $new_co    = $company( 'Marks & Spencer', $new );
 $third_co  = $company( 'Third Company', $new );
 add_post_meta( $old_co, '_wcb_company_owner', (string) $colleague );
+update_user_meta( $new, '_wcb_company_id', $new_co ); // Two companies made in the same second: say which is the main one.
 
 $job = static function () use ( $old, $old_co, &$posts ): int {
 	$id = (int) wp_insert_post( array( 'post_type' => 'wcb_job', 'post_status' => 'publish', 'post_title' => 'Handed over job', 'post_author' => $old ) );
@@ -108,6 +109,30 @@ $ok( $third_co === $co( $id ), 'job screen: another company picked there is used
 $id = $job();
 $save( $id, array( 'wcb_company_id' => (string) $old_co ), $old );
 $ok( $old_co === $co( $id ), 'job screen: saving without a new author changes nothing' );
+
+// Jobs handed over before 1.9.1 kept the old company: the owner finds them in the Jobs list, nothing moves.
+require_once ABSPATH . 'wp-admin/includes/class-wp-list-table.php';
+$n     = static fn( int $who ): int => \WCB\Admin\AdminJobs::other_company_count( $who );
+$stale = static function ( int $author ) use ( $job, $old_co ): int {
+	$id = $job();
+	wp_update_post( array( 'ID' => $id, 'post_author' => $author ) );
+	update_post_meta( $id, '_wcb_company_id', $old_co );
+	return $id;
+};
+$had = array( $n( $new ), $n( $colleague ), $n( $admin ), $n( $old ) );
+$ok( array( 0, 0, 0, 0 ) === $had, 'jobs with the right company, a colleague\'s and an administrator\'s are not listed' );
+$id = $stale( $new );
+$stale( $colleague );
+$stale( $admin );
+$ok( array( 1, 0, 0 ) === array( $n( $new ), $n( $colleague ), $n( $admin ) ), 'only the job of an employer who does not run the company is listed' );
+$ok( $old_co === $co( $id ), 'and it was not moved' );
+update_user_meta( $new, '_wcb_company_id', $old_co );
+$ok( 0 === $n( $new ), 'a company linked on their account counts as theirs' );
+update_user_meta( $new, '_wcb_company_id', $new_co );
+wp_update_post( array( 'ID' => $id, 'post_status' => 'wcb_expired' ) );
+$ok( 1 === $n( $new ), 'an expired job is listed too' );
+update_post_meta( $id, '_wcb_company_id', $new_co );
+$ok( 0 === $n( $new ), 'choosing the right company takes it off the list' );
 
 foreach ( $posts as $p ) {
 	wp_delete_post( $p, true );
