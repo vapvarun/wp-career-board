@@ -20,7 +20,7 @@ Free includes importers for WP Job Manager. You need WP Career Board and WP Job 
    - Deadline or duration
    - Featured flag and remote flag
    - Application email or URL
-   - Company pages: name, website, tagline, Twitter and logo. A job is matched to an existing company by website or name, and a new company page is created if there is no match.
+   - Company pages: name, website, tagline, Twitter and logo. A job is matched to an existing company by website or name, and a new company page is created if there is no match. A company that another employer runs is not matched; the job then shows the name only.
    - Categories, job types and tags
    - Filled jobs are imported as Closed, and expired jobs as Expired.
 3. On the **WP Job Manager Applications > Applications** card, click **Import All Applications**. Import the jobs first. This moves applications onto the imported jobs with their status, message, candidate and attached file links. No emails are sent.

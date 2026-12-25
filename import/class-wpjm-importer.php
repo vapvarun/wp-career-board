@@ -148,6 +148,15 @@ class WpjmImporter {
 		}
 		$company_id = (int) ( $existing[0] ?? 0 );
 
+		// Someone else's company with the same name or website: the job keeps the name as text.
+		// Linked, its applicants would show to whoever runs that company, on a typed name alone.
+		$author = (int) $source->post_author;
+		$owner  = (int) get_post_field( 'post_author', $company_id );
+		if ( $company_id && $author > 0 && ! user_can( $author, 'manage_options' ) && ! user_can( $owner, 'manage_options' )
+			&& ! isset( \WCB\Modules\Employers\EmployersModule::owned_companies( $author )[ $company_id ] ) ) {
+			return 0;
+		}
+
 		// Matched by name alone: adopt the website WPJM knows (structured data uses it).
 		if ( $company_id && '' !== $website && '' === (string) get_post_meta( $company_id, '_wcb_website', true ) ) {
 			update_post_meta( $company_id, '_wcb_website', $website );
@@ -179,7 +188,6 @@ class WpjmImporter {
 
 		// An employer without a company adopts the one their jobs name, if it is theirs:
 		// the link lets them run it, and anyone can type another company's name on a job.
-		$author = (int) $source->post_author;
 		if ( $company_id && $author > 0 && ! get_user_meta( $author, '_wcb_company_id', true ) && (int) get_post_field( 'post_author', $company_id ) === $author ) {
 			update_user_meta( $author, '_wcb_company_id', $company_id );
 		}

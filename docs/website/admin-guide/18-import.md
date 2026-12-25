@@ -21,7 +21,9 @@ What comes across:
 - Location, salary, currency and pay period (hourly, monthly or yearly). Other pay periods are not carried over.
 - Deadline (from the expiry date, or the job duration), featured flag and remote flag.
 - The application email or URL.
-- A company page built from the company name, website, tagline, Twitter and logo. A company with the same website or name is reused, so a company's jobs share one page. An employer with no company is linked to it.
+- A company page built from the company name, website, tagline, Twitter and logo. A company with the same website or name is reused, so an employer's jobs share one page. An employer with no company runs the page their jobs created.
+- When a job names a company that another employer runs, the job shows the name but is not linked to that page, so its applicants stay private to the person who posted it. To link them, choose the company on the job in wp-admin, or let the company's owner add the person as a co-owner first.
+- A job without a company name shows no company.
 - Filled jobs are imported as Closed. Expired jobs are imported as Expired. Jobs that are neither live nor expired are imported as Pending.
 
 WP Job Manager can be turned off after the import.
@@ -69,7 +71,8 @@ Command line: `wp wcb migrate wpjm-resumes [--dry-run]`.
 1. Open **Career Board > Jobs** and check the statuses and key fields.
 2. Open **Career Board > Settings > Pages** and confirm the page assignments.
 3. Go to **Settings > Permalinks** in WordPress and click **Save changes**.
-4. Review categories and job types under **Career Board > Job Categories** and **Job Types**.
+4. Give the people who post jobs the **Employer** role under **Users**. The import does not change roles, and WP Job Manager's own employer role does not open the Employer Dashboard.
+5. Review categories and job types under **Career Board > Job Categories** and **Job Types**.
 
 ## Limits
 

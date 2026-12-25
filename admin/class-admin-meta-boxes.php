@@ -290,7 +290,7 @@ class AdminMetaBoxes {
 		// yet. Resolved through CompanyMetaShape so an employer whose company was
 		// created by import/admin/migration (post-side link only) still
 		// pre-selects correctly instead of landing on "- Select a company -".
-		$wcb_company_guessed = ! $wcb_company_id;
+		$wcb_company_guessed = ! $wcb_company_id && ! \WCB\Core\CompanyMetaShape::imported_from_wpjm( $post->ID );
 		if ( $wcb_company_guessed ) {
 			$wcb_company_id = \WCB\Core\CompanyMetaShape::resolve_company_id( (int) $post->post_author );
 		}
@@ -810,7 +810,7 @@ class AdminMetaBoxes {
 			// "- Select a company -" on a job that had a company. Honour the unlink.
 			delete_post_meta( $post_id, '_wcb_company_id' );
 			delete_post_meta( $post_id, '_wcb_company_name' );
-		} elseif ( ! \WCB\Core\CompanyMetaShape::imported_without_company( $post_id ) ) {
+		} elseif ( ! \WCB\Core\CompanyMetaShape::imported_from_wpjm( $post_id ) ) {
 			// Unlinked job saved with nothing selected — adopt the author's company
 			// rather than leaving it orphaned. Without this an admin pressing Update
 			// on an employer's job permanently strips the link the REST create just
