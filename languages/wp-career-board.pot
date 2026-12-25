@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-25T04:30:35+00:00\n"
+"POT-Creation-Date: 2026-12-25T08:24:31+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: wp-career-board\n"
@@ -23,7 +23,7 @@ msgstr ""
 #: admin/views/setup-wizard-complete.php:21
 #: admin/views/setup-wizard.php:24
 #: core/class-abilities.php:64
-#: core/class-plugin.php:743
+#: core/class-plugin.php:744
 #: core/class-template-version-check.php:188
 #: modules/gdpr/class-gdpr-module.php:96
 #: modules/gdpr/class-gdpr-module.php:111
@@ -73,7 +73,7 @@ msgstr ""
 #: blocks/employer-dashboard/render.php:581
 #: blocks/employer-dashboard/render.php:733
 #: blocks/employer-dashboard/render.php:935
-#: demo/class-sample-data.php:76
+#: demo/class-sample-data.php:81
 #: modules/applications/class-applications-module.php:182
 msgid "Applications"
 msgstr ""
@@ -369,7 +369,7 @@ msgstr ""
 #: admin/class-admin-candidates.php:144
 #: blocks/candidate-dashboard/render.php:1031
 #: blocks/candidate-dashboard/render.php:1146
-#: core/class-plugin.php:1265
+#: core/class-plugin.php:1266
 msgid "Delete"
 msgstr ""
 
@@ -436,7 +436,7 @@ msgstr ""
 #: blocks/employer-dashboard/render.php:414
 #: blocks/employer-dashboard/render.php:591
 #: blocks/employer-dashboard/render.php:1173
-#: demo/class-sample-data.php:66
+#: demo/class-sample-data.php:71
 #: modules/employers/class-employers-module.php:888
 msgid "Companies"
 msgstr ""
@@ -934,7 +934,7 @@ msgstr ""
 #: admin/class-setup-wizard.php:212
 #: admin/class-setup-wizard.php:533
 #: blocks/employer-dashboard/render.php:572
-#: demo/class-sample-data.php:71
+#: demo/class-sample-data.php:76
 #: modules/jobs/class-jobs-module.php:318
 msgid "Jobs"
 msgstr ""
@@ -1091,7 +1091,7 @@ msgid "All locations"
 msgstr ""
 
 #: admin/class-admin-jobs.php:675
-#: core/class-plugin.php:1234
+#: core/class-plugin.php:1235
 msgid "Filter"
 msgstr ""
 
@@ -1630,7 +1630,7 @@ msgid "Open Demo Installer"
 msgstr ""
 
 #: admin/class-admin-settings.php:481
-msgid "Add sample companies and jobs so you can explore every feature. No user accounts are created, and you can remove it again any time."
+msgid "Add sample companies, jobs and applications so you can explore every feature. Six sample members are added with them, and you can remove it all again any time."
 msgstr ""
 
 #: admin/class-admin-settings.php:485
@@ -2225,7 +2225,7 @@ msgstr ""
 
 #: admin/class-admin.php:850
 #: blocks/candidate-dashboard/render.php:1041
-#: core/class-plugin.php:1369
+#: core/class-plugin.php:1370
 msgid "Confirm"
 msgstr ""
 
@@ -2235,7 +2235,7 @@ msgstr ""
 #: blocks/candidate-dashboard/render.php:1046
 #: blocks/job-form/editor-toolbar.php:30
 #: blocks/job-single/render.php:988
-#: core/class-plugin.php:1370
+#: core/class-plugin.php:1371
 #: templates/parts/privacy-settings.php:131
 msgid "Cancel"
 msgstr ""
@@ -2651,7 +2651,7 @@ msgstr ""
 
 #: admin/class-pages.php:50
 #: admin/class-pages.php:53
-#: core/class-plugin.php:761
+#: core/class-plugin.php:762
 msgid "Find Jobs"
 msgstr ""
 
@@ -2677,7 +2677,7 @@ msgid "Contains the wcb/employer-dashboard block. Employers manage jobs and prof
 msgstr ""
 
 #: admin/class-pages.php:65
-#: core/class-plugin.php:779
+#: core/class-plugin.php:780
 msgid "Candidate Dashboard"
 msgstr ""
 
@@ -3373,11 +3373,11 @@ msgid "Demo Content"
 msgstr ""
 
 #: admin/views/wizard-steps/sample-data.php:28
-msgid "Add sample companies and jobs"
+msgid "Add sample companies, jobs and applications"
 msgstr ""
 
 #: admin/views/wizard-steps/sample-data.php:30
-msgid "Helps you see how everything looks before adding real data. No user accounts are created, and you can remove it all later from Settings."
+msgid "Helps you see how everything looks before adding real data. Six sample members are added too, and you can remove it all later from Settings."
 msgstr ""
 
 #: admin/views/wizard-steps/sample-data.php:36
@@ -4920,7 +4920,7 @@ msgstr ""
 
 #: blocks/employer-dashboard/render.php:24
 #: blocks/employer-dashboard/render.php:46
-#: core/class-plugin.php:772
+#: core/class-plugin.php:773
 msgid "Employer dashboard"
 msgstr ""
 
@@ -5445,7 +5445,7 @@ msgid "Layout"
 msgstr ""
 
 #: blocks/employer-dashboard/render.php:968
-#: core/class-plugin.php:1242
+#: core/class-plugin.php:1243
 #: blocks/job-listings/index.js:63
 #: blocks/job-listings/index.js:147
 msgid "List"
@@ -6281,7 +6281,7 @@ msgid "Text formatting"
 msgstr ""
 
 #: blocks/job-form/editor-toolbar.php:19
-#: core/class-plugin.php:1248
+#: core/class-plugin.php:1249
 msgid "Bold"
 msgstr ""
 
@@ -6291,7 +6291,7 @@ msgid "B"
 msgstr ""
 
 #: blocks/job-form/editor-toolbar.php:20
-#: core/class-plugin.php:1249
+#: core/class-plugin.php:1250
 msgid "Italic"
 msgstr ""
 
@@ -6305,7 +6305,7 @@ msgid "Bulleted list"
 msgstr ""
 
 #: blocks/job-form/editor-toolbar.php:22
-#: core/class-plugin.php:1247
+#: core/class-plugin.php:1248
 msgid "Link"
 msgstr ""
 
@@ -7729,7 +7729,7 @@ msgid "Add demo content"
 msgstr ""
 
 #: core/class-ability-rows.php:1856
-msgid "Add demo companies and jobs, and applications from the people you pass. Runs in steps: call again with the same input and step set to next_step until next_step is null. No email is sent."
+msgid "Add demo companies, jobs and applications. Without people it makes six demo members of its own. Runs in steps: call again with the same input and step set to next_step until next_step is null. No email is sent."
 msgstr ""
 
 #: core/class-ability-rows.php:1864
@@ -7741,7 +7741,7 @@ msgid "What the site is about. Companies closest to the business are chosen firs
 msgstr ""
 
 #: core/class-ability-rows.php:1885
-msgid "User ids of sample members. A third own the companies, the others apply. Needed for applications."
+msgid "User ids of sample members. A third own the companies, the others apply. Leave out for demo members made by the plugin."
 msgstr ""
 
 #: core/class-ability-rows.php:1890
@@ -7761,7 +7761,7 @@ msgid "Remove demo content"
 msgstr ""
 
 #: core/class-ability-rows.php:1923
-msgid "Delete the demo companies, jobs, applications and logos for good. The site's own content stays; its own jobs linked to a demo company are kept without a company and named in notice."
+msgid "Delete the demo companies, jobs, applications, logos and the demo members the plugin made for good. The site's own content stays; its own jobs linked to a demo company are kept without a company and named in notice."
 msgstr ""
 
 #: core/class-applications-csv.php:96
@@ -8098,137 +8098,137 @@ msgstr ""
 msgid "This page is not available right now."
 msgstr ""
 
-#: core/class-plugin.php:579
+#: core/class-plugin.php:580
 msgid "Job Archive"
 msgstr ""
 
-#: core/class-plugin.php:580
+#: core/class-plugin.php:581
 msgid "Company Archive"
 msgstr ""
 
-#: core/class-plugin.php:586
+#: core/class-plugin.php:587
 msgid "Job Category Archive"
 msgstr ""
 
-#: core/class-plugin.php:587
+#: core/class-plugin.php:588
 msgid "Job Type Archive"
 msgstr ""
 
-#: core/class-plugin.php:588
+#: core/class-plugin.php:589
 msgid "Job Tag Archive"
 msgstr ""
 
-#: core/class-plugin.php:589
+#: core/class-plugin.php:590
 msgid "Job Location Archive"
 msgstr ""
 
-#: core/class-plugin.php:590
+#: core/class-plugin.php:591
 msgid "Experience Level Archive"
 msgstr ""
 
-#: core/class-plugin.php:749
+#: core/class-plugin.php:750
 msgid "Full Job Board"
 msgstr ""
 
-#: core/class-plugin.php:750
+#: core/class-plugin.php:751
 msgid "Search bar, filters, and job listings grid  -  the complete job board page."
 msgstr ""
 
-#: core/class-plugin.php:765
+#: core/class-plugin.php:766
 msgid "Post a Job Form"
 msgstr ""
 
-#: core/class-plugin.php:766
+#: core/class-plugin.php:767
 msgid "Multi-step job posting form for employers."
 msgstr ""
 
-#: core/class-plugin.php:773
+#: core/class-plugin.php:774
 msgid "Tabbed dashboard for employers to manage jobs and applications."
 msgstr ""
 
-#: core/class-plugin.php:780
+#: core/class-plugin.php:781
 msgid "Tabbed dashboard for candidates to track applications and saved jobs."
 msgstr ""
 
-#: core/class-plugin.php:786
+#: core/class-plugin.php:787
 msgid "Company Directory"
 msgstr ""
 
-#: core/class-plugin.php:787
+#: core/class-plugin.php:788
 msgid "Interactive grid of employer company profiles with industry and size filters."
 msgstr ""
 
-#: core/class-plugin.php:1219
+#: core/class-plugin.php:1220
 msgid "Click to tune"
 msgstr ""
 
-#: core/class-plugin.php:1220
+#: core/class-plugin.php:1221
 msgid "or drag to move"
 msgstr ""
 
-#: core/class-plugin.php:1225
-#: core/class-plugin.php:1236
+#: core/class-plugin.php:1226
+#: core/class-plugin.php:1237
 msgid "Convert to"
 msgstr ""
 
-#: core/class-plugin.php:1230
+#: core/class-plugin.php:1231
 msgid "Add"
 msgstr ""
 
-#: core/class-plugin.php:1235
+#: core/class-plugin.php:1236
 msgid "Nothing found"
 msgstr ""
 
-#: core/class-plugin.php:1240
+#: core/class-plugin.php:1241
 msgid "Text"
 msgstr ""
 
-#: core/class-plugin.php:1241
+#: core/class-plugin.php:1242
 msgid "Heading"
 msgstr ""
 
-#: core/class-plugin.php:1243
+#: core/class-plugin.php:1244
 msgid "Quote"
 msgstr ""
 
-#: core/class-plugin.php:1244
+#: core/class-plugin.php:1245
 msgid "Delimiter"
 msgstr ""
 
-#: core/class-plugin.php:1245
+#: core/class-plugin.php:1246
 msgid "Marker"
 msgstr ""
 
-#: core/class-plugin.php:1246
+#: core/class-plugin.php:1247
 msgid "Inline code"
 msgstr ""
 
-#: core/class-plugin.php:1253
+#: core/class-plugin.php:1254
 msgid "Add a link"
 msgstr ""
 
-#: core/class-plugin.php:1256
+#: core/class-plugin.php:1257
 msgid "Numbered"
 msgstr ""
 
-#: core/class-plugin.php:1257
+#: core/class-plugin.php:1258
 msgid "Bulleted"
 msgstr ""
 
-#: core/class-plugin.php:1260
+#: core/class-plugin.php:1261
 msgid "This block cannot be displayed correctly."
 msgstr ""
 
-#: core/class-plugin.php:1266
+#: core/class-plugin.php:1267
 msgid "Click to delete"
 msgstr ""
 
-#: core/class-plugin.php:1269
+#: core/class-plugin.php:1270
 #: blocks/job-listings/index.js:191
 msgid "Move up"
 msgstr ""
 
-#: core/class-plugin.php:1272
+#: core/class-plugin.php:1273
 #: blocks/job-listings/index.js:192
 msgid "Move down"
 msgstr ""
@@ -8488,54 +8488,50 @@ msgstr ""
 msgid "This is not in the trash."
 msgstr ""
 
-#: demo/class-sample-data.php:116
+#: demo/class-sample-data.php:120
 msgid "The start date is not a real day. Send it as YYYY-MM-DD."
 msgstr ""
 
 #. translators: %d: user ID.
-#: demo/class-sample-data.php:121
+#: demo/class-sample-data.php:125
 #, php-format
 msgid "There is no user with the id %d."
 msgstr ""
 
-#: demo/class-sample-data.php:130
+#: demo/class-sample-data.php:134
 msgid "Already seeded. Remove the demo first to make a new one."
 msgstr ""
 
-#: demo/class-sample-data.php:152
+#: demo/class-sample-data.php:156
 msgid "That step does not belong to a running seed. Start without a step, then send the next_step you get back."
 msgstr ""
 
-#: demo/class-sample-data.php:251
-msgid "Applications were left out: they need people, the ids of the members who apply."
-msgstr ""
-
 #. translators: %d: number of companies.
-#: demo/class-sample-data.php:286
+#: demo/class-sample-data.php:362
 #, php-format
 msgid "The jobs belong to %d companies, so those are made too."
 msgstr ""
 
-#: demo/class-sample-data.php:406
+#: demo/class-sample-data.php:482
 msgid "What you will do"
 msgstr ""
 
-#: demo/class-sample-data.php:407
+#: demo/class-sample-data.php:483
 msgid "What we are looking for"
 msgstr ""
 
-#: demo/class-sample-data.php:408
+#: demo/class-sample-data.php:484
 msgid "Benefits"
 msgstr ""
 
 #. translators: %d: number of jobs not named in the list
-#: demo/class-sample-data.php:858
+#: demo/class-sample-data.php:943
 #, php-format
 msgid "and %d more"
 msgstr ""
 
 #. translators: 1: number of jobs, 2: their titles
-#: demo/class-sample-data.php:861
+#: demo/class-sample-data.php:946
 #, php-format
 msgid "%1$d of your own jobs was linked to a sample company. It stays published without a company: %2$s. Choose a company for it in the job editor."
 msgid_plural "%1$d of your own jobs were linked to a sample company. They stay published without a company: %2$s. Choose a company for each in the job editor."
