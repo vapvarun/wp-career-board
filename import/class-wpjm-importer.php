@@ -151,10 +151,20 @@ class WpjmImporter {
 		// Someone else's company with the same name or website: the job keeps the name as text.
 		// Linked, its applicants would show to whoever runs that company, on a typed name alone.
 		$author = (int) $source->post_author;
-		$owner  = (int) get_post_field( 'post_author', $company_id );
-		if ( $company_id && $author > 0 && ! user_can( $author, 'manage_options' ) && ! user_can( $owner, 'manage_options' )
-			&& ! isset( \WCB\Modules\Employers\EmployersModule::owned_companies( $author )[ $company_id ] ) ) {
-			return 0;
+		if ( $company_id && ! user_can( $author, 'manage_options' ) ) {
+			$linked  = get_users(
+				array(
+					'meta_key'   => '_wcb_company_id', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+					'meta_value' => (string) $company_id, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
+					'fields'     => 'ID',
+					'number'     => 200,
+				)
+			);
+			$runners = array_map( 'intval', array_merge( array_column( \WCB\Modules\Employers\EmployersModule::company_owners( $company_id ), 'id' ), $linked ) );
+			$runners = array_filter( $runners, static fn ( int $id ): bool => ! user_can( $id, 'manage_options' ) );
+			if ( $runners && ! in_array( $author, $runners, true ) ) {
+				return 0;
+			}
 		}
 
 		// Matched by name alone: adopt the website WPJM knows (structured data uses it).

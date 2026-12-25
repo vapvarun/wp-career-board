@@ -141,6 +141,14 @@ foreach ( array( 'solo' => array( 'Bakery', 'Bakery' ), 'mixed' => array( 'Cycle
 	}
 }
 
+// A company an administrator made and an employer runs, named by a guest's job.
+$wcb_runner  = (int) wp_insert_user( array( 'user_login' => "{$wcb_tag}-runner", 'user_pass' => wp_generate_password(), 'role' => 'wcb_employer' ) );
+$wcb_cafe    = (int) wp_insert_post( array( 'post_type' => 'wcb_company', 'post_status' => 'publish', 'post_title' => "{$wcb_tag} Cafe", 'post_author' => 1 ) );
+$wcb_added   = \WCB\Modules\Employers\EmployersModule::add_company_owner( $wcb_cafe, $wcb_runner );
+$wcb_guest   = $wcb_source( "{$wcb_tag} guest job", array( '_company_name' => "{$wcb_tag} Cafe", '_company_website' => "https://{$wcb_tag}-guest.example" ) );
+$wpdb->update( $wpdb->posts, array( 'post_author' => 0 ), array( 'ID' => $wcb_guest ) );
+clean_post_cache( $wcb_guest );
+
 $wcb_importer = new WpjmImporter();
 $wcb_preview  = $wcb_importer->preview();
 wcb_assert( $wcb_importer->wpjm_jobs_total() >= 3 && 1 <= count( get_posts( array( 'post_type' => 'job_listing', 'post_status' => WpjmImporter::job_statuses(), 'include' => array( $wcb_expired ), 'fields' => 'ids' ) ) ), 'the job count and the batch query both see an expired WPJM job' );
@@ -176,6 +184,8 @@ $wcb_other = $wcb_new( $wcb_authors['other']['jobs'][0] );
 wcb_assert( (int) get_post_meta( $wcb_other, '_wcb_company_id', true ) === $wcb_depot_pre && ! \WCB\Modules\Employers\EmployersModule::owned_companies( $wcb_authors['other']['id'] ), 'an author who names a company someone else runs does not get to run it' );
 $wcb_rival = $wcb_new( $wcb_authors['other']['jobs'][1] );
 wcb_assert( "{$wcb_tag} Bakery" === \WCB\Core\CompanyMetaShape::name_for_job( get_post( $wcb_rival ) ) && 0 === \WCB\Core\CompanyMetaShape::for_job( get_post( $wcb_rival ) ) && ! \WCB\Modules\Employers\EmployersModule::owns_job( $wcb_authors['solo']['id'], get_post( $wcb_rival ) ), 'a job naming another employer\'s company shows the name, and that employer does not get the job or its applicants' );
+$wcb_guest_new = $wcb_new( $wcb_guest );
+wcb_assert( true === $wcb_added && 0 === \WCB\Core\CompanyMetaShape::for_job( get_post( $wcb_guest_new ) ) && "{$wcb_tag} Cafe" === \WCB\Core\CompanyMetaShape::name_for_job( get_post( $wcb_guest_new ) ) && '' === (string) get_post_meta( $wcb_cafe, '_wcb_website', true ), 'a guest job naming a company an employer co-owns is not linked and does not change its website' );
 $wcb_backfill = new ReflectionMethod( \WCB\Api\Endpoints\EmployersEndpoint::class, 'backfill_orphan_jobs' );
 $wcb_native   = (int) wp_insert_post( array( 'post_type' => 'wcb_job', 'post_status' => 'publish', 'post_title' => "{$wcb_tag} native", 'post_author' => $wcb_authors['mixed']['id'] ) );
 $wcb_cycles   = (int) get_post_meta( $wcb_mixed[0], '_wcb_company_id', true );
@@ -231,13 +241,14 @@ foreach ( array( 'wcb_tag', 'job_listing_tag' ) as $wcb_tax ) {
 		wp_delete_term( $wcb_term->term_id, $wcb_tax );
 	}
 }
-foreach ( array_merge( array( $wcb_other, $wcb_rival, $wcb_native ), $wcb_authors['other']['jobs'], $wcb_mixed, $wcb_solo, $wcb_authors['mixed']['jobs'], $wcb_authors['solo']['jobs'], array( (int) get_post_meta( $wcb_mixed[0], '_wcb_company_id', true ), (int) get_post_meta( $wcb_solo[0], '_wcb_company_id', true ) ) ) as $wcb_id ) {
+foreach ( array_merge( array( $wcb_guest, $wcb_guest_new, $wcb_cafe, $wcb_other, $wcb_rival, $wcb_native ), $wcb_authors['other']['jobs'], $wcb_mixed, $wcb_solo, $wcb_authors['mixed']['jobs'], $wcb_authors['solo']['jobs'], array( (int) get_post_meta( $wcb_mixed[0], '_wcb_company_id', true ), (int) get_post_meta( $wcb_solo[0], '_wcb_company_id', true ) ) ) as $wcb_id ) {
 	wp_delete_post( $wcb_id, true );
 }
 require_once ABSPATH . 'wp-admin/includes/user.php';
 wp_delete_user( $wcb_authors['mixed']['id'] );
 wp_delete_user( $wcb_authors['solo']['id'] );
 wp_delete_user( $wcb_authors['other']['id'] );
+wp_delete_user( $wcb_runner );
 delete_user_meta( 1, '_wcb_company_id', $wcb_company );
 
 WP_CLI::log( '' );

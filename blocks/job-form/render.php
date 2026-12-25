@@ -110,6 +110,12 @@ if ( $wcb_job_company > 0 && in_array( get_post_status( $wcb_job_company ), \WCB
 		$wcb_companies[ $wcb_job_company ] = \WCB\Core\Text::title( (string) get_post_field( 'post_title', $wcb_job_company ) );
 	}
 }
+// An imported job without a company page opens on what it says now, so saving another change does not
+// move it. The REST update reads 0 as "no change".
+if ( $wcb_edit_job && ! $wcb_job_company && \WCB\Core\CompanyMetaShape::imported_from_wpjm( $wcb_edit_id ) ) {
+	$wcb_company_id = 0;
+	$wcb_companies  = array( 0 => \WCB\Core\Text::title( (string) get_post_meta( $wcb_edit_id, '_wcb_company_name', true ) ) ) + $wcb_companies;
+}
 $wcb_company_name = $wcb_companies[ $wcb_company_id ] ?? $wcb_company_name;
 
 // ── Currency catalog — pulled from the canonical source in AdminSettings so
@@ -321,7 +327,7 @@ $wcb_initial_state = apply_filters(
 		'companyList'       => array_map(
 			static fn ( $id, $name ): array => array(
 				'id'   => (int) $id,
-				'name' => (string) $name,
+				'name' => '' !== (string) $name ? (string) $name : __( 'No company', 'wp-career-board' ),
 			),
 			array_keys( $wcb_companies ),
 			$wcb_companies
