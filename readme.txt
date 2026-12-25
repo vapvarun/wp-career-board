@@ -85,6 +85,8 @@ Go to Career Board → Settings → Import and use the built-in migration tool. 
 * Fix      - The status email sends a guest to the job page, not to a dashboard that needs an account.
 * Fix      - New applications are titled with the applicant's and the job's names, not their numbers. Earlier applications keep their title.
 * Fix      - Job Search Hero, Featured Jobs, Recent Jobs and Job Stats follow the page's content width on block themes, offer Wide and Full, and fit a narrow column.
+* Fix      - After an import from WP Job Manager, a job without a company no longer shows the company of another job by the same author.
+* Fix      - In right-to-left, the arrow in links such as "View all" points left.
 * Dev      - GET /wcb/v1/applications lists applications across all jobs for administrators, and /jobs and /companies take a status.
 * Dev      - Filter wcb_member_row changes a member in the list-members result.
 * Dev      - Filter wcb_trash_types adds a post type to what the abilities can trash, restore and delete.

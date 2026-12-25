@@ -177,12 +177,25 @@ class WpjmImporter {
 			}
 		}
 
-		// An employer without a company adopts the one their jobs name.
+		// An employer without a company adopts the one their jobs name. Not when a
+		// job of theirs names another company or none: that job would show this one.
 		$author = (int) $source->post_author;
-		if ( $company_id && $author > 0 && ! get_user_meta( $author, '_wcb_company_id', true ) ) {
+		if ( $company_id && $author > 0 && ! get_user_meta( $author, '_wcb_company_id', true ) && $this->names_one_company( $author ) ) {
 			update_user_meta( $author, '_wcb_company_id', $company_id );
 		}
 		return $company_id;
+	}
+
+	/**
+	 * Whether every WPJM job of an author names the same company.
+	 *
+	 * @since 1.9.0
+	 * @param int $author User ID.
+	 * @return bool
+	 */
+	private function names_one_company( int $author ): bool {
+		global $wpdb;
+		return 1 === (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT( DISTINCT TRIM( COALESCE( m.meta_value, '' ) ) ) FROM {$wpdb->posts} p LEFT JOIN {$wpdb->postmeta} m ON m.post_id = p.ID AND m.meta_key = '_company_name' WHERE p.post_author = %d AND p.post_type = 'job_listing' AND p.post_status NOT IN ( 'trash', 'auto-draft' )", $author ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- one author's rows, read once per job of an import.
 	}
 
 	/**
