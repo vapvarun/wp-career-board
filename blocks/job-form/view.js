@@ -415,6 +415,21 @@ const { state } = store(
 				const { state } = store( 'wcb-job-form' );
 				return state.jobStatus === 'pending';
 			},
+			// An edited job that is a draft, closed or expired: saved, but not on the board.
+			get jobOffline() {
+				const { state } = store( 'wcb-job-form' );
+				return !! state.jobStatus && state.jobStatus !== 'publish' && ! state.jobPending;
+			},
+			get jobOfflineMessage() {
+				const { state } = store( 'wcb-job-form' );
+				return state.jobRejected
+					? t( 'jobRejectedSaved', 'Changes saved. This job was rejected, so it is not on the board. Resubmit it to send it back for review.' )
+					: t( 'jobOfflineSaved', 'Changes saved. This job is not on the board.' );
+			},
+			get hasJobPage() {
+				const { state } = store( 'wcb-job-form' );
+				return ! state.jobPending && ! state.jobOffline;
+			},
 
 			// A custom-field group shows only on the boards that use it.
 			get isGroupOnBoard() {
@@ -497,7 +512,7 @@ const { state } = store(
 			get hasListingWindow() {
 				const { state } = store( 'wcb-job-form' );
 				// A job waiting for review is not live yet, so promise no date.
-				return ! ! state.deadline && ! state.jobPending;
+				return ! ! state.deadline && ! state.jobPending && ! state.jobOffline;
 			},
 
 			// One format string, not "Apply by" + a value node — the date must be
@@ -818,6 +833,7 @@ const { state } = store(
 					state.deadline  = data.deadline_day || state.deadline;
 					state.featureError = data.feature_error || '';
 					state.jobStatus = data.status    || 'publish';
+					state.jobRejected = !! data.rejected;
 					state.submitted = true;
 					// The job is saved: drop the draft and its notice together.
 					state.draftRestored = false;
@@ -835,11 +851,11 @@ const { state } = store(
 
 					// Auto-reset the success state after 8 seconds so a returning
 					// user sees a fresh form instead of a stuck success banner —
-					// matches the spec on Basecamp card 9817915492. A job held
-					// for review keeps its message: it says the job is not live yet.
+					// matches the spec on Basecamp card 9817915492. A job that is
+					// not live keeps its message, which says so.
 					setTimeout( () => {
 						const live = store( 'wcb-job-form' );
-						if ( live && live.state && live.state.submitted && ! live.state.jobPending ) {
+						if ( live && live.state && live.state.submitted && ! live.state.jobPending && ! live.state.jobOffline ) {
 							if ( typeof live.actions?.resetForm === 'function' ) {
 								live.actions.resetForm();
 							} else {
@@ -855,6 +871,45 @@ const { state } = store(
 				}
 			},
 
+			// Send a rejected job back for review, from the message its save gave.
+			*resubmitJob() {
+				const { state } = store( 'wcb-job-form' );
+				if ( state.submitting ) {
+					return;
+				}
+				state.submitting = true;
+				state.error      = '';
+				state.buyUrl     = '';
+				try {
+					const response = yield wcbFetch(
+						state.apiBase + '/jobs/' + String( state.editJobId ),
+						{
+							method:  'PATCH',
+							headers: {
+								'X-WP-Nonce':   state.nonce,
+								'Content-Type': 'application/json',
+							},
+							body: JSON.stringify( { status: 'publish' } ),
+						}
+					);
+					const data = yield response.json().catch( () => null );
+					if ( ! response.ok ) {
+						state.error  = restErrorMessage( data, t( 'errorConnection', 'Connection error. Please check your network and try again.' ) );
+						state.buyUrl = ( data && data.code === 'wcb_insufficient_credits' && data.data && data.data.purchase_url ) || '';
+						return;
+					}
+					state.jobStatus   = data?.status || 'pending';
+					state.jobRejected = !! data?.rejected;
+					try {
+						store( 'wcb-employer-dashboard' )?.actions?.afterJobPosted?.( data?.balance );
+					} catch {}
+				} catch {
+					state.error = t( 'errorConnection', 'Connection error. Please check your network and try again.' );
+				} finally {
+					state.submitting = false;
+				}
+			},
+
 			resetForm() {
 				// Clear success-state flags AND all volatile form values so the
 				// user is not editing a copy of their last submission.
@@ -865,6 +920,8 @@ const { state } = store(
 				setValidation( state, '', '' );
 				state.jobUrl           = '';
 				state.jobStatus        = '';
+				state.jobRejected      = false;
+				state.buyUrl           = '';
 				state.editJobId        = 0;
 				state.title            = '';
 				state.description      = '';

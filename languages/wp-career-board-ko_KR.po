@@ -614,7 +614,7 @@ msgstr "모든 고용주 선택"
 #: admin/class-admin-meta-boxes.php:414
 #: blocks/employer-dashboard/render.php:588
 #: blocks/job-form-simple/render.php:393
-#: blocks/job-form/render.php:609
+#: blocks/job-form/render.php:617
 #: blocks/job-stats/render.php:51
 #: modules/employers/class-employers-module.php:889
 #: modules/jobs/class-jobs-module.php:227
@@ -703,7 +703,7 @@ msgstr "제목 및 설명"
 #: blocks/candidate-dashboard/render.php:1197
 #: blocks/job-filters/render.php:90
 #: blocks/job-form-simple/render.php:483
-#: blocks/job-form/render.php:926
+#: blocks/job-form/render.php:934
 #: blocks/job-listings/render.php:692
 #: blocks/job-search-hero/render.php:85
 #: blocks/job-single/render.php:700
@@ -893,14 +893,14 @@ msgstr "미리보기: %s. 지원서는 채용공고를 가져온 다음에 가�
 #: admin/class-admin-job-editor.php:109
 #: blocks/job-form-simple/render.php:431
 #: blocks/job-form-simple/render.php:452
-#: blocks/job-form/render.php:649
-#: blocks/job-form/render.php:670
+#: blocks/job-form/render.php:657
+#: blocks/job-form/render.php:678
 msgid "Job description"
 msgstr "채용공고 설명"
 
 #: admin/class-admin-job-editor.php:101
 #: blocks/job-form-simple/render.php:444
-#: blocks/job-form/render.php:662
+#: blocks/job-form/render.php:670
 msgid "Describe the role, responsibilities and requirements…"
 msgstr "역할, 책임 및 요건을 설명해 주세요…"
 
@@ -1110,7 +1110,7 @@ msgid_plural "%d reports"
 msgstr[0] "%d건 신고"
 
 #: admin/class-admin-meta-boxes.php:119
-#: blocks/job-form/render.php:705
+#: blocks/job-form/render.php:713
 #: blocks/job-single/render.php:681
 msgid "Job Details"
 msgstr "채용 공고 세부 정보"
@@ -1144,7 +1144,7 @@ msgstr "거부 사유가 기록되어 있지 않아요."
 
 #: admin/class-admin-meta-boxes.php:339
 #: blocks/job-form-simple/render.php:530
-#: blocks/job-form/render.php:716
+#: blocks/job-form/render.php:724
 msgid "Currency"
 msgstr "통화"
 
@@ -1155,25 +1155,25 @@ msgid "%1$s (%2$s)"
 msgstr "%1$s (%2$s)"
 
 #: admin/class-admin-meta-boxes.php:356
-#: blocks/job-form/render.php:776
+#: blocks/job-form/render.php:784
 msgid "Per"
 msgstr "기준"
 
 #: admin/class-admin-meta-boxes.php:358
 #: blocks/job-form-simple/render.php:548
-#: blocks/job-form/render.php:785
+#: blocks/job-form/render.php:793
 msgid "Year"
 msgstr "년"
 
 #: admin/class-admin-meta-boxes.php:359
 #: blocks/job-form-simple/render.php:549
-#: blocks/job-form/render.php:786
+#: blocks/job-form/render.php:794
 msgid "Month"
 msgstr "월"
 
 #: admin/class-admin-meta-boxes.php:360
 #: blocks/job-form-simple/render.php:550
-#: blocks/job-form/render.php:787
+#: blocks/job-form/render.php:795
 msgid "Hour"
 msgstr "시간"
 
@@ -1187,7 +1187,7 @@ msgstr "최대 급여"
 
 #: admin/class-admin-meta-boxes.php:390
 #: blocks/job-form-simple/render.php:563
-#: blocks/job-form/render.php:811
+#: blocks/job-form/render.php:819
 msgid "Application Deadline"
 msgstr "지원 마감일"
 
@@ -1201,13 +1201,13 @@ msgstr "만료 없음(마감할 때까지 열려 있어요)"
 
 #: admin/class-admin-meta-boxes.php:405
 #: blocks/job-form-simple/render.php:578
-#: blocks/job-form/render.php:832
+#: blocks/job-form/render.php:840
 msgid "Apply URL"
 msgstr "지원 URL"
 
 #: admin/class-admin-meta-boxes.php:410
 #: blocks/job-form-simple/render.php:583
-#: blocks/job-form/render.php:853
+#: blocks/job-form/render.php:861
 #: blocks/job-single/render.php:728
 msgid "Apply Email"
 msgstr "지원 이메일"
@@ -1232,7 +1232,7 @@ msgstr "회사명 (채용 공고에 표시됨)"
 
 #: admin/class-admin-meta-boxes.php:445
 #: blocks/job-form-simple/render.php:559
-#: blocks/job-form/render.php:805
+#: blocks/job-form/render.php:813
 msgid "Remote-friendly position"
 msgstr "원격 근무 가능 직위"
 
@@ -1713,7 +1713,7 @@ msgstr "기본 급여 통화"
 #: admin/class-admin-settings.php:771
 #: admin/views/wizard-steps/jobs.php:41
 #: blocks/job-form-simple/render.php:536
-#: blocks/job-form/render.php:730
+#: blocks/job-form/render.php:738
 #, php-format
 msgid "%1$s  -  %2$s (%3$s)"
 msgstr "%1$s - %2$s (%3$s)"
@@ -2791,7 +2791,7 @@ msgid "Load default"
 msgstr "기본값 불러오기"
 
 #: admin/class-email-settings.php:219
-#: blocks/job-form/render.php:465
+#: blocks/job-form/render.php:469
 msgid "Preview"
 msgstr "미리보기"
 
@@ -2939,7 +2939,7 @@ msgstr "wcb/company-archive 블록이 포함되어 있어요. 모든 고용주 �
 
 #: admin/class-pages.php:80
 #: blocks/job-form-simple/render.php:301
-#: blocks/job-form/render.php:481
+#: blocks/job-form/render.php:485
 msgctxt "page title"
 msgid "Post a Job"
 msgstr "채용공고 등록"
@@ -3929,7 +3929,7 @@ msgstr "%1$s%"
 
 #. translators: location dropdown label for jobs with no fixed place.
 #: blocks/candidate-dashboard/render.php:215
-#: blocks/job-form/render.php:1027
+#: blocks/job-form/render.php:1035
 #: blocks/job-listings/render.php:876
 #: blocks/job-single/render.php:458
 #: blocks/job-single/render.php:708
@@ -4044,7 +4044,7 @@ msgstr "이력서 파일 업로드에 실패했어요. 다시 시도해 주세�
 #: blocks/employer-dashboard/render.php:379
 #: blocks/employer-registration/render.php:153
 #: blocks/job-form-simple/render.php:277
-#: blocks/job-form/render.php:419
+#: blocks/job-form/render.php:423
 #: blocks/job-listings/render.php:513
 #: blocks/job-single/render.php:405
 #: templates/parts/privacy-settings.php:47
@@ -4218,7 +4218,7 @@ msgstr "회원님을 위한 추천"
 
 #: blocks/candidate-dashboard/render.php:745
 #: blocks/company-profile/render.php:394
-#: blocks/featured-jobs/render.php:98
+#: blocks/featured-jobs/render.php:125
 #: blocks/job-listings/render.php:898
 #: modules/jobs/class-jobs-module.php:322
 #: modules/notifications/emails/class-email-app-guest.php:76
@@ -5019,7 +5019,8 @@ msgstr "채용공고를 올리기 전에 회사 프로필을 추가하세요."
 
 #: blocks/employer-dashboard/render.php:867
 #: blocks/job-form-simple/render.php:355
-#: blocks/job-form/render.php:1113
+#: blocks/job-form/render.php:571
+#: blocks/job-form/render.php:1121
 msgid "Buy credits"
 msgstr "크레딧 구매"
 
@@ -5051,6 +5052,7 @@ msgid "Publish"
 msgstr "게시"
 
 #: blocks/employer-dashboard/render.php:921
+#: blocks/job-form/render.php:574
 msgid "Resubmit"
 msgstr "다시 제출"
 
@@ -5474,7 +5476,7 @@ msgstr "뒤로"
 
 #: blocks/employer-registration/render.php:245
 #: blocks/job-form-simple/render.php:312
-#: blocks/job-form/render.php:1142
+#: blocks/job-form/render.php:1150
 #: blocks/job-single/render.php:1268
 msgid "Leave this field blank"
 msgstr "이 필드는 비워두세요"
@@ -5544,7 +5546,7 @@ msgstr "표시할 추천 채용공고가 없어요. 편집기에서 채용공고
 msgid "Featured Jobs"
 msgstr "추천 채용공고"
 
-#: blocks/featured-jobs/render.php:106
+#: blocks/featured-jobs/render.php:133
 msgid "View all jobs"
 msgstr "모든 채용공고 보기"
 
@@ -5562,7 +5564,7 @@ msgstr "알림 설정하기"
 
 #: blocks/job-filters/render.php:81
 #: blocks/job-form-simple/render.php:474
-#: blocks/job-form/render.php:906
+#: blocks/job-form/render.php:914
 #: blocks/job-listings/render.php:602
 #: blocks/job-search-hero/render.php:101
 #: blocks/job-single/render.php:686
@@ -5642,37 +5644,37 @@ msgstr "게시하면 %1$s가 차감돼요. 차감 후 잔액: %2$s (현재 %3$s)
 
 #. translators: %1$s: localised expiry date, e.g. "June 12, 2026".
 #: blocks/job-form-simple/render.php:260
-#: blocks/job-form/render.php:437
+#: blocks/job-form/render.php:441
 #, php-format
 msgid "Your listing stays live until %1$s. You can renew it from your dashboard."
 msgstr "채용공고는 %1$s까지 게시돼요. 대시보드에서 갱신할 수 있어요."
 
 #. translators: %s: latest allowed deadline date.
 #: blocks/job-form-simple/render.php:262
-#: blocks/job-form/render.php:439
+#: blocks/job-form/render.php:443
 #, php-format
 msgid "Pick any date up to %s, the longest this board allows."
 msgstr "이 보드가 허용하는 가장 늦은 날짜인 %s 까지 고를 수 있어요."
 
 #. translators: %s: the largest salary accepted, e.g. 1,000,000,000
 #: blocks/job-form-simple/render.php:265
-#: blocks/job-form/render.php:425
+#: blocks/job-form/render.php:429
 msgid "Enter a job title first so AI can generate a description."
 msgstr "AI가 설명을 생성할 수 있도록 먼저 채용 공고 제목을 입력해 주세요."
 
 #: blocks/job-form-simple/render.php:266
-#: blocks/job-form/render.php:426
+#: blocks/job-form/render.php:430
 msgid "Failed to generate description. Please try again."
 msgstr "설명 생성에 실패했어요. 다시 시도해 주세요."
 
 #: blocks/job-form-simple/render.php:270
-#: blocks/job-form/render.php:423
+#: blocks/job-form/render.php:427
 msgid "The minimum salary is more than the maximum."
 msgstr "최소 급여가 최대 급여보다 커요."
 
 #. translators: %s: the largest salary accepted, e.g. 1,000,000,000
 #: blocks/job-form-simple/render.php:272
-#: blocks/job-form/render.php:424
+#: blocks/job-form/render.php:428
 #, php-format
 msgid "Enter a salary from 0 to %s."
 msgstr "0에서 %s 사이의 급여를 입력해 주세요."
@@ -5683,7 +5685,7 @@ msgid "Job description is required."
 msgstr "채용 공고 설명은 필수예요."
 
 #: blocks/job-form-simple/render.php:274
-#: blocks/job-form/render.php:418
+#: blocks/job-form/render.php:420
 msgid "You have been signed out. Sign in again in a new tab, then submit again here. Your job details are still on this page."
 msgstr "로그아웃되었습니다. 새 탭에서 다시 로그인한 다음 여기에서 다시 제출하세요. 입력한 채용 정보는 이 페이지에 그대로 있습니다."
 
@@ -5695,42 +5697,42 @@ msgid "Insufficient credits. This board requires %1$s but your balance is %2$s."
 msgstr "크레딧이 부족해요. 이 게시판은 %1$s가 필요하지만 잔액은 %2$s예요."
 
 #: blocks/job-form-simple/render.php:278
-#: blocks/job-form/render.php:420
+#: blocks/job-form/render.php:424
 msgid "Job could not be posted. Please try again."
 msgstr "구인 공고를 게시하지 못했어요. 다시 시도해 주세요."
 
 #: blocks/job-form-simple/render.php:306
-#: blocks/job-form/render.php:486
+#: blocks/job-form/render.php:490
 msgid "We kept the job you were writing on this device."
 msgstr "작성 중이던 채용 공고를 이 기기에 보관해 두었습니다."
 
 #: blocks/job-form-simple/render.php:307
-#: blocks/job-form/render.php:487
+#: blocks/job-form/render.php:491
 msgid "Start over"
 msgstr "다시 시작"
 
 #: blocks/job-form-simple/render.php:325
-#: blocks/job-form/render.php:549
+#: blocks/job-form/render.php:553
 msgid "Job posted successfully!"
 msgstr "채용 공고가 성공적으로 등록되었어요!"
 
 #: blocks/job-form-simple/render.php:327
-#: blocks/job-form/render.php:553
+#: blocks/job-form/render.php:557
 msgid "Job submitted for review. You'll be notified once it's approved."
 msgstr "채용 공고가 검토를 위해 제출되었어요. 승인되면 알려드릴게요."
 
 #: blocks/job-form-simple/render.php:337
-#: blocks/job-form/render.php:563
+#: blocks/job-form/render.php:568
 msgid "View your job listing →"
 msgstr "채용 공고 보기 →"
 
 #: blocks/job-form-simple/render.php:341
-#: blocks/job-form/render.php:568
+#: blocks/job-form/render.php:576
 msgid "View my jobs"
 msgstr "내 채용공고 보기"
 
 #: blocks/job-form-simple/render.php:344
-#: blocks/job-form/render.php:571
+#: blocks/job-form/render.php:579
 msgid "Post another job"
 msgstr "다른 채용 공고 등록"
 
@@ -5739,12 +5741,12 @@ msgid "About the role"
 msgstr "직무 소개"
 
 #: blocks/job-form-simple/render.php:372
-#: blocks/job-form/render.php:589
+#: blocks/job-form/render.php:597
 msgid "Post to Board"
 msgstr "보드에 게시하기"
 
 #: blocks/job-form-simple/render.php:413
-#: blocks/job-form/render.php:626
+#: blocks/job-form/render.php:634
 #: core/class-applications-csv.php:98
 #: modules/notifications/emails/class-email-app-confirmation.php:87
 #: modules/notifications/emails/class-email-app-guest.php:87
@@ -5763,17 +5765,17 @@ msgid "Job title"
 msgstr "채용 공고 제목"
 
 #: blocks/job-form-simple/render.php:420
-#: blocks/job-form/render.php:633
+#: blocks/job-form/render.php:641
 msgid "e.g. Senior PHP Developer"
 msgstr "예: 시니어 PHP 개발자"
 
 #: blocks/job-form-simple/render.php:439
-#: blocks/job-form/render.php:657
+#: blocks/job-form/render.php:665
 msgid "Generate with AI"
 msgstr "AI로 생성하기"
 
 #: blocks/job-form-simple/render.php:440
-#: blocks/job-form/render.php:658
+#: blocks/job-form/render.php:666
 msgid "Generating…"
 msgstr "생성 중…"
 
@@ -5782,32 +5784,32 @@ msgid "Classification"
 msgstr "분류"
 
 #: blocks/job-form-simple/render.php:476
-#: blocks/job-form/render.php:915
+#: blocks/job-form/render.php:923
 msgid "Select a job type"
 msgstr "직업 유형을 선택하세요"
 
 #: blocks/job-form-simple/render.php:485
-#: blocks/job-form/render.php:935
+#: blocks/job-form/render.php:943
 msgid "Select a location"
 msgstr "위치를 선택하세요"
 
 #: blocks/job-form-simple/render.php:489
-#: blocks/job-form/render.php:941
+#: blocks/job-form/render.php:949
 msgid "Other (enter manually)…"
 msgstr "기타 (직접 입력)…"
 
 #: blocks/job-form-simple/render.php:499
-#: blocks/job-form/render.php:951
+#: blocks/job-form/render.php:959
 msgid "Custom location"
 msgstr "직접 입력 위치"
 
 #: blocks/job-form-simple/render.php:500
-#: blocks/job-form/render.php:952
+#: blocks/job-form/render.php:960
 msgid "e.g. Berlin, DE or Remote - Europe"
 msgstr "예: Berlin, DE 또는 Remote - Europe"
 
 #: blocks/job-form-simple/render.php:507
-#: blocks/job-form/render.php:968
+#: blocks/job-form/render.php:976
 msgid "Select experience level"
 msgstr "경력 수준을 선택하세요"
 
@@ -5828,18 +5830,18 @@ msgid "Compensation & schedule"
 msgstr "보상 및 일정"
 
 #: blocks/job-form-simple/render.php:528
-#: blocks/job-form/render.php:711
+#: blocks/job-form/render.php:719
 msgid "Salary Range"
 msgstr "급여 범위"
 
 #: blocks/job-form-simple/render.php:545
-#: blocks/job-form/render.php:742
+#: blocks/job-form/render.php:750
 #: core/class-form-custom-fields.php:766
 msgid "Min"
 msgstr "최소"
 
 #: blocks/job-form-simple/render.php:546
-#: blocks/job-form/render.php:758
+#: blocks/job-form/render.php:766
 #: core/class-form-custom-fields.php:767
 msgid "Max"
 msgstr "최대"
@@ -5849,7 +5851,7 @@ msgid "Period"
 msgstr "기간"
 
 #: blocks/job-form-simple/render.php:553
-#: blocks/job-form/render.php:792
+#: blocks/job-form/render.php:800
 msgid "Leave blank to hide salary from candidates."
 msgstr "지원자에게 급여를 숨기려면 비워 두세요."
 
@@ -5871,7 +5873,7 @@ msgstr "추가 정보"
 
 #. translators: %d: number of days
 #: blocks/job-form-simple/render.php:627
-#: blocks/job-form/render.php:1090
+#: blocks/job-form/render.php:1098
 #, php-format
 msgid "Featured is included with this board: it lists first for %d day."
 msgid_plural "Featured is included with this board: it lists first for %d days."
@@ -5879,20 +5881,20 @@ msgstr[0] "추천 노출이 이 보드에 포함되어 있습니다. %d일 동�
 
 #. translators: 1: number of days, 2: number of credits
 #: blocks/job-form-simple/render.php:640
-#: blocks/job-form/render.php:1103
+#: blocks/job-form/render.php:1111
 #, php-format
 msgid "Feature this job: it lists first for %1$d days (%2$s credit)."
 msgid_plural "Feature this job: it lists first for %1$d days (%2$s credits)."
 msgstr[0] "이 채용공고를 추천해요: %1$d일 동안 맨 위에 올라가요(%2$s 크레딧)."
 
 #: blocks/job-form-simple/render.php:657
-#: blocks/job-form/render.php:432
-#: blocks/job-form/render.php:1131
+#: blocks/job-form/render.php:436
+#: blocks/job-form/render.php:1139
 msgid "Post Job"
 msgstr "공고 등록"
 
 #: blocks/job-form-simple/render.php:658
-#: blocks/job-form/render.php:1134
+#: blocks/job-form/render.php:1142
 msgid "Posting…"
 msgstr "등록 중…"
 
@@ -5941,128 +5943,128 @@ msgstr "링크 추가"
 msgid "You are not authorized to edit this job."
 msgstr "이 채용 공고를 수정할 권한이 없어요."
 
-#: blocks/job-form/render.php:421
+#: blocks/job-form/render.php:425
 msgid "Job title is required before you can continue."
 msgstr "계속하려면 채용 공고 제목을 입력해야 해요."
 
-#: blocks/job-form/render.php:422
+#: blocks/job-form/render.php:426
 msgid "Job description is required before you can continue."
 msgstr "계속하려면 채용 공고 설명을 입력해야 해요."
 
-#: blocks/job-form/render.php:429
+#: blocks/job-form/render.php:433
 msgid "Insufficient credits to post on this board."
 msgstr "이 게시판에 게시하기에 크레딧이 부족해요."
 
-#: blocks/job-form/render.php:433
-#: blocks/job-form/render.php:1131
+#: blocks/job-form/render.php:437
+#: blocks/job-form/render.php:1139
 msgid "Update Job"
 msgstr "채용 공고 수정"
 
 #. translators: %s: localized application deadline date.
-#: blocks/job-form/render.php:443
+#: blocks/job-form/render.php:447
 #: blocks/job-single/render.php:562
 #, php-format
 msgid "Apply by %s"
 msgstr "%s까지 지원"
 
-#: blocks/job-form/render.php:444
+#: blocks/job-form/render.php:448
 #: templates/parts/job-category-field.php:50
 msgctxt "separator between category names"
 msgid ", "
 msgstr ", "
 
-#: blocks/job-form/render.php:462
+#: blocks/job-form/render.php:466
 msgid "Basics"
 msgstr "기본 정보"
 
-#: blocks/job-form/render.php:463
+#: blocks/job-form/render.php:467
 msgid "Details"
 msgstr "상세 정보"
 
-#: blocks/job-form/render.php:464
+#: blocks/job-form/render.php:468
 #: templates/parts/job-category-field.php:82
 msgid "Categories"
 msgstr "카테고리"
 
-#: blocks/job-form/render.php:481
+#: blocks/job-form/render.php:485
 #: modules/jobs/class-jobs-module.php:321
 msgid "Edit Job"
 msgstr "채용 공고 편집"
 
-#: blocks/job-form/render.php:491
+#: blocks/job-form/render.php:495
 msgid "Form progress"
 msgstr "양식 진행 상태"
 
 #. translators: 1: current step number, 2: number of steps, 3: step name.
-#: blocks/job-form/render.php:518
+#: blocks/job-form/render.php:522
 #, php-format
 msgid "Step %1$s of %2$s: %3$s"
 msgstr "%1$s/%2$s단계: %3$s"
 
-#: blocks/job-form/render.php:539
+#: blocks/job-form/render.php:543
 msgid "Buy Credits →"
 msgstr "크레딧 구매 →"
 
-#: blocks/job-form/render.php:550
+#: blocks/job-form/render.php:554
 msgid "Job updated."
 msgstr "채용공고를 업데이트했어요."
 
-#: blocks/job-form/render.php:583
+#: blocks/job-form/render.php:591
 msgid "Job Basics"
 msgstr "채용 기본 정보"
 
-#: blocks/job-form/render.php:680
+#: blocks/job-form/render.php:688
 msgid "Format with the toolbar above. For headings and quotes, use the + beside a line."
 msgstr "위 도구 모음으로 서식을 넣어요. 제목과 인용은 줄 옆의 + 를 쓰세요."
 
-#: blocks/job-form/render.php:696
+#: blocks/job-form/render.php:704
 msgid "Next: Details"
 msgstr "다음: 상세 정보"
 
-#: blocks/job-form/render.php:846
+#: blocks/job-form/render.php:854
 msgid "Link to your external ATS or application form."
 msgstr "외부 ATS 또는 지원 양식에 링크하세요."
 
-#: blocks/job-form/render.php:865
+#: blocks/job-form/render.php:873
 msgid "Candidates can apply directly by email."
 msgstr "지원자들이 이메일로 직접 지원할 수 있어요."
 
-#: blocks/job-form/render.php:881
-#: blocks/job-form/render.php:1002
-#: blocks/job-form/render.php:1122
+#: blocks/job-form/render.php:889
+#: blocks/job-form/render.php:1010
+#: blocks/job-form/render.php:1130
 msgid "← Back"
 msgstr "← 뒤로"
 
-#: blocks/job-form/render.php:884
+#: blocks/job-form/render.php:892
 msgid "Next: Categories"
 msgstr "다음: 카테고리"
 
-#: blocks/job-form/render.php:893
+#: blocks/job-form/render.php:901
 msgid "Classify Your Job"
 msgstr "채용 공고 분류하기"
 
-#: blocks/job-form/render.php:959
+#: blocks/job-form/render.php:967
 #: modules/jobs/class-jobs-module.php:415
 msgid "Experience Level"
 msgstr "경력 수준"
 
-#: blocks/job-form/render.php:982
+#: blocks/job-form/render.php:990
 msgid "Comma-separated. Helps candidates find your job via keyword search."
 msgstr "쉼표로 구분하세요. 지원자들이 키워드 검색으로 채용 공고를 찾는 데 도움이 돼요."
 
-#: blocks/job-form/render.php:1005
+#: blocks/job-form/render.php:1013
 msgid "Preview Job"
 msgstr "채용 공고 미리보기"
 
-#: blocks/job-form/render.php:1014
+#: blocks/job-form/render.php:1022
 msgid "Preview & Submit"
 msgstr "미리보기 및 제출"
 
-#: blocks/job-form/render.php:1066
+#: blocks/job-form/render.php:1074
 msgid "Description"
 msgstr "설명"
 
-#: blocks/job-form/render.php:1082
+#: blocks/job-form/render.php:1090
 msgid "Review the details above. Go back to make changes before submitting."
 msgstr "위의 세부 정보를 검토해 주세요. 제출 전에 뒤로 돌아가서 수정하세요."
 
@@ -10468,4 +10470,12 @@ msgstr ""
 
 #: modules/notifications/emails/class-email-app-status.php:90
 msgid "Button text that fits the link"
+msgstr ""
+
+#: blocks/job-form/render.php:421
+msgid "Changes saved. This job was rejected, so it is not on the board. Resubmit it to send it back for review."
+msgstr ""
+
+#: blocks/job-form/render.php:422
+msgid "Changes saved. This job is not on the board."
 msgstr ""

@@ -13,7 +13,7 @@ Search the block inserter for "Career Board" or the block name to find them. (Th
 | **Company Profile** | Public company profile with owner inline-edit and active job listings. |
 | **Employer Dashboard** | Employer dashboard with a sidebar that includes Overview, My Jobs, Post a Job, Applications, Profile, Saved Jobs, Saved Companies and Settings. A Credits section appears when the Credit System (Pro) is on. Applications has a List / Board toggle. The Board groups applicants into status columns, and its Move to menu changes an applicant's status. |
 | **Employer Registration** | Unified registration form for both employers and candidates. Users choose "Find a Job" (candidate) or "Hire Talent" (employer) on the same form. |
-| **Featured Jobs** | Grid of featured jobs. Good for homepages. |
+| **Featured Jobs** | Grid of featured jobs, each with the company logo, location, job type and salary. Good for homepages. |
 | **Job Alerts CTA** | A card that prompts candidates to create a job alert. It shows only when Pro job alerts are on. |
 | **Job Filters** | Taxonomy filter dropdowns (category, type, location, experience) for the job listings grid. |
 | **Job Form** | Step-by-step form (Basics, Details, Categories, Preview) for employers to post new jobs. |

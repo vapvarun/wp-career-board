@@ -96,7 +96,7 @@ foreach ( array( 'job-form', 'job-form-simple' ) as $wcb_block ) {
 	$wcb_view   = (string) file_get_contents( $wcb_dir . $wcb_block . '/view.js' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- local source file.
 	wcb_jfs_assert( str_contains( $wcb_render, $wcb_pending_msg ), "{$wcb_block}: says the job was submitted for review" );
 	$wcb_link_hidden = (bool) preg_match( '/data-wp-bind--href="state\.jobUrl"[^>]*state\.jobPending|state\.jobPending[^>]*data-wp-bind--href="state\.jobUrl"/', $wcb_render )
-		|| ( str_contains( $wcb_render, 'data-wp-bind--href="state.jobUrl" data-wp-class--wcb-hidden="!state.showJobLink"' ) && str_contains( $wcb_view, '! state.jobPending' ) );
+		|| ( preg_match( '/data-wp-bind--href="state\.jobUrl" data-wp-class--wcb-hidden="!state\.(showJobLink|hasJobPage)"/', $wcb_render ) && str_contains( $wcb_view, '! state.jobPending' ) );
 	wcb_jfs_assert( $wcb_link_hidden, "{$wcb_block}: hides the job link while pending" );
 	wcb_jfs_assert( (bool) preg_match( '/jobStatus\s*=\s*.*status/', $wcb_view ), "{$wcb_block}: stores the status from the REST answer" );
 	wcb_jfs_assert( str_contains( $wcb_view, "jobStatus === 'pending'" ), "{$wcb_block}: treats pending as held for review" );
@@ -108,6 +108,14 @@ foreach ( array( 'job-form', 'job-form-simple' ) as $wcb_block ) {
 	$wcb_view = (string) file_get_contents( $wcb_dir . $wcb_block . '/view.js' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- local source file.
 	wcb_jfs_assert( (bool) preg_match( '/setTimeout\( \(\) => \{.{0,300}?jobPending/s', $wcb_view ), "{$wcb_block}: keeps the review message instead of auto-resetting" );
 }
+
+// 3b-2. A saved edit of a job that is not live says so, has no link or date, and a rejected one can be resubmitted there.
+$wcb_render = (string) file_get_contents( $wcb_dir . 'job-form/render.php' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- local source file.
+$wcb_view   = (string) file_get_contents( $wcb_dir . 'job-form/view.js' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- local source file.
+wcb_jfs_assert( str_contains( $wcb_view, "state.jobStatus !== 'publish' && ! state.jobPending" ), 'job-form: a draft, closed or expired job is not live' );
+wcb_jfs_assert( str_contains( $wcb_view, 'state.deadline && ! state.jobPending && ! state.jobOffline' ), 'job-form: no live-until date for a job that is not live' );
+wcb_jfs_assert( str_contains( $wcb_render, 'data-wp-bind--href="state.jobUrl" data-wp-class--wcb-hidden="!state.hasJobPage"' ), 'job-form: no link to a job that is not live' );
+wcb_jfs_assert( str_contains( $wcb_render, 'data-wp-class--wcb-hidden="!state.jobRejected" data-wp-on--click="actions.resubmitJob"' ), 'job-form: a rejected job can be resubmitted from the message' );
 
 // 3c. Single-page success panel is the multi-step panel: same markup, shared styles, Post another job.
 $wcb_simple_render = (string) file_get_contents( $wcb_dir . 'job-form-simple/render.php' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- local source file.

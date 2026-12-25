@@ -329,6 +329,8 @@ $wcb_initial_state = apply_filters(
 		'submitting'        => false,
 		'submitted'         => false,
 		'jobUrl'            => '',
+		'jobStatus'         => $wcb_edit_job ? $wcb_edit_job->post_status : '',
+		'jobRejected'       => $wcb_edit_job && \WCB\Api\Endpoints\EmployersEndpoint::is_rejected_job( $wcb_edit_job ),
 		'error'             => '',
 		'validationError'   => '',
 		'validationField'   => '',
@@ -416,6 +418,8 @@ $wcb_initial_state = apply_filters(
 			array(
 				// Errors / validation.
 				'errorSessionExpired'      => __( 'You have been signed out. Sign in again in a new tab, then submit again here. Your job details are still on this page.', 'wp-career-board' ),
+				'jobRejectedSaved'         => __( 'Changes saved. This job was rejected, so it is not on the board. Resubmit it to send it back for review.', 'wp-career-board' ),
+				'jobOfflineSaved'          => __( 'Changes saved. This job is not on the board.', 'wp-career-board' ),
 				'errorConnection'          => __( 'Connection error. Please check your network and try again.', 'wp-career-board' ),
 				'errorSubmitFailed'        => __( 'Job could not be posted. Please try again.', 'wp-career-board' ),
 				'errorTitleRequired'       => __( 'Job title is required before you can continue.', 'wp-career-board' ),
@@ -545,13 +549,14 @@ $wcb_step_labels = array(
 		<span class="wcb-form-success__icon" aria-hidden="true"><?php echo \WCB\Core\Icon::svg( 'check' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- pre-escaped inside helper. ?></span>
 		<div>
 			<p class="wcb-form-success__title" data-wp-class--wcb-form-success__title--pending="state.jobPending">
-				<span data-wp-class--wcb-hidden="state.jobPending">
+				<span data-wp-class--wcb-hidden="!state.hasJobPage">
 					<span data-wp-class--wcb-hidden="state.isEditing"><?php esc_html_e( 'Job posted successfully!', 'wp-career-board' ); ?></span>
 					<span data-wp-class--wcb-hidden="!state.isEditing"><?php esc_html_e( 'Job updated.', 'wp-career-board' ); ?></span>
 				</span>
 				<span data-wp-class--wcb-hidden="!state.jobPending">
 					<?php esc_html_e( 'Job submitted for review. You\'ll be notified once it\'s approved.', 'wp-career-board' ); ?>
 				</span>
+				<span data-wp-class--wcb-hidden="!state.jobOffline" data-wp-text="state.jobOfflineMessage"></span>
 			</p>
 			<p
 				class="wcb-form-success__meta"
@@ -559,13 +564,16 @@ $wcb_step_labels = array(
 				data-wp-text="state.listingWindowMessage"
 			></p>
 			<p class="wcb-form-success__meta" hidden data-wp-bind--hidden="!state.featureError" data-wp-text="state.featureError"></p>
-			<a class="wcb-form-success__link" data-wp-bind--href="state.jobUrl" data-wp-class--wcb-hidden="state.jobPending">
+			<a class="wcb-form-success__link" data-wp-bind--href="state.jobUrl" data-wp-class--wcb-hidden="!state.hasJobPage">
 				<?php esc_html_e( 'View your job listing →', 'wp-career-board' ); ?>
 			</a>
+			<p class="wcb-form-error" role="alert" data-wp-class--wcb-form-error--show="state.hasError" data-wp-text="state.error"></p>
+			<p class="wcb-form-buy" hidden data-wp-bind--hidden="!state.buyUrl"><a class="wcb-btn wcb-btn--secondary" data-wp-bind--href="state.buyUrl"><?php esc_html_e( 'Buy credits', 'wp-career-board' ); ?></a></p>
 			<?php // Somewhere to go next, pending or live (Basecamp 10439859260). ?>
 			<div class="wcb-form-success__actions">
+				<button type="button" class="wcb-btn wcb-btn--primary" data-wp-class--wcb-hidden="!state.jobRejected" data-wp-on--click="actions.resubmitJob" data-wp-bind--disabled="state.submitting"><?php esc_html_e( 'Resubmit', 'wp-career-board' ); ?></button>
 				<?php if ( $wcb_my_jobs_url ) : ?>
-					<a class="wcb-btn wcb-btn--primary" href="<?php echo esc_url( $wcb_my_jobs_url ); ?>"><?php esc_html_e( 'View my jobs', 'wp-career-board' ); ?></a>
+					<a class="wcb-btn wcb-btn--primary" data-wp-class--wcb-btn--primary="!state.jobRejected" data-wp-class--wcb-btn--secondary="state.jobRejected" href="<?php echo esc_url( $wcb_my_jobs_url ); ?>"><?php esc_html_e( 'View my jobs', 'wp-career-board' ); ?></a>
 				<?php endif; ?>
 				<button type="button" class="wcb-form-success__reset" data-wp-on--click="actions.resetForm">
 					<?php esc_html_e( 'Post another job', 'wp-career-board' ); ?>
