@@ -35,10 +35,10 @@ final class DemoCommands extends AbstractCliCommand {
 	 * : How many jobs.
 	 *
 	 * [--applications=<count>]
-	 * : How many applications. Needs --people.
+	 * : How many applications.
 	 *
 	 * [--people=<ids>]
-	 * : Comma-separated user IDs of sample members.
+	 * : Comma-separated user IDs of sample members. Leave out for members the demo makes itself.
 	 *
 	 * [--dry-run]
 	 * : Count only.

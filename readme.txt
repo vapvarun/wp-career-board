@@ -71,6 +71,7 @@ Go to Career Board → Settings → Import and use the built-in migration tool. 
 * Improve  - Lists for AI tools are short: 10 rows with the key facts, and a link to the admin screen with the rest.
 * Improve  - Pending account deletions on the Privacy tab are listed soonest first.
 * Improve  - The Featured Jobs block shows the company logo, job type and salary.
+* Improve  - Sample data comes with six sample members who own the companies and apply for the jobs, each with a picture.
 * Fix      - Saving a rejected, closed or expired job no longer says it is live. A rejected job can be resubmitted right there.
 * Fix      - Job and company lists that load by filter or Load more, and in the app, show a closed job, a verified company, a new logo or a renamed location at once. They could be five minutes behind.
 * Fix      - Searching applications by candidate name finds every match on large boards. It stopped at 500 people.

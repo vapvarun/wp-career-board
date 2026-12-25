@@ -360,7 +360,11 @@ final class CandidatesModule {
 		$photo = $resume_id ? (int) get_post_meta( $resume_id, '_wcb_resume_photo_id', true ) : 0;
 		$url   = $photo ? wp_get_attachment_image_url( $photo, array( $size, $size ) ) : '';
 
-		return $url ? (string) $url : '';
+		if ( $url ) {
+			return (string) $url;
+		}
+		$user = get_userdata( $user_id );
+		return $user ? \WCB\Demo\SampleData::portrait( $user->user_email ) : '';
 	}
 
 	/**

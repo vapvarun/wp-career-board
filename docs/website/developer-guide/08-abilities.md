@@ -72,8 +72,8 @@ All names start with `career-board/`. Free registers 55.
 | `GET` | `get-setup-state` | Which setup steps are done, what is missing and where to fix it. |
 | `POST` | `run-setup` | Create the missing pages and roles and mark setup finished. Pages and settings the owner chose stay as they are. |
 | `GET` | `get-demo-state` | Whether demo content is on the site and how much of each kind. |
-| `POST` | `seed-demo` | Add demo companies and jobs, and applications from the people you pass. Runs in steps: call again with the same input and step set to next_step until next_step is null. No email is sent. |
-| `DELETE` | `remove-demo` | Delete the demo companies, jobs, applications and logos for good. The site's own content stays; its own jobs linked to a demo company are kept without a company and named in notice. Needs `confirm`. |
+| `POST` | `seed-demo` | Add demo companies, jobs and applications. Without people it makes six demo members of its own. Runs in steps: call again with the same input and step set to next_step until next_step is null. No email is sent. |
+| `DELETE` | `remove-demo` | Delete the demo companies, jobs, applications, logos and the demo members the plugin made for good. The site's own content stays; its own jobs linked to a demo company are kept without a company and named in notice. Needs `confirm`. |
 
 WP Career Board Pro adds 49:
 
