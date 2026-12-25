@@ -47,7 +47,7 @@ The buttons on each row change with the job's status:
 2. The job form opens with the current details filled in.
 3. Make your changes and click **Update Job**.
 
-A published job stays live while you edit it.
+A published job stays live while you edit it. A rejected job stays rejected after an edit: the message has a **Resubmit** button to send it back for review. A closed, expired or draft job stays off the board until you reopen or publish it from **My Jobs**.
 
 ## Close a job
 

@@ -616,7 +616,7 @@ msgstr "Sélectionner tous les employeurs"
 #: admin/class-admin-meta-boxes.php:414
 #: blocks/employer-dashboard/render.php:588
 #: blocks/job-form-simple/render.php:393
-#: blocks/job-form/render.php:609
+#: blocks/job-form/render.php:617
 #: blocks/job-stats/render.php:51
 #: modules/employers/class-employers-module.php:889
 #: modules/jobs/class-jobs-module.php:227
@@ -706,7 +706,7 @@ msgstr "Titre et description"
 #: blocks/candidate-dashboard/render.php:1197
 #: blocks/job-filters/render.php:90
 #: blocks/job-form-simple/render.php:483
-#: blocks/job-form/render.php:926
+#: blocks/job-form/render.php:934
 #: blocks/job-listings/render.php:692
 #: blocks/job-search-hero/render.php:85
 #: blocks/job-single/render.php:700
@@ -900,14 +900,14 @@ msgstr "Aperçu : %s. Importe les candidatures après les offres."
 #: admin/class-admin-job-editor.php:109
 #: blocks/job-form-simple/render.php:431
 #: blocks/job-form-simple/render.php:452
-#: blocks/job-form/render.php:649
-#: blocks/job-form/render.php:670
+#: blocks/job-form/render.php:657
+#: blocks/job-form/render.php:678
 msgid "Job description"
 msgstr "Description du poste"
 
 #: admin/class-admin-job-editor.php:101
 #: blocks/job-form-simple/render.php:444
-#: blocks/job-form/render.php:662
+#: blocks/job-form/render.php:670
 msgid "Describe the role, responsibilities and requirements…"
 msgstr "Décris le rôle, les responsabilités et les exigences…"
 
@@ -1118,7 +1118,7 @@ msgstr[0] "%d signalement"
 msgstr[1] "%d signalements"
 
 #: admin/class-admin-meta-boxes.php:119
-#: blocks/job-form/render.php:705
+#: blocks/job-form/render.php:713
 #: blocks/job-single/render.php:681
 msgid "Job Details"
 msgstr "Détails de l'emploi"
@@ -1152,7 +1152,7 @@ msgstr "Aucun motif de rejet enregistré."
 
 #: admin/class-admin-meta-boxes.php:339
 #: blocks/job-form-simple/render.php:530
-#: blocks/job-form/render.php:716
+#: blocks/job-form/render.php:724
 msgid "Currency"
 msgstr "Devise"
 
@@ -1163,25 +1163,25 @@ msgid "%1$s (%2$s)"
 msgstr "%1$s (%2$s)"
 
 #: admin/class-admin-meta-boxes.php:356
-#: blocks/job-form/render.php:776
+#: blocks/job-form/render.php:784
 msgid "Per"
 msgstr "Par"
 
 #: admin/class-admin-meta-boxes.php:358
 #: blocks/job-form-simple/render.php:548
-#: blocks/job-form/render.php:785
+#: blocks/job-form/render.php:793
 msgid "Year"
 msgstr "Année"
 
 #: admin/class-admin-meta-boxes.php:359
 #: blocks/job-form-simple/render.php:549
-#: blocks/job-form/render.php:786
+#: blocks/job-form/render.php:794
 msgid "Month"
 msgstr "Mois"
 
 #: admin/class-admin-meta-boxes.php:360
 #: blocks/job-form-simple/render.php:550
-#: blocks/job-form/render.php:787
+#: blocks/job-form/render.php:795
 msgid "Hour"
 msgstr "Heure"
 
@@ -1195,7 +1195,7 @@ msgstr "Salaire maximum"
 
 #: admin/class-admin-meta-boxes.php:390
 #: blocks/job-form-simple/render.php:563
-#: blocks/job-form/render.php:811
+#: blocks/job-form/render.php:819
 msgid "Application Deadline"
 msgstr "Date limite de candidature"
 
@@ -1209,13 +1209,13 @@ msgstr "Sans expiration (reste ouvert jusqu'à fermeture)"
 
 #: admin/class-admin-meta-boxes.php:405
 #: blocks/job-form-simple/render.php:578
-#: blocks/job-form/render.php:832
+#: blocks/job-form/render.php:840
 msgid "Apply URL"
 msgstr "URL de candidature"
 
 #: admin/class-admin-meta-boxes.php:410
 #: blocks/job-form-simple/render.php:583
-#: blocks/job-form/render.php:853
+#: blocks/job-form/render.php:861
 #: blocks/job-single/render.php:728
 msgid "Apply Email"
 msgstr "E-mail de candidature"
@@ -1240,7 +1240,7 @@ msgstr "Nom de l'entreprise (affiché sur l'annonce)"
 
 #: admin/class-admin-meta-boxes.php:445
 #: blocks/job-form-simple/render.php:559
-#: blocks/job-form/render.php:805
+#: blocks/job-form/render.php:813
 msgid "Remote-friendly position"
 msgstr "Poste compatible avec le télétravail"
 
@@ -1721,7 +1721,7 @@ msgstr "Devise Salaire Par Défaut"
 #: admin/class-admin-settings.php:771
 #: admin/views/wizard-steps/jobs.php:41
 #: blocks/job-form-simple/render.php:536
-#: blocks/job-form/render.php:730
+#: blocks/job-form/render.php:738
 #, php-format
 msgid "%1$s  -  %2$s (%3$s)"
 msgstr "%1$s  -  %2$s (%3$s)"
@@ -2773,7 +2773,7 @@ msgid "Load default"
 msgstr "Charger le défaut"
 
 #: admin/class-email-settings.php:219
-#: blocks/job-form/render.php:465
+#: blocks/job-form/render.php:469
 msgid "Preview"
 msgstr "Aperçu"
 
@@ -3903,7 +3903,7 @@ msgstr "%1$s%"
 
 #. translators: location dropdown label for jobs with no fixed place.
 #: blocks/candidate-dashboard/render.php:215
-#: blocks/job-form/render.php:1027
+#: blocks/job-form/render.php:1035
 #: blocks/job-listings/render.php:876
 #: blocks/job-single/render.php:458
 #: blocks/job-single/render.php:708
@@ -4018,7 +4018,7 @@ msgstr "Échec du téléchargement du fichier CV. Réessaye, s'il te plaît."
 #: blocks/employer-dashboard/render.php:379
 #: blocks/employer-registration/render.php:153
 #: blocks/job-form-simple/render.php:277
-#: blocks/job-form/render.php:419
+#: blocks/job-form/render.php:423
 #: blocks/job-listings/render.php:513
 #: blocks/job-single/render.php:405
 #: templates/parts/privacy-settings.php:47
@@ -4192,7 +4192,7 @@ msgstr "Recommandé pour toi"
 
 #: blocks/candidate-dashboard/render.php:745
 #: blocks/company-profile/render.php:394
-#: blocks/featured-jobs/render.php:98
+#: blocks/featured-jobs/render.php:125
 #: blocks/job-listings/render.php:898
 #: modules/jobs/class-jobs-module.php:322
 #: modules/notifications/emails/class-email-app-guest.php:76
@@ -4967,7 +4967,8 @@ msgstr "Ajoute le profil de ton entreprise avant de publier des postes."
 
 #: blocks/employer-dashboard/render.php:867
 #: blocks/job-form-simple/render.php:355
-#: blocks/job-form/render.php:1113
+#: blocks/job-form/render.php:571
+#: blocks/job-form/render.php:1121
 msgid "Buy credits"
 msgstr "Acheter des crédits"
 
@@ -4999,6 +5000,7 @@ msgid "Publish"
 msgstr "Publier"
 
 #: blocks/employer-dashboard/render.php:921
+#: blocks/job-form/render.php:574
 msgid "Resubmit"
 msgstr "Renvoyer"
 
@@ -5422,7 +5424,7 @@ msgstr "Retour"
 
 #: blocks/employer-registration/render.php:245
 #: blocks/job-form-simple/render.php:312
-#: blocks/job-form/render.php:1142
+#: blocks/job-form/render.php:1150
 #: blocks/job-single/render.php:1268
 msgid "Leave this field blank"
 msgstr "Laisse ce champ vide"
@@ -5492,7 +5494,7 @@ msgstr "Aucune offre en vedette à afficher. Marque les offres comme en vedette 
 msgid "Featured Jobs"
 msgstr "Offres en vedette"
 
-#: blocks/featured-jobs/render.php:106
+#: blocks/featured-jobs/render.php:133
 msgid "View all jobs"
 msgstr "Voir toutes les offres d'emploi"
 
@@ -5510,7 +5512,7 @@ msgstr "Configurer les alertes"
 
 #: blocks/job-filters/render.php:81
 #: blocks/job-form-simple/render.php:474
-#: blocks/job-form/render.php:906
+#: blocks/job-form/render.php:914
 #: blocks/job-listings/render.php:602
 #: blocks/job-search-hero/render.php:101
 #: blocks/job-single/render.php:686
@@ -5591,37 +5593,37 @@ msgstr "La publication déduit %1$s. Solde après : %2$s (actuellement %3$s)."
 
 #. translators: %1$s: localised expiry date, e.g. "June 12, 2026".
 #: blocks/job-form-simple/render.php:260
-#: blocks/job-form/render.php:437
+#: blocks/job-form/render.php:441
 #, php-format
 msgid "Your listing stays live until %1$s. You can renew it from your dashboard."
 msgstr "Ton offre reste en ligne jusqu'au %1$s. Tu peux la renouveler depuis ton tableau de bord."
 
 #. translators: %s: latest allowed deadline date.
 #: blocks/job-form-simple/render.php:262
-#: blocks/job-form/render.php:439
+#: blocks/job-form/render.php:443
 #, php-format
 msgid "Pick any date up to %s, the longest this board allows."
 msgstr "Choisis une date jusqu'au %s, le maximum autorisé par ce tableau."
 
 #. translators: %s: the largest salary accepted, e.g. 1,000,000,000
 #: blocks/job-form-simple/render.php:265
-#: blocks/job-form/render.php:425
+#: blocks/job-form/render.php:429
 msgid "Enter a job title first so AI can generate a description."
 msgstr "Saisis d’abord un intitulé de poste pour que l’IA puisse générer une description."
 
 #: blocks/job-form-simple/render.php:266
-#: blocks/job-form/render.php:426
+#: blocks/job-form/render.php:430
 msgid "Failed to generate description. Please try again."
 msgstr "Échec de la génération de la description. Réessaye, s'il te plaît."
 
 #: blocks/job-form-simple/render.php:270
-#: blocks/job-form/render.php:423
+#: blocks/job-form/render.php:427
 msgid "The minimum salary is more than the maximum."
 msgstr "Le salaire minimum dépasse le maximum."
 
 #. translators: %s: the largest salary accepted, e.g. 1,000,000,000
 #: blocks/job-form-simple/render.php:272
-#: blocks/job-form/render.php:424
+#: blocks/job-form/render.php:428
 #, php-format
 msgid "Enter a salary from 0 to %s."
 msgstr "Saisis un salaire de 0 à %s."
@@ -5632,7 +5634,7 @@ msgid "Job description is required."
 msgstr "La description de l'emploi est requise."
 
 #: blocks/job-form-simple/render.php:274
-#: blocks/job-form/render.php:418
+#: blocks/job-form/render.php:420
 msgid "You have been signed out. Sign in again in a new tab, then submit again here. Your job details are still on this page."
 msgstr "Tu as été déconnecté. Connecte-toi de nouveau dans un nouvel onglet, puis envoie à nouveau le formulaire ici. Les informations de ton offre sont toujours sur cette page."
 
@@ -5644,42 +5646,42 @@ msgid "Insufficient credits. This board requires %1$s but your balance is %2$s."
 msgstr "Crédits insuffisants. Ce tableau exige %1$s mais ton solde est %2$s."
 
 #: blocks/job-form-simple/render.php:278
-#: blocks/job-form/render.php:420
+#: blocks/job-form/render.php:424
 msgid "Job could not be posted. Please try again."
 msgstr "L'offre d'emploi n'a pas pu être publiée. Réessaye."
 
 #: blocks/job-form-simple/render.php:306
-#: blocks/job-form/render.php:486
+#: blocks/job-form/render.php:490
 msgid "We kept the job you were writing on this device."
 msgstr "Nous avons conservé sur cet appareil l’offre que tu rédigeais."
 
 #: blocks/job-form-simple/render.php:307
-#: blocks/job-form/render.php:487
+#: blocks/job-form/render.php:491
 msgid "Start over"
 msgstr "Recommencer"
 
 #: blocks/job-form-simple/render.php:325
-#: blocks/job-form/render.php:549
+#: blocks/job-form/render.php:553
 msgid "Job posted successfully!"
 msgstr "Offre publiée avec succès !"
 
 #: blocks/job-form-simple/render.php:327
-#: blocks/job-form/render.php:553
+#: blocks/job-form/render.php:557
 msgid "Job submitted for review. You'll be notified once it's approved."
 msgstr "Offre soumise pour examen. Tu seras notifié une fois qu'elle sera approuvée."
 
 #: blocks/job-form-simple/render.php:337
-#: blocks/job-form/render.php:563
+#: blocks/job-form/render.php:568
 msgid "View your job listing →"
 msgstr "Voir ton offre →"
 
 #: blocks/job-form-simple/render.php:341
-#: blocks/job-form/render.php:568
+#: blocks/job-form/render.php:576
 msgid "View my jobs"
 msgstr "Voir mes offres"
 
 #: blocks/job-form-simple/render.php:344
-#: blocks/job-form/render.php:571
+#: blocks/job-form/render.php:579
 msgid "Post another job"
 msgstr "Publier une autre offre"
 
@@ -5688,12 +5690,12 @@ msgid "About the role"
 msgstr "À propos du rôle"
 
 #: blocks/job-form-simple/render.php:372
-#: blocks/job-form/render.php:589
+#: blocks/job-form/render.php:597
 msgid "Post to Board"
 msgstr "Publier sur le tableau"
 
 #: blocks/job-form-simple/render.php:413
-#: blocks/job-form/render.php:626
+#: blocks/job-form/render.php:634
 #: core/class-applications-csv.php:98
 #: modules/notifications/emails/class-email-app-confirmation.php:87
 #: modules/notifications/emails/class-email-app-guest.php:87
@@ -5712,17 +5714,17 @@ msgid "Job title"
 msgstr "Titre du poste"
 
 #: blocks/job-form-simple/render.php:420
-#: blocks/job-form/render.php:633
+#: blocks/job-form/render.php:641
 msgid "e.g. Senior PHP Developer"
 msgstr "ex. Développeur PHP sénior"
 
 #: blocks/job-form-simple/render.php:439
-#: blocks/job-form/render.php:657
+#: blocks/job-form/render.php:665
 msgid "Generate with AI"
 msgstr "Générer avec l’IA"
 
 #: blocks/job-form-simple/render.php:440
-#: blocks/job-form/render.php:658
+#: blocks/job-form/render.php:666
 msgid "Generating…"
 msgstr "Génération…"
 
@@ -5731,32 +5733,32 @@ msgid "Classification"
 msgstr "Classification"
 
 #: blocks/job-form-simple/render.php:476
-#: blocks/job-form/render.php:915
+#: blocks/job-form/render.php:923
 msgid "Select a job type"
 msgstr "Sélectionne un type d'emploi"
 
 #: blocks/job-form-simple/render.php:485
-#: blocks/job-form/render.php:935
+#: blocks/job-form/render.php:943
 msgid "Select a location"
 msgstr "Sélectionne un lieu"
 
 #: blocks/job-form-simple/render.php:489
-#: blocks/job-form/render.php:941
+#: blocks/job-form/render.php:949
 msgid "Other (enter manually)…"
 msgstr "Autre (saisir manuellement)…"
 
 #: blocks/job-form-simple/render.php:499
-#: blocks/job-form/render.php:951
+#: blocks/job-form/render.php:959
 msgid "Custom location"
 msgstr "Lieu personnalisé"
 
 #: blocks/job-form-simple/render.php:500
-#: blocks/job-form/render.php:952
+#: blocks/job-form/render.php:960
 msgid "e.g. Berlin, DE or Remote - Europe"
 msgstr "ex. Berlin, DE ou Télétravail - Europe"
 
 #: blocks/job-form-simple/render.php:507
-#: blocks/job-form/render.php:968
+#: blocks/job-form/render.php:976
 msgid "Select experience level"
 msgstr "Sélectionne un niveau d'expérience"
 
@@ -5777,18 +5779,18 @@ msgid "Compensation & schedule"
 msgstr "Rémunération et horaire"
 
 #: blocks/job-form-simple/render.php:528
-#: blocks/job-form/render.php:711
+#: blocks/job-form/render.php:719
 msgid "Salary Range"
 msgstr "Plage salariale"
 
 #: blocks/job-form-simple/render.php:545
-#: blocks/job-form/render.php:742
+#: blocks/job-form/render.php:750
 #: core/class-form-custom-fields.php:766
 msgid "Min"
 msgstr "Min"
 
 #: blocks/job-form-simple/render.php:546
-#: blocks/job-form/render.php:758
+#: blocks/job-form/render.php:766
 #: core/class-form-custom-fields.php:767
 msgid "Max"
 msgstr "Max"
@@ -5798,7 +5800,7 @@ msgid "Period"
 msgstr "Période"
 
 #: blocks/job-form-simple/render.php:553
-#: blocks/job-form/render.php:792
+#: blocks/job-form/render.php:800
 msgid "Leave blank to hide salary from candidates."
 msgstr "Laisse vide pour masquer le salaire aux candidats."
 
@@ -5820,7 +5822,7 @@ msgstr "Détails supplémentaires"
 
 #. translators: %d: number of days
 #: blocks/job-form-simple/render.php:627
-#: blocks/job-form/render.php:1090
+#: blocks/job-form/render.php:1098
 #, php-format
 msgid "Featured is included with this board: it lists first for %d day."
 msgid_plural "Featured is included with this board: it lists first for %d days."
@@ -5829,7 +5831,7 @@ msgstr[1] "\"À la Une\" est inclus dans ce tableau : l'offre apparaît en premi
 
 #. translators: 1: number of days, 2: number of credits
 #: blocks/job-form-simple/render.php:640
-#: blocks/job-form/render.php:1103
+#: blocks/job-form/render.php:1111
 #, php-format
 msgid "Feature this job: it lists first for %1$d days (%2$s credit)."
 msgid_plural "Feature this job: it lists first for %1$d days (%2$s credits)."
@@ -5837,13 +5839,13 @@ msgstr[0] "Mettre ce poste à la Une : il apparaît en premier pendant %1$d jo
 msgstr[1] "Mettre ce poste à la Une : il apparaît en premier pendant %1$d jours (%2$s crédits)."
 
 #: blocks/job-form-simple/render.php:657
-#: blocks/job-form/render.php:432
-#: blocks/job-form/render.php:1131
+#: blocks/job-form/render.php:436
+#: blocks/job-form/render.php:1139
 msgid "Post Job"
 msgstr "Publier l'offre"
 
 #: blocks/job-form-simple/render.php:658
-#: blocks/job-form/render.php:1134
+#: blocks/job-form/render.php:1142
 msgid "Posting…"
 msgstr "Publication…"
 
@@ -5882,122 +5884,122 @@ msgstr "Ajouter le lien"
 msgid "You are not authorized to edit this job."
 msgstr "Tu n'es pas autorisé à modifier cet emploi."
 
-#: blocks/job-form/render.php:421
+#: blocks/job-form/render.php:425
 msgid "Job title is required before you can continue."
 msgstr "Le titre de l'emploi est requis avant que tu puisses continuer."
 
-#: blocks/job-form/render.php:422
+#: blocks/job-form/render.php:426
 msgid "Job description is required before you can continue."
 msgstr "La description du travail est requise avant de pouvoir continuer."
 
-#: blocks/job-form/render.php:429
+#: blocks/job-form/render.php:433
 msgid "Insufficient credits to post on this board."
 msgstr "Crédits insuffisants pour publier sur ce tableau."
 
-#: blocks/job-form/render.php:433
-#: blocks/job-form/render.php:1131
+#: blocks/job-form/render.php:437
+#: blocks/job-form/render.php:1139
 msgid "Update Job"
 msgstr "Mettre à jour l'Offre"
 
 #. translators: %s: localized application deadline date.
-#: blocks/job-form/render.php:443
+#: blocks/job-form/render.php:447
 #: blocks/job-single/render.php:562
 #, php-format
 msgid "Apply by %s"
 msgstr "Postule avant %s"
 
-#: blocks/job-form/render.php:462
+#: blocks/job-form/render.php:466
 msgid "Basics"
 msgstr "Bases"
 
-#: blocks/job-form/render.php:463
+#: blocks/job-form/render.php:467
 msgid "Details"
 msgstr "Détails"
 
-#: blocks/job-form/render.php:464
+#: blocks/job-form/render.php:468
 #: templates/parts/job-category-field.php:82
 msgid "Categories"
 msgstr "Catégories"
 
-#: blocks/job-form/render.php:481
+#: blocks/job-form/render.php:485
 #: modules/jobs/class-jobs-module.php:321
 msgid "Edit Job"
 msgstr "Modifier l'emploi"
 
-#: blocks/job-form/render.php:491
+#: blocks/job-form/render.php:495
 msgid "Form progress"
 msgstr "Progression du formulaire"
 
 #. translators: 1: current step number, 2: number of steps, 3: step name.
-#: blocks/job-form/render.php:518
+#: blocks/job-form/render.php:522
 #, php-format
 msgid "Step %1$s of %2$s: %3$s"
 msgstr "Étape %1$s sur %2$s : %3$s"
 
-#: blocks/job-form/render.php:539
+#: blocks/job-form/render.php:543
 msgid "Buy Credits →"
 msgstr "Acheter des crédits →"
 
-#: blocks/job-form/render.php:550
+#: blocks/job-form/render.php:554
 msgid "Job updated."
 msgstr "Poste mis à jour."
 
-#: blocks/job-form/render.php:583
+#: blocks/job-form/render.php:591
 msgid "Job Basics"
 msgstr "Bases de l'emploi"
 
-#: blocks/job-form/render.php:680
+#: blocks/job-form/render.php:688
 msgid "Format with the toolbar above. For headings and quotes, use the + beside a line."
 msgstr "Mets en forme avec la barre d'outils ci-dessus. Pour les titres et les citations, utilise le + à côté d'une ligne."
 
-#: blocks/job-form/render.php:696
+#: blocks/job-form/render.php:704
 msgid "Next: Details"
 msgstr "Suivant : Détails"
 
-#: blocks/job-form/render.php:846
+#: blocks/job-form/render.php:854
 msgid "Link to your external ATS or application form."
 msgstr "Lien vers ton ATS externe ou formulaire de candidature."
 
-#: blocks/job-form/render.php:865
+#: blocks/job-form/render.php:873
 msgid "Candidates can apply directly by email."
 msgstr "Les candidats peuvent postuler directement par email."
 
-#: blocks/job-form/render.php:881
-#: blocks/job-form/render.php:1002
-#: blocks/job-form/render.php:1122
+#: blocks/job-form/render.php:889
+#: blocks/job-form/render.php:1010
+#: blocks/job-form/render.php:1130
 msgid "← Back"
 msgstr "← Retour"
 
-#: blocks/job-form/render.php:884
+#: blocks/job-form/render.php:892
 msgid "Next: Categories"
 msgstr "Suivant : Catégories"
 
-#: blocks/job-form/render.php:893
+#: blocks/job-form/render.php:901
 msgid "Classify Your Job"
 msgstr "Classer Ton Offre d'Emploi"
 
-#: blocks/job-form/render.php:959
+#: blocks/job-form/render.php:967
 #: modules/jobs/class-jobs-module.php:415
 msgid "Experience Level"
 msgstr "Niveau d'Expérience"
 
-#: blocks/job-form/render.php:982
+#: blocks/job-form/render.php:990
 msgid "Comma-separated. Helps candidates find your job via keyword search."
 msgstr "Séparés par des virgules. Aide les candidats à trouver ton offre via la recherche par mots-clés."
 
-#: blocks/job-form/render.php:1005
+#: blocks/job-form/render.php:1013
 msgid "Preview Job"
 msgstr "Aperçu de l'Offre"
 
-#: blocks/job-form/render.php:1014
+#: blocks/job-form/render.php:1022
 msgid "Preview & Submit"
 msgstr "Aperçu et Soumettre"
 
-#: blocks/job-form/render.php:1066
+#: blocks/job-form/render.php:1074
 msgid "Description"
 msgstr "Description"
 
-#: blocks/job-form/render.php:1082
+#: blocks/job-form/render.php:1090
 msgid "Review the details above. Go back to make changes before submitting."
 msgstr "Examine les détails ci-dessus. Reviens en arrière pour faire des modifications avant de soumettre."
 
@@ -9012,7 +9014,7 @@ msgstr "Tableau de bord employeur"
 
 #: admin/class-pages.php:80
 #: blocks/job-form-simple/render.php:301
-#: blocks/job-form/render.php:481
+#: blocks/job-form/render.php:485
 msgctxt "page title"
 msgid "Post a Job"
 msgstr "Publier une offre d'emploi"
@@ -9064,7 +9066,7 @@ msgctxt "italic button glyph"
 msgid "I"
 msgstr "I"
 
-#: blocks/job-form/render.php:444
+#: blocks/job-form/render.php:448
 #: templates/parts/job-category-field.php:50
 msgctxt "separator between category names"
 msgid ", "
@@ -10506,4 +10508,12 @@ msgstr ""
 
 #: modules/notifications/emails/class-email-app-status.php:90
 msgid "Button text that fits the link"
+msgstr ""
+
+#: blocks/job-form/render.php:421
+msgid "Changes saved. This job was rejected, so it is not on the board. Resubmit it to send it back for review."
+msgstr ""
+
+#: blocks/job-form/render.php:422
+msgid "Changes saved. This job is not on the board."
 msgstr ""

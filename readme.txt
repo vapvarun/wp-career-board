@@ -70,6 +70,8 @@ Go to Career Board → Settings → Import and use the built-in migration tool. 
 * New      - The Jobs list has an "Another company" view: jobs that name a company their employer does not run.
 * Improve  - Lists for AI tools are short: 10 rows with the key facts, and a link to the admin screen with the rest.
 * Improve  - Pending account deletions on the Privacy tab are listed soonest first.
+* Improve  - The Featured Jobs block shows the company logo, job type and salary.
+* Fix      - Saving a rejected, closed or expired job no longer says it is live. A rejected job can be resubmitted right there.
 * Fix      - Job and company lists that load by filter or Load more, and in the app, show a closed job, a verified company, a new logo or a renamed location at once. They could be five minutes behind.
 * Fix      - Searching applications by candidate name finds every match on large boards. It stopped at 500 people.
 * Fix      - Job, company and resume titles keep words in < > when an administrator without the unfiltered HTML right saves them, as on multisite. Quick Edit shows such a title as typed.

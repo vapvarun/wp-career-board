@@ -3,7 +3,7 @@
 	font-family: inherit;
 }
 
-.wcb-featured-title {
+.wcb-featured-jobs .wcb-featured-title {
 	font-size: var(--wcb-text-2xl);
 	font-weight: var(--wcb-font-bold);
 	margin-bottom: var(--wcb-space-xl);
@@ -66,6 +66,20 @@
 	color: var(--wcb-text-secondary);
 	font-size: var(--wcb-text-sm);
 	margin: 0;
+}
+
+.wcb-featured-facts {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--wcb-space-sm);
+	margin: 0;
+	font-size: var(--wcb-text-sm);
+}
+
+.wcb-featured-salary {
+	color: var(--wcb-contrast);
+	font-weight: var(--wcb-font-semibold);
 }
 
 .wcb-featured-link {

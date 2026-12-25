@@ -64,17 +64,33 @@ if ( empty( $wcb_featured_posts ) ) {
 	<div class="wcb-featured-grid">
 		<?php \WCB\Core\CompanyMetaShape::prime_for_jobs( $wcb_featured_posts ); ?>
 		<?php foreach ( $wcb_featured_posts as $wcb_post ) : ?>
+			<?php
+			$wcb_feat_company = \WCB\Core\Text::title( \WCB\Core\CompanyMetaShape::name_for_job( $wcb_post ) );
+			$wcb_feat_logo    = \WCB\Core\CompanyMetaShape::logo_url( \WCB\Core\CompanyMetaShape::for_job( $wcb_post ) );
+			$wcb_feat_type    = implode( wp_get_list_item_separator(), \WCB\Core\Taxonomy::names( get_the_terms( $wcb_post->ID, 'wcb_job_type' ) ) );
+			$wcb_feat_cur     = (string) get_post_meta( $wcb_post->ID, '_wcb_salary_currency', true );
+			$wcb_feat_salary  = \WCB\Core\SalaryFormat::format(
+				(string) get_post_meta( $wcb_post->ID, '_wcb_salary_min', true ),
+				(string) get_post_meta( $wcb_post->ID, '_wcb_salary_max', true ),
+				'' !== $wcb_feat_cur ? $wcb_feat_cur : \WCB\Modules\Jobs\JobsMeta::default_currency(),
+				(string) get_post_meta( $wcb_post->ID, '_wcb_salary_type', true )
+			);
+			?>
 			<article class="wcb-featured-card">
+				<div class="wcb-avatar<?php echo $wcb_feat_logo ? ' wcb-avatar--logo' : ''; ?>" aria-hidden="true">
+					<?php if ( $wcb_feat_logo ) : ?>
+						<img src="<?php echo esc_url( $wcb_feat_logo ); ?>" alt="" loading="lazy" decoding="async" />
+					<?php else : ?>
+						<span><?php echo esc_html( \WCB\Core\CompanyMetaShape::initials( $wcb_feat_company, $wcb_post->post_title ) ); ?></span>
+					<?php endif; ?>
+				</div>
 				<h3 class="wcb-featured-card-title">
 					<a href="<?php echo esc_url( get_permalink( $wcb_post->ID ) ); ?>">
 						<?php echo esc_html( $wcb_post->post_title ); ?>
 					</a>
 				</h3>
 
-				<?php
-				$wcb_feat_company = \WCB\Core\CompanyMetaShape::name_for_job( $wcb_post );
-				if ( $wcb_feat_company ) :
-					?>
+				<?php if ( $wcb_feat_company ) : ?>
 					<p class="wcb-featured-company"><?php echo esc_html( $wcb_feat_company ); ?></p>
 				<?php endif; ?>
 
@@ -92,6 +108,17 @@ if ( empty( $wcb_featured_posts ) ) {
 				if ( $wcb_feat_location ) :
 					?>
 					<p class="wcb-featured-location"><?php echo esc_html( $wcb_feat_location ); ?></p>
+				<?php endif; ?>
+
+				<?php if ( $wcb_feat_type || $wcb_feat_salary ) : ?>
+					<p class="wcb-featured-facts">
+						<?php if ( $wcb_feat_type ) : ?>
+							<span class="wcb-badge wcb-badge--type"><?php echo esc_html( $wcb_feat_type ); ?></span>
+						<?php endif; ?>
+						<?php if ( $wcb_feat_salary ) : ?>
+							<span class="wcb-featured-salary"><?php echo esc_html( $wcb_feat_salary ); ?></span>
+						<?php endif; ?>
+					</p>
 				<?php endif; ?>
 
 				<a class="wcb-featured-link" href="<?php echo esc_url( get_permalink( $wcb_post->ID ) ); ?>">
