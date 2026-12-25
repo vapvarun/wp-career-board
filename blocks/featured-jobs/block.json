@@ -26,6 +26,9 @@
       "default": ""
     }
   },
+  "supports": {
+    "align": [ "wide", "full" ]
+  },
   "style": "file:./style.css",
   "render": "file:./render.php"
 }

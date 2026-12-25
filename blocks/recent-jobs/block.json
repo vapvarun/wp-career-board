@@ -14,6 +14,9 @@
     "showViewAll": { "type": "boolean", "default": true },
     "viewAllUrl": { "type": "string", "default": "" }
   },
+  "supports": {
+    "align": [ "wide", "full" ]
+  },
   "style": "file:./style.css",
   "render": "file:./render.php"
 }

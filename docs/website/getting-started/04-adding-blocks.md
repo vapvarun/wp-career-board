@@ -20,7 +20,7 @@ Search the block inserter for "Career Board" or the block name to find them. (Th
 | **Job Form (Single-Page)** | Every field on one screen. Use it in a sidebar, modal or partner page. |
 | **Job Listings** | Reactive job listings grid with load-more and bookmark toggle. Updates on search/filter without page reload. |
 | **Job Search** | Keyword search bar that drives the job listings grid. |
-| **Job Search Hero** | Full-width search form with optional category, location and job type dropdowns, in a horizontal or vertical layout. Good for homepages. |
+| **Job Search Hero** | Search form with optional category, location and job type dropdowns, in a horizontal or vertical layout. Good for homepages. |
 | **Job Single** | Full job detail view with an apply panel and a "Report this job" control. |
 | **Job Stats** | Stat strip showing the number of jobs, companies and candidates. |
 | **Recent Jobs** | List of the most recently published jobs. Good for sidebars or homepages. |
@@ -56,6 +56,8 @@ Some blocks have settings you can adjust in the block sidebar:
 - **Show filter sidebar**
 - **Show page heading** - off by default; leave it off when the page already has a heading
 - **Filter sidebar** - reorder the filter groups (Job type, Experience, Category, Tags, Location, Job board, Salary) with Move up and Move down, and hide any you do not need. Settings are per-block, so each Job Listings placement can have its own filter order.
+
+**Width:** Job Search Hero, Featured Jobs, Recent Jobs and Job Stats follow your page's content width. Choose **Wide width** or **Full width** in the block toolbar to make them wider (your theme has to support it).
 
 **Job Search Hero:**
 - **Layout** - horizontal (default) or vertical

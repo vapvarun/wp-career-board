@@ -1,3 +1,11 @@
+/* The layout follows the bar's own width, so it also works in a narrow content
+ * column or beside a sidebar. flex-grow: a contained box has no content width,
+ * so inside a Row block it would collapse without it. */
+.wcb-search-hero {
+	container-type: inline-size;
+	flex-grow: 1;
+}
+
 .wcb-search-hero__form {
 	display: flex;
 	gap: var(--wcb-space-md);
@@ -90,10 +98,10 @@
 	}
 }
 
-/* Tablet: the search gets its own full-width row and the filters share the
+/* Below desktop: the search gets its own full-width row and the filters share the
    row below, as on Find Jobs. On one row the selects squeezed the search to
    under 100px at 768 (Basecamp 10439833472). */
-@media (max-width: 1024px) {
+@container (max-width: 976px) {
 	.wcb-search-hero--horizontal .wcb-search-hero__form {
 		flex-wrap: wrap;
 	}
@@ -108,7 +116,7 @@
 	}
 }
 
-@media (max-width: 640px) {
+@container (max-width: 592px) {
 	.wcb-search-hero__form {
 		flex-direction: column;
 	}
