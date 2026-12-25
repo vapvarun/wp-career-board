@@ -148,6 +148,25 @@ class WpjmImporter {
 		}
 		$company_id = (int) ( $existing[0] ?? 0 );
 
+		// Someone else's company with the same name or website: the job keeps the name as text.
+		// Linked, its applicants would show to whoever runs that company, on a typed name alone.
+		$author = (int) $source->post_author;
+		if ( $company_id && ! user_can( $author, 'manage_options' ) ) {
+			$linked  = get_users(
+				array(
+					'meta_key'   => '_wcb_company_id', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+					'meta_value' => (string) $company_id, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
+					'fields'     => 'ID',
+					'number'     => 200,
+				)
+			);
+			$runners = array_map( 'intval', array_merge( array_column( \WCB\Modules\Employers\EmployersModule::company_owners( $company_id ), 'id' ), $linked ) );
+			$runners = array_filter( $runners, static fn ( int $id ): bool => ! user_can( $id, 'manage_options' ) );
+			if ( $runners && ! in_array( $author, $runners, true ) ) {
+				return 0;
+			}
+		}
+
 		// Matched by name alone: adopt the website WPJM knows (structured data uses it).
 		if ( $company_id && '' !== $website && '' === (string) get_post_meta( $company_id, '_wcb_website', true ) ) {
 			update_post_meta( $company_id, '_wcb_website', $website );
@@ -177,9 +196,9 @@ class WpjmImporter {
 			}
 		}
 
-		// An employer without a company adopts the one their jobs name.
-		$author = (int) $source->post_author;
-		if ( $company_id && $author > 0 && ! get_user_meta( $author, '_wcb_company_id', true ) ) {
+		// An employer without a company adopts the one their jobs name, if it is theirs:
+		// the link lets them run it, and anyone can type another company's name on a job.
+		if ( $company_id && $author > 0 && ! get_user_meta( $author, '_wcb_company_id', true ) && (int) get_post_field( 'post_author', $company_id ) === $author ) {
 			update_user_meta( $author, '_wcb_company_id', $company_id );
 		}
 		return $company_id;

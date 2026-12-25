@@ -90,6 +90,9 @@ wcb_assert( false !== strpos( wcb_rtl_link( 'wcb-test-rtl-plain' ), 'zz-rtl-fixt
 wcb_assert( false === strpos( wcb_rtl_link( 'wcb-test-rtl-none' ), '-rtl.css' ), 'a style with no twin keeps its own file (no 404)' );
 wcb_assert( false === strpos( wcb_rtl_link( 'wcb-test-rtl-other' ), '-rtl.css' ), 'a style outside our plugin folders is not touched' );
 
+wcb_assert( 'View all ←' === __( 'View all →', 'wp-career-board' ) && '→ Back' === __( '← Back', 'wp-career-board' ), 'the arrow of an untranslated link turns' );
+wcb_assert( 'WP Job Manager → Jobs' === __( 'WP Job Manager → Jobs', 'wp-career-board' ) && 'Alle →' === Rtl::turn_arrow( 'Alle →', 'View all →' ), 'an arrow inside a text, and a translation, stay as written' );
+
 // LTR request: nothing is opted in.
 $wcb_locale->text_direction = 'ltr';
 wp_styles()->text_direction = 'ltr';
@@ -97,6 +100,7 @@ wp_register_style( 'wcb-test-rtl-ltr', WCB_URL . 'assets/css/zz-rtl-fixture.css'
 Rtl::enable();
 $wcb_ltr_data = wp_styles()->get_data( 'wcb-test-rtl-ltr', 'rtl' );
 wcb_assert( empty( $wcb_ltr_data ), 'on an LTR request no style is opted into RTL' );
+wcb_assert( 'View all →' === __( 'View all →', 'wp-career-board' ), 'on an LTR request the arrow stays' );
 
 // Cleanup.
 foreach ( array( 'wcb-test-rtl-block', 'wcb-test-rtl-plain', 'wcb-test-rtl-none', 'wcb-test-rtl-other', 'wcb-test-rtl-ltr' ) as $wcb_handle ) {

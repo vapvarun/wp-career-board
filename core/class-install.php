@@ -1336,6 +1336,10 @@ final class Install {
 
 			$skipped = 0;
 			foreach ( $job_ids as $job_id ) {
+				if ( CompanyMetaShape::imported_from_wpjm( (int) $job_id ) ) {
+					++$skipped;
+					continue;
+				}
 				$author_id = (int) get_post_field( 'post_author', (int) $job_id );
 
 				if ( ! isset( $author_memo[ $author_id ] ) ) {

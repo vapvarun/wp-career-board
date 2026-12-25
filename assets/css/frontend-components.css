@@ -1153,9 +1153,13 @@
  * and that is a reading column (about 645px on Twenty Twenty-Five). A Career Board
  * screen placed straight in it gets the canonical width instead; it still fills
  * a narrower parent, so a block dropped into a small group keeps inheriting it.
+ * The search bar, featured jobs, recent jobs and stats are parts of an owner's own page,
+ * not a screen: they follow the page's content width, and Wide or Full when chosen.
+ * Pro's four follow too, except the search above the resume list: that pair is the Find Candidates screen.
  */
-.is-layout-constrained > [class*="wp-block-wp-career-board"],
-.is-layout-constrained > [class*="wp-block-wcb-"],
+.is-layout-constrained > [class*="wp-block-wp-career-board"]:not(.alignwide, .alignfull, .wp-block-wp-career-board-job-search-hero, .wp-block-wp-career-board-featured-jobs, .wp-block-wp-career-board-recent-jobs, .wp-block-wp-career-board-job-stats),
+.is-layout-constrained > [class*="wp-block-wcb-"]:not(.alignwide, .alignfull, .wp-block-wcb-resume-search-hero, .wp-block-wcb-featured-companies, .wp-block-wcb-featured-candidates, .wp-block-wcb-open-to-work),
+.is-layout-constrained > .wp-block-wcb-resume-search-hero:not(.alignwide, .alignfull):has(+ .wp-block-wcb-resume-archive),
 .is-layout-constrained > .wcb-page-heading {
 	max-width: var(--wcb-container-max-width, 1280px);
 }

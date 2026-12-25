@@ -42,7 +42,7 @@ Creates the pages your board needs, each with the correct block already placed. 
 
 ### 5. Sample data
 
-The sample data box starts unticked. Tick it to install sample categories, job types, companies and demo jobs, so you can see how the board looks before you add real data. Click **Finish Setup** to complete.
+The sample data box starts unticked. Tick it to install sample categories, job types, companies, demo jobs, applications and the six sample members they belong to, so you can see how the board looks before you add real data. Click **Finish Setup** to complete.
 
 ### Extra steps with Pro
 

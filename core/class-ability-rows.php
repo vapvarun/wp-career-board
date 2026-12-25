@@ -1853,7 +1853,7 @@ final class AbilityRows {
 			),
 			'career-board/seed-demo'       => array(
 				'label'       => __( 'Add demo content', 'wp-career-board' ),
-				'description' => __( 'Add demo companies and jobs, and applications from the people you pass. Runs in steps: call again with the same input and step set to next_step until next_step is null. No email is sent.', 'wp-career-board' ),
+				'description' => __( 'Add demo companies, jobs and applications. Without people it makes six demo members of its own. Runs in steps: call again with the same input and step set to next_step until next_step is null. No email is sent.', 'wp-career-board' ),
 				'annotations' => self::marks( false, false, true, false ),
 				'input'       => Abilities::input(
 					array(
@@ -1882,7 +1882,7 @@ final class AbilityRows {
 								'type'    => 'integer',
 								'minimum' => 1,
 							),
-							'description' => __( 'User ids of sample members. A third own the companies, the others apply. Needed for applications.', 'wp-career-board' ),
+							'description' => __( 'User ids of sample members. A third own the companies, the others apply. Leave out for demo members made by the plugin.', 'wp-career-board' ),
 						),
 						'start_date' => array(
 							'type'        => 'string',
@@ -1920,7 +1920,7 @@ final class AbilityRows {
 			),
 			'career-board/remove-demo'     => array(
 				'label'       => __( 'Remove demo content', 'wp-career-board' ),
-				'description' => __( 'Delete the demo companies, jobs, applications and logos for good. The site\'s own content stays; its own jobs linked to a demo company are kept without a company and named in notice.', 'wp-career-board' ),
+				'description' => __( 'Delete the demo companies, jobs, applications, logos and the demo members the plugin made for good. The site\'s own content stays; its own jobs linked to a demo company are kept without a company and named in notice.', 'wp-career-board' ),
 				'annotations' => self::marks( false, true, true, false ),
 				'confirm'     => true,
 				'input'       => Abilities::input(),

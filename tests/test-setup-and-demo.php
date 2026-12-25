@@ -120,7 +120,19 @@ foreach ( array( '99', '2', '20' ) as $step ) {
 	$ok( 400 === $code && ! SampleData::state()['present'] && ! get_option( 'wcb_sample_data_installed' ), "step {$step} without a running seed is refused, got {$code}" );
 }
 list( $code, $r ) = $run( 'seed-demo', array( 'dry_run' => true ) );
-$ok( 200 === $code && array( 'companies' => 3, 'jobs' => 8 ) === $r['counts'], 'the default is 3 companies and 8 jobs: ' . wp_json_encode( $r ) );
+$ok( 200 === $code && array( 'companies' => 3, 'jobs' => 8, 'applications' => 12 ) === $r['counts'], 'the default is 3 companies, 8 jobs and 12 applications: ' . wp_json_encode( $r ) );
+
+// Without people the demo makes its own members, and takes only those away.
+$users = static fn(): int => (int) count_users()['total_users'];
+$had   = $users();
+SampleData::seed_all();
+$own_people = (array) get_option( 'wcb_sample_data_ids' )['people'];
+$ok( 6 === count( $own_people ) && $had + 6 === $users(), 'six members are made' );
+$ok( ! array_filter( $own_people, static fn( $id ) => ! str_contains( (string) get_avatar_url( $id ), 'assets/demo/people/' ) ), 'each with a picture' );
+$ok( 12 === SampleData::state()['counts']['applications'], 'they apply' );
+$ok( ! array_filter( array_merge( ...array_values( array_intersect_key( (array) get_option( 'wcb_sample_data_ids' ), array_flip( array( 'companies', 'jobs', 'applications' ) ) ) ) ), static fn( $id ) => ! in_array( (int) get_post_field( 'post_author', $id ), $own_people, true ) ), 'and everything belongs to them' );
+SampleData::remove();
+$ok( $had === $users(), 'removing takes them away again' );
 
 $input = array( 'kinds' => array( 'companies' => 6, 'jobs' => 30, 'applications' => 25 ), 'people' => $people, 'profile' => array( 'business' => 'software for hospitals' ) );
 $steps = 0;

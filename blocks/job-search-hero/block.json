@@ -20,6 +20,7 @@
   "style": "file:./style.css",
   "render": "file:./render.php",
   "supports": {
+    "align": [ "wide", "full" ],
     "interactivity": true
   }
 }

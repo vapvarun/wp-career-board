@@ -25,9 +25,9 @@ $wcb_has_menus = array() !== get_registered_nav_menus();
 					<input type="checkbox" id="wcb-install-sample">
 					<span class="wcb-toggle-slider"></span>
 				</span>
-				<?php esc_html_e( 'Add sample companies and jobs', 'wp-career-board' ); ?>
+				<?php esc_html_e( 'Add sample companies, jobs and applications', 'wp-career-board' ); ?>
 			</label>
-			<p class="description"><?php esc_html_e( 'Helps you see how everything looks before adding real data. No user accounts are created, and you can remove it all later from Settings.', 'wp-career-board' ); ?></p>
+			<p class="description"><?php esc_html_e( 'Helps you see how everything looks before adding real data. Six sample members are added too, and you can remove it all later from Settings.', 'wp-career-board' ); ?></p>
 		<?php endif; ?>
 	</div>
 </div>

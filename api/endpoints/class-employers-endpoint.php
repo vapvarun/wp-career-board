@@ -861,15 +861,30 @@ final class EmployersEndpoint extends RestController {
 					'fields'         => 'ids',
 					'no_found_rows'  => true,
 					'meta_query'     => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- one-off backfill bounded to a single author's jobs.
-						'relation' => 'OR',
 						array(
-							'key'     => '_wcb_company_id',
-							'compare' => 'NOT EXISTS',
+							'relation' => 'OR',
+							array(
+								'key'     => '_wcb_company_id',
+								'compare' => 'NOT EXISTS',
+							),
+							array(
+								'key'     => '_wcb_company_id',
+								'value'   => array( '', '0' ),
+								'compare' => 'IN',
+							),
 						),
+						// An imported job's author may list for several shops: see imported_from_wpjm().
 						array(
-							'key'     => '_wcb_company_id',
-							'value'   => array( '', '0' ),
-							'compare' => 'IN',
+							'relation' => 'OR',
+							array(
+								'key'     => '_wcb_migrated_source',
+								'compare' => 'NOT EXISTS',
+							),
+							array(
+								'key'     => '_wcb_migrated_source',
+								'value'   => 'wp-job-manager',
+								'compare' => '!=',
+							),
 						),
 					),
 				)

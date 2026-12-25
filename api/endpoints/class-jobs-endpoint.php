@@ -1607,7 +1607,7 @@ final class JobsEndpoint extends RestController {
 			'id'                 => $p->ID,
 			'candidate_id'       => $candidate_id,
 			// Resume photo, else '' (the board shows initials; never the grey Gravatar silhouette).
-			'avatar_url'         => isset( $photos[ $p->ID ] ) ? \WCB\Modules\Candidates\CandidatesModule::photo_url( $candidate_id, 48, $photos[ $p->ID ] ) : '',
+			'avatar_url'         => isset( $photos[ $p->ID ] ) ? \WCB\Modules\Candidates\CandidatesModule::photo_url( $candidate_id, 48, $photos[ $p->ID ] ) : ( $candidate_user ? \WCB\Demo\SampleData::portrait( $candidate_user->user_email ) : '' ),
 			'applicant_name'     => $candidate_user
 				? \WCB\Modules\Candidates\CandidatesModule::public_name( $candidate_id )
 				: (string) get_post_meta( $p->ID, '_wcb_guest_name', true ),

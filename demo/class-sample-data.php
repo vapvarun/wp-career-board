@@ -29,6 +29,11 @@ final class SampleData {
 	private const STEP = 20;
 
 	/**
+	 * Address of the demo's own members; `.invalid` can never be a real one.
+	 */
+	private const MAIL = '@wcb-demo.invalid';
+
+	/**
 	 * The canonical sample vocabulary, by taxonomy.
 	 *
 	 * Public because it is the ONE source for "what terms does a demo site have".
@@ -58,7 +63,7 @@ final class SampleData {
 	 * What can be seeded and how many are made when the caller gives no counts.
 	 *
 	 * @since 1.8.7
-	 * @return array<string, array{label: string, default: int, max: int, needs?: string}>
+	 * @return array<string, array{label: string, default: int, max: int}>
 	 */
 	public static function kinds(): array {
 		return array(
@@ -76,7 +81,6 @@ final class SampleData {
 				'label'   => __( 'Applications', 'wp-career-board' ),
 				'default' => 12,
 				'max'     => 200,
-				'needs'   => 'people',
 			),
 		);
 	}
@@ -132,8 +136,8 @@ final class SampleData {
 		}
 
 		$notes = array();
-		$plan  = self::plan( (array) ( $options['kinds'] ?? array() ), array_map( 'strval', (array) ( $options['profile'] ?? array() ) ), count( $people ), $notes );
-		// Nothing to create (applications without people): do not mark the demo as installed.
+		$plan  = self::plan( (array) ( $options['kinds'] ?? array() ), array_map( 'strval', (array) ( $options['profile'] ?? array() ) ), $people ? count( $people ) : count( self::content( 'people' ) ), $notes );
+		// Nothing to create (applications without jobs): do not mark the demo as installed.
 		if ( $dry_run || ! $plan ) {
 			return array(
 				'created'   => array(),
@@ -145,7 +149,7 @@ final class SampleData {
 
 		$from    = max( 0, (int) $step );
 		$created = array();
-		$ids     = array_merge( array_fill_keys( array( 'companies', 'jobs', 'applications', 'terms', 'images', 'linked' ), array() ), (array) get_option( 'wcb_sample_data_ids', array() ) );
+		$ids     = array_merge( array_fill_keys( array( 'companies', 'jobs', 'applications', 'terms', 'images', 'linked', 'people' ), array() ), (array) get_option( 'wcb_sample_data_ids', array() ) );
 		// A later step continues a running seed: its number is one we return, and the step before it made something.
 		$made = count( $ids['companies'] ) + count( $ids['jobs'] ) + count( $ids['applications'] );
 		if ( $from && ( $from % self::STEP || $from >= count( $plan ) || $made <= $from - self::STEP ) ) {
@@ -163,6 +167,7 @@ final class SampleData {
 			}
 		};
 		add_action( 'created_term', $record, 10, 3 );
+		$people = $people ? $people : self::members( $start, $ids );
 		foreach ( array_slice( $plan, $from, self::STEP ) as list( $kind, $item ) ) {
 			$post_id = match ( $kind ) {
 				'companies' => self::add_company( $item, $start, $people, $ids ),
@@ -187,8 +192,9 @@ final class SampleData {
 			 *
 			 * @since 1.3.1
 			 * @since 1.8.7 `applications`, `images` and `linked` (user IDs) in `$ids`.
+			 * @since 1.9.0 `people` (user IDs the demo made) in `$ids`.
 			 *
-			 * @param array{companies: int[], jobs: int[], applications: int[], terms: list<array{term_id: int, taxonomy: string}>, images: int[], linked: int[]} $ids Created IDs.
+			 * @param array{companies: int[], jobs: int[], applications: int[], terms: list<array{term_id: int, taxonomy: string}>, images: int[], linked: int[], people: int[]} $ids Created IDs.
 			 */
 			do_action( 'wcb_sample_data_installed', $ids );
 		}
@@ -225,7 +231,7 @@ final class SampleData {
 	/**
 	 * Demo content of a kind, from content/demo/.
 	 *
-	 * @param string $kind companies, jobs or applications.
+	 * @param string $kind companies, jobs, applications or people.
 	 * @return array<int, array<string, mixed>>
 	 */
 	private static function content( string $kind ): array {
@@ -233,11 +239,88 @@ final class SampleData {
 	}
 
 	/**
+	 * The demo's own members, for a caller who passes nobody. Made once and recorded in `$ids`.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param int                                     $start Start of the demo, a timestamp.
+	 * @param array<string, array<int|string, mixed>> $ids   Created IDs.
+	 * @return int[] User IDs, the ones who run companies first.
+	 */
+	private static function members( int $start, array &$ids ): array {
+		$people = array();
+		foreach ( self::content( 'people' ) as $person ) {
+			$user = get_user_by( 'email', $person['slug'] . self::MAIL );
+			$id   = $user ? $user->ID : wp_insert_user(
+				array(
+					'user_login'      => 'wcb-demo-' . $person['slug'],
+					'user_email'      => $person['slug'] . self::MAIL,
+					'user_pass'       => wp_generate_password( 32 ),
+					'display_name'    => $person['name'],
+					'nickname'        => $person['name'],
+					'first_name'      => strtok( $person['name'], ' ' ),
+					'last_name'       => strtok( '' ),
+					'role'            => $person['role'],
+					'user_registered' => gmdate( 'Y-m-d H:i:s', $start - 121 * DAY_IN_SECONDS ),
+				)
+			);
+			if ( ! is_wp_error( $id ) ) {
+				$people[] = (int) $id;
+			}
+		}
+		$ids['people'] = $people;
+		return $people;
+	}
+
+	/**
+	 * The bundled portrait of one of the demo's own members.
+	 *
+	 * Hooked to `pre_get_avatar_data`; a picture somebody already gave stays.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param array<string, mixed> $args        Avatar arguments.
+	 * @param mixed                $id_or_email User id, address, WP_User, WP_Post or WP_Comment.
+	 * @return array<string, mixed>
+	 */
+	public static function picture( $args, $id_or_email ) {
+		if ( ! empty( $args['url'] ) ) {
+			return $args;
+		}
+		if ( $id_or_email instanceof \WP_Comment ) {
+			$id_or_email = $id_or_email->user_id ? $id_or_email->user_id : $id_or_email->comment_author_email;
+		} elseif ( $id_or_email instanceof \WP_Post ) {
+			$id_or_email = $id_or_email->post_author;
+		}
+		if ( is_numeric( $id_or_email ) ) {
+			$id_or_email = get_userdata( (int) $id_or_email );
+		}
+		$url = self::portrait( $id_or_email instanceof \WP_User ? $id_or_email->user_email : ( is_string( $id_or_email ) ? $id_or_email : '' ) );
+		if ( '' !== $url ) {
+			$args['url']          = $url;
+			$args['found_avatar'] = true;
+		}
+		return $args;
+	}
+
+	/**
+	 * Address of the bundled portrait, or '' for anybody who is not one of the demo's own members.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param string $email Member's email address.
+	 * @return string
+	 */
+	public static function portrait( string $email ): string {
+		return preg_match( '/^([a-z]+)' . preg_quote( self::MAIL, '/' ) . '$/D', $email, $m ) && is_readable( WCB_DIR . "assets/demo/people/{$m[1]}.webp" ) ? WCB_URL . "assets/demo/people/{$m[1]}.webp" : '';
+	}
+
+	/**
 	 * Everything to create, in order: companies, their jobs, then applications.
 	 *
 	 * @param array<string, mixed>  $kinds   Kind => count; empty for the defaults.
 	 * @param array<string, string> $profile What the site is about.
-	 * @param int                   $people  How many people the caller passed.
+	 * @param int                   $people  How many people take part.
 	 * @param string[]              $notes   Notes for the caller.
 	 * @return array<int, array{0: string, 1: array<string, mixed>}>
 	 */
@@ -246,13 +329,6 @@ final class SampleData {
 		foreach ( self::kinds() as $kind => $about ) {
 			$counts[ $kind ] = min( $about['max'], max( 0, (int) ( $kinds ? ( $kinds[ $kind ] ?? 0 ) : $about['default'] ) ) );
 		}
-		if ( ! $people ) {
-			if ( ! empty( $kinds['applications'] ) ) {
-				$notes[] = __( 'Applications were left out: they need people, the ids of the members who apply.', 'wp-career-board' );
-			}
-			$counts['applications'] = 0;
-		}
-
 		$companies = self::content( 'companies' );
 		$jobs      = self::content( 'jobs' );
 		$words     = array_filter( (array) preg_split( '/\W+/u', strtolower( implode( ' ', array( $profile['business'] ?? '', $profile['audience'] ?? '' ) ) ) ), static fn( $word ): bool => strlen( (string) $word ) > 3 );
@@ -315,7 +391,7 @@ final class SampleData {
 	 *
 	 * @param array<string, mixed>                  $item   Content.
 	 * @param int                                   $start  Start of the demo, a timestamp.
-	 * @param int[]                                 $people People passed by the caller.
+	 * @param int[]                                 $people People who take part.
 	 * @param array<string, array<int|string, mixed>> $ids  Created IDs.
 	 * @return int Post ID, or 0.
 	 */
@@ -458,11 +534,11 @@ final class SampleData {
 	}
 
 	/**
-	 * Create an application from one of the people the caller passed.
+	 * Create an application from one of the people.
 	 *
 	 * @param array<string, mixed>                    $item   Content.
 	 * @param int                                     $start  Start of the demo, a timestamp.
-	 * @param int[]                                   $people People passed by the caller.
+	 * @param int[]                                   $people People who take part.
 	 * @param array<string, array<int|string, mixed>> $ids    Created IDs.
 	 * @return int Post ID, or 0.
 	 */
@@ -834,6 +910,15 @@ final class SampleData {
 			$company = (int) get_user_meta( $user_id, '_wcb_company_id', true );
 			if ( $company && ! get_post( $company ) ) {
 				delete_user_meta( $user_id, '_wcb_company_id' );
+			}
+		}
+
+		// The demo's own members, never somebody the caller passed. What an owner wrote as one of them stays.
+		require_once ABSPATH . 'wp-admin/includes/user.php';
+		foreach ( array_map( 'intval', (array) ( $ids['people'] ?? array() ) ) as $user_id ) {
+			$user = get_userdata( $user_id );
+			if ( $user && str_ends_with( $user->user_email, self::MAIL ) && get_current_user_id() !== $user_id ) {
+				wp_delete_user( $user_id, get_current_user_id() ? get_current_user_id() : 1 );
 			}
 		}
 

@@ -35,6 +35,25 @@ class Rtl {
 		foreach ( array( 'wp_print_styles', 'admin_print_styles', 'wp_print_footer_scripts', 'admin_print_footer_scripts' ) as $hook ) {
 			add_action( $hook, array( self::class, 'enable' ), 1 );
 		}
+		add_filter( 'gettext_wp-career-board', array( self::class, 'turn_arrow' ), 10, 2 );
+		add_filter( 'gettext_wp-career-board-pro', array( self::class, 'turn_arrow' ), 10, 2 );
+	}
+
+	/**
+	 * Turn the arrow that opens or closes a link text, such as "View all →".
+	 *
+	 * Only a text without a translation: a translator has already chosen theirs.
+	 *
+	 * @since 1.9.0
+	 * @param string $translation Translated text.
+	 * @param string $text        Source text.
+	 * @return string
+	 */
+	public static function turn_arrow( $translation, $text ) {
+		if ( $translation !== $text || ! is_rtl() ) {
+			return $translation;
+		}
+		return (string) preg_replace( array( '/ →$/u', '/^← /u' ), array( ' ←', '→ ' ), $text );
 	}
 
 	/**
