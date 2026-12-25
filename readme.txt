@@ -88,6 +88,7 @@ Go to Career Board → Settings → Import and use the built-in migration tool. 
 * Fix      - After an import from WP Job Manager, a job without a company no longer shows the company of another job by the same author.
 * Security - An import from WP Job Manager only gives an author the company their own jobs created, not one that someone else runs. A job that names another employer's company shows the name without joining that company.
 * Fix      - In right-to-left, the arrow in links such as "View all" points left.
+* Fix      - Featured Jobs has space above "View all jobs".
 * Dev      - GET /wcb/v1/applications lists applications across all jobs for administrators, and /jobs and /companies take a status.
 * Dev      - Filter wcb_member_row changes a member in the list-members result.
 * Dev      - Filter wcb_trash_types adds a post type to what the abilities can trash, restore and delete.
