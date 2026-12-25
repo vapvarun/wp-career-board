@@ -97,6 +97,19 @@
 	text-decoration: underline;
 }
 
+/* "View all jobs" under the cards: room to breathe, the same link style as Recent Jobs. */
+.wcb-featured-jobs > .wcb-widget-view-all {
+	display: inline-block;
+	margin-top: var(--wcb-space-lg);
+	font-size: var(--wcb-text-sm);
+	color: var(--wcb-primary-text);
+	text-decoration: none;
+}
+
+.wcb-featured-jobs > .wcb-widget-view-all:hover {
+	text-decoration: underline;
+}
+
 @media (max-width: 640px) {
 	.wcb-featured-grid {
 		grid-template-columns: minmax(0, 1fr);
