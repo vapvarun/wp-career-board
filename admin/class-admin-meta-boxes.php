@@ -810,7 +810,7 @@ class AdminMetaBoxes {
 			// "- Select a company -" on a job that had a company. Honour the unlink.
 			delete_post_meta( $post_id, '_wcb_company_id' );
 			delete_post_meta( $post_id, '_wcb_company_name' );
-		} else {
+		} elseif ( ! \WCB\Core\CompanyMetaShape::imported_without_company( $post_id ) ) {
 			// Unlinked job saved with nothing selected — adopt the author's company
 			// rather than leaving it orphaned. Without this an admin pressing Update
 			// on an employer's job permanently strips the link the REST create just

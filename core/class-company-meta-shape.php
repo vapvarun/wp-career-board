@@ -50,7 +50,9 @@ final class CompanyMetaShape {
 	 */
 	public static function for_job( \WP_Post $job ): int {
 		$company_id = (int) get_post_meta( $job->ID, '_wcb_company_id', true );
-		$company_id = $company_id ? $company_id : (int) get_user_meta( (int) $job->post_author, '_wcb_company_id', true );
+		if ( ! $company_id && ! self::imported_without_company( $job->ID ) ) {
+			$company_id = (int) get_user_meta( (int) $job->post_author, '_wcb_company_id', true );
+		}
 		// A deleted or trashed company brands nothing: its name, logo and
 		// schema must not keep showing on the employer's other jobs.
 		// WordPress does not cache a post that is not there, so a list of jobs
@@ -61,6 +63,19 @@ final class CompanyMetaShape {
 			self::$gone[ $company_id ] = true;
 		}
 		return false === $status || 'trash' === $status ? 0 : $company_id;
+	}
+
+	/**
+	 * Whether a job came from WP Job Manager without a company. Its author may
+	 * list for several shops, so it never borrows the author's company.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param int $job_id Job post ID.
+	 * @return bool
+	 */
+	public static function imported_without_company( int $job_id ): bool {
+		return 'wp-job-manager' === get_post_meta( $job_id, '_wcb_migrated_source', true ) && '' === (string) get_post_meta( $job_id, '_wcb_company_name', true );
 	}
 
 	/**

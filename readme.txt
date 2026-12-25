@@ -86,6 +86,7 @@ Go to Career Board → Settings → Import and use the built-in migration tool. 
 * Fix      - New applications are titled with the applicant's and the job's names, not their numbers. Earlier applications keep their title.
 * Fix      - Job Search Hero, Featured Jobs, Recent Jobs and Job Stats follow the page's content width on block themes, offer Wide and Full, and fit a narrow column.
 * Fix      - After an import from WP Job Manager, a job without a company no longer shows the company of another job by the same author.
+* Security - An import from WP Job Manager only gives an author the company their own jobs created, not one that someone else runs.
 * Fix      - In right-to-left, the arrow in links such as "View all" points left.
 * Dev      - GET /wcb/v1/applications lists applications across all jobs for administrators, and /jobs and /companies take a status.
 * Dev      - Filter wcb_member_row changes a member in the list-members result.
