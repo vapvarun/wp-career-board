@@ -308,7 +308,7 @@ class AdminSettings {
 			'emails'       => __( 'Emails', 'wp-career-board' ),
 			'mobile-app'   => __( 'Mobile App', 'wp-career-board' ),
 			'pages'        => __( 'Pages', 'wp-career-board' ),
-			'integrations' => __( 'Integrations', 'wp-career-board' ),
+			'integrations' => __( 'Add-ons', 'wp-career-board' ),
 			'advanced'     => __( 'Advanced', 'wp-career-board' ),
 		);
 
@@ -408,23 +408,6 @@ class AdminSettings {
 	}
 
 	/**
-	 * Pro feature teaser tabs shown in the sidebar when Pro is not active.
-	 *
-	 * @since  1.0.0
-	 * @return array<string,array{label:string}> Keyed by slug.
-	 */
-	private function get_pro_teaser_tabs(): array {
-		return array(
-			'pipeline'      => array( 'label' => __( 'Pipeline', 'wp-career-board' ) ),
-			'credits'       => array( 'label' => __( 'Credits', 'wp-career-board' ) ),
-			'field-builder' => array( 'label' => __( 'Field Builder', 'wp-career-board' ) ),
-			'ai-settings'   => array( 'label' => __( 'AI Settings', 'wp-career-board' ) ),
-			'job-feed'      => array( 'label' => __( 'Job feed', 'wp-career-board' ) ),
-			'boards'        => array( 'label' => __( 'Boards', 'wp-career-board' ) ),
-		);
-	}
-
-	/**
 	 * Render the Emails tab — delegates to EmailSettings::render_form().
 	 *
 	 * @since  1.0.0
@@ -475,8 +458,8 @@ class AdminSettings {
 				<div class="wcb-settings-row wcb-settings-row--block">
 			<?php $wcb_demo_url = SetupWizard::demo_installer_url(); ?>
 			<?php if ( '' !== $wcb_demo_url ) : ?>
-					<p class="description wcb-settings-intro"><?php esc_html_e( 'Wbcom Demo Installer is active. It builds the full demo for every Wbcom plugin on this site, with sample people, applications and company logos, and removes it all in one click.', 'wp-career-board' ); ?></p>
-					<a class="button button-secondary" href="<?php echo esc_url( $wcb_demo_url ); ?>"><?php esc_html_e( 'Open Demo Installer', 'wp-career-board' ); ?></a>
+					<p class="description wcb-settings-intro"><?php esc_html_e( 'The Wbcom Assistant is active. It builds the full demo for every Wbcom plugin on this site, with sample people, applications and company logos, and removes it all in one click.', 'wp-career-board' ); ?></p>
+					<a class="button button-secondary" href="<?php echo esc_url( $wcb_demo_url ); ?>"><?php esc_html_e( 'Open the Wbcom Assistant', 'wp-career-board' ); ?></a>
 			<?php else : ?>
 					<p class="description wcb-settings-intro"><?php esc_html_e( 'Add sample companies, jobs and applications so you can explore every feature. Six sample members are added with them, and you can remove it all again any time.', 'wp-career-board' ); ?></p>
 					<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
@@ -610,12 +593,11 @@ class AdminSettings {
 
 			<div class="wcb-page-header">
 				<div class="wcb-page-header__left">
-					<h2 class="wcb-page-header__title">
+					<h1 class="wcb-page-header__title">
 						<i data-lucide="settings" class="wcb-icon--lg"></i>
-		<?php esc_html_e( 'WP Career Board', 'wp-career-board' ); ?>
-						<span class="wcb-version-badge">v<?php echo esc_html( WCB_VERSION ); ?></span>
-					</h2>
-					<p class="wcb-page-header__desc"><?php esc_html_e( 'Career Board settings and configuration', 'wp-career-board' ); ?></p>
+		<?php esc_html_e( 'Settings', 'wp-career-board' ); ?>
+					</h1>
+					<p class="wcb-page-header__desc"><?php esc_html_e( 'How jobs, applications, sign-ups and emails work on your site.', 'wp-career-board' ); ?></p>
 				</div>
 				<div class="wcb-page-header__actions">
 					<a href="<?php echo esc_url( admin_url( 'admin.php?page=wcb-setup&wcb_rerun=1' ) ); ?>" class="wcb-btn">
@@ -630,13 +612,6 @@ class AdminSettings {
 
 				<!-- Sidebar -->
 				<aside class="wcb-settings-sidebar">
-					<div class="wcb-settings-sidebar__brand">
-						<span class="wcb-settings-sidebar__logo"><i data-lucide="briefcase"></i></span>
-						<span class="wcb-settings-sidebar__brand-text">
-							<strong><?php esc_html_e( 'Career Board', 'wp-career-board' ); ?></strong>
-							<span>v<?php echo esc_html( WCB_VERSION ); ?></span>
-						</span>
-					</div>
 		<?php foreach ( $wcb_groups as $wcb_gkey => $wcb_group ) : ?>
 					<nav class="wcb-settings-nav-group" aria-label="<?php echo esc_attr( $wcb_group['label'] ); ?>">
 						<span class="wcb-settings-nav-group__label"><?php echo esc_html( $wcb_group['label'] ); ?></span>
@@ -651,28 +626,6 @@ class AdminSettings {
 			<?php endforeach; ?>
 					</nav>
 		<?php endforeach; ?>
-		<?php
-		// Pro filter (F-1) decides whether to show the Pro teasers nav group.
-		$wcb_pro_active_for_teasers = (bool) apply_filters( 'wcb_pro_active', false );
-		$wcb_pro_upsell_url         = (string) apply_filters( 'wcb_pro_upsell_url', 'https://store.wbcomdesigns.com/wp-career-board-pro/' );
-		if ( ! $wcb_pro_active_for_teasers ) :
-			?>
-			<?php $wcb_pro_teasers = $this->get_pro_teaser_tabs(); ?>
-					<nav class="wcb-settings-nav-group wcb-settings-nav-group--pro-teasers" aria-label="<?php esc_attr_e( 'Pro', 'wp-career-board' ); ?>">
-						<span class="wcb-settings-nav-group__label"><?php esc_html_e( 'Pro', 'wp-career-board' ); ?></span>
-			<?php foreach ( $wcb_pro_teasers as $wcb_teaser_slug => $wcb_teaser ) : ?>
-							<a href="<?php echo esc_url( $wcb_pro_upsell_url ); ?>"
-								target="_blank"
-								rel="noopener noreferrer"
-								class="wcb-settings-nav-item wcb-settings-nav-item--teaser"
-								aria-label="<?php echo esc_attr( sprintf( '%s — %s', $wcb_teaser['label'], __( 'Requires Pro', 'wp-career-board' ) ) ); ?>">
-								<i data-lucide="<?php echo esc_attr( $wcb_tab_icons[ $wcb_teaser_slug ] ?? 'lock' ); ?>"></i>
-				<?php echo esc_html( $wcb_teaser['label'] ); ?>
-								<i data-lucide="lock" class="wcb-icon wcb-nav-lock-icon"></i>
-							</a>
-			<?php endforeach; ?>
-					</nav>
-		<?php endif; ?>
 		<?php
 		/**
 		 * Filter the documentation link in the settings sidebar.
@@ -1225,16 +1178,6 @@ class AdminSettings {
 				</div><!-- .wcb-settings-content -->
 			</div><!-- .wcb-settings-wrap -->
 
-			<p class="wcb-settings-page-footer">
-				<a href="<?php echo esc_url( admin_url( 'admin.php?page=wcb-setup&wcb_rerun=1' ) ); ?>">
-					<?php esc_html_e( 'Re-run Setup Wizard', 'wp-career-board' ); ?>
-				</a>
-				<span class="separator" aria-hidden="true">·</span>
-				<a href="<?php echo esc_url( admin_url( 'admin.php?page=wp-career-board' ) ); ?>">
-					<?php esc_html_e( 'Back to Dashboard', 'wp-career-board' ); ?>
-				</a>
-			</p>
-
 		</div>
 		<?php
 	}
@@ -1326,11 +1269,12 @@ class AdminSettings {
 		<form method="post" action="options.php">
 		<?php settings_fields( 'wcb_settings_group' ); ?>
 		<?php SettingsSchema::form_fields( array( 'dark_mode_default', 'app_password_login' ) ); ?>
-		<h2><?php esc_html_e( 'App branding', 'wp-career-board' ); ?></h2>
-		<p class="description">
-			<?php esc_html_e( 'How your companion app looks. These are served to the app and ignored by the website, which follows your theme.', 'wp-career-board' ); ?>
-		</p>
-
+		<div class="wcb-card">
+			<div class="wcb-card__head">
+				<p class="wcb-card__title"><?php esc_html_e( 'App branding', 'wp-career-board' ); ?></p>
+				<p class="wcb-card__desc"><?php esc_html_e( 'How your companion app looks. These are served to the app and ignored by the website, which follows your theme.', 'wp-career-board' ); ?></p>
+			</div>
+			<div class="wcb-card__body">
 		<div class="wcb-settings-row">
 			<div class="wcb-settings-row-label"><?php esc_html_e( 'Colour and Logo', 'wp-career-board' ); ?></div>
 			<div class="wcb-settings-row-control">
@@ -1356,18 +1300,25 @@ class AdminSettings {
 		<div class="wcb-settings-row">
 			<div class="wcb-settings-row-label"><?php echo esc_html( SettingsCatalog::text( 'dark_mode_default', 'label' ) ); ?></div>
 			<div class="wcb-settings-row-control">
-				<label for="wcb-dark-mode-default">
-					<input type="checkbox" id="wcb-dark-mode-default" name="wcb_settings[dark_mode_default]" value="1" <?php checked( $wcb_dark ); ?>>
+				<label class="wcb-toggle-label" for="wcb-dark-mode-default">
+					<span class="wcb-toggle">
+						<input type="checkbox" id="wcb-dark-mode-default" name="wcb_settings[dark_mode_default]" value="1" <?php checked( $wcb_dark ); ?>>
+						<span class="wcb-toggle-slider"></span>
+					</span>
 					<?php echo esc_html( SettingsCatalog::text( 'dark_mode_default', 'toggle' ) ); ?>
 				</label>
 			</div>
 		</div>
 
-		<h2><?php esc_html_e( 'Legal links', 'wp-career-board' ); ?></h2>
-		<p class="description">
-			<?php esc_html_e( 'App stores require a published terms link and a way to report abuse. Anything left blank is sent as empty rather than a placeholder link, except the abuse contact, where the app shows your privacy page instead. Your privacy policy comes from Settings > Privacy in WordPress.', 'wp-career-board' ); ?>
-		</p>
+			</div>
+		</div>
 
+		<div class="wcb-card">
+			<div class="wcb-card__head">
+				<p class="wcb-card__title"><?php esc_html_e( 'Legal links', 'wp-career-board' ); ?></p>
+				<p class="wcb-card__desc"><?php esc_html_e( 'App stores require a published terms link and a way to report abuse. Anything left blank is sent as empty rather than a placeholder link, except the abuse contact, where the app shows your privacy page instead. Your privacy policy comes from Settings > Privacy in WordPress.', 'wp-career-board' ); ?></p>
+			</div>
+			<div class="wcb-card__body">
 		<div class="wcb-settings-row">
 			<div class="wcb-settings-row-label"><label for="wcb-terms-url"><?php echo esc_html( SettingsCatalog::text( 'terms_url', 'label' ) ); ?></label></div>
 			<div class="wcb-settings-row-control">
@@ -1397,7 +1348,14 @@ class AdminSettings {
 			</div>
 		</div>
 
-		<h2><?php esc_html_e( 'Sign-in', 'wp-career-board' ); ?></h2>
+			</div>
+		</div>
+
+		<div class="wcb-card">
+			<div class="wcb-card__head">
+				<p class="wcb-card__title"><?php esc_html_e( 'Sign-in', 'wp-career-board' ); ?></p>
+			</div>
+			<div class="wcb-card__body">
 		<div class="wcb-settings-row">
 			<div class="wcb-settings-row-label"><?php echo esc_html( SettingsCatalog::text( 'app_password_login', 'label' ) ); ?></div>
 			<div class="wcb-settings-row-control">
@@ -1409,6 +1367,9 @@ class AdminSettings {
 					<?php echo esc_html( SettingsCatalog::text( 'app_password_login', 'toggle' ) ); ?>
 				</label>
 				<span class="description"><?php echo esc_html( SettingsCatalog::text( 'app_password_login', 'help' ) ); ?></span>
+			</div>
+		</div>
+
 			</div>
 		</div>
 

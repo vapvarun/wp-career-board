@@ -50,7 +50,7 @@ final class CompanionRegistry {
 		return (array) apply_filters(
 			'wcb_companions',
 			array(
-				'buddynext'       => array(
+				'buddynext'            => array(
 					'label'     => __( 'BuddyNext', 'wp-career-board' ),
 					'why'       => __( 'Community engine - profiles, activity feeds, and member spaces.', 'wp-career-board' ),
 					'detect'    => static fn() => defined( 'BUDDYNEXT_VERSION' ),
@@ -60,9 +60,10 @@ final class CompanionRegistry {
 						'basename' => 'buddynext/buddynext.php',
 					),
 					'store_url' => 'https://wbcomdesigns.com/downloads/buddynext/',
-					'unlocks'   => __( 'Member profiles and activity feeds for job seekers.', 'wp-career-board' ),
+					'unlocks'   => defined( 'BUDDYNEXTPRO_VERSION' ) ? __( 'Job posts appear in the activity feed.', 'wp-career-board' ) : '',
+					'with_pro'  => __( 'With BuddyNext Pro: job posts appear in the activity feed.', 'wp-career-board' ),
 				),
-				'jetonomy'        => array(
+				'jetonomy'             => array(
 					'label'     => __( 'Jetonomy', 'wp-career-board' ),
 					'why'       => __( 'Discussion forums and Q&A for your members.', 'wp-career-board' ),
 					'detect'    => static fn() => function_exists( 'jetonomy' ) || class_exists( '\\Jetonomy\\Plugin' ),
@@ -72,11 +73,10 @@ final class CompanionRegistry {
 						'basename' => 'jetonomy/jetonomy.php',
 					),
 					'store_url' => 'https://wbcomdesigns.com/downloads/jetonomy/',
-					'unlocks'   => __( 'Forums and Q&A on the same site, using the same member accounts.', 'wp-career-board' ),
 				),
-				'wb-gamification' => array(
+				'wb-gamification'      => array(
 					'label'     => __( 'WB Gamification', 'wp-career-board' ),
-					'why'       => __( 'Points and badges for applications and hires.', 'wp-career-board' ),
+					'why'       => __( 'Points, badges and leaderboards for active members.', 'wp-career-board' ),
 					'detect'    => static fn() => defined( 'WB_GAM_VERSION' ) || function_exists( 'wb_gam_submit_event' ),
 					'free'      => array(
 						'item_id'  => 1662147,
@@ -84,9 +84,9 @@ final class CompanionRegistry {
 						'basename' => 'wb-gamification/wb-gamification.php',
 					),
 					'store_url' => 'https://wbcomdesigns.com/downloads/wordpress-gamification-plugin/',
-					'unlocks'   => __( 'Engagement rewards for applicants and hiring milestones.', 'wp-career-board' ),
+					'unlocks'   => __( 'Points for posting a job, applying and getting hired.', 'wp-career-board' ),
 				),
-				'learnomy'        => array(
+				'learnomy'             => array(
 					'label'     => __( 'Learnomy', 'wp-career-board' ),
 					'why'       => __( 'Online courses and certificates for your members.', 'wp-career-board' ),
 					'detect'    => static fn() => defined( 'LEARNOMY_VERSION' ) || class_exists( '\\Learnomy\\Learnomy' ),
@@ -96,9 +96,8 @@ final class CompanionRegistry {
 						'basename' => 'learnomy/learnomy.php',
 					),
 					'store_url' => 'https://wbcomdesigns.com/downloads/learnomy/',
-					'unlocks'   => __( 'Courses on the same site, using the same member accounts.', 'wp-career-board' ),
 				),
-				'wpmediaverse'    => array(
+				'wpmediaverse'         => array(
 					'label'     => __( 'MediaVerse', 'wp-career-board' ),
 					'why'       => __( 'Direct messaging and media galleries for members.', 'wp-career-board' ),
 					'detect'    => static fn() => defined( 'MVS_VERSION' ) || class_exists( '\\WPMediaVerse\\Core\\Plugin' ),
@@ -108,9 +107,19 @@ final class CompanionRegistry {
 						'basename' => 'wpmediaverse/wpmediaverse.php',
 					),
 					'store_url' => 'https://wbcomdesigns.com/downloads/mediaverse/',
-					'unlocks'   => __( 'Media galleries and messaging on the same site, using the same member accounts.', 'wp-career-board' ),
 				),
-				'wb-listora'      => array(
+				'eventonomy'           => array(
+					'label'     => 'Eventonomy',
+					'why'       => __( 'Events, RSVPs and calendars.', 'wp-career-board' ),
+					'detect'    => static fn() => defined( 'EVENTONOMY_VERSION' ),
+					'free'      => array(
+						'item_id'  => 1666307,
+						'key'      => 'eventonomyfree7a9c2e5d1f8b4c6a3e0d9b2f7c1a8e44',
+						'basename' => 'eventonomy/eventonomy.php',
+					),
+					'store_url' => 'https://wbcomdesigns.com/downloads/eventonomy/',
+				),
+				'wb-listora'           => array(
 					'label'     => __( 'Listora', 'wp-career-board' ),
 					'why'       => __( 'Member-submitted directory listings.', 'wp-career-board' ),
 					'detect'    => static fn() => defined( 'WB_LISTORA_VERSION' ),
@@ -120,7 +129,16 @@ final class CompanionRegistry {
 						'basename' => 'wb-listora/wb-listora.php',
 					),
 					'store_url' => 'https://wbcomdesigns.com/downloads/listora/',
-					'unlocks'   => __( 'A company/services directory alongside the job board.', 'wp-career-board' ),
+				),
+				// No store key yet, so the page links to the free download instead of a one-click install.
+				'wbcom-demo-installer' => array(
+					'label'     => 'Wbcom Assistant',
+					'why'       => __( 'Sets up your site and fills it with sample people and content, then removes the samples in one click.', 'wp-career-board' ),
+					'detect'    => static fn(): bool => defined( 'WBCOM_DEMO_DIR' ),
+					'free'      => array( 'basename' => 'wbcom-demo-installer/wbcom-demo-installer.php' ),
+					'store_url' => 'https://wbcomdesigns.com/downloads/wbcom-demo-installer/',
+					'screen'    => 'wbcom-demo',
+					'logo'      => 'wbcom',
 				),
 			)
 		);

@@ -144,7 +144,7 @@ class EmailSettings {
 			</div>
 			<div class="wcb-email-templates-body">
 				<div class="wcb-email-templates-wrap">
-				<table class="widefat striped wcb-email-templates">
+				<table class="widefat wcb-email-templates">
 					<thead>
 						<tr>
 							<th><?php esc_html_e( 'Email', 'wp-career-board' ); ?></th>

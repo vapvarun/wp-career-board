@@ -32,6 +32,7 @@ OUT="$POT"
 wp i18n make-pot . "$OUT" \
 	--domain="${DOMAIN}" \
 	--exclude=node_modules,vendor,libs,build,dist,audit,tests,docs,bin,plan,theme.json \
+	--headers='{"Report-Msgid-Bugs-To":"https://wbcomdesigns.com/support/#submit-ticket-section"}' \
 	--quiet
 
 if [ "$CHECK" -eq 0 ]; then

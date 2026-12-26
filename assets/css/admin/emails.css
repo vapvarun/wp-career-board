@@ -184,7 +184,27 @@
 	min-width: 720px;
 }
 
-.wcb-email-templates thead th:nth-child(1) { width: 170px; }
+.wcb-email-templates.widefat {
+	border: 0;
+	box-shadow: none;
+}
+
+.wcb-email-templates.widefat thead th {
+	border-block-end: 1px solid var(--wcb-border, #e2e8f0);
+	color: var(--wcb-text-secondary, #475569);
+	font-weight: 600;
+}
+
+.wcb-email-templates.widefat tbody tr:not([hidden]) ~ tr:not([hidden]) > td {
+	border-block-start: 1px solid var(--wcb-border, #e2e8f0);
+}
+
+.wcb-email-templates.widefat td {
+	padding-block: 10px;
+	vertical-align: middle;
+}
+
+.wcb-email-templates thead th:nth-child(1) { width: 200px; }
 .wcb-email-templates thead th:nth-child(3) { width: 72px; }
 .wcb-email-templates thead th:nth-child(4) { width: 56px; }
 .wcb-email-templates thead th:nth-child(5) { width: 104px; }

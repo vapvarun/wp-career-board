@@ -1,9 +1,8 @@
 /* ── Page Header ── */
 .wcb-page-header {
     display: flex; align-items: center; justify-content: space-between;
-    margin-bottom: 20px; padding: 16px 20px;
-    background: var(--wcb-base, #ffffff); border: 1px solid var(--wcb-border, #e2e8f0);
-    border-radius: var(--wcb-radius-lg, 8px); box-shadow: var(--wcb-shadow-sm, 0 1px 3px rgba(0,0,0,0.06));
+	margin-bottom: 16px;
+	padding: 10px 0 0;
 }
 .wcb-page-header__left { display: flex; flex-direction: column; gap: 2px; }
 .wcb-page-header__title {
@@ -32,10 +31,12 @@
     background: var(--wcb-surface, #f1f5f9);
 }
 .wcb-card__title {
-    font-size: 14px; font-weight: 600; color: var(--wcb-contrast, #1e293b); margin: 0 0 2px;
+    font-size: 15px; font-weight: 600; color: var(--wcb-contrast, #1e293b); margin: 0 0 2px;
 }
 .wcb-card__desc { font-size: 13px; color: var(--wcb-text-secondary, #475569); margin: 0; }
 .wcb-card__body { padding: 20px; }
+/* Settings rows carry their own inset and line up with the card title. */
+.wcb-card__body:has(> .wcb-settings-row) { padding: 0; }
 
 /* ── Badges ── */
 .wcb-badge {
