@@ -218,14 +218,14 @@ final class SettingsCatalog {
 				'section' => 'emails',
 				'type'    => 'string',
 				'label'   => __( 'From Name', 'wp-career-board' ),
-				'help'    => __( 'Sender name shown on all WCB notification emails. Defaults to your site name.', 'wp-career-board' ),
+				'help'    => __( 'Sender name shown on every Career Board email. Defaults to your site name.', 'wp-career-board' ),
 			),
 			'from_email'                 => array(
 				'confirm' => true,
 				'section' => 'emails',
 				'type'    => 'email',
 				'label'   => __( 'From Email', 'wp-career-board' ),
-				'help'    => __( 'Sender address for all WCB emails. Defaults to the site admin email.', 'wp-career-board' ),
+				'help'    => __( 'Sender address for every Career Board email. Defaults to the site admin email.', 'wp-career-board' ),
 			),
 			'notification_email'         => array(
 				'confirm' => true,

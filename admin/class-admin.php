@@ -10,6 +10,8 @@ declare( strict_types=1 );
 
 namespace WCB\Admin;
 
+use WCB\Integrations\Companions\ProductPages;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -376,6 +378,19 @@ class Admin {
 			'wcb-settings',
 			array( new AdminSettings(), 'render' )
 		);
+		\WCB\Integrations\Companions\ProductPages::add_tab_to_menu( 'wp-career-board', 'wcb_manage_settings', __( 'Add-ons', 'wp-career-board' ), 'wcb-settings', 'integrations' );
+
+		// With Pro on there is nothing left to compare.
+		if ( ! apply_filters( 'wcb_pro_active', false ) ) {
+			add_submenu_page(
+				'wp-career-board',
+				__( 'Free vs Pro', 'wp-career-board' ),
+				__( 'Free vs Pro', 'wp-career-board' ),
+				'wcb_manage_settings',
+				'wcb-free-vs-pro',
+				array( $this, 'render_free_vs_pro' )
+			);
+		}
 	}
 
 	/**
@@ -727,7 +742,6 @@ class Admin {
 		<?php /* ── Pro upgrade banner — hidden once Pro is active or banner dismissed ── */ ?>
 		<?php
 		$wcb_pro_active    = (bool) apply_filters( 'wcb_pro_active', false );
-		$wcb_pro_upsell    = (string) apply_filters( 'wcb_pro_upsell_url', 'https://store.wbcomdesigns.com/wp-career-board-pro/' );
 		$wcb_banner_hidden = (bool) get_user_meta( get_current_user_id(), 'wcb_pro_banner_dismissed', true );
 		?>
 		<?php if ( ! $wcb_pro_active && ! $wcb_banner_hidden ) : ?>
@@ -757,17 +771,31 @@ class Admin {
 							<span><?php esc_html_e( 'Credits System  -  Sell job post credits via Stripe', 'wp-career-board' ); ?></span>
 						</li>
 					</ul>
-					<a href="<?php echo esc_url( $wcb_pro_upsell ); ?>"
-						target="_blank"
-						rel="noopener noreferrer"
-						class="wcb-btn wcb-btn--primary">
-			<?php esc_html_e( 'Upgrade to Pro', 'wp-career-board' ); ?>
-						<i data-lucide="external-link" class="wcb-icon--sm"></i>
-					</a>
+					<a href="<?php echo esc_url( admin_url( 'admin.php?page=wcb-free-vs-pro' ) ); ?>" class="wcb-btn wcb-btn--primary"><?php esc_html_e( 'See what Pro adds', 'wp-career-board' ); ?></a>
 				</div>
 			</div>
 		<?php endif; ?>
 
+		</div>
+		<?php
+	}
+
+	/**
+	 * The Free vs Pro page.
+	 *
+	 * @return void
+	 */
+	public function render_free_vs_pro(): void {
+		?>
+		<div class="wrap wcb-admin">
+			<h1 class="screen-reader-text"><?php esc_html_e( 'Free vs Pro', 'wp-career-board' ); ?></h1>
+			<div class="wcb-page-header">
+				<div class="wcb-page-header__left">
+					<h2 class="wcb-page-header__title"><i data-lucide="sparkles" class="wcb-icon--lg"></i><?php esc_html_e( 'Free vs Pro', 'wp-career-board' ); ?></h2>
+					<p class="wcb-page-header__desc"><?php esc_html_e( 'What you have today, and what Pro adds.', 'wp-career-board' ); ?></p>
+				</div>
+			</div>
+			<?php ProductPages::render_free_vs_pro( (string) apply_filters( 'wcb_pro_upsell_url', 'https://wbcomdesigns.com/downloads/wp-career-board-pro/' ) ); ?>
 		</div>
 		<?php
 	}
@@ -875,7 +903,6 @@ class Admin {
 			wp_enqueue_media();
 			wp_enqueue_script( 'wcb-admin-brand', WCB_URL . 'assets/js/admin/brand.js', array(), WCB_VERSION, true );
 			wp_localize_script( 'wcb-admin-brand', 'wcbBrand', array( 'i18n' => array( 'selectLogo' => __( 'Select Logo', 'wp-career-board' ) ) ) );
-			wp_enqueue_style( 'wcb-integrations-css', WCB_URL . 'assets/css/admin/integrations.css', array( 'wcb-tokens', 'wcb-settings-css' ), WCB_VERSION );
 			wp_enqueue_script( 'wcb-settings-nav', WCB_URL . 'assets/js/admin/settings-nav.js', array( 'lucide' ), WCB_VERSION, true );
 
 			// Companies > Industries editor and Advanced > Remove Sample Data: each

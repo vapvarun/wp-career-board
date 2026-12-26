@@ -8,70 +8,42 @@
 /* Settings wrap — sidebar + content layout */
 .wcb-settings-wrap {
 	display: flex;
-	gap: 0;
-	min-height: 600px;
-	background: var(--wcb-bg-subtle, #f7f7f5);
-	border: 1px solid var(--wcb-border, #e2e8f0);
-	border-radius: var(--wcb-radius-lg, 8px);
-	overflow: hidden;
-	box-shadow: var(--wcb-shadow-sm, 0 1px 2px rgba(0, 0, 0, 0.04));
+	gap: 20px;
 }
 
 /* Sidebar */
 .wcb-settings-sidebar {
-	width: 240px;
+	width: 220px;
 	flex-shrink: 0;
-	background: var(--wcb-base, #fff);
-	border-right: 1px solid var(--wcb-border, #e2e8f0);
+	/* A shadow at the edge that has more menu behind it: the last two layers scroll with the box, the first two cover them at the ends. */
+	background:
+		linear-gradient(var(--wcb-base, #fff) 50%, transparent) top / 100% 32px no-repeat local,
+		linear-gradient(transparent, var(--wcb-base, #fff) 50%) bottom / 100% 32px no-repeat local,
+		linear-gradient(rgba(15, 23, 42, 0.18), transparent) top / 100% 12px no-repeat scroll,
+		linear-gradient(transparent, rgba(15, 23, 42, 0.18)) bottom / 100% 12px no-repeat scroll,
+		var(--wcb-base, #fff);
 	padding: 0;
 	overflow-y: auto;
-}
-
-/* Sidebar brand */
-.wcb-settings-sidebar__brand {
-	display: flex;
-	align-items: center;
-	gap: 10px;
-	padding: 16px 16px 12px;
-	border-bottom: 1px solid var(--wcb-border, #e2e8f0);
-}
-
-.wcb-settings-sidebar__logo {
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	width: 36px;
-	height: 36px;
-	background: var(--wcb-primary, #2563eb);
-	color: #fff;
-	border-radius: var(--wcb-radius-md, 6px);
-	flex-shrink: 0;
-}
-
-.wcb-settings-sidebar__logo [data-lucide] {
-	width: 20px;
-	height: 20px;
-}
-
-.wcb-settings-sidebar__brand-text strong {
-	display: block;
-	font-size: 14px;
-	font-weight: 600;
-	color: var(--wcb-contrast, #1e1e1e);
-	line-height: 1.2;
-}
-
-.wcb-settings-sidebar__brand-text span {
-	font-size: 10px;
-	font-weight: 600;
-	text-transform: uppercase;
-	letter-spacing: 0.08em;
-	color: var(--wcb-text-tertiary, #9ca3af);
+	position: sticky;
+	top: 52px;
+	align-self: flex-start;
+	max-height: calc(100vh - 72px);
+	border: 1px solid var(--wcb-border, #e2e8f0);
+	border-radius: var(--wcb-radius-lg, 8px);
+	box-shadow: var(--wcb-shadow-sm, 0 1px 2px rgba(0, 0, 0, 0.04));
 }
 
 /* Nav groups */
 .wcb-settings-nav-group {
 	padding: 8px 8px 4px;
+}
+
+.wcb-settings-nav-group:first-child {
+	padding-block-start: 16px;
+}
+
+.wcb-settings-nav-group:last-child {
+	padding-block-end: 8px;
 }
 
 .wcb-settings-nav-group__label {
@@ -151,8 +123,7 @@
 .wcb-settings-content {
 	flex: 1;
 	min-width: 0;
-	padding: 24px;
-	background: var(--wcb-bg-subtle, #f7f7f5);
+	padding: 0;
 }
 
 /* Sections — only active one visible */
@@ -173,41 +144,7 @@
 	border-top: 1px solid var(--wcb-border, #e2e8f0);
 }
 
-/* Settings page footer (re-run wizard / back to dashboard links) */
-.wcb-settings-page-footer {
-	margin: 16px 0 0;
-	padding: 12px 4px 0;
-	font-size: 12px;
-	color: var(--wcb-text-secondary, #64748b);
-	text-align: center;
-	border-top: 1px solid var(--wcb-border, #e2e8f0);
-}
-
-.wcb-settings-page-footer a {
-	color: var(--wcb-text-secondary, #64748b);
-	text-decoration: none;
-}
-
-.wcb-settings-page-footer a:hover,
-.wcb-settings-page-footer a:focus {
-	color: var(--wcb-primary, #2563eb);
-	text-decoration: underline;
-}
-
-.wcb-settings-page-footer .separator {
-	margin: 0 8px;
-	color: var(--wcb-border, #cbd5e1);
-}
-
 @media (max-width: 640px) {
-	.wcb-settings-page-footer {
-		padding: 12px 8px 0;
-		line-height: 1.8;
-	}
-
-	.wcb-settings-page-footer .separator {
-		margin: 0 6px;
-	}
 }
 
 /* Brand logo picker */
@@ -234,8 +171,8 @@
 .wcb-settings-section .form-table th {
 	width: 200px;
 	padding: 14px 10px 14px 0;
-	font-size: 13px;
-	font-weight: 500;
+	font-size: 14px;
+	font-weight: 600;
 }
 
 .wcb-settings-section .form-table td {
@@ -247,13 +184,6 @@
 	display: none;
 }
 
-/* Pro teaser nav group — shown in Free only */
-.wcb-settings-nav-group--pro-teasers {
-	border-top: 1px solid var(--wcb-border, #e2e8f0);
-	margin-top: 4px;
-	padding-top: 8px;
-}
-
 /* Responsive — sidebar collapses at 782px */
 @media (max-width: 782px) {
 
@@ -263,22 +193,27 @@
 	}
 
 	.wcb-settings-sidebar {
+		position: static;
+		box-sizing: border-box;
 		width: 100%;
-		border-right: none;
-		border-bottom: 1px solid var(--wcb-border, #e2e8f0);
+		max-height: none;
 	}
 
-	/* Every tab stays visible: items wrap under their group label instead
+	/* Every tab stays visible: items wrap instead
 	   of hiding past the edge of a sideways scroller. */
-	.wcb-settings-nav-group {
+	.wcb-settings-sidebar {
 		display: flex;
 		flex-wrap: wrap;
-		padding: 0 8px 8px;
 		gap: 4px;
+		padding: 8px;
+	}
+
+	.wcb-settings-nav-group {
+		display: contents;
 	}
 
 	.wcb-settings-nav-group__label {
-		flex-basis: 100%;
+		display: none;
 	}
 
 	/* 40px tap target on a phone (Basecamp 10439829023). */
@@ -290,26 +225,17 @@
 		border-radius: 6px;
 	}
 
-	.wcb-settings-sidebar__brand {
-		display: none;
-	}
-
-	.wcb-settings-content {
-		padding: 16px;
-	}
 }
 
 /* ── Companies > Industries editor ────────────────────────────────────────── */
-.wcb-ind-list { display: flex; flex-direction: column; gap: var( --wcb-space-xs, 8px ); }
+.wcb-ind-list { display: flex; flex-direction: column; }
 .wcb-ind-row {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
 	gap: var( --wcb-space-sm, 12px );
-	padding: var( --wcb-space-xs, 8px );
-	border: 1px solid var( --wcb-border, #e2e8f0 );
-	border-radius: var( --wcb-radius-sm, 6px );
-	background: var( --wcb-base, #fff );
+	padding-block: var( --wcb-space-xs, 8px );
+	border-block-end: 1px solid var( --wcb-border, #e2e8f0 );
 }
 .wcb-ind-row__label { flex: 1 1 auto; min-width: 0; }
 .wcb-ind-row__label input { width: 100%; min-height: 40px; }
@@ -359,4 +285,18 @@
 @media ( max-width: 640px ) {
 	.wcb-ind-row, .wcb-ind-add { flex-wrap: wrap; align-items: stretch; }
 	.wcb-ind-row__slug, .wcb-ind-row__count { flex: 1 0 100%; }
+}
+
+/* ── One field look on every settings tab ─────────────────────────────────── */
+.wp-admin .wcb-settings-content :is(input[type="text"], input[type="email"], input[type="url"], input[type="number"], input[type="search"], input[type="password"], select, textarea) {
+	border-color: var(--wcb-text-tertiary, #94a3b8);
+	border-radius: 6px;
+}
+
+.wp-admin .wcb-settings-content input[type="color"] {
+	width: 64px;
+	height: 40px;
+	padding: 4px;
+	border-color: var(--wcb-text-tertiary, #94a3b8);
+	border-radius: 6px;
 }

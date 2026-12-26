@@ -17,8 +17,8 @@ $wcb_has_menus = array() !== get_registered_nav_menus();
 	<div class="wcb-settings-row-control">
 		<?php if ( '' !== $wcb_demo_url ) : ?>
 			<?php // The Demo Installer builds the whole demo from one cast for every Wbcom product; no second set here. ?>
-			<p><?php esc_html_e( 'Wbcom Demo Installer is active. It builds the full demo for every Wbcom plugin on this site, with sample people, applications and company logos, and removes it all in one click.', 'wp-career-board' ); ?></p>
-			<p><a class="wcb-btn" href="<?php echo esc_url( $wcb_demo_url ); ?>"><?php esc_html_e( 'Open Demo Installer', 'wp-career-board' ); ?></a></p>
+			<p><?php esc_html_e( 'The Wbcom Assistant is active. It builds the full demo for every Wbcom plugin on this site, with sample people, applications and company logos, and removes it all in one click.', 'wp-career-board' ); ?></p>
+			<p><a class="wcb-btn" href="<?php echo esc_url( $wcb_demo_url ); ?>"><?php esc_html_e( 'Open the Wbcom Assistant', 'wp-career-board' ); ?></a></p>
 		<?php else : ?>
 			<label class="wcb-toggle-label">
 				<span class="wcb-toggle">

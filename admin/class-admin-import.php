@@ -282,7 +282,7 @@ class AdminImport {
 				<?php endif; ?>
 			</div>
 			<?php else : ?>
-			<div class="wcb-import-card wcb-import-card--locked" id="wcb-import-wpjm-resumes" aria-disabled="true">
+			<div class="wcb-import-card" id="wcb-import-wpjm-resumes">
 
 				<div class="wcb-import-card-head">
 					<div class="wcb-import-card-title">
@@ -316,7 +316,7 @@ class AdminImport {
 				</div>
 
 				<div class="wcb-import-actions">
-					<a href="<?php echo esc_url( (string) apply_filters( 'wcb_pro_upsell_url', 'https://store.wbcomdesigns.com/wp-career-board-pro/' ) ); ?>"
+					<a href="<?php echo esc_url( (string) apply_filters( 'wcb_pro_upsell_url', 'https://wbcomdesigns.com/downloads/wp-career-board-pro/' ) ); ?>"
 						target="_blank"
 						rel="noopener noreferrer"
 						class="wcb-btn wcb-btn--primary">
