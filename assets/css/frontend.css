@@ -28,13 +28,13 @@
 	   are mutually exclusive per active theme, so order only sets precedence:
 	     BuddyX / BuddyX Pro 5.1+ -> --bx-color-accent
 	     Reign 8.0+               -> --reign-colors-theme
-	     BuddyNext                -> --brand
+	     BuddyNext, when active   -> --bn-accent, first: it can differ from the theme's
 	     "primary"-slug themes    -> --wp--preset--color--primary (TT3, classic)
 	     Astra                    -> --ast-global-color-0
 	     Kadence                  -> --global-palette1
 	     Blocksy                  -> --theme-palette-color-1
 	     GeneratePress / "accent" -> --wp--preset--color--accent */
-	--wcb-primary:      var( --bx-color-accent, var( --reign-colors-theme, var( --brand, var( --wp--preset--color--wcb-primary, var( --wp--preset--color--primary, var( --ast-global-color-0, var( --global-palette1, var( --theme-palette-color-1, var( --wp--preset--color--accent, #2563eb ) ) ) ) ) ) ) ) );
+	--wcb-primary:      var( --bn-accent, var( --bx-color-accent, var( --reign-colors-theme, var( --brand, var( --wp--preset--color--wcb-primary, var( --wp--preset--color--primary, var( --ast-global-color-0, var( --global-palette1, var( --theme-palette-color-1, var( --wp--preset--color--accent, #2563eb ) ) ) ) ) ) ) ) ) );
 
 	/* Darker shade for hover/active. Derived from whatever --wcb-primary
 	   resolves to so the hover state always tracks the adopted accent (a

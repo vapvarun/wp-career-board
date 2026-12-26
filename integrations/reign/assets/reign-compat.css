@@ -23,7 +23,7 @@
 :root[data-bx-mode="dark"] {
 	/* Brand — the scheme-driven accent. `--wcb-reign-primary` (WCB's own
 	   optional override) wins first; otherwise adopt Reign's live accent. */
-	--wcb-primary: var( --wcb-reign-primary, var( --reign-colors-theme, #2563eb ) );
+	--wcb-primary: var( --bn-accent, var( --wcb-reign-primary, var( --reign-colors-theme, #2563eb ) ) );
 
 	/* Theme-aware primary tints — older browsers fall back to the static
 	   rgba on the first declaration; modern browsers use color-mix below. */

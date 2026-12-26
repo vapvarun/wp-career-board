@@ -67,6 +67,7 @@ Go to Career Board → Settings → Import and use the built-in migration tool. 
 Small additions for the mobile app.
 
 * Improve  - My Applications in the mobile app shows the company logo, and the app shows your site logo when no job board logo is set.
+* Fix      - With BuddyNext active, job pages use the community's color when it differs from the theme's.
 * Dev      - REST API: an application carries `company_logo`, and a job carries the viewer's own `application_id`.
 
 = 1.9.0 - December 2026 =
