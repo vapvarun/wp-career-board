@@ -72,7 +72,7 @@ Go to Career Board → Settings → Import and use the built-in migration tool. 
 * Improve  - Pending account deletions on the Privacy tab are listed soonest first.
 * Improve  - The Featured Jobs block shows the company logo, job type and salary.
 * Improve  - Sample data comes with six sample members who own the companies and apply for the jobs, each with a picture.
-* Improve  - The Add-ons page lists the plugins on your site, what you can add, our themes and the Wbcom Collection, and installs a free plugin in one click.
+* Improve  - The Add-ons page lists the plugins on your site, what you can add, our themes and the Wbcom Collection, and installs a free plugin, the Wbcom Assistant included, in one click.
 * Improve  - A new Free vs Pro page shows what each edition does for you, and offers Activate when Pro is installed but not active.
 * Improve  - Every settings screen has the same clear layout, with larger fields and buttons and a menu that fits a phone.
 * Fix      - Saving a rejected, closed or expired job no longer says it is live. A rejected job can be resubmitted right there.
