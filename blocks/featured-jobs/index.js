@@ -64,7 +64,8 @@
 						} ),
 						el( TextControl, {
 							label:    __( 'Section title', 'wp-career-board' ),
-							value:    attr.title,
+							value:    undefined === attr.title ? __( 'Featured Jobs', 'wp-career-board' ) : attr.title,
+							help:     __( 'Clear it to show no title.', 'wp-career-board' ),
 							onChange: function ( val ) { setAttr( { title: val } ); },
 						} ),
 						el( ToggleControl, {

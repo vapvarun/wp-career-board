@@ -14,8 +14,7 @@
       "default": 3
     },
     "title": {
-      "type": "string",
-      "default": ""
+      "type": "string"
     },
     "showViewAll": {
       "type": "boolean",
