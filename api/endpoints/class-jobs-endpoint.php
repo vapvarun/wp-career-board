@@ -428,6 +428,7 @@ final class JobsEndpoint extends RestController {
 				$job['is_bookmarked']      = false;
 				$job['has_applied']        = false;
 				$job['application_status'] = null;
+				$job['application_id']     = null;
 
 				$job['application_status_label'] = null;
 				$job['application_status_tone']  = null;
@@ -444,11 +445,12 @@ final class JobsEndpoint extends RestController {
 
 		foreach ( $jobs as &$job ) {
 			$id                        = (int) ( $job['id'] ?? 0 );
-			$status                    = $application[ $id ] ?? null;
+			$status                    = $application[ $id ]['status'] ?? null;
 			$is_owner                  = isset( $job['author'] ) && (int) $job['author'] === $uid;
 			$job['is_bookmarked']      = isset( $bookmarked[ $id ] );
 			$job['has_applied']        = null !== $status;
 			$job['application_status'] = $status;
+			$job['application_id']     = $application[ $id ]['id'] ?? null;
 
 			// The candidate's own words for it, so a client never makes up its own.
 			$words                           = null === $status ? array() : \WCB\Modules\Applications\ApplicationStatus::payload( $status, \WCB\Modules\Applications\ApplicationStatus::AUDIENCE_CANDIDATE );
@@ -462,7 +464,7 @@ final class JobsEndpoint extends RestController {
 	}
 
 	/**
-	 * Map of job ID => the viewer's application status, for a set of jobs.
+	 * Map of job ID => the viewer's application (its ID and status), for a set of jobs.
 	 *
 	 * One query for the whole page.
 	 *
@@ -470,7 +472,7 @@ final class JobsEndpoint extends RestController {
 	 *
 	 * @param int        $uid     Candidate user ID.
 	 * @param array<int> $job_ids Job IDs on the current page.
-	 * @return array<int, string>
+	 * @return array<int, array{id: int, status: string}>
 	 */
 	private function viewer_applications( int $uid, array $job_ids ): array {
 		$applications = get_posts(
@@ -511,7 +513,10 @@ final class JobsEndpoint extends RestController {
 		foreach ( $applications as $application_id ) {
 			$job_id = (int) get_post_meta( (int) $application_id, '_wcb_job_id', true );
 			if ( $job_id > 0 ) {
-				$map[ $job_id ] = (string) get_post_meta( (int) $application_id, '_wcb_status', true );
+				$map[ $job_id ] = array(
+					'id'     => (int) $application_id,
+					'status' => (string) get_post_meta( (int) $application_id, '_wcb_status', true ),
+				);
 			}
 		}
 

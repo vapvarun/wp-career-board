@@ -1374,6 +1374,7 @@ final class ApplicationsEndpoint extends RestController {
 				'jobTitle'         => $job_exists ? \WCB\Core\Text::title( $job->post_title ) : ( $title_snapshot ? \WCB\Core\Text::title( $title_snapshot ) : __( 'Job no longer available', 'wp-career-board' ) ),
 				'jobPermalink'     => $job_opens ? (string) get_permalink( $job_id ) : '',
 				'company'          => \WCB\Core\Text::title( (string) ( $job_exists ? \WCB\Core\CompanyMetaShape::name_for_job( $job ) : get_post_meta( $app->ID, '_wcb_company_name_snapshot', true ) ) ),
+				'company_logo'     => $job_exists ? \WCB\Core\CompanyMetaShape::logo_url( \WCB\Core\CompanyMetaShape::for_job( $job ) ) : '',
 				// The job is gone for good, so DELETE removes the row. A trashed job can come back: Withdraw stays.
 				'jobRemoved'       => \WCB\Modules\Applications\ApplicationStatus::JOB_REMOVED === $status || ! $job_exists,
 				'canWithdraw'      => $can_withdraw,

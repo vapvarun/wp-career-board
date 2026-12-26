@@ -70,11 +70,13 @@ $wcb_one  = static fn( int $id = 0 ): array => (array) $wcb_do( 'GET', '/applica
 $wcb_row  = static fn(): array => (array) ( array_column( (array) $wcb_do( 'GET', "/candidates/{$wcb_cand}/applications" )->get_data()['applications'], null, 'id' )[ $wcb_app ] ?? array() );
 $wcb_view = $wcb_one();
 $wcb_list = $wcb_row();
-foreach ( array( 'jobTitle', 'jobPermalink', 'company', 'jobRemoved', 'canWithdraw', 'timeline', 'created_at', 'job_title', 'can_withdraw' ) as $wcb_key ) {
+foreach ( array( 'jobTitle', 'jobPermalink', 'company', 'jobRemoved', 'company_logo', 'canWithdraw', 'timeline', 'created_at', 'job_title', 'can_withdraw' ) as $wcb_key ) {
 	$wcb_chk( array_key_exists( $wcb_key, $wcb_view ) && $wcb_view[ $wcb_key ] === $wcb_list[ $wcb_key ], "single and list agree on {$wcb_key}" );
 }
 $wcb_chk( true === ( $wcb_view['can_withdraw'] ?? null ) && '' !== ( $wcb_view['withdraw_confirm']['message'] ?? '' ), 'can be withdrawn, with the words to ask' );
 $wcb_chk( 'Hello' === ( $wcb_view['cover_letter'] ?? '' ), 'the candidate still sees their own cover letter' );
+
+$wcb_chk( $wcb_app === ( $wcb_do( 'GET', "/jobs/{$wcb_job}" )->get_data()['application_id'] ?? null ), 'the job names the application, so its page can open it' );
 
 $wcb_setting( false );
 $wcb_chk( false === ( $wcb_one()['can_withdraw'] ?? null ) && false === ( $wcb_row()['can_withdraw'] ?? null ), 'Allow Withdraw off: neither offers it' );
