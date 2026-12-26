@@ -62,6 +62,13 @@ Go to Career Board → Settings → Import and use the built-in migration tool. 
 
 == Changelog ==
 
+= 1.9.1 - January 2027 =
+
+Small additions for the mobile app.
+
+* Improve  - My Applications in the mobile app shows the company logo, and the app shows your site logo when no job board logo is set.
+* Dev      - REST API: an application carries `company_logo`, and a job carries the viewer's own `application_id`.
+
 = 1.9.0 - December 2026 =
 
 * New      - AI tools can do what an administrator does in the Jobs, Companies, Applications, Employers and Candidates lists: find by status, create a company, manage co-owners, export, trash, restore, suspend and dismiss reports.
