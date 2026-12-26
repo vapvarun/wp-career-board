@@ -73,7 +73,7 @@ You can use this page to see recent changes that affect how you set up and run y
 
 * **Times and your timezone.** Every date and time is saved in UTC and shown in the timezone set in **Settings > General**, the same on admin screens, member pages, emails and job pages. Existing dates are converted when you update.
 * **Deadlines.** A job stays open until the end of its deadline day in your site's timezone.
-* **Setup wizard.** Sample data adds companies, jobs, applications and the six sample members they belong to. With Wbcom Demo Installer active, the wizard opens it instead. The wizard can also create a Jobs menu with Find Jobs, Companies and Post a Job. See [Setup Wizard](./03-setup-wizard.md).
+* **Setup wizard.** Sample data adds companies, jobs, applications and the six sample members they belong to. With the Wbcom Assistant (called Wbcom Demo Installer at the time) active, the wizard opens it instead. The wizard can also create a Jobs menu with Find Jobs, Companies and Post a Job. See [Setup Wizard](./03-setup-wizard.md).
 * **Job forms.** What an employer types survives a page refresh or an ended login, and **Start over** clears it. See [Post a Job](../for-employers/02-post-a-job.md).
 * **Roles.** Becoming an employer or candidate keeps the site's default role, and saving a member on the Edit User screen keeps their Career Board role. See [Capabilities and roles](../admin-guide/14-capabilities-and-roles.md).
 * **Cover letters and bios.** Paragraphs and bullet lists are kept after saving.
