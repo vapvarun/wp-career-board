@@ -15,7 +15,13 @@
 .wcb-settings-sidebar {
 	width: 220px;
 	flex-shrink: 0;
-	background: var(--wcb-base, #fff);
+	/* A shadow at the edge that has more menu behind it: the last two layers scroll with the box, the first two cover them at the ends. */
+	background:
+		linear-gradient(var(--wcb-base, #fff) 50%, transparent) top / 100% 32px no-repeat local,
+		linear-gradient(transparent, var(--wcb-base, #fff) 50%) bottom / 100% 32px no-repeat local,
+		linear-gradient(rgba(15, 23, 42, 0.18), transparent) top / 100% 12px no-repeat scroll,
+		linear-gradient(transparent, rgba(15, 23, 42, 0.18)) bottom / 100% 12px no-repeat scroll,
+		var(--wcb-base, #fff);
 	padding: 0;
 	overflow-y: auto;
 	position: sticky;

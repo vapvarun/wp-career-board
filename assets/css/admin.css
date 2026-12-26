@@ -593,7 +593,8 @@
 	flex-shrink: 0;
 }
 
-.wcb-toggle input {
+.wcb-toggle input,
+.wcb-toggle input:disabled {
 	opacity: 0;
 	width: 0;
 	height: 0;
