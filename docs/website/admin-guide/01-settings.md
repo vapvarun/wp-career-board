@@ -90,6 +90,12 @@ See [GDPR & Privacy](./04-gdpr.md).
 | **Abuse contact email** | Empty | Public. Members email it about abuse. Blank shows your privacy page instead |
 | **App Password Sign-In** | Off | Lets members type their website password in the app. Leave off if you use two-factor authentication or do not run the app: the app's "Connect with WordPress" option already signs members in through your normal login page |
 
+### Minimum age for the mobile app: 16
+
+The app is for people aged 16 or older. The first time it opens, it asks the phone for an age range, or asks for a month and year of birth. Anyone younger cannot use the app. The rule is the same for every site, and there is no setting for it. The app does not send the date of birth to your site.
+
+Your website has no such limit, so younger candidates can keep using it in a browser. Tell them this if you offer first jobs or student jobs.
+
 ## Site
 
 | Tab | What it controls |
