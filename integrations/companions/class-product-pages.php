@@ -187,11 +187,11 @@ final class ProductPages {
 				</div>
 				<p><?php echo esc_html( $why ); ?></p>
 				<div class="wcb-pages__actions">
-					<?php if ( $active && current_user_can( 'customize' ) ) : ?>
+					<?php if ( $active && \WCB\Core\Access::can( 'customize' ) ) : ?>
 						<a href="<?php echo esc_url( admin_url( 'customize.php' ) ); ?>"><?php esc_html_e( 'Customize', 'wp-career-board' ); ?></a>
-					<?php elseif ( $here && current_user_can( 'switch_themes' ) ) : ?>
+					<?php elseif ( $here && \WCB\Core\Access::can( 'switch_themes' ) ) : ?>
 						<a class="wcb-pages__button" href="<?php echo esc_url( admin_url( 'themes.php?theme=' . $slug ) ); ?>"><?php esc_html_e( 'Preview and activate', 'wp-career-board' ); ?></a>
-					<?php elseif ( 'buddyx' === $slug && current_user_can( 'install_themes' ) ) : ?>
+					<?php elseif ( 'buddyx' === $slug && \WCB\Core\Access::can( 'install_themes' ) ) : ?>
 						<a class="wcb-pages__button" href="<?php echo esc_url( admin_url( 'theme-install.php?theme=buddyx' ) ); ?>"><?php esc_html_e( 'Install free', 'wp-career-board' ); ?></a>
 					<?php endif; ?>
 					<a href="<?php echo esc_url( $store ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Learn more', 'wp-career-board' ); ?><span class="screen-reader-text"> <?php echo esc_html( $name ); ?></span></a>
@@ -261,7 +261,7 @@ final class ProductPages {
 				<p class="wcb-pages__unlocks<?php echo 'active' === $status && '' !== $unlocks ? ' is-active' : ''; ?>"><?php echo esc_html( $adds ); ?></p>
 			<?php endif; ?>
 			<div class="wcb-pages__actions">
-				<?php if ( 'active' !== $status && ! $get_it && current_user_can( 'install_plugins' ) ) : ?>
+				<?php if ( 'active' !== $status && ! $get_it && \WCB\Core\Access::can( 'install_plugins' ) ) : ?>
 					<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 						<input type="hidden" name="action" value="wcb_install_companion">
 						<input type="hidden" name="companion" value="<?php echo esc_attr( $slug ); ?>">

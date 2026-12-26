@@ -141,7 +141,7 @@ final class CollectionOffer {
 	 */
 	public static function activate_pro_url(): string {
 		$file = 'wp-career-board-pro/wp-career-board-pro.php';
-		if ( ! file_exists( WP_PLUGIN_DIR . '/' . $file ) || ! current_user_can( 'activate_plugin', $file ) ) {
+		if ( ! file_exists( WP_PLUGIN_DIR . '/' . $file ) || ! \WCB\Core\Access::can( 'activate_plugins' ) ) {
 			return '';
 		}
 		return wp_nonce_url( admin_url( 'plugins.php?action=activate&plugin=' . rawurlencode( $file ) ), 'activate-plugin_' . $file );
