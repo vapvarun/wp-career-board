@@ -3134,37 +3134,17 @@ msgstr "Setup abschließen"
 msgid "Could not save. Check your connection and try again."
 msgstr "Speichern fehlgeschlagen. Prüfe deine Verbindung und versuche es erneut."
 
-#: admin/class-setup.php:42
-msgid "Career Board > Settings > Pages"
-msgstr ""
-
 #: admin/class-setup.php:46
 #: admin/class-setup.php:125
 msgid "Employer and Candidate roles"
-msgstr ""
-
-#: admin/class-setup.php:49
-msgid "Users"
 msgstr ""
 
 #: admin/class-setup.php:53
 msgid "Readable links"
 msgstr ""
 
-#: admin/class-setup.php:55
-msgid "Settings > Permalinks: choose any structure but Plain"
-msgstr ""
-
-#: admin/class-setup.php:62
-msgid "Career Board > Settings > Sign-ups"
-msgstr ""
-
 #: admin/class-setup.php:66
 msgid "Setup finished"
-msgstr ""
-
-#: admin/class-setup.php:69
-msgid "Career Board > Setup wizard"
 msgstr ""
 
 #. translators: 1: page name, 2: page title.
@@ -8685,7 +8665,7 @@ msgstr "Listora"
 msgid "Member-submitted directory listings."
 msgstr "Von Mitgliedern eingereichte Verzeichniseinträge."
 
-#: integrations/companions/class-companion-registry.php:136
+#: integrations/companions/class-companion-registry.php:135
 msgid "Sets up your site and fills it with sample people and content, then removes the samples in one click."
 msgstr "Richtet deine Website ein, füllt sie mit Beispielpersonen und -inhalten und entfernt die Beispiele mit einem Klick."
 
