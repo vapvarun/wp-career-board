@@ -67,7 +67,12 @@ class EmailDeletionCancelled extends AbstractEmail {
 	public function get_default_body(): string {
 		return self::heading( __( 'Your account is safe', 'wp-career-board' ) )
 			. '<p>' . esc_html__( 'Hi {user_name}, the deletion of your account on {site_name} has been cancelled. Everything stays as it was.', 'wp-career-board' ) . '</p>'
-			. '<p>' . esc_html__( 'If this wasn\'t you, change your password.', 'wp-career-board' ) . '</p>';
+			. '<p>' . sprintf(
+				/* translators: 1: opening link tag to the password page, 2: closing link tag. */
+				esc_html__( 'If this wasn\'t you, %1$schange your password%2$s.', 'wp-career-board' ),
+				'<a href="{password_url}">',
+				'</a>'
+			) . '</p>';
 	}
 
 	/**
@@ -77,9 +82,10 @@ class EmailDeletionCancelled extends AbstractEmail {
 	 */
 	public function get_merge_tags(): array {
 		return array(
-			'user_name' => __( 'Member name', 'wp-career-board' ),
-			'site_name' => __( 'Site name', 'wp-career-board' ),
-			'login_url' => __( 'Sign-in URL', 'wp-career-board' ),
+			'user_name'    => __( 'Member name', 'wp-career-board' ),
+			'site_name'    => __( 'Site name', 'wp-career-board' ),
+			'login_url'    => __( 'Sign-in URL', 'wp-career-board' ),
+			'password_url' => __( 'Lost-password URL, where the member changes their password', 'wp-career-board' ),
 		);
 	}
 
@@ -106,9 +112,10 @@ class EmailDeletionCancelled extends AbstractEmail {
 		$this->send(
 			$user->user_email,
 			array(
-				'user_name' => $user->display_name,
-				'site_name' => (string) get_bloginfo( 'name' ),
-				'login_url' => wp_login_url(),
+				'user_name'    => $user->display_name,
+				'site_name'    => (string) get_bloginfo( 'name' ),
+				'login_url'    => wp_login_url(),
+				'password_url' => wp_lostpassword_url(),
 			),
 			$user_id
 		);

@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-28T19:28:33+00:00\n"
+"POT-Creation-Date: 2026-12-28T19:35:59+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: wp-career-board\n"
@@ -9896,11 +9896,13 @@ msgstr ""
 msgid "Hi {user_name}, the deletion of your account on {site_name} has been cancelled. Everything stays as it was."
 msgstr ""
 
-#: modules/notifications/emails/class-email-deletion-cancelled.php:70
-msgid "If this wasn't you, change your password."
+#. translators: 1: opening link tag to the password page, 2: closing link tag.
+#: modules/notifications/emails/class-email-deletion-cancelled.php:72
+#, php-format
+msgid "If this wasn't you, %1$schange your password%2$s."
 msgstr ""
 
-#: modules/notifications/emails/class-email-deletion-cancelled.php:80
+#: modules/notifications/emails/class-email-deletion-cancelled.php:85
 #: modules/notifications/emails/class-email-deletion-completed.php:79
 #: modules/notifications/emails/class-email-deletion-requested.php:80
 #: modules/notifications/emails/class-email-new-candidate.php:95
@@ -9910,7 +9912,7 @@ msgstr ""
 msgid "Member name"
 msgstr ""
 
-#: modules/notifications/emails/class-email-deletion-cancelled.php:81
+#: modules/notifications/emails/class-email-deletion-cancelled.php:86
 #: modules/notifications/emails/class-email-deletion-completed.php:80
 #: modules/notifications/emails/class-email-new-candidate.php:97
 #: modules/notifications/emails/class-email-new-employer.php:87
@@ -9918,11 +9920,15 @@ msgstr ""
 msgid "Site name"
 msgstr ""
 
-#: modules/notifications/emails/class-email-deletion-cancelled.php:82
+#: modules/notifications/emails/class-email-deletion-cancelled.php:87
 #: modules/notifications/emails/class-email-deletion-completed.php:81
 #: modules/notifications/emails/class-email-deletion-requested.php:82
 #: modules/notifications/emails/class-email-welcome.php:82
 msgid "Sign-in URL"
+msgstr ""
+
+#: modules/notifications/emails/class-email-deletion-cancelled.php:88
+msgid "Lost-password URL, where the member changes their password"
 msgstr ""
 
 #: modules/notifications/emails/class-email-deletion-completed.php:41

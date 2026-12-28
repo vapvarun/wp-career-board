@@ -115,7 +115,7 @@ $ok( true === Service::cancel_account_deletion( $e ), 'Cancel works' );
 $back = wp_get_user_request( $owner );
 $ok( $back && 'request-confirmed' === $back->status && $owner_data === (array) $back->request_data, 'Cancel gives the owner\'s request back as it was, not deleted' );
 $sent = $to( $e );
-$ok( 1 === count( $sent ) && false !== strpos( html_entity_decode( $sent[0]['message'], ENT_QUOTES ), "If this wasn't you, change your password." ), 'cancelling sends one email saying so (' . count( $sent ) . ')' );
+$ok( 1 === count( $sent ) && false !== strpos( html_entity_decode( $sent[0]['message'], ENT_QUOTES ), "If this wasn't you, <a href=\"" . wp_lostpassword_url() . "\">change your password</a>." ), 'cancelling sends one email saying so (' . count( $sent ) . ')' );
 
 WP_CLI::log( '--- a paused member can still sign out ---' );
 $p = $user( 'p' );
