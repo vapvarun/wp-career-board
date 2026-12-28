@@ -3,7 +3,7 @@ Contributors: wbcomdesigns
 Tags: job board, jobs, employment, career, gutenberg
 Requires at least: 6.9
 Tested up to: 7.2
-Stable tag: 1.9.0
+Stable tag: 1.9.1
 Requires PHP: 8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -73,6 +73,7 @@ Small additions for the mobile app.
 * Fix      - Choosing an Application Deadline on a job saved with No expiry unticks No expiry and keeps the date. The date was dropped on save.
 * Fix      - Applications from before 1.9.0 show the applicant's and the job's names in their title, not their numbers.
 * Dev      - REST API: an application carries `company_logo`, and a job carries the viewer's own `application_id`.
+* Compat   - Released together with WP Career Board Pro 1.9.1. Install both updates together.
 
 = 1.9.0 - December 2026 =
 
