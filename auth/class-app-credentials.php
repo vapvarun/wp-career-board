@@ -13,14 +13,9 @@
  * on the site still runs — security plugins, membership gates and 2FA all get
  * their say. This class only decides what to hand back once core has said yes.
  *
- * THE DELETION-WINDOW GATE, and why it is not optional here. Career Board lets
- * a member schedule their own account deletion (Apple 5.1.1(v)); during the
- * grace window `AccountDeletionService` suspends the account AND REVOKES ITS
- * CREDENTIALS. A password exchange that ignored that would hand the member a
- * brand-new working credential the moment they typed their password — quietly
- * undoing the revocation the grace window exists to perform. So a member with
- * a scheduled deletion is refused here, with copy that tells them to cancel
- * the deletion first.
+ * A member whose account is paused for deletion still signs in: the app is
+ * where they cancel it. The pause itself refuses every change they would make
+ * (AccountDeletionService::refuse_paused_writes and Access::can).
  *
  * THE RISK, STATED PLAINLY: this route accepts a real account password, which
  * makes it a brute-force oracle in a way wp-login.php is not (that page
@@ -40,7 +35,6 @@ declare( strict_types=1 );
 
 namespace WCB\Auth;
 
-use WCB\Modules\Account\AccountDeletionService;
 use WP_Error;
 use WP_User;
 
@@ -195,14 +189,6 @@ final class AppCredentials {
 		// credential it gets back IS the session.
 		wp_clear_auth_cookie();
 
-		if ( self::is_pending_deletion( $user ) ) {
-			return new WP_Error(
-				'wcb_account_pending_deletion',
-				__( 'This account is scheduled for deletion. Cancel the deletion from the website first, then sign in again.', 'wp-career-board' ),
-				array( 'status' => 403 )
-			);
-		}
-
 		if ( ! wp_is_application_passwords_available_for_user( $user ) ) {
 			return new WP_Error(
 				'wcb_app_passwords_off',
@@ -254,25 +240,6 @@ final class AppCredentials {
 				'password' => $created[0],
 			),
 		);
-	}
-
-	/**
-	 * Has this member scheduled their own account deletion?
-	 *
-	 * Read directly from the service's own meta key so there is one source of
-	 * truth; the guard holds even if the service is not booted on this request.
-	 *
-	 * @since 1.7.2
-	 *
-	 * @param WP_User $user Authenticated member.
-	 * @return bool
-	 */
-	private static function is_pending_deletion( WP_User $user ): bool {
-		if ( ! class_exists( AccountDeletionService::class ) ) {
-			return false;
-		}
-
-		return '' !== (string) get_user_meta( $user->ID, AccountDeletionService::META_SCHEDULED, true );
 	}
 
 	/**
@@ -483,7 +450,7 @@ final class AppCredentials {
 	/**
 	 * Count a rejected CREDENTIAL against a bucket.
 	 *
-	 * Only wrong passwords count — a 2FA hand-off, a pending deletion or a
+	 * Only wrong passwords count — a 2FA hand-off or a
 	 * disabled switch are all "your password was fine", and counting those
 	 * would lock out members who did nothing wrong.
 	 *

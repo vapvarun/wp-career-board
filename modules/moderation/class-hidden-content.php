@@ -17,9 +17,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Hides jobs, company pages and resumes, remembering what each one was.
  *
- * Two reasons hide content: a ban (every public post the member authored,
- * restored exactly on unban, owner decision D10) and reports (a job that
- * reached the auto-hide threshold, restored when the flags are dismissed).
+ * Three reasons hide content: a ban (every public post the member authored,
+ * restored exactly on unban, owner decision D10), a member's account paused
+ * for deletion (restored when they cancel) and reports (a job that reached
+ * the auto-hide threshold, restored when the flags are dismissed).
  * A hidden post keeps its original status in `_wcb_hidden_status` and the
  * reason in `_wcb_hidden_by`, so a restore only undoes its own hide.
  *
@@ -35,7 +36,7 @@ final class HiddenContent {
 	public const META_STATUS = '_wcb_hidden_status';
 
 	/**
-	 * Post meta: why it was hidden ('ban' or 'reports').
+	 * Post meta: why it was hidden ('ban', 'deletion' or 'reports').
 	 *
 	 * @var string
 	 */
@@ -104,23 +105,9 @@ final class HiddenContent {
 	 */
 	public static function on_ban_set( $meta_id, int $user_id, string $key, $value ): void {
 		unset( $meta_id );
-		if ( self::BAN_META !== $key || '1' !== (string) $value ) {
-			return;
+		if ( self::BAN_META === $key && '1' === (string) $value ) {
+			self::hide_member( $user_id, 'ban' );
 		}
-		self::hide(
-			get_posts(
-				array(
-					'post_type'      => self::POST_TYPES,
-					'post_status'    => array( 'publish', 'pending' ),
-					'author'         => $user_id,
-					'fields'         => 'ids',
-					'posts_per_page' => -1, // phpcs:ignore WordPress.WP.PostsPerPage.posts_per_page_posts_per_page -- one member's posts.
-					'no_found_rows'  => true,
-				)
-			),
-			'ban',
-			'draft'
-		);
 	}
 
 	/**
@@ -133,9 +120,47 @@ final class HiddenContent {
 	 */
 	public static function on_ban_lifted( array $meta_ids, int $user_id, string $key ): void {
 		unset( $meta_ids );
-		if ( self::BAN_META !== $key || isset( self::$deleting[ $user_id ] ) ) {
-			return;
+		if ( self::BAN_META === $key && ! isset( self::$deleting[ $user_id ] ) ) {
+			self::restore_member( $user_id, 'ban' );
 		}
+	}
+
+	/**
+	 * Take a member's live and pending jobs, company pages and resumes off the site.
+	 *
+	 * @since 1.9.1
+	 *
+	 * @param int    $user_id Member.
+	 * @param string $by      Reason: 'ban' or 'deletion' (a paused account).
+	 * @return void
+	 */
+	public static function hide_member( int $user_id, string $by ): void {
+		self::hide(
+			get_posts(
+				array(
+					'post_type'      => self::POST_TYPES,
+					'post_status'    => array( 'publish', 'pending' ),
+					'author'         => $user_id,
+					'fields'         => 'ids',
+					'posts_per_page' => -1, // phpcs:ignore WordPress.WP.PostsPerPage.posts_per_page_posts_per_page -- one member's posts.
+					'no_found_rows'  => true,
+				)
+			),
+			$by,
+			'draft'
+		);
+	}
+
+	/**
+	 * Put back the member's posts hidden for this reason.
+	 *
+	 * @since 1.9.1
+	 *
+	 * @param int    $user_id Member.
+	 * @param string $by      Reason: 'ban' or 'deletion'.
+	 * @return void
+	 */
+	public static function restore_member( int $user_id, string $by ): void {
 		self::restore(
 			get_posts(
 				array(
@@ -146,10 +171,10 @@ final class HiddenContent {
 					'posts_per_page' => -1, // phpcs:ignore WordPress.WP.PostsPerPage.posts_per_page_posts_per_page -- one member's posts.
 					'no_found_rows'  => true,
 					'meta_key'       => self::META_BY, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
-					'meta_value'     => 'ban', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
+					'meta_value'     => $by, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
 				)
 			),
-			'ban'
+			$by
 		);
 	}
 
@@ -157,7 +182,7 @@ final class HiddenContent {
 	 * Hide live or pending posts.
 	 *
 	 * @param int[]  $ids Post IDs.
-	 * @param string $by  Reason: 'ban' or 'reports'.
+	 * @param string $by  Reason: 'ban', 'deletion' or 'reports'.
 	 * @param string $to  Status while hidden: 'draft' (ban) or 'pending' (awaiting review).
 	 * @return void
 	 */
@@ -183,7 +208,7 @@ final class HiddenContent {
 	 * Restore posts this reason hid, unless someone has changed them since.
 	 *
 	 * @param int[]  $ids Post IDs.
-	 * @param string $by  Reason: 'ban' or 'reports'.
+	 * @param string $by  Reason: 'ban', 'deletion' or 'reports'.
 	 * @return void
 	 */
 	public static function restore( array $ids, string $by ): void {
@@ -194,8 +219,8 @@ final class HiddenContent {
 			if ( get_post_meta( $id, self::META_BY, true ) !== $by ) {
 				continue;
 			}
-			// Reports were dismissed but the employer is banned: the ban holds it now.
-			if ( 'reports' === $by && get_user_meta( (int) get_post_field( 'post_author', $id ), self::BAN_META, true ) ) {
+			// Reports dismissed, or a deletion cancelled, but the member is banned: the ban holds it now.
+			if ( 'ban' !== $by && get_user_meta( (int) get_post_field( 'post_author', $id ), self::BAN_META, true ) ) {
 				update_post_meta( $id, self::META_BY, 'ban' );
 				$wpdb->update( $wpdb->posts, array( 'post_status' => 'draft' ), array( 'ID' => $id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- see changed().
 				$changed[] = $id;
@@ -211,7 +236,7 @@ final class HiddenContent {
 	}
 
 	/**
-	 * Why a post is hidden: 'ban', 'reports' or '' when it is not.
+	 * Why a post is hidden: 'ban', 'deletion', 'reports' or '' when it is not.
 	 *
 	 * @param int $post_id Post ID.
 	 * @return string

@@ -24,11 +24,13 @@ if ( ! defined( 'ABSPATH' ) ) {
  * by user ID and, for guest applicants, by email. The WordPress privacy tools
  * (Tools > Export / Erase Personal Data), a member deleting their account and
  * an admin deleting a user all run the same providers, so they can no longer
- * drift apart (card 10344034685).
+ * drift apart. Erasing runs in pages: each call clears at most `limit` rows
+ * and says `done` only when none are left.
  *
  * Applications are anonymised, not deleted (owner decision D3): the job,
  * status and dates stay so the employer's history and counts stay right;
- * name, email, cover letter, answers and files go.
+ * name, email, cover letter, answers and files go. A member who deletes their
+ * own account has everything deleted instead (Account Deletion Standard).
  *
  * @since 1.0.0
  * @since 1.8.0 Provider registry; guests by email; applications anonymised.
@@ -54,7 +56,7 @@ class GdprModule {
 	 *
 	 * @since 1.8.0
 	 */
-	private const KEEP_USER_META = array( '_wcb_employer_banned', '_wcb_deletion_scheduled_at', '_wcb_deletion_locked' );
+	private const KEEP_USER_META = array( '_wcb_employer_banned' );
 
 	/**
 	 * Account state, not personal data: a Tools > Erase request for an account that
@@ -73,10 +75,6 @@ class GdprModule {
 		add_filter( 'wp_privacy_personal_data_exporters', array( $this, 'register_exporter' ) );
 		add_filter( 'wp_privacy_personal_data_erasers', array( $this, 'register_eraser' ) );
 		add_filter( 'wcb_personal_data_providers', array( $this, 'free_providers' ), 5 );
-
-		// Account deletion and admin user deletion: runs before WordPress
-		// removes the user, while the email is still known.
-		add_action( 'delete_user', array( self::class, 'erase_user' ), 5 );
 
 		add_action( self::PRUNE_HOOK, array( self::class, 'prune_logs' ) );
 		if ( ! wp_next_scheduled( self::PRUNE_HOOK ) ) {
@@ -126,10 +124,15 @@ class GdprModule {
 		 *
 		 * Each entry: `label`, `export( array $subject ): array` (privacy
 		 * exporter items) and `erase( array $subject ): array{removed:int,
-		 * retained:int, messages:string[]}`. `$subject` is
-		 * `array{user_id:int, email:string, closing?:bool}`; user_id is 0 for a guest, `closing` is true only when the account itself is being deleted.
+		 * retained:int, messages:string[], done?:bool}`. `$subject` is
+		 * `array{user_id:int, email:string, closing?:bool, delete?:bool, limit?:int}`;
+		 * user_id is 0 for a guest, `closing` is true only when the account itself
+		 * is being deleted, `delete` is true when the member deleted it themselves
+		 * (delete what they posted, never anonymise). Erase at most `limit` rows a
+		 * call (0: no limit) and return `done` false while more are left.
 		 *
 		 * @since 1.8.0
+		 * @since 1.9.1 `delete`, `limit` and `done`.
 		 *
 		 * @param array $providers Providers keyed by ID.
 		 */
@@ -164,65 +167,78 @@ class GdprModule {
 	}
 
 	/**
-	 * Privacy eraser: page N erases provider N.
+	 * Privacy eraser: one page of one provider per call, staying on a
+	 * provider until it is done. Where it is between calls is kept in an
+	 * option per request email; page 1 starts over.
 	 *
 	 * @since 1.0.0
+	 * @since 1.9.1 In pages of 500 rows.
 	 * @param string $email_address Requester's email.
 	 * @param int    $page          1-based page.
 	 * @return array{items_removed:bool, items_retained:bool, messages:array, done:bool}
 	 */
 	public function erase_user_data( string $email_address, int $page = 1 ): array {
-		$providers = array_values( self::providers() );
-		$provider  = $providers[ max( 1, $page ) - 1 ] ?? null;
-		$result    = $provider ? self::erase_one( $provider, self::subject( $email_address ) ) : array(
-			'removed'  => 0,
-			'retained' => 0,
-			'messages' => array(),
-		);
-		$done      = $page >= count( $providers );
-		if ( $done ) {
-			self::log_action( self::subject( $email_address )['user_id'], 'erase' );
+		$key     = 'wcb_gdpr_erase_' . md5( strtolower( $email_address ) );
+		$index   = $page > 1 ? (int) get_option( $key, 0 ) : 0;
+		$subject = self::subject( $email_address );
+		if ( $subject['user_id'] > 0 ) {
+			$subject['delete'] = \WCB\Modules\Account\AccountDeletionService::deletes_content( $subject['user_id'] );
+		}
+		$step = self::erase_step( $subject + array( 'limit' => 500 ), $index );
+		if ( $step['done'] ) {
+			delete_option( $key );
+			self::log_action( $subject['user_id'], 'erase' );
+		} else {
+			update_option( $key, $step['index'], false );
 		}
 		return array(
-			'items_removed'  => $result['removed'] > 0,
-			'items_retained' => $result['retained'] > 0,
-			'messages'       => $result['messages'],
-			'done'           => $done,
+			'items_removed'  => $step['removed'] > 0,
+			'items_retained' => $step['retained'] > 0,
+			'messages'       => $step['messages'],
+			'done'           => $step['done'],
 		);
 	}
 
 	/**
-	 * Erase everything a user has, through every provider.
+	 * One page of an erase: provider number `$index` clears at most
+	 * `$subject['limit']` rows; the index moves on once that provider is done.
+	 * Shared by the privacy eraser and the account-delete job.
 	 *
-	 * Hooked to `delete_user`, so a member's own account deletion and an
-	 * admin deleting a user both leave nothing personal behind.
+	 * @since 1.9.1
 	 *
-	 * @since 1.8.0
-	 * @param int $user_id User being deleted.
-	 * @return void
+	 * @param array $subject Person, with `limit` (see providers()).
+	 * @param int   $index   Provider to run, from 0.
+	 * @return array{index:int, done:bool, removed:int, retained:int, messages:array<int,string>} `done` once every provider is.
 	 */
-	public static function erase_user( int $user_id ): void {
-		$user = get_userdata( $user_id );
-		if ( ! $user instanceof \WP_User ) {
-			return;
-		}
-		$subject = array(
-			'user_id' => $user_id,
-			'email'   => (string) $user->user_email,
-			'closing' => true,
+	public static function erase_step( array $subject, int $index ): array {
+		$providers = array_values( self::providers() );
+		$result    = isset( $providers[ $index ] ) ? self::erase_one( $providers[ $index ], $subject ) : array(
+			'removed'  => 0,
+			'retained' => 0,
+			'messages' => array(),
+			'done'     => true,
 		);
-		foreach ( self::providers() as $provider ) {
-			self::erase_one( $provider, $subject );
+		if ( $result['done'] ) {
+			++$index;
 		}
-		self::log_action( $user_id, 'delete' );
+		if ( $index >= count( $providers ) && ! empty( $subject['closing'] ) ) {
+			self::log_action( (int) $subject['user_id'], 'delete' );
+		}
+		return array(
+			'index'    => $index,
+			'done'     => $index >= count( $providers ),
+			'removed'  => $result['removed'],
+			'retained' => $result['retained'],
+			'messages' => $result['messages'],
+		);
 	}
 
 	/**
 	 * Run one provider's eraser with a normalised result.
 	 *
-	 * @param array                             $provider Provider entry.
-	 * @param array{user_id:int, email:string} $subject  Person.
-	 * @return array{removed:int, retained:int, messages:array<int,string>}
+	 * @param array $provider Provider entry.
+	 * @param array $subject  Person.
+	 * @return array{removed:int, retained:int, messages:array<int,string>, done:bool}
 	 */
 	private static function erase_one( array $provider, array $subject ): array {
 		$result = (array) call_user_func( $provider['erase'], $subject );
@@ -230,7 +246,21 @@ class GdprModule {
 			'removed'  => (int) ( $result['removed'] ?? 0 ),
 			'retained' => (int) ( $result['retained'] ?? 0 ),
 			'messages' => array_values( (array) ( $result['messages'] ?? array() ) ),
+			'done'     => (bool) ( $result['done'] ?? true ),
 		);
+	}
+
+	/**
+	 * Rows a provider may touch in this call; -1 (no limit) when none was given.
+	 *
+	 * @since 1.9.1
+	 *
+	 * @param array $subject Person.
+	 * @return int
+	 */
+	public static function limit( array $subject ): int {
+		$limit = (int) ( $subject['limit'] ?? 0 );
+		return $limit > 0 ? $limit : -1;
 	}
 
 	/**
@@ -270,6 +300,11 @@ class GdprModule {
 			'export' => array( self::class, 'export_email_log' ),
 			'erase'  => array( self::class, 'erase_email_log' ),
 		);
+		$providers['listings']     = array(
+			'label'  => __( 'Jobs and company pages', 'wp-career-board' ),
+			'export' => static fn(): array => array(),
+			'erase'  => array( self::class, 'delete_listings' ),
+		);
 		return $providers;
 	}
 
@@ -279,7 +314,7 @@ class GdprModule {
 	 *
 	 * @since 1.8.7 Trashed ones too, and no upper limit.
 	 *
-	 * @param array{user_id:int, email:string} $subject Person.
+	 * @param array{user_id:int, email:string, limit?:int} $subject Person.
 	 * @return array<int>
 	 */
 	private static function application_ids( array $subject ): array {
@@ -305,7 +340,9 @@ class GdprModule {
 				array(
 					'post_type'      => 'wcb_application',
 					'post_status'    => array_values( get_post_stati() ),
-					'posts_per_page' => -1, // One person's applications, IDs only.
+					'posts_per_page' => self::limit( $subject ), // IDs only, a page when erasing.
+					'orderby'        => 'ID',
+					'order'          => 'ASC',
 					'fields'         => 'ids',
 					'no_found_rows'  => true,
 					'meta_query'     => $clauses, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
@@ -385,18 +422,21 @@ class GdprModule {
 	}
 
 	/**
-	 * Anonymise a person's applications (owner decision D3).
+	 * Anonymise a person's applications (owner decision D3), or delete them
+	 * when the member deleted their own account.
 	 *
-	 * Keeps the job, status, status history and dates so the employer's
-	 * pipeline and counts stay true; removes name, email, cover letter,
-	 * answers and every file. The employer sees "Deleted candidate".
+	 * Anonymising keeps the job, status, status history and dates so the
+	 * employer's pipeline and counts stay true; removes name, email, cover
+	 * letter, answers and every file. The employer sees "Deleted candidate".
 	 *
-	 * @param array{user_id:int, email:string} $subject Person.
-	 * @return array{removed:int, retained:int, messages:array<int,string>}
+	 * @param array{user_id:int, email:string, delete?:bool, limit?:int} $subject Person.
+	 * @return array{removed:int, retained:int, messages:array<int,string>, done:bool}
 	 */
 	public static function anonymise_applications( array $subject ): array {
 		global $wpdb;
-		$ids = self::application_ids( $subject );
+		$ids     = self::application_ids( $subject );
+		$delete  = ! empty( $subject['delete'] ) && $subject['user_id'] > 0;
+		$deleted = 0;
 		foreach ( $ids as $id ) {
 			foreach ( get_children(
 				array(
@@ -406,6 +446,11 @@ class GdprModule {
 				)
 			) as $child ) {
 				wp_delete_attachment( (int) $child, true );
+			}
+			if ( $delete ) {
+				wp_delete_attachment( (int) get_post_meta( $id, '_wcb_resume_attachment_id', true ), true );
+				$deleted += wp_delete_post( $id, true ) ? 1 : 0;
+				continue;
 			}
 			foreach ( array_keys( (array) get_post_meta( $id ) ) as $key ) {
 				if ( in_array( $key, self::KEEP_APPLICATION_META, true ) ) {
@@ -424,7 +469,9 @@ class GdprModule {
 					'ID'          => $id,
 					'post_author' => 0,
 					'post_title'  => __( 'Application: Deleted candidate', 'wp-career-board' ),
-					'post_name'   => '', // The old one holds the candidate's name; core makes a new one.
+					// The old one holds the candidate's name. Not '': core would number "application-deleted-candidate"
+					// by asking once per earlier one, so the 2,000th anonymised application ran 2,000 queries.
+					'post_name'   => 'application-' . $id,
 				)
 			);
 			delete_post_meta( $id, '_wp_old_slug' ); // Core just wrote the old name here.
@@ -434,8 +481,10 @@ class GdprModule {
 		}
 		return array(
 			'removed'  => count( $ids ),
-			'retained' => count( $ids ),
-			'messages' => $ids ? array( __( 'Applications are kept without personal details (job, status and dates only) so employers\' hiring records stay accurate.', 'wp-career-board' ) ) : array(),
+			'retained' => $delete ? 0 : count( $ids ),
+			'messages' => $ids && ! $delete ? array( __( 'Applications are kept without personal details (job, status and dates only) so employers\' hiring records stay accurate.', 'wp-career-board' ) ) : array(),
+			// A post another plugin refused to delete would be found again: stop rather than loop.
+			'done'     => -1 === self::limit( $subject ) || count( $ids ) < self::limit( $subject ) || ( $delete && $deleted < count( $ids ) ),
 		);
 	}
 
@@ -495,8 +544,8 @@ class GdprModule {
 	 * Ban and pending-deletion flags are kept: they are safety records, and
 	 * an erase must never lift a ban.
 	 *
-	 * @param array{user_id:int, email:string, closing?:bool} $subject Person.
-	 * @return array{removed:int, retained:int, messages:array<int,string>}
+	 * @param array{user_id:int, email:string, closing?:bool, limit?:int} $subject Person.
+	 * @return array{removed:int, retained:int, messages:array<int,string>, done:bool}
 	 */
 	public static function erase_profile( array $subject ): array {
 		if ( $subject['user_id'] <= 0 ) {
@@ -504,6 +553,7 @@ class GdprModule {
 				'removed'  => 0,
 				'retained' => 0,
 				'messages' => array(),
+				'done'     => true,
 			);
 		}
 		$removed = 0;
@@ -517,17 +567,19 @@ class GdprModule {
 		}
 		// Uploaded CVs and generated PDFs live in private storage as the
 		// member's attachments.
-		foreach ( get_posts(
+		$limit = self::limit( $subject ) > 0 ? self::limit( $subject ) : 500;
+		$files = get_posts(
 			array(
 				'post_type'      => 'attachment',
 				'post_status'    => 'any',
 				'author'         => $subject['user_id'],
 				'fields'         => 'ids',
-				// phpcs:ignore WordPress.WP.PostsPerPage.posts_per_page_posts_per_page -- one person's files.
-				'posts_per_page' => 500,
+				'posts_per_page' => $limit,
+				'no_found_rows'  => true,
 				'meta_key'       => '_wcb_private_file', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
 			)
-		) as $file ) {
+		);
+		foreach ( $files as $file ) {
 			wp_delete_attachment( (int) $file, true );
 			++$removed;
 		}
@@ -536,6 +588,7 @@ class GdprModule {
 			'removed'  => $removed,
 			'retained' => $retained ? 1 : 0,
 			'messages' => $retained ? array( __( 'A ban on this account is kept as a safety record.', 'wp-career-board' ) ) : array(),
+			'done'     => count( $files ) < $limit,
 		);
 	}
 
@@ -599,12 +652,91 @@ class GdprModule {
 	public static function erase_email_log( array $subject ): array {
 		global $wpdb;
 		list( $where, $values ) = self::email_log_where( $subject );
+		$limit                  = self::limit( $subject ) > 0 ? self::limit( $subject ) : 5000;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- $where is a fixed fragment; values are prepared.
-		$removed = (int) $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->prefix}wcb_notifications_log WHERE {$where}", ...$values ) );
+		$removed = (int) $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->prefix}wcb_notifications_log WHERE {$where} LIMIT %d", ...array_merge( $values, array( $limit ) ) ) );
 		return array(
 			'removed'  => $removed,
 			'retained' => 1,
 			'messages' => array( __( 'The record that this privacy request was handled is kept for compliance.', 'wp-career-board' ) ),
+			'done'     => $removed < $limit,
+		);
+	}
+
+	/**
+	 * Delete the jobs and company pages a member posted, when they deleted
+	 * their own account. Anything else (an admin deleting a user, an erase
+	 * request for an account that stays) leaves them to the usual rules
+	 * (EmployersModule::retire_owned_listings()).
+	 *
+	 * Kept, for the usual rules to close: a job with applications from other
+	 * people (theirs to keep), and a company someone else also runs or that
+	 * such a job still names.
+	 *
+	 * @since 1.9.1
+	 *
+	 * @param array{user_id:int, email:string, closing?:bool, delete?:bool, limit?:int} $subject Person.
+	 * @return array{removed:int, retained:int, messages:array<int,string>, done:bool}
+	 */
+	public static function delete_listings( array $subject ): array {
+		$none = array(
+			'removed'  => 0,
+			'retained' => 0,
+			'messages' => array(),
+			'done'     => true,
+		);
+		if ( empty( $subject['delete'] ) || empty( $subject['closing'] ) || $subject['user_id'] <= 0 ) {
+			return $none;
+		}
+		global $wpdb;
+		$limit = self::limit( $subject ) > 0 ? self::limit( $subject ) : 100;
+		// Jobs no application points at, then (once none are left) companies nobody else runs and no job names.
+		// Each list of ids is read once into a derived table, so a page costs one pass over those rows.
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- a page of one member's posts.
+		$ids  = array_map(
+			'intval',
+			(array) $wpdb->get_col(
+				$wpdb->prepare(
+					"SELECT p.ID FROM {$wpdb->posts} p
+					 LEFT JOIN ( SELECT DISTINCT meta_value AS id FROM {$wpdb->postmeta} WHERE meta_key = '_wcb_job_id' ) a ON a.id = CAST( p.ID AS CHAR )
+					 WHERE p.post_type = 'wcb_job' AND p.post_author = %d AND a.id IS NULL
+					 ORDER BY p.ID ASC LIMIT %d",
+					$subject['user_id'],
+					$limit
+				)
+			)
+		);
+		$jobs = (bool) $ids;
+		if ( ! $jobs ) {
+			$ids = array_map(
+				'intval',
+				(array) $wpdb->get_col(
+					$wpdb->prepare(
+						"SELECT p.ID FROM {$wpdb->posts} p
+						 LEFT JOIN ( SELECT DISTINCT meta_value AS id FROM {$wpdb->postmeta} WHERE meta_key = '_wcb_company_id' ) j ON j.id = CAST( p.ID AS CHAR )
+						 WHERE p.post_type = 'wcb_company' AND p.post_author = %d AND j.id IS NULL
+						 AND NOT EXISTS ( SELECT 1 FROM {$wpdb->postmeta} o WHERE o.post_id = p.ID AND o.meta_key = '_wcb_company_owner' AND o.meta_value <> %s )
+						 AND NOT EXISTS ( SELECT 1 FROM {$wpdb->usermeta} u WHERE u.meta_key = '_wcb_company_id' AND u.meta_value = CAST( p.ID AS CHAR ) AND u.user_id <> %d )
+						 ORDER BY p.ID ASC LIMIT %d",
+						$subject['user_id'],
+						(string) $subject['user_id'],
+						$subject['user_id'],
+						$limit
+					)
+				)
+			);
+		}
+		// phpcs:enable
+		$removed = 0;
+		foreach ( $ids as $post_id ) {
+			$removed += wp_delete_post( $post_id, true ) ? 1 : 0;
+		}
+		return array(
+			'removed'  => $removed,
+			'retained' => 0,
+			'messages' => array(),
+			// Done once no company is left; also when another plugin refused every delete, so the job never loops.
+			'done'     => ( ! $jobs && count( $ids ) < $limit ) || ( $ids && 0 === $removed ),
 		);
 	}
 

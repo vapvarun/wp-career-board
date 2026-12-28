@@ -140,13 +140,15 @@ Every job card returned by `GET /jobs`, `GET /jobs/{id}` and `GET /candidates/{i
 
 ### Account deletion
 
-Members can delete their own account from the app. Deletion is scheduled with a grace period (`wcb_account_deletion_grace_days` filter, default 14 days) rather than run at once. For the window the account is suspended and its Application Passwords are revoked. The daily `wcb_process_account_deletions` cron then deletes anything past its date with `wp_delete_user()`. A member can cancel during the window.
+Members can delete their own account from the website or the app. Asking files a WordPress erasure request and emails the confirmation link; nothing is deleted until the member opens it. Then the account is paused for the wait (`wcb_account_delete_wait`, default 7 days): it can still sign in and read, every other Career Board change returns `403 wcb_account_paused`, and its jobs, company pages, resumes and profile are hidden. After the wait a background job deletes what the member posted in small steps, then the account. Payment and credit records are kept without the member's name. Cancel deletion during the wait restores everything.
 
 | Method | Route | Auth | Purpose |
 |---|---|---|---|
-| `DELETE` | `/me` | logged-in | Request deletion of the caller's own account (`password` + `confirm: "DELETE"`); returns `202` when scheduled, `200` when deleted immediately (0-day grace) |
-| `GET` | `/me/deletion` | logged-in | Pending-deletion status (`active` or `scheduled` + `scheduled_for`) |
-| `DELETE` | `/me/deletion` | logged-in | Cancel a pending deletion |
+| `POST` | `/account/delete` | logged-in | Ask to delete the caller's own account (`password` + `confirm: "DELETE"`); emails the confirmation link |
+| `GET` | `/account/delete` | logged-in | Where it stands |
+| `POST` | `/account/delete/cancel` | logged-in | Cancel deletion during the wait; `409` once the deleting has started |
+
+All three answer with `status` (`none`, `pending` until the email is confirmed, `scheduled` while paused, `deleting`), `requested`, `request_id`, `delete_after` (ISO 8601 UTC), `delete_after_label`, `can_cancel` and `message` (the site's own words for the member). `GET /app/config` carries `account_deletion.wait_days` and `account_deletion.notice` for the screen before asking. App builds from before 1.9.1 call `DELETE /me`, `GET /me/deletion` and `DELETE /me/deletion`, which still work and answer the same way.
 
 Administrator accounts (`manage_options`) cannot be deleted through
 this route.

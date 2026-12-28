@@ -83,9 +83,9 @@ If you are signed in and want a new password, use **Candidate Dashboard > Settin
 
 ## I want to delete my account
 
-Go to **Candidate Dashboard > Settings > Privacy & My Data** and click **Delete my account**. Enter your password and type DELETE. Your account is locked at once and deleted after a grace period, 14 days by default. Sign back in before then and click **Keep my account** to cancel.
+Go to **Candidate Dashboard > Settings > Privacy & My Data** and click **Delete my account**. Enter your password and type DELETE. Your account is paused once you open the confirmation link we email you, and deleted 7 days later (the site can change the wait). While it is paused you cannot apply or post, and nobody else sees your profile, resumes or jobs. Choose **Cancel deletion** in the same panel, or in the app's Settings, before then to keep it.
 
-When the account is deleted, your profile, saved items, uploaded files and, with Pro, resumes and alerts are removed. Employers keep the applications you sent, with your name, email, cover letter, answers and files removed. They see "Deleted candidate". This cannot be undone. The same panel has **Request data export** if you only want a copy of your data.
+When the account is deleted, everything you posted goes with it: your profile, saved items, uploaded files, the applications you sent and, with Pro, resumes and alerts. This cannot be undone. The same panel has **Request data export** if you only want a copy of your data.
 
 ## I still need help
 

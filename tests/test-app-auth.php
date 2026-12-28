@@ -17,10 +17,9 @@
  *   4. The kses repair is SCOPED: the app scheme is added on the authorize
  *      screen and nowhere else.
  *   5. `POST /auth/app-password` mints a working Basic credential for a good
- *      password, refuses a wrong one with the uniform 401, and REFUSES a
- *      member whose account is scheduled for deletion — the grace window
- *      revokes credentials, so an exchange that ignored it would hand back a
- *      fresh working one and undo the revocation.
+ *      password, refuses a wrong one with the uniform 401, and still SIGNS IN
+ *      a member whose account is paused for deletion: the app is where they
+ *      cancel it, and the pause refuses their writes.
  *   6. Reconnect replaces on OUR doors only: a marked mint leaves one row per
  *      app_id, an unmarked (third-party) mint keeps the older row, and a
  *      hand-made row (no app_id) is never touched.
@@ -345,9 +344,8 @@ if ( is_wp_error( $wcb_user_id ) ) {
 		"status {$wcb_status} code " . ( $wcb_body['code'] ?? '-' )
 	);
 
-	// A member awaiting account deletion must not mint a fresh credential:
-	// the grace window revoked theirs on purpose.
-	update_user_meta( $wcb_user_id, AccountDeletionService::META_SCHEDULED, time() + DAY_IN_SECONDS );
+	// A member whose account is paused for deletion signs in to cancel it.
+	update_user_option( $wcb_user_id, AccountDeletionService::PAUSE_OPTION, time() + DAY_IN_SECONDS );
 	list( $wcb_status, $wcb_body ) = wcb_auth_request(
 		'POST',
 		'/auth/app-password',
@@ -357,11 +355,11 @@ if ( is_wp_error( $wcb_user_id ) ) {
 		)
 	);
 	wcb_auth_check(
-		'exchange.pending-deletion-refused',
-		403 === $wcb_status && 'wcb_account_pending_deletion' === ( $wcb_body['code'] ?? '' ),
+		'exchange.paused-member-signs-in',
+		in_array( $wcb_status, array( 200, 201 ), true ) && ! empty( $wcb_body['password'] ),
 		"status {$wcb_status} code " . ( $wcb_body['code'] ?? '-' )
 	);
-	delete_user_meta( $wcb_user_id, AccountDeletionService::META_SCHEDULED );
+	delete_user_option( $wcb_user_id, AccountDeletionService::PAUSE_OPTION );
 
 	// ── 6. Reconnect replaces, on OUR doors only ─────────────────────────
 	AppConnect::note_own_connect( $wcb_user_id, $wcb_app_id );

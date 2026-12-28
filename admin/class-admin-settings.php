@@ -1407,10 +1407,7 @@ class AdminSettings {
 			return;
 		}
 
-		$user = get_userdata( $user_id );
-		if ( $user && class_exists( '\WCB\Modules\Account\AccountDeletionService' ) ) {
-			( new \WCB\Modules\Account\AccountDeletionService() )->cancel( $user );
-		}
+		\WCB\Modules\Account\AccountDeletionService::cancel_account_deletion( $user_id );
 
 		wp_safe_redirect( admin_url( 'admin.php?page=wcb-settings&wcb_deletion_cancelled=1#privacy' ) );
 		exit;
@@ -1444,10 +1441,8 @@ class AdminSettings {
 		$pages = (int) ceil( $total / $per_page );
 		?>
 			<?php
-			// Pending account deletions. Members can schedule their own deletion with
-			// a 14-day grace window, and until now the owner could not see that a
-			// single one was pending - not who, not when, and not in time to answer a
-			// "I changed my mind" support message before the cron ran.
+			// Accounts paused for deletion, soonest first, so the owner can answer an
+			// "I changed my mind" message before the deleting starts.
 			$wcb_pending = \WCB\Modules\Account\AccountDeletionService::pending( 1, 50 )['members'];
 			?>
 		<div class="wcb-settings-card">
@@ -1456,7 +1451,7 @@ class AdminSettings {
 			</div>
 			<div class="wcb-settings-card-body">
 		<p class="description">
-			<?php esc_html_e( 'Members who asked to delete their account. They stay signed out during the wait and can stop it themselves by signing back in. Cancel on their behalf if they contact you instead.', 'wp-career-board' ); ?>
+			<?php esc_html_e( 'Members who confirmed they want to delete their account. Their account is paused and hidden during the wait, and they can cancel it themselves in Settings. Keep the account on their behalf if they contact you instead.', 'wp-career-board' ); ?>
 		</p>
 
 		<?php if ( empty( $wcb_pending ) ) : ?>
@@ -1474,7 +1469,7 @@ class AdminSettings {
 				<tbody>
 				<?php foreach ( $wcb_pending as $wcb_member ) : ?>
 					<?php
-					$wcb_when = (int) get_user_meta( $wcb_member->ID, \WCB\Modules\Account\AccountDeletionService::META_SCHEDULED, true );
+					$wcb_when = \WCB\Modules\Account\AccountDeletionService::delete_after( $wcb_member->ID );
 					$wcb_left = $wcb_when - time();
 					$wcb_undo = wp_nonce_url(
 						add_query_arg(
@@ -1495,10 +1490,14 @@ class AdminSettings {
 							<?php
 							echo $wcb_left > 0
 								? esc_html( sprintf( /* translators: %s: human-readable duration. */ __( '%s left', 'wp-career-board' ), human_time_diff( time(), $wcb_when ) ) )
-								: esc_html__( 'Due - runs on the next scheduled task', 'wp-career-board' );
+								: esc_html__( 'Being deleted', 'wp-career-board' );
 							?>
 						</td>
-						<td><a href="<?php echo esc_url( $wcb_undo ); ?>" class="button button-small"><?php esc_html_e( 'Keep account', 'wp-career-board' ); ?></a></td>
+						<td>
+						<?php
+						if ( $wcb_left > 0 ) :
+							?>
+							<a href="<?php echo esc_url( $wcb_undo ); ?>" class="button button-small"><?php esc_html_e( 'Keep account', 'wp-career-board' ); ?></a><?php endif; ?></td>
 					</tr>
 				<?php endforeach; ?>
 				</tbody>

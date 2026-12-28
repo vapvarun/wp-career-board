@@ -26,9 +26,9 @@ Free sends these emails. Each one can be switched off and edited under **Career 
 | **Application Deadline Reminder** | Candidate | 3 days and 1 day before the deadline of a job they saved. See [Deadline reminders](#deadline-reminders). |
 | **Confirm Your Email** | New member | Sign-up while **Email Verification** is on. Also sent again from the sign-in message or the expired-link page (one a minute). Not sent while BuddyNext (1.3.5 or later) verifies emails: its own email goes out instead. |
 | **Welcome** | New member | After sign-up. Skipped when Email Verification is on, because the confirmation email comes first, and while another plugin holds the account back, for example for approval. |
-| **Account Deletion Requested** | Member | They ask to delete their account. The email states the deletion date. |
+| **Account Deletion Requested** | Member | They confirm the deletion from the WordPress confirmation email and the account is paused. The email states the deletion date. |
 | **Account Deletion Cancelled** | Member | They (or an admin) cancel the deletion |
-| **Account Deleted** | Member | Just before the account is deleted, at the end of the grace period |
+| **Account Deleted** | Member | Just before the account is deleted, once the wait is over and what they posted is gone |
 
 **Employer** in this table is the person who runs the company. When an administrator created the company or the job for an employer, the emails go to that employer, not to the administrator. If no employer is linked to the company yet, they go to whoever created the job.
 

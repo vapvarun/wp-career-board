@@ -1,0 +1,276 @@
+<?php
+/**
+ * "Delete my account" end to end (Account Deletion Standard, 1.9.1): request, email confirmation, the paused wait,
+ * Cancel, the delete job in small steps over 5,000+ rows, a killed step that resumes, one pending job per member,
+ * wp-admin deletes cleared in steps, nothing queued without data, and administrators never.
+ *
+ * Run: wp eval-file <path>/wp-career-board/tests/test-account-deletion.php
+ * Needs Action Scheduler (any plugin that bundles it). Leaves no members behind.
+ *
+ * @package WP_Career_Board
+ */
+
+if ( ! defined( 'ABSPATH' ) || ! defined( 'WP_CLI' ) || ! WP_CLI ) {
+	exit;
+}
+
+use WCB\Modules\Account\AccountDeletionService as Service;
+
+require_once ABSPATH . 'wp-admin/includes/user.php';
+if ( ! function_exists( 'as_get_scheduled_actions' ) ) {
+	WP_CLI::error( 'Action Scheduler is not loaded on this site.' );
+}
+global $wpdb;
+$pass = 0;
+$fail = 0;
+$ok   = static function ( bool $c, string $l ) use ( &$pass, &$fail ): void {
+	$c ? ++$pass : ++$fail;
+	WP_CLI::log( ( $c ? '  PASS: ' : '  FAIL: ' ) . $l );
+};
+add_filter( 'pre_wp_mail', '__return_true' );
+$tag  = 'ad' . strtolower( wp_generate_password( 6, false, false ) );
+$made = array();
+$user = static function ( string $n, string $role = 'wcb_candidate' ) use ( $tag, &$made ): int {
+	$id     = (int) wp_insert_user( array( 'user_login' => "{$tag}{$n}", 'user_email' => "{$tag}{$n}@example.test", 'display_name' => "{$tag} {$n}", 'user_pass' => 'pw-' . $tag, 'role' => $role ) );
+	$made[] = $id;
+	return $id;
+};
+$blog    = get_current_blog_id();
+$pending = static fn( int $uid ): array => as_get_scheduled_actions(
+	array(
+		'hook'     => Service::ERASE_HOOK,
+		'args'     => array( $uid, $blog ),
+		'group'    => 'wp-career-board',
+		'status'   => ActionScheduler_Store::STATUS_PENDING,
+		'per_page' => 10,
+	),
+	'ids'
+);
+$state   = static fn( int $uid ) => get_option( 'wcb_erase_' . $uid );
+$rest    = static function ( int $as, string $method, string $route, array $body = array() ): array {
+	wp_set_current_user( $as );
+	$req = new WP_REST_Request( $method, '/wcb/v1' . $route );
+	foreach ( $body as $k => $v ) {
+		$req->set_param( $k, $v );
+	}
+	$res = rest_do_request( $req );
+	wp_set_current_user( 0 );
+	return array( $res->get_status(), (array) json_decode( (string) wp_json_encode( $res->get_data() ), true ) );
+};
+$confirm = static function ( int $request_id ): void {
+	do_action( 'user_request_action_confirmed', $request_id );
+};
+// Runs the member's job until it ends, the way Action Scheduler would; returns the number of runs.
+$drain = static function ( int $uid ) use ( $blog, $pending, $state, $ok ): int {
+	$runs = 0;
+	$one  = true;
+	while ( false !== $state( $uid ) && $runs < 500 ) {
+		do_action( Service::ERASE_HOOK, $uid, $blog );
+		++$runs;
+		$left = count( $pending( $uid ) );
+		$one  = $one && ( false === $state( $uid ) ? 0 === $left : 1 === $left );
+	}
+	$ok( $one, "never more than one pending job while it ran ({$runs} runs)" );
+	return $runs;
+};
+$bulk_applications = static function ( int $candidate, int $job, int $n ) use ( $wpdb, $tag ): void {
+	$now = current_time( 'mysql', true );
+	for ( $done = 0; $done < $n; $done += 500 ) {
+		$rows = array();
+		for ( $i = $done; $i < min( $n, $done + 500 ); $i++ ) {
+			$rows[] = $wpdb->prepare( '(%d,%s,%s,%s,%s,%s,%s,%s,%s,%s)', $candidate, $now, $now, "{$tag} application {$i}", 'publish', "{$tag}-app-{$i}", 'wcb_application', $now, $now, '' );
+		}
+		$wpdb->query( "INSERT INTO {$wpdb->posts} (post_author,post_date,post_date_gmt,post_title,post_status,post_name,post_type,post_modified,post_modified_gmt,post_content) VALUES " . implode( ',', $rows ) ); // phpcs:ignore
+	}
+	$ids  = $wpdb->get_col( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_type = 'wcb_application' AND post_name LIKE %s", $wpdb->esc_like( "{$tag}-app-" ) . '%' ) );
+	$meta = array();
+	foreach ( $ids as $id ) {
+		if ( ! get_post_meta( (int) $id, '_wcb_job_id', true ) ) {
+			$meta[] = $wpdb->prepare( '(%d,%s,%s),(%d,%s,%s)', $id, '_wcb_candidate_id', (string) $candidate, $id, '_wcb_job_id', (string) $job );
+		}
+	}
+	foreach ( array_chunk( $meta, 500 ) as $chunk ) {
+		$wpdb->query( "INSERT INTO {$wpdb->postmeta} (post_id,meta_key,meta_value) VALUES " . implode( ',', $chunk ) ); // phpcs:ignore
+	}
+};
+$count_apps = static fn( int $uid ): int => (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->postmeta} WHERE meta_key = '_wcb_candidate_id' AND meta_value = %s", (string) $uid ) );
+
+// 1. Nothing queued for a member with nothing here.
+WP_CLI::log( '--- no data, nothing queued ---' );
+$empty = $user( 'empty' );
+wp_delete_user( $empty );
+$ok( ! $pending( $empty ) && false === $state( $empty ), 'deleting a member with no Career Board data queues nothing' );
+
+// 2. Administrators never.
+WP_CLI::log( '--- administrators ---' );
+$admin = $user( 'admin', 'administrator' );
+list( $code, $body ) = $rest( $admin, 'POST', '/account/delete', array( 'confirm' => 'DELETE', 'password' => 'pw-' . $tag ) );
+$ok( 403 === $code && 'wcb_delete_forbidden' === ( $body['code'] ?? '' ), "an administrator is refused ({$code})" );
+$forced = wp_create_user_request( "{$tag}admin@example.test", 'remove_personal_data', array( Service::APP_DELETE_FLAG => true, Service::REQUEST_USER_KEY => $admin ), 'confirmed' );
+Service::start_wait( $forced );
+$ok( ! Service::is_paused( $admin ) && ! $pending( $admin ), 'a confirmed request naming an administrator pauses nothing' );
+wp_delete_post( $forced, true );
+
+// 3. The member asks, confirms, is paused and hidden, cancels, everything is back.
+WP_CLI::log( '--- request, pause, cancel ---' );
+$cand   = $user( 'cand' );
+$boss   = $user( 'boss', 'wcb_employer' );
+$job    = (int) wp_insert_post( array( 'post_type' => 'wcb_job', 'post_status' => 'publish', 'post_title' => "{$tag} job", 'post_author' => $boss ) );
+$resume = post_type_exists( 'wcb_resume' ) ? (int) wp_insert_post( array( 'post_type' => 'wcb_resume', 'post_status' => 'publish', 'post_title' => "{$tag} resume", 'post_author' => $cand ) ) : 0;
+$bulk_applications( $cand, $job, 5200 );
+$log = array();
+for ( $i = 0; $i < 300; $i++ ) {
+	$log[] = $wpdb->prepare( '(%d,%s,%s,%s,%s)', $cand, 'test', 'email', '{}', 'sent' );
+}
+$wpdb->query( "INSERT INTO {$wpdb->prefix}wcb_notifications_log (user_id,event_type,channel,payload,status) VALUES " . implode( ',', $log ) ); // phpcs:ignore
+$ledger = $wpdb->get_var( "SHOW TABLES LIKE '{$wpdb->prefix}wcb_credit_ledger'" ) ? 2 : 0;
+for ( $i = 0; $i < $ledger; $i++ ) {
+	$wpdb->insert( $wpdb->prefix . 'wcb_credit_ledger', array( 'user_id' => $cand, 'entry_type' => 'purchase', 'amount' => 5, 'note' => $tag, 'created_at' => current_time( 'mysql', true ) ) );
+}
+$ok( $count_apps( $cand ) >= 5200, 'seeded 5,200 applications and 300 email log rows' );
+
+list( $code ) = $rest( $cand, 'POST', '/account/delete', array( 'confirm' => 'DELETE', 'password' => 'wrong' ) );
+$ok( 403 === $code, "a wrong password is refused ({$code})" );
+list( $code, $body ) = $rest( $cand, 'POST', '/account/delete', array( 'confirm' => 'DELETE', 'password' => 'pw-' . $tag ) );
+$ok( 200 === $code && 'pending' === $body['status'] && $body['can_cancel'], "asking files a pending request ({$code})" );
+$rid = (int) $body['request_id'];
+$ok( ! Service::is_paused( $cand ) && ! $pending( $cand ), 'nothing is paused or queued before the email is confirmed' );
+$confirm( $rid );
+list( $code, $body ) = $rest( $cand, 'GET', '/account/delete' );
+$ok( 200 === $code && 'scheduled' === $body['status'] && $body['delete_after'] && '' !== $body['message'], 'confirming pauses the account with a date' );
+$ok( 1 === count( $pending( $cand ) ), 'one pending job for the end of the wait' );
+$ok( ! $resume || 'draft' === get_post_status( $resume ), 'the resume is off the site while paused' );
+list( $code, $body ) = $rest( $boss, 'GET', "/candidates/{$cand}" );
+$ok( 404 === $code, "the profile is hidden from others ({$code})" );
+list( $code, $body ) = $rest( $cand, 'POST', '/jobs', array( 'title' => 'x' ) );
+$ok( 403 === $code && 'wcb_account_paused' === ( $body['code'] ?? '' ), "a write from the paused member is refused ({$code})" );
+wp_set_current_user( $cand );
+$ok( ! \WCB\Core\Access::can( 'wcb/apply-jobs' ) && \WCB\Core\Access::can( 'wcb/access-candidate-dashboard' ), 'the permission layer allows only the dashboard while paused' );
+wp_set_current_user( 0 );
+Service::queue_user_erase( $cand );
+$ok( 1 === count( $pending( $cand ) ), 'queuing again keeps one pending job' );
+// queue_user_erase brought it to now; the job sees the wait and moves itself back.
+do_action( Service::ERASE_HOOK, $cand, $blog );
+$ok( $count_apps( $cand ) >= 5200 && 1 === count( $pending( $cand ) ), 'a run before the date deletes nothing and waits again' );
+
+list( $code, $body ) = $rest( $cand, 'POST', '/account/delete/cancel' );
+$ok( 200 === $code && 'none' === $body['status'], "Cancel deletion ({$code})" );
+$ok( ! Service::is_paused( $cand ) && ! $pending( $cand ) && false === $state( $cand ) && ! get_post( $rid ), 'cancel unpauses, drops the job and the request' );
+$ok( ! $resume || 'publish' === get_post_status( $resume ), 'cancel puts the resume back' );
+list( $code ) = $rest( $cand, 'POST', '/account/delete/cancel' );
+$ok( 409 === $code, "nothing left to cancel ({$code})" );
+
+// 4. Email change drops an unconfirmed request; another member's request is never adopted.
+WP_CLI::log( '--- request matching ---' );
+list( , $body ) = $rest( $cand, 'POST', '/account/delete', array( 'confirm' => 'DELETE', 'password' => 'pw-' . $tag ) );
+$old = (int) $body['request_id'];
+wp_update_user( array( 'ID' => $cand, 'user_email' => "{$tag}cand2@example.test" ) );
+$ok( ! get_post( $old ), 'an email change drops the pending request' );
+$other   = $user( 'other' );
+$foreign = wp_create_user_request( "{$tag}cand2@example.test", 'remove_personal_data', array( Service::REQUEST_USER_KEY => $other ) );
+list( , $body ) = $rest( $cand, 'POST', '/account/delete', array( 'confirm' => 'DELETE', 'password' => 'pw-' . $tag ) );
+$rid = (int) $body['request_id'];
+$ok( $rid && $rid !== $foreign && $other === (int) wp_get_user_request( $foreign )->request_data[ Service::REQUEST_USER_KEY ], 'a request naming another member is never taken over' );
+wp_delete_post( $foreign, true );
+
+// 5. The wait ends: the job deletes in small steps, a killed step resumes, then the account goes.
+WP_CLI::log( '--- the delete job ---' );
+$confirm( $rid );
+update_user_option( $cand, Service::PAUSE_OPTION, time() - 1 );
+$st          = $state( $cand );
+$st['tries'] = 2; // Left over from an earlier deletion: a new one starts at 0.
+update_option( 'wcb_erase_' . $cand, $st, false );
+Service::queue_user_erase( $cand );
+$ok( 0 === $state( $cand )['tries'], 'retries reset for a new run' );
+$apps   = $wpdb->get_col( $wpdb->prepare( "SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = '_wcb_candidate_id' AND meta_value = %s ORDER BY post_id ASC", (string) $cand ) );
+$victim = (int) $apps[150];
+$killer = static function ( $post_id ) use ( $victim ): void {
+	if ( (int) $post_id === $victim ) {
+		throw new RuntimeException( 'killed' );
+	}
+};
+add_action( 'before_delete_post', $killer );
+do_action( Service::ERASE_HOOK, $cand, $blog );
+$ok( $count_apps( $cand ) < 5200, 'the first page deleted at most 100' );
+$died = false;
+try {
+	do_action( Service::ERASE_HOOK, $cand, $blog );
+} catch ( RuntimeException $e ) {
+	$died = true;
+}
+remove_action( 'before_delete_post', $killer );
+$retry = $pending( $cand );
+$when  = $retry ? as_next_scheduled_action( Service::ERASE_HOOK, array( $cand, $blog ), 'wp-career-board' ) : 0;
+$ok( $died && 1 === count( $retry ) && $when > time() + 200 && 1 === $state( $cand )['tries'], 'a killed page leaves one retry about 5 minutes out' );
+$runs = $drain( $cand );
+$ok( $runs >= 50, "the rest ran in pages of 100 ({$runs} runs)" );
+clean_user_cache( $cand );
+$ok( ! get_userdata( $cand ), 'the account is deleted' );
+$ok( 0 === $count_apps( $cand ) && ! get_post( $victim ), 'every application is gone' );
+$ok( 0 === (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}wcb_notifications_log WHERE user_id = %d", $cand ) ), 'the email log is gone' );
+$ok( ! $resume || ! get_post( $resume ), 'the resume is gone' );
+$ok( 'request-completed' === get_post_status( $rid ), 'the request is completed' );
+if ( $ledger ) {
+	$ok( $ledger === (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}wcb_credit_ledger WHERE user_id = 0 AND note = %s", $tag ) ), 'credit ledger rows are kept without the member' );
+	$wpdb->delete( $wpdb->prefix . 'wcb_credit_ledger', array( 'note' => $tag ) );
+}
+
+// 6. Three failed tries, then a log line and no job.
+WP_CLI::log( '--- retries ---' );
+$stuck = $user( 'stuck' );
+update_option( 'wcb_erase_' . $stuck, array( 'request' => 0, 'delete' => false, 'email' => '', 'index' => 0, 'tries' => 3 ), false );
+do_action( Service::ERASE_HOOK, $stuck, $blog );
+$ok( ! $pending( $stuck ) && 3 === $state( $stuck )['tries'], 'after three tries the job stops' );
+delete_option( 'wcb_erase_' . $stuck );
+
+// 7. An employer: jobs without applications go, a job with someone else's application is closed and kept.
+WP_CLI::log( '--- employer ---' );
+$emp     = $user( 'emp', 'wcb_employer' );
+$appl    = $user( 'appl' );
+$company = (int) wp_insert_post( array( 'post_type' => 'wcb_company', 'post_status' => 'publish', 'post_title' => "{$tag} co", 'post_author' => $emp ) );
+$lone    = (int) wp_insert_post( array( 'post_type' => 'wcb_job', 'post_status' => 'publish', 'post_title' => "{$tag} lone", 'post_author' => $emp ) );
+$busy    = (int) wp_insert_post( array( 'post_type' => 'wcb_job', 'post_status' => 'publish', 'post_title' => "{$tag} busy", 'post_author' => $emp ) );
+update_post_meta( $busy, '_wcb_company_id', $company );
+$theirs = (int) wp_insert_post( array( 'post_type' => 'wcb_application', 'post_status' => 'publish', 'post_title' => "{$tag} theirs", 'post_author' => $appl ) );
+update_post_meta( $theirs, '_wcb_job_id', $busy );
+update_post_meta( $theirs, '_wcb_candidate_id', $appl );
+list( , $body ) = $rest( $emp, 'POST', '/account/delete', array( 'confirm' => 'DELETE', 'password' => 'pw-' . $tag ) );
+$erid = (int) $body['request_id'];
+$confirm( $erid );
+$ok( 'draft' === get_post_status( $busy ) && 'draft' === get_post_status( $company ), 'the paused employer\'s jobs and company are off the site' );
+update_user_option( $emp, Service::PAUSE_OPTION, time() - 1 );
+$drain( $emp );
+clean_user_cache( $emp );
+$ok( ! get_userdata( $emp ) && ! get_post( $lone ), 'the account and the job without applications are deleted' );
+$ok( 'wcb_closed' === get_post_status( $busy ) && get_post( $theirs ) && $appl === (int) get_post_meta( $theirs, '_wcb_candidate_id', true ), 'the job with another member\'s application is closed and kept, with the application' );
+$ok( (bool) get_post( $company ), 'the company a kept job names stays' );
+
+// 8. Deleted in wp-admin: the same job clears the data, in steps (applications anonymised, owner decision D3).
+WP_CLI::log( '--- deleted in wp-admin ---' );
+$gone = $user( 'gone' );
+$bulk_applications( $gone, $job, 300 );
+wp_delete_user( $gone );
+$ok( 1 === count( $pending( $gone ) ), 'deleting the user queues one job' );
+$runs = $drain( $gone );
+$ok( $runs >= 3 && 0 === $count_apps( $gone ), "its applications were cleared in {$runs} runs" );
+
+// Clean up.
+foreach ( array( $job, $busy, $company, $theirs ) as $id ) {
+	wp_delete_post( $id, true );
+}
+$left = $wpdb->get_col( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_name LIKE %s", $wpdb->esc_like( "{$tag}-app-" ) . '%' ) );
+foreach ( $left as $id ) {
+	wp_delete_post( (int) $id, true );
+}
+foreach ( $made as $id ) {
+	if ( get_userdata( $id ) ) {
+		wp_delete_user( $id );
+	}
+	as_unschedule_all_actions( Service::ERASE_HOOK, array( $id, $blog ), 'wp-career-board' );
+	delete_option( 'wcb_erase_' . $id );
+}
+
+WP_CLI::log( "\n{$pass} passed, {$fail} failed" );
+if ( $fail ) {
+	WP_CLI::halt( 1 );
+}

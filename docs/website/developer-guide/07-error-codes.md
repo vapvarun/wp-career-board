@@ -24,7 +24,7 @@ Branch on `code` and `data.status`, never on `message`: messages are translated 
 | `wcb_too_many_attempts` | 429 | Too many failed app sign-ins from one address or for one account |
 | `wcb_app_passwords_off` | 403 | App sign-in is off, the site is not on HTTPS, or the account cannot use it |
 | `wcb_second_factor` | 409 | The account needs a second sign-in step; use the WordPress approval screen |
-| `wcb_account_pending_deletion` | 403 | The account is waiting for deletion; cancel it on the website first |
+| `wcb_account_paused` | 403 | The account is waiting to be deleted, so it cannot change anything. Cancel the deletion first |
 | `wcb_email_unverified` | 403 | **Email Verification** is on and the member has not confirmed their address. Sent only after the right password. The WordPress login shows the same error with a link to send the email again; an app calls `POST /auth/verify-email/resend` |
 | `wcb_rate_limited` | 429 | The hourly per-address limit for sign-ups, guest applications or confirmation re-sends. See [Abuse prevention](03-rest-api.md#abuse-prevention) |
 | `wcb_spam` | 400 | The honeypot caught the request |
@@ -101,9 +101,11 @@ Branch on `code` and `data.status`, never on `message`: messages are translated 
 | `wcb_email_taken` | 409 | The new email address belongs to another account |
 | `wcb_bad_current_password` | 403 | A change of email or password was sent without the right `current_password` |
 | `wcb_nothing_to_update` | 400 | `PUT /account` was sent with nothing to change |
-| `wcb_delete_confirm_required` | 400 | `DELETE /me` without `confirm: "DELETE"` |
-| `wcb_delete_bad_password` | 403 | The password sent with `DELETE /me` is wrong |
-| `wcb_delete_forbidden` | 403 | Administrator accounts cannot be deleted from the app |
+| `wcb_delete_confirm_required` | 400 | `POST /account/delete` without `confirm: "DELETE"` |
+| `wcb_delete_bad_password` | 403 | The password sent with `POST /account/delete` is wrong |
+| `wcb_delete_forbidden` | 403 | Administrator accounts cannot be deleted this way |
+| `wcb_delete_email_failed` | 500 | The confirmation email could not be sent; asking again resends it |
+| `wcb_delete_not_cancellable` | 409 | Nothing to cancel, or the deleting has already started |
 | `wcb_user_not_found` | 404 | The member to report or block does not exist |
 | `wcb_cannot_report_self` | 400 | A member tried to report themself |
 | `wcb_cannot_block_self` | 400 | A member tried to block themself |

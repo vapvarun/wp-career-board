@@ -363,8 +363,9 @@ final class CandidatesEndpoint extends RestController {
 			);
 		}
 
-		// A suspended candidate is off the site (moderation), as their resume page is.
-		if ( ! $is_self && ! $is_admin && get_user_meta( $user_id, '_wcb_employer_banned', true ) ) {
+		// A suspended candidate is off the site (moderation), as their resume page is; so is one whose account is
+		// paused for deletion.
+		if ( ! $is_self && ! $is_admin && ( \WCB\Core\Access::is_banned( $user_id ) || \WCB\Modules\Account\AccountDeletionService::is_paused( $user_id ) ) ) {
 			return new \WP_Error(
 				'wcb_not_found',
 				__( 'Candidate not found.', 'wp-career-board' ),
