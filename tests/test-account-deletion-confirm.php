@@ -143,6 +143,18 @@ $rv = rest_do_request( new WP_REST_Request( 'DELETE', '/wp/v2/users/me/applicati
 wp_set_current_user( 0 );
 $ok( 200 === $rv->get_status() && null === WP_Application_Passwords::get_user_application_password( $p, $item['uuid'] ), 'the app can revoke its own credential (' . $rv->get_status() . ')' );
 
+WP_CLI::log( '--- the address changed while the link was out ---' );
+$m   = $user( 'm' );
+$rid = (int) $post( $m, array( 'method' => 'email' ) )[1]['request_id'];
+$wpdb->update( $wpdb->users, array( 'user_email' => "{$tag}m-new@example.test" ), array( 'ID' => $m ) );
+clean_user_cache( $m );
+do_action( 'user_request_action_confirmed', $rid );
+$ok( ! Service::is_paused( $m ), 'a link for an address the account no longer has never starts the wait' );
+$n   = $user( 'n' );
+$rid = (int) $post( $n, array( 'method' => 'email' ) )[1]['request_id'];
+wp_update_user( array( 'ID' => $n, 'user_email' => "{$tag}n-new@example.test" ) );
+$ok( null === get_post( $rid ), 'changing the email deletes the pending request' );
+
 WP_CLI::log( '--- cancelling a pending link ---' );
 $h = $user( 'h' );
 $post( $h, array( 'method' => 'email' ) );
