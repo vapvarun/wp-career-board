@@ -433,6 +433,68 @@ final class EmployersModule {
 	}
 
 	/**
+	 * A member's companies that another active employer also runs, as a co-owner or through a linked account.
+	 *
+	 * @since 1.9.1
+	 *
+	 * @param int $user_id Author of the companies.
+	 * @return array<int, int[]> Company ID => the other people who run it, co-owners first.
+	 */
+	public static function shared_companies( int $user_id ): array {
+		$companies = get_posts(
+			array(
+				'post_type'      => 'wcb_company',
+				'post_status'    => 'any',
+				'author'         => $user_id,
+				'fields'         => 'ids',
+				// shortcut: same 200-company cap as owned_companies().
+				'posts_per_page' => 200, // phpcs:ignore WordPress.WP.PostsPerPage.posts_per_page_posts_per_page
+				'no_found_rows'  => true,
+			)
+		);
+		$shared    = array();
+		foreach ( wp_parse_id_list( $companies ) as $company_id ) {
+			$people = array_filter(
+				array_unique( array_merge( array_column( self::company_owners( $company_id ), 'id' ), self::linked_accounts( $company_id ) ) ),
+				static fn ( int $id ): bool => $id !== $user_id
+					&& user_can( $id, 'wcb_post_jobs' ) // phpcs:ignore WordPress.WP.Capabilities.Unknown -- plugin cap.
+					&& ! \WCB\Core\Access::is_banned( $id )
+					&& ! \WCB\Modules\Account\AccountDeletionService::is_paused( $id )
+			);
+			if ( $people ) {
+				$shared[ $company_id ] = array_values( $people );
+			}
+		}
+		return $shared;
+	}
+
+	/**
+	 * Pass a leaving member's shared companies to the next person who runs each, so they stay online and managed.
+	 *
+	 * @since 1.9.1
+	 *
+	 * @param int $user_id Member being deleted.
+	 * @return void
+	 */
+	private static function hand_over_shared_companies( int $user_id ): void {
+		foreach ( self::shared_companies( $user_id ) as $company_id => $people ) {
+			$next   = array_shift( $people );
+			$owners = array_map( 'intval', (array) get_post_meta( $company_id, '_wcb_company_owner', false ) );
+			// A new author drops linked accounts that are not co-owners: these people keep the company.
+			foreach ( array_diff( $people, $owners ) as $id ) {
+				add_post_meta( $company_id, '_wcb_company_owner', (string) $id );
+			}
+			wp_update_post(
+				array(
+					'ID'          => $company_id,
+					'post_author' => $next,
+				)
+			);
+			delete_post_meta( $company_id, '_wcb_company_owner', (string) $next );
+		}
+	}
+
+	/**
 	 * Who is told about a job: every employer email, community notice and bell row.
 	 *
 	 * The author, if they are an employer who runs the job's company; else the first employer who
@@ -692,7 +754,8 @@ final class EmployersModule {
 	 * all content to"; without that, neither post type is deleted with its
 	 * author, so they stayed public with no owner. Jobs close (applicants are
 	 * told, the history stays) and companies go back to draft: off the site
-	 * but recoverable (owner decision, 1.8.1).
+	 * but recoverable (owner decision, 1.8.1). A company someone else also
+	 * runs passes to them instead and stays online.
 	 *
 	 * @since 1.8.1
 	 *
@@ -705,6 +768,7 @@ final class EmployersModule {
 		if ( $reassign ) {
 			return false;
 		}
+		self::hand_over_shared_companies( $user_id );
 		$more = false;
 		// Reviewed jobs close; unreviewed ones go to draft, because reopening a
 		// closed job skips moderation and a colleague of the company could.

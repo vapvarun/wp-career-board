@@ -257,6 +257,50 @@ $ok( (bool) get_post( $company ), 'the company a kept job names stays' );
 clean_post_cache( $busy );
 $ok( (int) get_users( array( 'role' => 'administrator', 'orderby' => 'ID', 'order' => 'ASC', 'number' => 1, 'fields' => 'ID' ) )[0] === (int) get_post( $busy )->post_author, 'the kept job passes to the first administrator' );
 
+// 7b. A company a colleague also runs stays online and passes to them; one shared only with a paused person does not.
+WP_CLI::log( '--- shared company ---' );
+$founder    = $user( 'creator', 'wcb_employer' );
+$partner = $user( 'partner', 'wcb_employer' );
+$linked  = $user( 'linked', 'wcb_employer' );
+$leaving = $user( 'leaving', 'wcb_employer' );
+$co      = static function ( string $n, int $author, array $owners = array() ) use ( $tag ): int {
+	$id = (int) wp_insert_post( array( 'post_type' => 'wcb_company', 'post_status' => 'publish', 'post_title' => "{$tag} {$n}", 'post_author' => $author ) );
+	foreach ( $owners as $o ) {
+		add_post_meta( $id, '_wcb_company_owner', (string) $o );
+	}
+	return $id;
+};
+$shared = $co( 'shared', $founder, array( $partner ) );
+$halted = $co( 'halted', $founder, array( $leaving ) );
+$own    = $co( 'own', $founder );
+update_user_meta( $linked, '_wcb_company_id', $shared );
+update_user_option( $leaving, Service::PAUSE_OPTION, time() + DAY_IN_SECONDS );
+$keep = (int) wp_insert_post( array( 'post_type' => 'wcb_job', 'post_status' => 'publish', 'post_title' => "{$tag} keep", 'post_author' => $partner ) );
+update_post_meta( $keep, '_wcb_company_id', $shared );
+list( , $body ) = $wcb_rest( 'POST', '/wcb/v1/account/delete', $founder, array( 'confirm' => 'DELETE', 'password' => 'pw-' . $tag ) );
+$confirm( (int) $body['request_id'] );
+$ok( 'publish' === get_post_status( $shared ) && 'draft' === get_post_status( $own ) && 'draft' === get_post_status( $halted ), 'while its creator waits, only the company a colleague runs stays online' );
+update_user_option( $founder, Service::PAUSE_OPTION, time() - 1 );
+$drain( $founder );
+clean_user_cache( $founder );
+clean_post_cache( $shared );
+$ok( ! get_userdata( $founder ) && 'publish' === get_post_status( $shared ) && $partner === (int) get_post( $shared )->post_author, 'after the deletion the company is online and belongs to the co-owner' );
+$ok( array( $partner, $linked ) === array_column( \WCB\Modules\Employers\EmployersModule::company_owners( $shared ), 'id' ) && $shared === (int) get_user_meta( $linked, '_wcb_company_id', true ), 'a linked colleague keeps it too' );
+$ok( 'publish' === get_post_status( $keep ), 'the co-owner\'s job stays open' );
+$ok( ! get_post( $own ), 'the company nobody else runs is deleted' );
+wp_delete_user( $partner );
+clean_post_cache( $shared );
+$ok( 'publish' === get_post_status( $shared ) && $linked === (int) get_post( $shared )->post_author, 'deleted in wp-admin without handing content over: same rule' );
+$drain( $partner );
+update_user_meta( $linked, '_wcb_employer_banned', '1' );
+$ok( 'draft' === get_post_status( $shared ), 'a ban still hides the company' );
+$alone = $co( 'alone', $leaving );
+wp_delete_user( $leaving );
+$ok( 'draft' === get_post_status( $alone ), 'a company nobody else runs goes offline' );
+foreach ( array( $shared, $halted, $keep, $alone ) as $id ) {
+	wp_delete_post( $id, true );
+}
+
 // 8. Deleted in wp-admin: the same job clears the data, in steps (applications anonymised, owner decision D3).
 WP_CLI::log( '--- deleted in wp-admin ---' );
 $gone = $user( 'gone' );

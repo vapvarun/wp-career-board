@@ -126,7 +126,8 @@ final class HiddenContent {
 	}
 
 	/**
-	 * Take a member's live and pending jobs, company pages and resumes off the site.
+	 * Take a member's live and pending jobs, company pages and resumes off the site. A company someone else also runs
+	 * stays online while its author waits to be deleted; a ban still hides it.
 	 *
 	 * @since 1.9.1
 	 *
@@ -142,6 +143,7 @@ final class HiddenContent {
 				'post_type'      => 'deletion' === $by ? array_merge( self::POST_TYPES, array( 'wcb_application' ) ) : self::POST_TYPES,
 				'post_status'    => array( 'publish', 'pending' ),
 				'author'         => $user_id,
+				'post__not_in'   => 'deletion' === $by ? array_keys( \WCB\Modules\Employers\EmployersModule::shared_companies( $user_id ) ) : array(), // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_post__not_in -- a member's own few companies.
 				'fields'         => 'ids',
 				'posts_per_page' => $limit, // phpcs:ignore WordPress.WP.PostsPerPage.posts_per_page_posts_per_page -- one member's posts.
 				'no_found_rows'  => true,
