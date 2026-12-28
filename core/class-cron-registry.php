@@ -49,10 +49,12 @@ final class CronRegistry {
 	 *   wcb_send_deadline_reminders    ← modules/jobs/class-deadline-reminders.php (HOOK const)
 	 *   wcb_expire_featured_jobs       ← modules/jobs/class-featured-expiry.php (HOOK const)
 	 *   wcb_prune_job_views            ← modules/jobs/class-job-views-retention.php (HOOK const)
-	 *   wcb_process_account_deletions  ← modules/account/class-account-deletion-service.php (CRON_HOOK const)
 	 *   wcb_prune_logs                 ← modules/gdpr/class-gdpr-module.php (PRUNE_HOOK const)
 	 *   wcb_backfill_candidate_role    ← modules/candidates/class-candidates-module.php (BACKFILL_HOOK, single, re-armed per batch)
  *   wcb_restore_default_role       ← core/class-roles.php (REPAIR_HOOK, single, re-armed per batch)
+	 *
+	 * Not here on purpose: `wcb_erase_user` (AccountDeletionService::ERASE_HOOK). A member's deletion is not dropped
+	 * when the plugin is switched off; its job runs once the plugin is back.
 	 *
 	 * @since 1.1.1
 	 *
@@ -64,7 +66,6 @@ final class CronRegistry {
 			'wcb_send_deadline_reminders',
 			'wcb_expire_featured_jobs',
 			'wcb_prune_job_views',
-			'wcb_process_account_deletions',
 			\WCB\Modules\Gdpr\GdprModule::PRUNE_HOOK,
 			\WCB\Core\PrivateFiles::MIGRATE_HOOK,
 			\WCB\Modules\Jobs\JobSearch::INDEX_HOOK,

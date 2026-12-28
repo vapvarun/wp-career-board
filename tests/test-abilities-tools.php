@@ -70,17 +70,17 @@ $late = wp_insert_user( array( 'user_login' => "{$tag}b", 'user_pass' => wp_gene
 ( new \WCB\Modules\Gdpr\GdprModule() )->export_user_data( "{$tag}@example.test", count( \WCB\Modules\Gdpr\GdprModule::providers() ) );
 list( $c, $d ) = $run( 'list-privacy-requests', array( 'per_page' => 1 ) );
 $ok( 200 === $c && 1 === count( $d['requests'] ) && $user === $d['requests'][0]['user_id'] && 'export' === $d['requests'][0]['request'] && $tag === $d['requests'][0]['member'] && 12 >= strlen( $d['requests'][0]['origin'] ), "list-privacy-requests {$c}" . $see( $d ) );
-$key = \WCB\Modules\Account\AccountDeletionService::META_SCHEDULED;
-update_user_meta( $late, $key, 200 );
-update_user_meta( $user, $key, 100 );
-update_user_meta( $user, \WCB\Modules\Account\AccountDeletionService::META_LOCKED, 1 );
+$key  = \WCB\Modules\Account\AccountDeletionService::PAUSE_OPTION;
+$soon = time() + DAY_IN_SECONDS;
+update_user_option( $late, $key, $soon + 100 );
+update_user_option( $user, $key, $soon );
 list( $c, $d ) = $run( 'list-account-deletions', array( 'per_page' => 1 ) );
-$ok( 200 === $c && array( $user ) === $ids( $d, 'members' ) && $d['total'] >= 2 && $d['has_more'] && '1970-01-01T00:01:40+00:00' === $d['members'][0]['deletes_at'], "list-account-deletions, soonest first {$c}" . $see( $d ) );
+$ok( 200 === $c && array( $user ) === $ids( $d, 'members' ) && $d['total'] >= 2 && $d['has_more'] && gmdate( 'c', $soon ) === $d['members'][0]['deletes_at'], "list-account-deletions, soonest first {$c}" . $see( $d ) );
 list( $c ) = $run( 'cancel-account-deletion', array( 'id' => $user ) );
-$ok( 400 === $c && get_user_meta( $user, $key, true ), "cancel needs confirm, got {$c}" );
+$ok( 400 === $c && get_user_option( $key, $user ), "cancel needs confirm, got {$c}" );
 $mails = array();
 list( $c, $d ) = $run( 'cancel-account-deletion', array( 'id' => $user ) + $yes );
-$ok( 200 === $c && 'active' === $d['status'] && ! get_user_meta( $user, $key, true ) && get_user_meta( $late, $key, true ), "cancel-account-deletion, only this one {$c}" . $see( $d ) );
+$ok( 200 === $c && 'none' === $d['status'] && ! get_user_option( $key, $user ) && get_user_option( $key, $late ), "cancel-account-deletion, only this one {$c}" . $see( $d ) );
 list( $c ) = $run( 'cancel-account-deletion', array( 'id' => $user ) + $yes );
 $ok( 404 === $c, "nothing left to cancel, got {$c}" );
 

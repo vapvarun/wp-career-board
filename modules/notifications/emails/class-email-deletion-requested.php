@@ -66,7 +66,7 @@ class EmailDeletionRequested extends AbstractEmail {
 	 */
 	public function get_default_body(): string {
 		return self::heading( __( 'We received your request to delete your account', 'wp-career-board' ) )
-			. '<p>' . esc_html__( 'Hi {user_name}, your account is locked and will be deleted on {delete_date}. Changed your mind? Sign in again before then to cancel it. If you did not ask for this, contact the site team.', 'wp-career-board' ) . '</p>'
+			. '<p>' . esc_html__( 'Hi {user_name}, your account is paused and will be deleted on {delete_date}, with everything you posted. Until then nobody else sees your profile, resumes or jobs. Changed your mind? Sign in and choose Cancel deletion in Settings before then. If you did not ask for this, contact the site team.', 'wp-career-board' ) . '</p>'
 			. self::button( __( 'Sign in to cancel', 'wp-career-board' ), '{login_url}' );
 	}
 

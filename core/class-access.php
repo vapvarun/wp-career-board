@@ -77,32 +77,32 @@ final class Access {
 	/**
 	 * Whether an administrator has banned (suspended) this member.
 	 *
-	 * Pre-1.8.0 deletion requests locked through the same flag; they carry a
-	 * schedule but no lock key and are not a ban.
-	 *
 	 * @since 1.8.2
 	 *
 	 * @param int $user_id User ID.
 	 * @return bool
 	 */
 	public static function is_banned( int $user_id ): bool {
-		if ( '1' !== (string) get_user_meta( $user_id, '_wcb_employer_banned', true ) ) {
-			return false;
-		}
-		$scheduled = '' !== (string) get_user_meta( $user_id, \WCB\Modules\Account\AccountDeletionService::META_SCHEDULED, true );
-		return ! ( $scheduled && ! metadata_exists( 'user', $user_id, \WCB\Modules\Account\AccountDeletionService::META_LOCKED ) );
+		return '1' === (string) get_user_meta( $user_id, '_wcb_employer_banned', true );
 	}
+
+	/**
+	 * What a member whose account is paused for deletion may still do: open
+	 * their dashboards and read their applicants, so they can reach the screen
+	 * that cancels it. Every other permission changes something.
+	 */
+	private const PAUSED_MAY = array( 'wcb_access_candidate_dashboard', 'wcb_access_employer_dashboard', 'wcb_view_applications' );
 
 	/**
 	 * Whether a suspension leaves this capability available.
 	 *
 	 * An administrator's ban (`_wcb_employer_banned`) removes everything. A
-	 * member who scheduled their own deletion is locked too, but keeps
-	 * dashboard access so they can reach the screen that cancels it. The two
-	 * are separate flags since 1.8.0: sharing one meant cancelling a deletion
-	 * lifted an administrator's ban.
+	 * member who asked to delete their account is paused for the wait: they
+	 * keep only what PAUSED_MAY lists. The two are separate, so cancelling a
+	 * deletion never lifts a ban.
 	 *
 	 * @since 1.8.0
+	 * @since 1.9.1 The pause of the Account Deletion Standard.
 	 *
 	 * @param \WP_User $user Current user.
 	 * @param string   $cap  Capability being checked.
@@ -112,11 +112,7 @@ final class Access {
 		if ( self::is_banned( $user->ID ) ) {
 			return false;
 		}
-		$scheduled = '' !== (string) get_user_meta( $user->ID, \WCB\Modules\Account\AccountDeletionService::META_SCHEDULED, true );
-		if ( $scheduled || '1' === (string) get_user_meta( $user->ID, \WCB\Modules\Account\AccountDeletionService::META_LOCKED, true ) ) {
-			return 'wcb_access_candidate_dashboard' === $cap;
-		}
-		return true;
+		return ! \WCB\Modules\Account\AccountDeletionService::is_paused( $user->ID ) || in_array( $cap, self::PAUSED_MAY, true );
 	}
 
 	/**

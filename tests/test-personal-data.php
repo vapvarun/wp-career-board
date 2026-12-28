@@ -183,8 +183,17 @@ GdprModule::erase_profile( array( 'user_id' => $wcb_candidate, 'email' => $wcb_e
 wcb_assert( '1' === (string) get_user_meta( $wcb_candidate, '_wcb_employer_banned', true ), 'profile erase keeps the ban flag' );
 wcb_assert( '' === get_user_meta( $wcb_candidate, '_wcb_job_title', true ) && null === get_post( $wcb_loose ), 'profile erase removes fields and private files' );
 
+// Since 1.9.1 a deleted account's data is cleared by a background job; run it to the end, as Action Scheduler would.
+if ( ! function_exists( 'wcb_test_drain_erase' ) ) {
+	function wcb_test_drain_erase( int $user_id ): void { // phpcs:ignore Universal.Files.SeparateFunctionsFromOO.Mixed
+		for ( $i = 0; $i < 100 && false !== get_option( 'wcb_erase_' . $user_id ); $i++ ) {
+			do_action( \WCB\Modules\Account\AccountDeletionService::ERASE_HOOK, $user_id, get_current_blog_id() );
+		}
+	}
+}
 WP_CLI::log( '--- account deletion ---' );
 wp_delete_user( $wcb_candidate );
+wcb_test_drain_erase( (int) $wcb_candidate );
 foreach ( array( $wcb_app_a, $wcb_app_b ) as $wcb_app ) {
 	$wcb_post = get_post( $wcb_app );
 	wcb_assert( $wcb_post instanceof WP_Post && 0 === (int) $wcb_post->post_author, "application {$wcb_app} survives deletion, unowned" );

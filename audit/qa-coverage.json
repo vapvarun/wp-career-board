@@ -2,18 +2,18 @@
     "schema_version": "v1",
     "plugin": {
         "slug": "wp-career-board",
-        "version": "1.9.0"
+        "version": "1.9.1"
     },
     "generated": {
-        "at": "2026-12-23T17:40:01+00:00",
+        "at": "2026-12-28T13:57:19+00:00",
         "manifest_at": "2026-10-26T00:00:00Z",
         "manifest_branch": "1.8.3"
     },
     "categories": {
         "rest": {
-            "total": 83,
-            "covered": 56,
-            "uncovered": 27,
+            "total": 86,
+            "covered": 61,
+            "uncovered": 25,
             "skipped": 0,
             "covered_items": [
                 {
@@ -225,12 +225,32 @@
                     "route": "/wcb/v1/companies/(?P<id>\\d+)/bookmark"
                 },
                 {
+                    "method": "GET",
+                    "route": "/wcb/v1/account"
+                },
+                {
                     "method": "DELETE",
                     "route": "/wcb/v1/me"
                 },
                 {
+                    "method": "GET",
+                    "route": "/wcb/v1/me/deletion"
+                },
+                {
                     "method": "DELETE",
                     "route": "/wcb/v1/me/deletion"
+                },
+                {
+                    "method": "GET",
+                    "route": "/wcb/v1/account/delete"
+                },
+                {
+                    "method": "POST",
+                    "route": "/wcb/v1/account/delete"
+                },
+                {
+                    "method": "POST",
+                    "route": "/wcb/v1/account/delete/cancel"
                 },
                 {
                     "method": "GET",
@@ -318,11 +338,6 @@
                     "stub_command": "bin/qa-stub-gen.php rest GET \"/wcb/v1/admin/emails/log\""
                 },
                 {
-                    "method": "GET",
-                    "route": "/wcb/v1/account",
-                    "stub_command": "bin/qa-stub-gen.php rest GET \"/wcb/v1/account\""
-                },
-                {
                     "method": "PUT",
                     "route": "/wcb/v1/account",
                     "stub_command": "bin/qa-stub-gen.php rest PUT \"/wcb/v1/account\""
@@ -331,11 +346,6 @@
                     "method": "PATCH",
                     "route": "/wcb/v1/account",
                     "stub_command": "bin/qa-stub-gen.php rest PATCH \"/wcb/v1/account\""
-                },
-                {
-                    "method": "GET",
-                    "route": "/wcb/v1/me/deletion",
-                    "stub_command": "bin/qa-stub-gen.php rest GET \"/wcb/v1/me/deletion\""
                 },
                 {
                     "method": "POST",
@@ -386,10 +396,10 @@
             "skipped": 0
         },
         "hooks_fired": {
-            "total": 100,
-            "covered": 48,
+            "total": 101,
+            "covered": 49,
             "uncovered": 52,
-            "skipped": 199,
+            "skipped": 201,
             "covered_items": [
                 {
                     "name": "wcb_pro_active",
@@ -533,6 +543,10 @@
                 },
                 {
                     "name": "wcb_scale_ops",
+                    "consumer_count": 1
+                },
+                {
+                    "name": "wcb_member_has_data",
                     "consumer_count": 1
                 },
                 {
@@ -850,8 +864,8 @@
         },
         "cron": {
             "total": 12,
-            "covered": 10,
-            "uncovered": 2,
+            "covered": 9,
+            "uncovered": 3,
             "skipped": 0,
             "covered_items": [
                 {
@@ -862,9 +876,6 @@
                 },
                 {
                     "hook": "wcb_send_deadline_reminders"
-                },
-                {
-                    "hook": "wcb_process_account_deletions"
                 },
                 {
                     "hook": "wcb_prune_job_views"
@@ -886,6 +897,10 @@
                 }
             ],
             "uncovered_items": [
+                {
+                    "hook": "wcb_erase_user",
+                    "stub_command": "bin/qa-stub-gen.php cron wcb_erase_user"
+                },
                 {
                     "hook": "wcb_reopen_job_applications",
                     "stub_command": "bin/qa-stub-gen.php cron wcb_reopen_job_applications"
@@ -931,15 +946,15 @@
     },
     "summary": {
         "categories_checked": 5,
-        "items_total": 202,
-        "items_covered": 120,
-        "items_uncovered": 82,
-        "items_skipped": 199,
-        "coverage_percent": 59.4
+        "items_total": 206,
+        "items_covered": 125,
+        "items_uncovered": 81,
+        "items_skipped": 201,
+        "coverage_percent": 60.7
     },
     "drift": {
-        "previous_uncovered": 88,
-        "current_uncovered": 82,
-        "delta": -6
+        "previous_uncovered": 85,
+        "current_uncovered": 81,
+        "delta": -4
     }
 }

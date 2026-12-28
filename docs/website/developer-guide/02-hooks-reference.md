@@ -101,11 +101,15 @@ A ban (the `_wcb_employer_banned` user meta, from any writer) hides the member's
 
 | Hook | Type | Fires when |
 |---|---|---|
-| `wcb_account_deletion_requested` | Action | A member schedules deletion of their own account. Args: `$user_id, $scheduled_timestamp`. |
-| `wcb_account_deletion_cancelled` | Action | A member cancels a pending deletion. Args: `$user_id`. |
-| `wcb_account_deletion_executing` | Action | Immediately before `wp_delete_user()` runs, from the daily `wcb_process_account_deletions` cron or at once when the grace period is 0. Args: `$user_id`. |
-| `wcb_account_deletion_grace_days` | Filter | Days between a deletion request and the deletion. Default `14`; `0` deletes at once. |
+| `wcb_account_deletion_requested` | Action | A member confirmed "Delete my account" from the email and the account is now paused. Args: `$user_id, $delete_after` (UTC timestamp the deleting starts). |
+| `wcb_account_deletion_cancelled` | Action | A paused account is no longer going to be deleted (the member or the owner cancelled). Args: `$user_id`. |
+| `wcb_account_deletion_executing` | Action | The delete job has removed what the member posted and is about to call `wp_delete_user()`. Args: `$user_id`. |
+| `wcb_account_delete_wait` | Filter | Seconds between the member confirming and the start of the deleting. Default one week. Args: `$wait, $user_id`. |
+| `wcb_account_delete_batch` | Filter | Rows one step of the delete job clears. Default `100`. |
+| `wcb_account_delete_gap` | Filter | Seconds between two steps of the delete job. Default `5`. |
+| `wcb_member_has_data` | Filter | Return `true` when your add-on holds rows its eraser would clear for this member, including rows saved as a guest under their email, so the clean-up job is queued when the account is deleted. Args: `$found, $user_id, $email`. |
 | `wcb_account_deletion_password_required` | Filter | Return `false` to skip the password check, for example for SSO accounts. Args: `$required, $user_id`. |
+| `wcb_personal_data_providers` | Filter | Register an add-on's exporter and eraser. An eraser receives `user_id`, `email`, `closing` (the account is being deleted), `site_only` (the member left one site of a network: keep the account's user meta), `delete` (the member deleted it themselves: delete, do not anonymise) and `limit` (rows per call), and returns `removed`, `retained`, `messages` and `done` (false while rows are left). |
 
 ## Applications
 
@@ -361,7 +365,7 @@ The plugin schedules these WP-Cron events. List them with `wp cron event list`, 
 | `wcb_check_job_expiry` | Hourly | Expires published jobs past their deadline, 200 at a time. See the Jobs table above |
 | `wcb_send_deadline_reminders` | Daily | Emails the "job ending soon" and saved-job reminders |
 | `wcb_expire_featured_jobs` | Daily | Ends featured placement after **Featured Duration (days)** |
-| `wcb_process_account_deletions` | Daily | Deletes accounts whose grace period is over |
+| `wcb_erase_user` | One-off, per member | Clears one member's data a step at a time after their account is deleted or their wait ends (Action Scheduler when present, WP-Cron otherwise) |
 | `wcb_prune_logs` | Daily | Deletes email history older than **Keep Email History (days)** |
 | `wcb_prune_job_views` | Daily | Deletes job-view analytics older than `wcb_job_views_retention_days` |
 | `wcb_close_job_applications` | Once, when a job closes | Moves a closing job's undecided applications to their closed status |

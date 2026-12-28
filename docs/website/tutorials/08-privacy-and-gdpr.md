@@ -48,7 +48,7 @@ The export includes the person's applications, profile and saved items, and emai
 
 ## Step 4 - Erase requests
 
-**A member deletes their own account.** Under **Privacy & My Data**, the member clicks **Delete my account**, enters their password, types DELETE and clicks **Schedule deletion**. The account is locked and signed out everywhere. It is deleted after a grace period of 14 days by default. Signing back in during that time and choosing **Keep my account** stops the deletion. A daily task deletes accounts whose date has passed. Administrator accounts cannot be deleted this way.
+**A member deletes their own account.** Under **Privacy & My Data**, the member clicks **Delete my account**, enters their password, types DELETE and clicks **Email me the confirmation link**. Once they open the link, the account is paused: it stays signed in but cannot apply or post, and its profile, resumes, jobs and company pages are hidden. After 7 days by default a background job deletes everything they posted, a little at a time, then the account. Choosing **Cancel deletion** during the wait puts everything back. Administrator accounts cannot be deleted this way.
 
 You can watch and manage these under **Career Board > Settings > Privacy**. The **Pending account deletions** card lists each member with the date and time left. Click **Keep account** to cancel a deletion for a member who contacts you.
 

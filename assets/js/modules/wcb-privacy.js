@@ -1,30 +1,21 @@
 /**
  * "Privacy & My Data" panel (both dashboards): data export through WordPress's
- * privacy requests, and the plugin's own account deletion (grace period,
- * self-cancel). Markup: templates/parts/privacy-settings.php.
+ * privacy requests, and "Delete my account" (email confirmation, a paused
+ * wait, Cancel deletion). Markup: templates/parts/privacy-settings.php.
  */
 import { store } from '@wordpress/interactivity';
 import { wcbFetch } from '@wcb/fetch';
-import { formatSiteTime } from '@wcb/ui';
 
 const { state } = store( 'wcb-privacy', {
 	state: {
-		get deletionPending() {
-			return 'scheduled' === state.deletionStatus;
+		get deletionRequested() {
+			return 'none' !== state.deletionStatus;
 		},
 		get deleteButtonHidden() {
-			return state.deletionPending || state.deleteFormOpen;
+			return state.deletionRequested || state.deleteFormOpen;
 		},
 		get deleteFormHidden() {
-			return ! state.deleteFormOpen || state.deletionPending;
-		},
-		// Scheduling signs the member out everywhere, so right after it a
-		// "Keep my account" button would only 403: explain how to cancel instead.
-		get showSignedOutNotice() {
-			return state.deletionPending && state.deletionJustScheduled;
-		},
-		get showCancelControl() {
-			return state.deletionPending && ! state.deletionJustScheduled;
+			return ! state.deleteFormOpen || state.deletionRequested;
 		},
 	},
 	actions: {
@@ -75,8 +66,8 @@ const { state } = store( 'wcb-privacy', {
 			state.busy  = true;
 			state.error = '';
 			try {
-				const response = yield wcbFetch( state.apiBase + '/me', {
-					method:  'DELETE',
+				const response = yield wcbFetch( state.apiBase + '/account/delete', {
+					method:  'POST',
 					headers: { 'X-WP-Nonce': state.nonce, 'Content-Type': 'application/json' },
 					body:    JSON.stringify( { password: state.deletePassword, confirm: state.deleteConfirm } ),
 				} );
@@ -86,12 +77,7 @@ const { state } = store( 'wcb-privacy', {
 					state.error = ( body && body.message ) || state.msgDelete;
 					return;
 				}
-				state.deletionStatus        = body.status || 'scheduled';
-				state.deletionJustScheduled = true;
-				if ( body.scheduled_for ) {
-					// ISO 8601 from the route: the site's locale and timezone.
-					state.deletionScheduledFor = formatSiteTime( body.scheduled_for, state.locale, { year: 'numeric', month: 'long', day: 'numeric' } ) || String( body.scheduled_for );
-				}
+				showDeletion( body );
 				state.deleteFormOpen = false;
 				state.deletePassword = '';
 				state.deleteConfirm  = '';
@@ -108,15 +94,15 @@ const { state } = store( 'wcb-privacy', {
 			state.busy  = true;
 			state.error = '';
 			try {
-				const response = yield wcbFetch( state.apiBase + '/me/deletion', {
-					method:  'DELETE',
+				const response = yield wcbFetch( state.apiBase + '/account/delete/cancel', {
+					method:  'POST',
 					headers: { 'X-WP-Nonce': state.nonce },
 				} );
+				const body = yield response.json().catch( () => ( {} ) );
 				if ( response.ok ) {
-					state.deletionStatus       = 'active';
-					state.deletionScheduledFor = '';
+					showDeletion( body );
 				} else {
-					state.error = state.msgDeleteCancel;
+					state.error = ( body && body.message ) || state.msgDeleteCancel;
 				}
 			} catch {
 				state.error = state.msgConnection;
@@ -126,3 +112,10 @@ const { state } = store( 'wcb-privacy', {
 		},
 	},
 } );
+
+// Where the deletion stands, as the route words it.
+function showDeletion( body ) {
+	state.deletionStatus  = body.status || 'none';
+	state.deletionMessage = body.message || '';
+	state.canCancel       = !! body.can_cancel;
+}
