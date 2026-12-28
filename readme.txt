@@ -71,6 +71,7 @@ Small additions for the mobile app.
 * Fix      - With BuddyNext active, job pages use the community's color when it differs from the theme's.
 * Fix      - Emails and notices about a job go to the employer who runs the company, also when an administrator created the company or the job. They went to the administrator.
 * Fix      - Choosing an Application Deadline on a job saved with No expiry unticks No expiry and keeps the date. The date was dropped on save.
+* Fix      - Applications from before 1.9.0 show the applicant's and the job's names in their title, not their numbers.
 * Dev      - REST API: an application carries `company_logo`, and a job carries the viewer's own `application_id`.
 
 = 1.9.0 - December 2026 =

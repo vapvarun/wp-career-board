@@ -29,6 +29,9 @@ final class ApplicationsMeta {
 	 */
 	public function boot(): void {
 		add_action( 'init', array( $this, 'register_meta' ) );
+		// Early, so WordPress formats and escapes the names like any other title.
+		add_filter( 'the_title', array( self::class, 'named_title' ), 5, 2 );
+		add_filter( 'edit_post_title', array( self::class, 'named_edit_title' ), 5, 2 );
 	}
 
 	/**
@@ -76,6 +79,41 @@ final class ApplicationsMeta {
 	public static function post_title( string $applicant, string $job_title ): string {
 		/* translators: 1: applicant's name, 2: job title */
 		return sprintf( __( 'Application: %1$s for %2$s', 'wp-career-board' ), $applicant, $job_title );
+	}
+
+	/**
+	 * Show an application saved before 1.9.0, titled with ids ("User 12 → Job 21"), by its names.
+	 *
+	 * Display only: the stored title stays. A title in any other form, and one whose job is gone
+	 * without a trace, reads as stored.
+	 *
+	 * @since 1.9.1
+	 *
+	 * @param mixed $title   Title.
+	 * @param mixed $post_id Post ID; some callers of the_title pass none.
+	 * @return mixed
+	 */
+	public static function named_title( $title, $post_id = 0 ) {
+		if ( ! is_string( $title ) || ! str_contains( $title, '→' ) || 'wcb_application' !== get_post_type( (int) $post_id ) ) {
+			return $title;
+		}
+		$job_id = (int) get_post_meta( (int) $post_id, '_wcb_job_id', true );
+		$job    = preg_match( '/→ \S+ ' . $job_id . '$/u', $title ) ? ApplicationLifecycle::job_title( (int) $post_id ) : '';
+		return '' !== $job ? self::post_title( esc_html( self::admin_applicant( (int) $post_id )['name'] ), $job ) : $title;
+	}
+
+	/**
+	 * The same for the wp-admin title box, which takes plain text.
+	 *
+	 * @since 1.9.1
+	 *
+	 * @param mixed $title   Stored title.
+	 * @param mixed $post_id Post ID.
+	 * @return mixed
+	 */
+	public static function named_edit_title( $title, $post_id = 0 ) {
+		$named = self::named_title( $title, $post_id );
+		return $named === $title ? $title : \WCB\Core\Text::title( $named );
 	}
 
 	/**
