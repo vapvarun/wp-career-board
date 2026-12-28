@@ -5507,16 +5507,16 @@ msgstr "Bewerbung von %1$s anzeigen"
 #, php-format
 msgid "%1$s credit added to your balance."
 msgid_plural "%1$s credits added to your balance."
-msgstr[0] "%1$s Guthaben zu deinem Guthaben hinzugefügt."
-msgstr[1] "%1$s Guthaben zu deinem Guthaben hinzugefügt."
+msgstr[0] "%1$s Credit zu deinem Guthaben hinzugefügt."
+msgstr[1] "%1$s Credits zu deinem Guthaben hinzugefügt."
 
 #. translators: %1$s: number of credits left on the employer's balance, already localised.
 #: blocks/employer-dashboard/render.php:438
 #, php-format
 msgid "Low balance: %1$s credit left."
 msgid_plural "Low balance: %1$s credits left."
-msgstr[0] "Niedriges Guthaben: %1$s Guthaben verbleibend."
-msgstr[1] "Niedriges Guthaben: %1$s Guthaben verbleibend."
+msgstr[0] "Niedriges Guthaben: noch %1$s Credit."
+msgstr[1] "Niedriges Guthaben: noch %1$s Credits."
 
 #: blocks/employer-dashboard/render.php:443
 msgid "Rank by AI fit"
@@ -6470,16 +6470,15 @@ msgstr "Nur Remote"
 #, php-format
 msgid "%s credit"
 msgid_plural "%s credits"
-msgstr[0] "%s Guthaben"
-msgstr[1] "%s Guthaben"
+msgstr[0] "%s Credit"
+msgstr[1] "%s Credits"
 
 #. translators: 1: pluralised credit cost ("1 credit" / "5 credits"), 2: employer's current balance.
 #: blocks/job-form-simple/render.php:252 blocks/job-form/render.php:229
 #, php-format
 msgid ""
 "This board requires %1$s. Your balance: %2$s. Please purchase more credits."
-msgstr ""
-"Dieses Board erfordert %1$s. Dein Guthaben: %2$s. Bitte kaufe mehr Guthaben."
+msgstr "Dieses Board erfordert %1$s. Dein Guthaben: %2$s. Bitte kaufe mehr Credits."
 
 #. translators: 1: pluralised credit cost ("1 credit" / "5 credits"), 2: employer's current balance.
 #: blocks/job-form-simple/render.php:254 blocks/job-form/render.php:231
@@ -6554,9 +6553,7 @@ msgstr ""
 #, php-format
 msgid ""
 "Insufficient credits. This board requires %1$s but your balance is %2$s."
-msgstr ""
-"Unzureichendes Guthaben. Dieses Board erfordert %1$s, aber dein Guthaben ist "
-"%2$s."
+msgstr "Nicht genügend Credits. Dieses Board erfordert %1$s, aber dein Guthaben ist %2$s."
 
 #: blocks/job-form-simple/render.php:278 blocks/job-form/render.php:430
 msgid "Job could not be posted. Please try again."
@@ -9765,9 +9762,7 @@ msgstr "Für Stellenanzeigen Geld verlangen"
 msgid ""
 "Employers buy credits and spend them on jobs. You decide what a job costs on "
 "each board."
-msgstr ""
-"Arbeitgeber kaufen Guthaben und geben es für Jobs aus. Du legst fest, was "
-"ein Job auf jedem Board kostet."
+msgstr "Arbeitgeber kaufen Credits und geben sie für Jobs aus. Du legst fest, was ein Job auf jedem Board kostet."
 
 #: integrations/companions/free-vs-pro.php:18
 msgid "Hire in clear steps"
@@ -9936,7 +9931,7 @@ msgstr "Zahlungen"
 
 #: integrations/companions/free-vs-pro.php:51
 msgid "Job credits"
-msgstr "Job-Guthaben"
+msgstr "Job-Credits"
 
 #: integrations/companions/free-vs-pro.php:51
 msgid "Held when a job is sent, spent when it goes live."
@@ -9958,7 +9953,7 @@ msgstr "WooCommerce, PMPro und MemberPress"
 
 #: integrations/companions/free-vs-pro.php:53
 msgid "Sell credits with a product you already have."
-msgstr "Verkaufe Guthaben mit einem Produkt, das du bereits hast."
+msgstr "Verkaufe Credits mit einem Produkt, das du bereits hast."
 
 #: integrations/companions/free-vs-pro.php:57
 msgid "Running the site"
@@ -9986,7 +9981,7 @@ msgstr "Analysen"
 
 #: integrations/companions/free-vs-pro.php:61
 msgid "Board activity and credits at a glance."
-msgstr "Board-Aktivität und Guthaben auf einen Blick."
+msgstr "Board-Aktivität und Credits auf einen Blick."
 
 #: integrations/companions/free-vs-pro.php:62
 msgid "Installable app"

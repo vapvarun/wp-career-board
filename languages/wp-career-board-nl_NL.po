@@ -6784,7 +6784,7 @@ msgstr "Stap %1$s van %2$s: %3$s"
 
 #: blocks/job-form/render.php:549
 msgid "Buy Credits →"
-msgstr "Kredieten kopen →"
+msgstr "Credits kopen →"
 
 #: blocks/job-form/render.php:560
 msgid "Job updated."

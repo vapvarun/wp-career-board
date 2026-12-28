@@ -5978,7 +5978,7 @@ msgstr[0] "%s 크레딧"
 #. translators: 1: pluralised credit cost ("1 credit" / "5 credits"), 2: employer's current balance.
 #, php-format
 msgid "This board requires %1$s. Your balance: %2$s. Please purchase more credits."
-msgstr "이 게시판은 %1$s가 필요해요. 잔액: %2$s. 크레딧을 더 구매해 주세요."
+msgstr "이 게시판은 %1$s이 필요해요. 잔액: %2$s. 크레딧을 더 구매해 주세요."
 
 #: blocks/job-form-simple/render.php:254 blocks/job-form/render.php:231
 #. translators: 1: pluralised credit cost ("1 credit" / "5 credits"), 2: employer's current balance.
@@ -5992,7 +5992,7 @@ msgstr "이 보드는 %1$s 이(가) 필요해요. 잔액: %2$s. 크레딧을 추
 #. translators: 1: pluralised credit cost ("1 credit" / "5 credits"), 2: balance after deduction, 3: current balance.
 #, php-format
 msgid "Posting deducts %1$s. Balance after: %2$s (currently %3$s)."
-msgstr "게시하면 %1$s가 차감돼요. 차감 후 잔액: %2$s (현재 %3$s)."
+msgstr "게시하면 %1$s이 차감돼요. 차감 후 잔액: %2$s (현재 %3$s)."
 
 #: blocks/job-form-simple/render.php:260 blocks/job-form/render.php:447
 #. translators: %1$s: localised expiry date, e.g. "June 12, 2026".
@@ -6040,7 +6040,7 @@ msgstr "로그아웃되었어요. 새 탭에서 다시 로그인한 다음, 여�
 #. translators: 1: pluralised credit cost ("1 credit" / "5 credits"), 2: employer's current balance.
 #, php-format
 msgid "Insufficient credits. This board requires %1$s but your balance is %2$s."
-msgstr "크레딧이 부족해요. 이 게시판은 %1$s가 필요하지만 잔액은 %2$s예요."
+msgstr "크레딧이 부족해요. 이 게시판은 %1$s이 필요하지만 잔액은 %2$s예요."
 
 #: blocks/job-form-simple/render.php:278 blocks/job-form/render.php:430
 msgid "Job could not be posted. Please try again."

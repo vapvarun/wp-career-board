@@ -1030,7 +1030,7 @@ wp_interactivity_config( 'wcb-employer-dashboard', array( 'views' => $wcb_views 
 						<div class="wcb-applicant-row" role="button" tabindex="0" data-wp-class--wcb-selected="state.isSelectedApp" data-wp-bind--data-wcb-app-id="context.app.id" data-wp-bind--aria-label="state.applicantRowLabel" data-wp-on--click="actions.selectApplicant" data-wp-on--keydown="actions.handleRowKeydown">
 							<span class="wcb-avatar wcb-avatar--round wcb-app-avatar" aria-hidden="true"><img alt="" loading="lazy" data-wp-class--wcb-hidden="!context.app.avatar_url" data-wp-bind--src="context.app.avatar_url" /><span data-wp-class--wcb-hidden="context.app.avatar_url" data-wp-text="context.app.initials"></span></span>
 							<div class="wcb-app-info">
-								<span class="wcb-app-name" data-wp-text="context.app.applicant_name"></span>
+								<span class="wcb-app-name"><span data-wp-text="context.app.applicant_name"></span><span class="wcb-unread-dot" data-wp-class--wcb-shown="state.isUnread"></span></span>
 								<span class="wcb-app-job" data-wp-class--wcb-hidden="!state.isAllApps" data-wp-text="context.app.job_title"></span>
 								<span class="wcb-ai-summary" data-wp-class--wcb-hidden="!context.app.aiSummary" data-wp-text="context.app.aiSummary"></span>
 								<span class="wcb-app-date" data-wp-text="context.app.submitted_at_label"></span>
@@ -1038,7 +1038,6 @@ wp_interactivity_config( 'wcb-employer-dashboard', array( 'views' => $wcb_views 
 							<span class="wcb-ai-score" data-wp-class--wcb-hidden="!context.app.aiScoreLabel" data-wp-text="context.app.aiScoreLabel"></span>
 							<?php // The same status label as the control in the detail pane; stage names stay on the Pipeline board. ?>
 							<span class="wcb-status-badge" data-wp-bind--data-status="context.app.status" data-wp-text="context.app.statusLabel"></span>
-							<span class="wcb-unread-dot" data-wp-class--wcb-shown="state.isUnread"></span>
 						</div>
 					</template>
 				</div>
