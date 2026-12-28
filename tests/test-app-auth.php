@@ -345,6 +345,7 @@ if ( is_wp_error( $wcb_user_id ) ) {
 	);
 
 	// A member whose account is paused for deletion signs in to cancel it.
+	$wcb_before = wp_list_pluck( \WP_Application_Passwords::get_user_application_passwords( $wcb_user_id ), 'uuid' );
 	update_user_option( $wcb_user_id, AccountDeletionService::PAUSE_OPTION, time() + DAY_IN_SECONDS );
 	list( $wcb_status, $wcb_body ) = wcb_auth_request(
 		'POST',
@@ -360,6 +361,11 @@ if ( is_wp_error( $wcb_user_id ) ) {
 		"status {$wcb_status} code " . ( $wcb_body['code'] ?? '-' )
 	);
 	delete_user_option( $wcb_user_id, AccountDeletionService::PAUSE_OPTION );
+	foreach ( \WP_Application_Passwords::get_user_application_passwords( $wcb_user_id ) as $wcb_row ) {
+		if ( ! in_array( $wcb_row['uuid'], $wcb_before, true ) ) {
+			\WP_Application_Passwords::delete_application_password( $wcb_user_id, $wcb_row['uuid'] ); // The sign-in above; section 6 counts rows.
+		}
+	}
 
 	// ── 6. Reconnect replaces, on OUR doors only ─────────────────────────
 	AppConnect::note_own_connect( $wcb_user_id, $wcb_app_id );
