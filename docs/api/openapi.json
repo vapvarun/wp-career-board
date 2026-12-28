@@ -323,7 +323,7 @@
                     }
                 },
                 "requestBody": {
-                    "required": true,
+                    "required": false,
                     "content": {
                         "application/json": {
                             "schema": {
@@ -333,13 +333,15 @@
                                         "type": "string",
                                         "default": ""
                                     },
-                                    "confirm": {
-                                        "type": "string"
+                                    "method": {
+                                        "type": "string",
+                                        "enum": [
+                                            "password",
+                                            "email"
+                                        ],
+                                        "default": "password"
                                     }
-                                },
-                                "required": [
-                                    "confirm"
-                                ]
+                                }
                             }
                         }
                     }
@@ -4902,11 +4904,16 @@
                         "description": ""
                     },
                     {
-                        "name": "confirm",
+                        "name": "method",
                         "in": "query",
-                        "required": true,
+                        "required": false,
                         "schema": {
-                            "type": "string"
+                            "type": "string",
+                            "enum": [
+                                "password",
+                                "email"
+                            ],
+                            "default": "password"
                         },
                         "description": ""
                     }

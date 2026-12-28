@@ -1,7 +1,7 @@
 /**
  * "Privacy & My Data" panel (both dashboards): data export through WordPress's
- * privacy requests, and "Delete my account" (email confirmation, a paused
- * wait, Cancel deletion). Markup: templates/parts/privacy-settings.php.
+ * privacy requests, and "Delete my account" (a warning, then the password or
+ * an emailed link, a paused wait, Cancel deletion). Markup: templates/parts/privacy-settings.php.
  */
 import { store } from '@wordpress/interactivity';
 import { wcbFetch } from '@wcb/fetch';
@@ -14,8 +14,12 @@ const { state } = store( 'wcb-privacy', {
 		get deleteButtonHidden() {
 			return state.deletionRequested || state.deleteFormOpen;
 		},
+		get deletionPending() {
+			return 'pending' === state.deletionStatus;
+		},
+		// While the link is out the password starts the wait too, beside Cancel.
 		get deleteFormHidden() {
-			return ! state.deleteFormOpen || state.deletionRequested;
+			return ! state.deletionPending && ( ! state.deleteFormOpen || state.deletionRequested );
 		},
 	},
 	actions: {
@@ -48,44 +52,19 @@ const { state } = store( 'wcb-privacy', {
 		closeDeleteForm() {
 			state.deleteFormOpen = false;
 			state.deletePassword = '';
-			state.deleteConfirm  = '';
 			state.error          = '';
 		},
 		setPassword( event ) {
 			state.deletePassword = event.target.value;
 		},
-		setConfirm( event ) {
-			state.deleteConfirm = event.target.value;
-		},
 		*confirmDeletion( event ) {
 			// Submitted from its <form> (so password managers see the fields): stay on the page.
 			event?.preventDefault();
-			if ( state.busy ) {
-				return;
-			}
-			state.busy  = true;
-			state.error = '';
-			try {
-				const response = yield wcbFetch( state.apiBase + '/account/delete', {
-					method:  'POST',
-					headers: { 'X-WP-Nonce': state.nonce, 'Content-Type': 'application/json' },
-					body:    JSON.stringify( { password: state.deletePassword, confirm: state.deleteConfirm } ),
-				} );
-				const body = yield response.json().catch( () => ( {} ) );
-				if ( ! response.ok ) {
-					// The route tells a wrong password from a missing confirmation.
-					state.error = ( body && body.message ) || state.msgDelete;
-					return;
-				}
-				showDeletion( body );
-				state.deleteFormOpen = false;
-				state.deletePassword = '';
-				state.deleteConfirm  = '';
-			} catch {
-				state.error = state.msgConnection;
-			} finally {
-				state.busy = false;
-			}
+			yield* askDeletion( { password: state.deletePassword } );
+		},
+		// "I don't know my password": the site emails a confirmation link instead.
+		*emailDeletionLink() {
+			yield* askDeletion( { method: 'email' } );
 		},
 		*cancelDeletion() {
 			if ( state.busy ) {
@@ -112,6 +91,34 @@ const { state } = store( 'wcb-privacy', {
 		},
 	},
 } );
+
+// POST /account/delete with the password or { method: 'email' }; the route's words on a refusal.
+function* askDeletion( payload ) {
+	if ( state.busy ) {
+		return;
+	}
+	state.busy  = true;
+	state.error = '';
+	try {
+		const response = yield wcbFetch( state.apiBase + '/account/delete', {
+			method:  'POST',
+			headers: { 'X-WP-Nonce': state.nonce, 'Content-Type': 'application/json' },
+			body:    JSON.stringify( payload ),
+		} );
+		const body = yield response.json().catch( () => ( {} ) );
+		if ( ! response.ok ) {
+			state.error = ( body && body.message ) || state.msgDelete;
+			return;
+		}
+		showDeletion( body );
+		state.deleteFormOpen = false;
+		state.deletePassword = '';
+	} catch {
+		state.error = state.msgConnection;
+	} finally {
+		state.busy = false;
+	}
+}
 
 // Where the deletion stands, as the route words it.
 function showDeletion( body ) {

@@ -44,6 +44,9 @@ class AccountDeletionService {
 	/** Request data key holding the member's user id: a request is matched by id, never by an email that can change. */
 	public const REQUEST_USER_KEY = 'wcb_user_id';
 
+	/** Request data key: the status a request someone else filed had before the member took it over (Cancel restores it). */
+	public const ADOPTED_KEY = 'wcb_adopted_from';
+
 	/** Per-site user option: UTC time the paused account starts being deleted. */
 	public const PAUSE_OPTION = 'wcb_delete_after';
 
@@ -103,15 +106,18 @@ class AccountDeletionService {
 	}
 
 	/**
-	 * File (or reuse) the WordPress erasure request for a member deleting their own account, and email the link.
+	 * File (or reuse) the WordPress erasure request for a member deleting their own account. With the password proven
+	 * the request is confirmed and the wait starts now; without it WordPress emails the confirmation link ("I don't
+	 * know my password") and opening it starts the wait.
 	 *
 	 * @since 1.9.1
 	 *
-	 * @param \WP_User $user The member; the caller has checked the password.
+	 * @param \WP_User $user   The member.
+	 * @param bool     $proven The caller checked the member's password.
 	 * @return array{status:string,request_id:int,delete_after:int,can_cancel:bool}|\WP_Error 403 for an administrator;
 	 *     core's `privacy_email_error` when only the email failed (the request is kept, so trying again resends it).
 	 */
-	public static function request_account_deletion( \WP_User $user ) {
+	public static function request_account_deletion( \WP_User $user, bool $proven = false ) {
 		if ( user_can( $user, 'manage_options' ) ) {
 			return new \WP_Error(
 				'wcb_delete_forbidden',
@@ -141,10 +147,18 @@ class AccountDeletionService {
 			}
 		} else {
 			// A request the site owner filed for this member becomes the member's own. open_request_id() never returns
-			// one that names another member.
-			// The owner's confirmation is not the member's: an adopted request waits for the member's own link.
-			$data = (array) wp_get_user_request( $request_id )->request_data;
+			// one that names another member. The owner's yes is not the member's: it goes back to pending for the
+			// member's password (confirmed below) or link, and Cancel gives it back as it was.
+			$request = wp_get_user_request( $request_id );
+			$data    = (array) $request->request_data;
 			if ( empty( $data[ self::APP_DELETE_FLAG ] ) || empty( $data[ self::REQUEST_USER_KEY ] ) ) {
+				if ( ! $proven && 'request-confirmed' === $request->status ) {
+					// No link can be sent for a request already confirmed for another purpose.
+					return new \WP_Error( 'wcb_delete_request_confirmed', __( 'An erasure request is already open for your account. Use your password, or ask the site admin.', 'wp-career-board' ), array( 'status' => 409 ) );
+				}
+				if ( empty( $data[ self::APP_DELETE_FLAG ] ) ) {
+					$data[ self::ADOPTED_KEY ] = (string) $request->status;
+				}
 				$data[ self::APP_DELETE_FLAG ]  = true;
 				$data[ self::REQUEST_USER_KEY ] = (int) $user->ID;
 				wp_update_post(
@@ -159,6 +173,13 @@ class AccountDeletionService {
 				self::start_wait( $request_id );
 				return self::deletion_status( (int) $user->ID );
 			}
+		}
+
+		if ( $proven ) {
+			// The password is the member's yes: core marks the request confirmed (Tools > Erase Personal Data shows it),
+			// then start_wait() pauses the account and the one email goes out with the date and Cancel link.
+			do_action( 'user_request_action_confirmed', (int) $request_id ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core's own confirm hook.
+			return self::deletion_status( (int) $user->ID );
 		}
 
 		$sent = wp_send_user_request( $request_id );
@@ -248,23 +269,33 @@ class AccountDeletionService {
 		if ( ! empty( self::state( $user_id )['request'] ) ) {
 			delete_option( self::STATE_PREFIX . $user_id );
 		}
-		$was_paused = self::is_paused( $user_id );
 		// Puts back the first page now; a member with more has the rest put back by the job.
 		self::unpause( $user_id );
-		if ( $state['request_id'] ) {
-			wp_delete_post( $state['request_id'], true );
+		$request = $state['request_id'] ? wp_get_user_request( $state['request_id'] ) : null;
+		if ( $request && isset( $request->request_data[ self::ADOPTED_KEY ] ) ) {
+			// The site owner filed it: give it back as it was, without the member's own deletion on it.
+			$data = (array) $request->request_data;
+			wp_update_post(
+				array(
+					'ID'           => (int) $request->ID,
+					'post_content' => wp_json_encode( array_diff_key( $data, array_flip( array( self::APP_DELETE_FLAG, self::REQUEST_USER_KEY, self::ADOPTED_KEY ) ) ) ),
+					'post_status'  => (string) $data[ self::ADOPTED_KEY ],
+				)
+			);
+		} elseif ( $request ) {
+			wp_delete_post( (int) $request->ID, true );
 		}
 
-		if ( $was_paused ) {
-			/**
-			 * Fires when a paused account is no longer going to be deleted.
-			 *
-			 * @since 1.7.0
-			 *
-			 * @param int $user_id The member.
-			 */
-			do_action( 'wcb_account_deletion_cancelled', $user_id );
-		}
+		/**
+		 * Fires when a member's deletion is cancelled, pending or paused, whoever cancelled it. The member gets one
+		 * email saying so (EmailDeletionCancelled).
+		 *
+		 * @since 1.7.0
+		 * @since 1.9.1 Also for a deletion whose link was not opened yet.
+		 *
+		 * @param int $user_id The member.
+		 */
+		do_action( 'wcb_account_deletion_cancelled', $user_id );
 		return true;
 	}
 

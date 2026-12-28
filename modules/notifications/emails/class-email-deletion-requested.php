@@ -66,8 +66,8 @@ class EmailDeletionRequested extends AbstractEmail {
 	 */
 	public function get_default_body(): string {
 		return self::heading( __( 'We received your request to delete your account', 'wp-career-board' ) )
-			. '<p>' . esc_html__( 'Hi {user_name}, your account is paused and will be deleted on {delete_date}, with everything you posted. Until then nobody else sees your profile, resumes or jobs, and employers do not see your applications. Changed your mind? Sign in and choose Cancel deletion in Settings before then. If you did not ask for this, contact the site team.', 'wp-career-board' ) . '</p>'
-			. self::button( __( 'Sign in to cancel', 'wp-career-board' ), '{login_url}' );
+			. '<p>' . esc_html__( 'Hi {user_name}, your account is paused and will be deleted on {delete_date}, with everything you posted. Until then nobody else sees your profile, resumes or jobs, and employers do not see your applications. Changed your mind? Choose Cancel deletion in your account settings before then. If you did not ask for this, contact the site team.', 'wp-career-board' ) . '</p>'
+			. self::button( __( 'Cancel deletion', 'wp-career-board' ), '{cancel_url}' );
 	}
 
 	/**
@@ -80,6 +80,7 @@ class EmailDeletionRequested extends AbstractEmail {
 			'user_name'   => __( 'Member name', 'wp-career-board' ),
 			'delete_date' => __( 'Deletion date', 'wp-career-board' ),
 			'login_url'   => __( 'Sign-in URL', 'wp-career-board' ),
+			'cancel_url'  => __( 'Account settings URL, where the member cancels', 'wp-career-board' ),
 		);
 	}
 
@@ -110,6 +111,7 @@ class EmailDeletionRequested extends AbstractEmail {
 				'user_name'   => $user->display_name,
 				'delete_date' => \WCB\Core\Time::date_label( $when ?: time(), '', null, (int) $user->ID ),
 				'login_url'   => wp_login_url(),
+				'cancel_url'  => \WCB\Modules\Account\EmailVerification::dashboard_url( (int) $user->ID ) . '#settings',
 			),
 			$user_id
 		);

@@ -101,7 +101,8 @@ Branch on `code` and `data.status`, never on `message`: messages are translated 
 | `wcb_email_taken` | 409 | The new email address belongs to another account |
 | `wcb_bad_current_password` | 403 | A change of email or password was sent without the right `current_password` |
 | `wcb_nothing_to_update` | 400 | `PUT /account` was sent with nothing to change |
-| `wcb_delete_confirm_required` | 400 | `POST /account/delete` without `confirm: "DELETE"` |
+| `wcb_delete_no_password` | 403 | `POST /account/delete` with a password, for an account that has none: use `method: "email"` |
+| `wcb_delete_request_confirmed` | 409 | `POST /account/delete` with `method: "email"` while an erasure request the site owner filed is already confirmed: use the password, or ask the site admin |
 | `wcb_delete_bad_password` | 403 | The password sent with `POST /account/delete` is wrong |
 | `wcb_delete_forbidden` | 403 | Administrator accounts cannot be deleted this way |
 | `wcb_delete_email_failed` | 500 | The confirmation email could not be sent; asking again resends it |

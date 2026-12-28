@@ -102,7 +102,7 @@ A ban (the `_wcb_employer_banned` user meta, from any writer) hides the member's
 | Hook | Type | Fires when |
 |---|---|---|
 | `wcb_account_deletion_requested` | Action | A member confirmed "Delete my account" from the email and the account is now paused. Args: `$user_id, $delete_after` (UTC timestamp the deleting starts). |
-| `wcb_account_deletion_cancelled` | Action | A paused account is no longer going to be deleted (the member or the owner cancelled). Args: `$user_id`. |
+| `wcb_account_deletion_cancelled` | Action | A member's deletion was cancelled, pending or paused (the member or the owner cancelled); the member gets one email saying so. Args: `$user_id`. |
 | `wcb_account_deletion_executing` | Action | The delete job has removed what the member posted and is about to call `wp_delete_user()`. Args: `$user_id`. |
 | `wcb_account_delete_wait` | Filter | Seconds between the member confirming and the start of the deleting. Default one week. Args: `$wait, $user_id`. |
 | `wcb_account_delete_batch` | Filter | Rows one step of the delete job clears. Default `100`. |
