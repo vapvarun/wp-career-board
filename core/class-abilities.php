@@ -141,7 +141,7 @@ final class Abilities {
 	public static function input( array $properties = array(), array $required = array() ): array {
 		$schema = array(
 			'type'                 => 'object',
-			'properties'           => $properties,
+			'properties'           => $properties ? $properties : new \ArrayObject(), // {} in JSON: AI tools refuse an empty list here.
 			'additionalProperties' => false,
 		);
 		if ( $required ) {
