@@ -155,6 +155,7 @@ $ok( $count_apps( $cand ) >= 5200 && 1 === count( $pending( $cand ) ), 'a run be
 
 list( $code, $body ) = $wcb_rest( 'POST', '/wcb/v1/account/delete/cancel', $cand );
 $ok( 200 === $code && 'none' === $body['status'], "Cancel deletion ({$code})" );
+$drain( $cand ); // The job puts back what the first page did not.
 $ok( ! Service::is_paused( $cand ) && ! $pending( $cand ) && false === $state( $cand ) && ! get_post( $rid ), 'cancel unpauses, drops the job and the request' );
 $ok( ! $resume || 'publish' === get_post_status( $resume ), 'cancel puts the resume back' );
 list( $code ) = $wcb_rest( 'POST', '/wcb/v1/account/delete/cancel', $cand );
@@ -260,6 +261,7 @@ $ok( (int) get_users( array( 'role' => 'administrator', 'orderby' => 'ID', 'orde
 WP_CLI::log( '--- deleted in wp-admin ---' );
 $gone = $user( 'gone' );
 $bulk_applications( $gone, $job, 300 );
+$mjobs_apps = array();
 $kept_apps = $wpdb->get_col( $wpdb->prepare( "SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = '_wcb_candidate_id' AND meta_value = %s", (string) $gone ) );
 wp_delete_user( $gone );
 $ok( 1 === count( $pending( $gone ) ), 'deleting the user queues one job' );
@@ -364,8 +366,17 @@ $employer_sees = static function () use ( $wcb_rest, $job2, $boss, $sapp ): arra
 	list( $one )    = $wcb_rest( 'GET', "/wcb/v1/applications/{$sapp}", $boss );
 	return array( in_array( $sapp, array_map( 'intval', wp_list_pluck( (array) ( $list['applications'] ?? array() ), 'id' ) ), true ), $one, (int) ( $list['total'] ?? -1 ) );
 };
+$scv = (int) wp_insert_attachment( array( 'post_title' => "{$tag} seek cv", 'post_mime_type' => 'application/pdf', 'post_status' => 'private', 'post_author' => $seek ), false );
+update_post_meta( $scv, \WCB\Core\PrivateFiles::META, 1 );
+update_post_meta( $sapp, '_wcb_resume_attachment_id', $scv );
+$boss_gets_cv = static function () use ( $boss, $scv ): bool {
+	wp_set_current_user( $boss );
+	$can = \WCB\Core\PrivateFiles::can_download( $scv );
+	wp_set_current_user( 0 );
+	return $can;
+};
 list( $in_list, $one, $total ) = $employer_sees();
-$ok( $in_list && 200 === $one && 1 === $total, "before: the employer lists and opens it ({$one}, total {$total})" );
+$ok( $in_list && 200 === $one && 1 === $total && $boss_gets_cv(), "before: the employer lists and opens it, and gets the CV ({$one}, total {$total})" );
 list( , $body ) = $wcb_rest( 'POST', '/wcb/v1/account/delete', $seek, array( 'confirm' => 'DELETE', 'password' => 'pw-' . $tag ) );
 $confirm( (int) $body['request_id'] );
 list( $in_list, $one, $total ) = $employer_sees();
@@ -373,6 +384,7 @@ list( $moved ) = $wcb_rest( 'POST', "/wcb/v1/applications/{$sapp}/status", $boss
 $ok( ! $in_list && 0 === $total && 200 !== $one && 200 !== $moved, "paused: not listed, not counted, not opened ({$one}), status not changed ({$moved})" );
 list( , $mine ) = $wcb_rest( 'GET', "/wcb/v1/applications/{$sapp}", $seek );
 $ok( $sapp === (int) ( $mine['id'] ?? 0 ), 'paused: the candidate still reads their own application' );
+$ok( ! $boss_gets_cv(), 'paused: the employer no longer gets the CV of the hidden application' );
 $wcb_rest( 'POST', '/wcb/v1/account/delete/cancel', $seek );
 list( $in_list, $one, $total ) = $employer_sees();
 $ok( $in_list && 200 === $one && 1 === $total && 'publish' === get_post_status( $sapp ), 'after Cancel: listed and opened again' );
@@ -388,6 +400,7 @@ clean_post_cache( $aapp );
 $ok( get_post( $aapp ) && 0 === (int) get_post_field( 'post_author', $aapp ), 'it is kept for the employer, with no author' );
 wp_delete_post( $aapp, true );
 wp_delete_post( $sapp, true );
+wp_delete_attachment( $scv, true );
 
 // 16. Uploads go before the reassign: logo, resume photo and CV with their files; an ordinary post stays with the first admin.
 WP_CLI::log( '--- uploads deleted, own post kept ---' );
@@ -452,7 +465,131 @@ $drain( $lg2 );
 $ok( ! $wpdb->get_var( $wpdb->prepare( "SELECT 1 FROM {$wpdb->prefix}wcb_notifications_log WHERE user_id = %d", $lg2 ) ), 'the job clears it' );
 wp_delete_post( $job2, true );
 
+
+// 18. An owner-filed request the owner already confirmed: the member adopting it gets their own link first.
+WP_CLI::log( '--- adopted owner-filed confirmed request ---' );
+$adopt = $user( 'adopt' );
+$ofile = wp_create_user_request( "{$tag}adopt@example.test", 'remove_personal_data', array(), 'confirmed' );
+$sent  = 0;
+$count = static function ( $r ) use ( &$sent ) {
+	++$sent;
+	return $r;
+};
+add_filter( 'pre_wp_mail', $count, 5 );
+list( $code, $body ) = $wcb_rest( 'POST', '/wcb/v1/account/delete', $adopt, array( 'confirm' => 'DELETE', 'password' => 'pw-' . $tag ) );
+remove_filter( 'pre_wp_mail', $count, 5 );
+$ok( 200 === $code && 'pending' === ( $body['status'] ?? '' ) && 'request-pending' === get_post_status( $ofile ) && ! Service::is_paused( $adopt ) && 1 === $sent, "the adopted request goes back to pending and the link is emailed ({$code}, " . ( $body['status'] ?? '' ) . ", mails {$sent})" );
+wp_delete_post( $ofile, true );
+
+// 19. Pausing and Cancel put posts away and back a page at a time; the job does the rest.
+WP_CLI::log( '--- paged hide and restore ---' );
+$small = static fn(): int => 10;
+add_filter( 'wcb_account_delete_batch', $small );
+$many  = $user( 'many', 'wcb_employer' );
+$mjobs = array();
+for ( $i = 0; $i < 25; $i++ ) {
+	$mjobs[] = (int) wp_insert_post( array( 'post_type' => 'wcb_job', 'post_status' => 'publish', 'post_title' => "{$tag} many {$i}", 'post_author' => $many ) );
+}
+$live = static fn(): int => count( array_filter( $mjobs, static fn( $id ) => 'publish' === get_post_status( $id ) ) );
+list( , $body ) = $wcb_rest( 'POST', '/wcb/v1/account/delete', $many, array( 'confirm' => 'DELETE', 'password' => 'pw-' . $tag ) );
+$confirm( (int) $body['request_id'] );
+array_map( 'clean_post_cache', $mjobs );
+$ok( 15 === $live() && 1 === count( $pending( $many ) ), 'confirming hides one page (' . ( 25 - $live() ) . ' of 25) and queues the job for the rest' );
+for ( $i = 0; $i < 5; $i++ ) {
+	do_action( Service::ERASE_HOOK, $many, $blog );
+}
+array_map( 'clean_post_cache', $mjobs );
+$next = as_next_scheduled_action( Service::ERASE_HOOK, array( $many, $blog ), 'wp-career-board' );
+$ok( 0 === $live() && Service::delete_after( $many ) === (int) $next, 'the job hides the rest, then waits for the date' );
+$wcb_rest( 'POST', '/wcb/v1/account/delete/cancel', $many );
+array_map( 'clean_post_cache', $mjobs );
+$ok( 10 === $live() && 1 === count( $pending( $many ) ) && ! Service::is_paused( $many ), 'Cancel puts back one page now (' . $live() . ' of 25) and queues the rest' );
+$drain( $many );
+array_map( 'clean_post_cache', $mjobs );
+$ok( 25 === $live() && ! $pending( $many ), 'the job puts back the rest' );
+
+// 20. The last steps close what stays a page per run, and the pause holds until the account is gone.
+WP_CLI::log( '--- paged closing, pause until the end ---' );
+foreach ( $mjobs as $id ) {
+	$a = (int) wp_insert_post( array( 'post_type' => 'wcb_application', 'post_status' => 'publish', 'post_title' => "{$tag} many app", 'post_author' => $appl ) );
+	update_post_meta( $a, '_wcb_job_id', $id );
+	update_post_meta( $a, '_wcb_candidate_id', $appl );
+	$mjobs_apps[] = $a;
+}
+list( , $body ) = $wcb_rest( 'POST', '/wcb/v1/account/delete', $many, array( 'confirm' => 'DELETE', 'password' => 'pw-' . $tag ) );
+$confirm( (int) $body['request_id'] );
+update_user_option( $many, Service::PAUSE_OPTION, time() - 1 );
+// No administrator to receive the member's posts: the account stays paused, with its state, and says so in the log.
+$no_admin = static function ( $results, $query ) {
+	return in_array( 'administrator', (array) $query->query_vars['role'], true ) ? array() : $results;
+};
+add_filter( 'users_pre_query', $no_admin, 10, 2 );
+for ( $i = 0; $i < 20 && $pending( $many ); $i++ ) {
+	do_action( Service::ERASE_HOOK, $many, $blog );
+}
+remove_filter( 'users_pre_query', $no_admin, 10 );
+clean_user_cache( $many );
+$ok( (bool) get_userdata( $many ) && Service::is_paused( $many ) && is_array( $state( $many ) ) && ! $pending( $many ), 'a finish that fails keeps the account paused and its state, with no job left' );
+$moves = array();
+$count_moves = static function ( $new, $old, $post ) use ( &$moves, $mjobs ): void {
+	if ( 'wcb_closed' === $new && in_array( (int) $post->ID, $mjobs, true ) ) {
+		$moves[ count( $moves ) ] = 1;
+	}
+};
+$per_run = array();
+add_action( 'transition_post_status', $count_moves, 10, 3 );
+Service::queue_user_erase( $many );
+for ( $i = 0; $i < 30 && false !== $state( $many ); $i++ ) {
+	$moves = array();
+	do_action( Service::ERASE_HOOK, $many, $blog );
+	$per_run[] = count( $moves );
+}
+remove_action( 'transition_post_status', $count_moves, 10 );
+clean_user_cache( $many );
+array_map( 'clean_post_cache', $mjobs );
+$closed = count( array_filter( $mjobs, static fn( $id ) => 'wcb_closed' === get_post_status( $id ) ) );
+$ok( ! get_userdata( $many ) && 25 === $closed && max( $per_run ) <= 10 && false === $state( $many ) && ! $pending( $many ), 'the jobs with applications are closed at most 10 a run (' . implode( ',', $per_run ) . "), then the account goes ({$closed} closed)" );
+remove_filter( 'wcb_account_delete_batch', $small );
+
+// 21. A picture uploaded through Career Board that nothing links any more (replaced or never saved) goes too.
+WP_CLI::log( '--- flagged unlinked upload ---' );
+$pic  = $user( 'pic' );
+list( $loose, $loose_file ) = $upload( 'loose.png', 0, $pic );
+update_post_meta( $loose, \WCB\Core\ImageUpload::META, 1 );
+$papp = (int) wp_insert_post( array( 'post_type' => 'wcb_application', 'post_status' => 'publish', 'post_title' => "{$tag} pic app", 'post_author' => $pic ) );
+update_post_meta( $papp, '_wcb_candidate_id', $pic );
+update_post_meta( $papp, '_wcb_job_id', $job );
+list( , $body ) = $wcb_rest( 'POST', '/wcb/v1/account/delete', $pic, array( 'confirm' => 'DELETE', 'password' => 'pw-' . $tag ) );
+$confirm( (int) $body['request_id'] );
+update_user_option( $pic, Service::PAUSE_OPTION, time() - 1 );
+$drain( $pic );
+clean_post_cache( $loose );
+$ok( ! get_post( $loose ) && ! file_exists( $loose_file ), 'the flagged upload and its file are gone, not handed to the administrator' );
+
+// 22. The listings step reads the application and job links through the meta index, never a derived table.
+WP_CLI::log( '--- listings query plan ---' );
+$sql = array();
+$grab = static function ( $q ) use ( &$sql ) {
+	if ( str_contains( $q, "p.post_type = 'wcb_job' AND p.post_author" ) || str_contains( $q, "p.post_type = 'wcb_company' AND p.post_author" ) ) {
+		$sql[] = $q;
+	}
+	return $q;
+};
+add_filter( 'query', $grab );
+\WCB\Modules\Gdpr\GdprModule::delete_listings( array( 'user_id' => PHP_INT_MAX, 'email' => '', 'delete' => true, 'closing' => true, 'limit' => 10 ) );
+remove_filter( 'query', $grab );
+$derived = false;
+foreach ( $sql as $q ) {
+	foreach ( (array) $wpdb->get_results( 'EXPLAIN ' . $q, ARRAY_A ) as $row ) {
+		$derived = $derived || 'DERIVED' === strtoupper( (string) $row['select_type'] ) || str_starts_with( (string) $row['table'], '<derived' );
+	}
+}
+$ok( 2 === count( $sql ) && ! $derived, 'no derived table in the plan (' . count( $sql ) . ' queries)' );
+
 // Clean up.
+foreach ( array_merge( $mjobs, $mjobs_apps, array( $papp ) ) as $id ) {
+	wp_delete_post( $id, true );
+}
 foreach ( array( $job, $busy, $company, $theirs ) as $id ) {
 	wp_delete_post( $id, true );
 }

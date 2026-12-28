@@ -111,18 +111,43 @@ foreach ( array( $one, $two ) as $blog ) {
 $ok( $closing, 'both sites queue a closing job' );
 $ok( ! get_userdata( $net ) && 0 === $author_on( $one, $n1 ) && 0 === $author_on( $two, $n2 ), 'the account is gone and both applications are anonymised' );
 
+// 4. Their own deletion on one of two sites: that site's posts go, the account and its network-wide data stay.
+WP_CLI::log( '--- self-delete on one of two sites ---' );
+$self = (int) wpmu_create_user( "{$tag}self", 'pw-' . $tag, "{$tag}self@example.test" );
+foreach ( array( $one, $two ) as $blog ) {
+	add_user_to_blog( $blog, $self, 'subscriber' );
+}
+update_user_meta( $self, '_wcb_headline', 'kept while the account lives' );
+$s1 = $apply( $self, $one, $boss );
+$s2 = $apply( $self, $two, $boss );
+switch_to_blog( $two );
+$sjob = (int) wp_insert_post( array( 'post_type' => 'wcb_job', 'post_status' => 'publish', 'post_title' => "{$tag} own job", 'post_author' => $self ) );
+$srid = (int) wp_create_user_request( "{$tag}self@example.test", 'remove_personal_data', array( Service::APP_DELETE_FLAG => true, Service::REQUEST_USER_KEY => $self ), 'confirmed' );
+Service::start_wait( $srid );
+update_user_option( $self, Service::PAUSE_OPTION, time() - 1 );
+restore_current_blog();
+$drain( $self, $two );
+clean_user_cache( $self );
+switch_to_blog( $two );
+$gone_here = ! is_user_member_of_blog( $self, $two ) && ! get_post( $sjob ) && ! get_post( $s2 ) && 'request-completed' === get_post_status( $srid ) && ! Service::is_paused( $self );
+wp_delete_post( $srid, true );
+restore_current_blog();
+$ok( $gone_here, 'site two: the member is removed, their job and application are deleted, the request is completed, nothing stays paused' );
+$ok( (bool) get_userdata( $self ) && 'kept while the account lives' === get_user_meta( $self, '_wcb_headline', true ), 'the account and its network-wide Career Board meta stay' );
+$ok( $self === $author_on( $one, $s1 ), "site one's application is untouched" );
+
 // Clean up.
 foreach ( array( $one, $two ) as $blog ) {
 	switch_to_blog( $blog );
 	foreach ( get_posts( array( 'post_type' => array( 'wcb_job', 'wcb_application' ), 'post_status' => 'any', 'posts_per_page' => -1, 's' => $tag, 'fields' => 'ids' ) ) as $id ) { // phpcs:ignore WordPress.WP.PostsPerPage.posts_per_page_posts_per_page
 		wp_delete_post( (int) $id, true );
 	}
-	foreach ( array( $uid, $net, $boss ) as $id ) {
+	foreach ( array( $uid, $net, $boss, $self ) as $id ) {
 		delete_option( 'wcb_erase_' . $id );
 	}
 	restore_current_blog();
 }
-foreach ( array( $uid, $boss ) as $id ) {
+foreach ( array( $uid, $boss, $self ) as $id ) {
 	wpmu_delete_user( $id );
 }
 

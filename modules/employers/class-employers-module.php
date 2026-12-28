@@ -57,7 +57,14 @@ final class EmployersModule {
 			}
 		);
 
-		add_action( 'delete_user', array( self::class, 'retire_owned_listings' ), 10, 2 );
+		add_action(
+			'delete_user',
+			static function ( $user_id, $reassign ): void {
+				self::retire_owned_listings( (int) $user_id, $reassign ? (int) $reassign : null );
+			},
+			10,
+			2
+		);
 		add_action( 'transition_post_status', array( self::class, 'on_status_change' ), 10, 3 );
 		add_filter( 'wp_insert_post_data', array( self::class, 'plain_company_title' ), 10, 1 );
 		add_action( 'before_delete_post', array( self::class, 'on_company_deleted' ), 10, 2 );
@@ -648,15 +655,17 @@ final class EmployersModule {
 	 * @param array<string, mixed> $query      get_posts() args (must exclude $new_status).
 	 * @param string               $new_status Status to set.
 	 * @param callable|null        $before     Called with each post ID before it moves.
-	 * @return void
+	 * @param int                  $limit      Move one page of this many and stop; 0 moves them all.
+	 * @return bool Whether the last page was full, so more may be left.
 	 */
-	private static function move_posts( array $query, string $new_status, ?callable $before = null ): void {
+	private static function move_posts( array $query, string $new_status, ?callable $before = null, int $limit = 0 ): bool {
+		$page = $limit > 0 ? $limit : 100;
 		// Each pass moves rows out of the query, so page 1 always holds the next batch.
 		do {
 			$ids = get_posts(
 				$query + array(
 					'fields'         => 'ids',
-					'posts_per_page' => 100,
+					'posts_per_page' => $page,
 					'no_found_rows'  => true,
 				)
 			);
@@ -671,8 +680,9 @@ final class EmployersModule {
 					)
 				);
 			}
-			$full = 100 === count( $ids );
-		} while ( $full );
+			$full = count( $ids ) === $page;
+		} while ( $full && $limit <= 0 );
+		return $full;
 	}
 
 	/**
@@ -688,12 +698,14 @@ final class EmployersModule {
 	 *
 	 * @param int      $user_id  User being deleted.
 	 * @param int|null $reassign User receiving the content, or null.
-	 * @return void
+	 * @param int      $limit    Posts of each kind this call moves; 0 for all. The account-deletion job pages with it.
+	 * @return bool Whether a page was full, so more may be left.
 	 */
-	public static function retire_owned_listings( int $user_id, ?int $reassign ): void {
+	public static function retire_owned_listings( int $user_id, ?int $reassign, int $limit = 0 ): bool {
 		if ( $reassign ) {
-			return;
+			return false;
 		}
+		$more = false;
 		// Reviewed jobs close; unreviewed ones go to draft, because reopening a
 		// closed job skips moderation and a colleague of the company could.
 		$targets = array(
@@ -702,15 +714,18 @@ final class EmployersModule {
 			array( 'wcb_company', 'draft', array( 'publish', 'pending', 'future' ) ),
 		);
 		foreach ( $targets as list( $post_type, $new_status, $from ) ) {
-			self::move_posts(
+			$more = self::move_posts(
 				array(
 					'post_type'   => $post_type,
 					'post_status' => $from,
 					'author'      => $user_id,
 				),
-				$new_status
-			);
+				$new_status,
+				null,
+				$limit
+			) || $more;
 		}
+		return $more;
 	}
 
 	/* Note: the `wcb-company-sidebar` widget area was retired in 1.2.x.
