@@ -66,7 +66,8 @@ class EmailDeletionCancelled extends AbstractEmail {
 	 */
 	public function get_default_body(): string {
 		return self::heading( __( 'Your account is safe', 'wp-career-board' ) )
-			. '<p>' . esc_html__( 'Hi {user_name}, the deletion of your account on {site_name} has been cancelled. Everything stays as it was.', 'wp-career-board' ) . '</p>';
+			. '<p>' . esc_html__( 'Hi {user_name}, the deletion of your account on {site_name} has been cancelled. Everything stays as it was.', 'wp-career-board' ) . '</p>'
+			. '<p>' . esc_html__( 'If this wasn\'t you, change your password.', 'wp-career-board' ) . '</p>';
 	}
 
 	/**

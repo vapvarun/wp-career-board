@@ -4,7 +4,7 @@
  *
  * Routes:
  *   GET  /wcb/v1/account/delete         where the member's own deletion stands
- *   POST /wcb/v1/account/delete         ask to delete (password + confirm "DELETE"); emails the confirmation link
+ *   POST /wcb/v1/account/delete         { password } starts the wait; { method: "email" } emails the confirmation link
  *   POST /wcb/v1/account/delete/cancel  Cancel deletion, during the wait
  *
  * Kept for app builds before 1.9.1: DELETE /me (ask), GET /me/deletion, DELETE /me/deletion (cancel).
@@ -50,9 +50,10 @@ class AccountDeletionEndpoint extends RestController {
 					'type'    => 'string',
 					'default' => '',
 				),
-				'confirm'  => array(
-					'type'     => 'string',
-					'required' => true,
+				'method'   => array(
+					'type'    => 'string',
+					'enum'    => array( 'password', 'email' ),
+					'default' => 'password',
 				),
 			),
 		);
@@ -85,30 +86,42 @@ class AccountDeletionEndpoint extends RestController {
 	}
 
 	/**
-	 * POST /account/delete - file (or reuse) WordPress's erasure request and email the link. Nothing is deleted by
-	 * this call: the member confirms from the email, the account is paused for the wait, then deleted.
+	 * POST /account/delete - "Delete my account" (Account Deletion Standard, owner 2026-12-29). { password }: the right
+	 * password confirms WordPress's erasure request and pauses the account for the wait. { method: "email" } ("I don't
+	 * know my password"): WordPress emails the confirmation link, and opening it starts the wait. Per member, 5 password
+	 * tries an hour (counted before the check) and 3 emails an hour. A `confirm` param from older apps is ignored.
 	 *
 	 * @since 1.7.0
+	 * @since 1.9.1 Password confirms at once; method "email"; no typed confirmation.
 	 *
 	 * @param \WP_REST_Request $request REST request.
 	 * @return \WP_REST_Response|\WP_Error
 	 */
 	public function request_deletion( \WP_REST_Request $request ): \WP_REST_Response|\WP_Error {
 		$user = wp_get_current_user();
-		if ( $this->rate_limit_reached( 'wcb_rl_delete_', 'user:' . $user->ID, 5 ) ) {
-			return new \WP_Error( 'wcb_rate_limited', __( 'Too many attempts. Please wait a while and try again.', 'wp-career-board' ), array( 'status' => 429 ) );
-		}
-		// "Type DELETE" is the only guard for an account with no usable password (SSO), so it is always required.
-		if ( 'DELETE' !== strtoupper( trim( (string) $request->get_param( 'confirm' ) ) ) ) {
-			return new \WP_Error( 'wcb_delete_confirm_required', __( 'Type DELETE to confirm.', 'wp-career-board' ), array( 'status' => 400 ) );
-		}
-		if ( ! $this->password_ok( $user, (string) $request->get_param( 'password' ) ) ) {
-			return new \WP_Error( 'wcb_delete_bad_password', __( 'That password is incorrect.', 'wp-career-board' ), array( 'status' => 403 ) );
+		// DELETE /me (app builds before 1.9.1) sends an account without a password to the email link.
+		$by_email = 'email' === $request->get_param( 'method' ) || ( 'DELETE' === $request->get_method() && ! $this->has_password( $user ) );
+		$too_many = new \WP_Error( 'wcb_rate_limited', __( 'Too many attempts. Please wait a while and try again.', 'wp-career-board' ), array( 'status' => 429 ) );
+		if ( $by_email ) {
+			if ( $this->rate_limit_reached( 'wcb_rl_delete_email_', 'user:' . $user->ID, 3 ) ) {
+				return $too_many;
+			}
+		} else {
+			if ( $this->rate_limit_reached( 'wcb_rl_delete_', 'user:' . $user->ID, 5 ) ) {
+				return $too_many;
+			}
+			if ( ! $this->has_password( $user ) ) {
+				return new \WP_Error( 'wcb_delete_no_password', __( 'Your account has no password. Choose "I don\'t know my password" and we\'ll email you a link to confirm.', 'wp-career-board' ), array( 'status' => 403 ) );
+			}
+			$password = (string) $request->get_param( 'password' );
+			if ( '' === $password || ! wp_check_password( $password, $user->user_pass, $user->ID ) ) {
+				return new \WP_Error( 'wcb_delete_bad_password', __( 'That password is incorrect. Forgot it? Choose "I don\'t know my password".', 'wp-career-board' ), array( 'status' => 403 ) );
+			}
 		}
 
-		$state = AccountDeletionService::request_account_deletion( $user );
+		$state = AccountDeletionService::request_account_deletion( $user, ! $by_email );
 		if ( is_wp_error( $state ) ) {
-			if ( 'wcb_delete_forbidden' === $state->get_error_code() ) {
+			if ( in_array( $state->get_error_code(), array( 'wcb_delete_forbidden', 'wcb_delete_request_confirmed' ), true ) ) {
 				return $state;
 			}
 			// Core allows one open erasure request per email, and the open one names another member (an old address).
@@ -156,25 +169,23 @@ class AccountDeletionEndpoint extends RestController {
 	}
 
 	/**
-	 * The member's current password, unless they have none (SSO) or a site turns the check off.
+	 * Whether the member signs in with a password here. An account without one (SSO) confirms by the email link.
 	 *
-	 * @param \WP_User $user     Member.
-	 * @param string   $password What they typed.
+	 * @param \WP_User $user Member.
 	 * @return bool
 	 */
-	private function password_ok( \WP_User $user, string $password ): bool {
+	private function has_password( \WP_User $user ): bool {
 		/**
-		 * Whether "Delete my account" asks for the password. Return false for SSO accounts.
+		 * Whether "Delete my account" can be confirmed with this member's password. Return false for SSO accounts:
+		 * they confirm by the emailed link ("I don't know my password").
 		 *
 		 * @since 1.7.0
+		 * @since 1.9.1 False sends the member to the email link instead of skipping the check.
 		 *
 		 * @param bool $required Default true.
 		 * @param int  $user_id  Member.
 		 */
-		if ( ! apply_filters( 'wcb_account_deletion_password_required', true, $user->ID ) || '' === (string) $user->user_pass ) {
-			return true;
-		}
-		return '' !== $password && wp_check_password( $password, $user->user_pass, $user->ID );
+		return (bool) apply_filters( 'wcb_account_deletion_password_required', true, $user->ID ) && '' !== (string) $user->user_pass;
 	}
 
 	/**

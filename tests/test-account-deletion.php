@@ -57,6 +57,12 @@ $wcb_rest = static function ( string $method, string $route, int $as, array $bod
 	wp_set_current_user( 0 );
 	return array( $res->get_status(), (array) json_decode( (string) wp_json_encode( $res->get_data() ), true ) );
 };
+// The email-link limit is 3 an hour per member; a flow that asks again for the same member starts a fresh hour.
+$fresh_hour = static function ( int $uid ): void {
+	foreach ( array( 'wcb_rl_delete_', 'wcb_rl_delete_email_' ) as $bucket ) {
+		delete_transient( $bucket . md5( wp_salt() . 'user:' . $uid ) );
+	}
+};
 $confirm = static function ( int $request_id ): void {
 	do_action( 'user_request_action_confirmed', $request_id );
 };
@@ -104,7 +110,7 @@ $ok( ! $pending( $empty ) && false === $state( $empty ), 'deleting a member with
 // 2. Administrators never.
 WP_CLI::log( '--- administrators ---' );
 $admin = $user( 'admin', 'administrator' );
-list( $code, $body ) = $wcb_rest( 'POST', '/wcb/v1/account/delete', $admin, array( 'confirm' => 'DELETE', 'password' => 'pw-' . $tag ) );
+list( $code, $body ) = $wcb_rest( 'POST', '/wcb/v1/account/delete', $admin, array( 'password' => 'pw-' . $tag ) );
 $ok( 403 === $code && 'wcb_delete_forbidden' === ( $body['code'] ?? '' ), "an administrator is refused ({$code})" );
 $forced = wp_create_user_request( "{$tag}admin@example.test", 'remove_personal_data', array( Service::APP_DELETE_FLAG => true, Service::REQUEST_USER_KEY => $admin ), 'confirmed' );
 Service::start_wait( $forced );
@@ -129,9 +135,9 @@ for ( $i = 0; $i < $ledger; $i++ ) {
 }
 $ok( $count_apps( $cand ) >= 5200, 'seeded 5,200 applications and 300 email log rows' );
 
-list( $code ) = $wcb_rest( 'POST', '/wcb/v1/account/delete', $cand, array( 'confirm' => 'DELETE', 'password' => 'wrong' ) );
+list( $code ) = $wcb_rest( 'POST', '/wcb/v1/account/delete', $cand, array( 'password' => 'wrong' ) );
 $ok( 403 === $code, "a wrong password is refused ({$code})" );
-list( $code, $body ) = $wcb_rest( 'POST', '/wcb/v1/account/delete', $cand, array( 'confirm' => 'DELETE', 'password' => 'pw-' . $tag ) );
+list( $code, $body ) = $wcb_rest( 'POST', '/wcb/v1/account/delete', $cand, array( 'method' => 'email' ) );
 $ok( 200 === $code && 'pending' === $body['status'] && $body['can_cancel'], "asking files a pending request ({$code})" );
 $rid = (int) $body['request_id'];
 $ok( ! Service::is_paused( $cand ) && ! $pending( $cand ), 'nothing is paused or queued before the email is confirmed' );
@@ -165,20 +171,22 @@ $ok( 409 === $code, "nor through DELETE /me/deletion ({$code})" );
 
 // 4. Email change drops an unconfirmed request; another member's request is never adopted.
 WP_CLI::log( '--- request matching ---' );
-list( , $body ) = $wcb_rest( 'POST', '/wcb/v1/account/delete', $cand, array( 'confirm' => 'DELETE', 'password' => 'pw-' . $tag ) );
+$fresh_hour( $cand );
+list( , $body ) = $wcb_rest( 'POST', '/wcb/v1/account/delete', $cand, array( 'method' => 'email' ) );
 $old = (int) $body['request_id'];
 wp_update_user( array( 'ID' => $cand, 'user_email' => "{$tag}cand2@example.test" ) );
 $ok( ! get_post( $old ), 'an email change drops the pending request' );
 $other   = $user( 'other' );
 $foreign = wp_create_user_request( "{$tag}cand2@example.test", 'remove_personal_data', array( Service::REQUEST_USER_KEY => $other ) );
-list( $code, $body ) = $wcb_rest( 'POST', '/wcb/v1/account/delete', $cand, array( 'confirm' => 'DELETE', 'password' => 'pw-' . $tag ) );
+list( $code, $body ) = $wcb_rest( 'POST', '/wcb/v1/account/delete', $cand, array( 'method' => 'email' ) );
 $ok( 409 === $code && 'wcb_delete_request_open' === ( $body['code'] ?? '' ) && $other === (int) wp_get_user_request( $foreign )->request_data[ Service::REQUEST_USER_KEY ], "a request naming another member is never taken over ({$code})" );
 wp_delete_post( $foreign, true );
-list( , $body ) = $wcb_rest( 'POST', '/wcb/v1/account/delete', $cand, array( 'confirm' => 'DELETE', 'password' => 'pw-' . $tag ) );
+$fresh_hour( $cand );
+list( , $body ) = $wcb_rest( 'POST', '/wcb/v1/account/delete', $cand, array( 'method' => 'email' ) );
 $rid = (int) $body['request_id'];
 
 // The app's old routes still answer, in the new flow.
-list( $code ) = $wcb_rest( 'DELETE', '/wcb/v1/me', $other, array( 'confirm' => 'DELETE', 'password' => 'wrong' ) );
+list( $code ) = $wcb_rest( 'DELETE', '/wcb/v1/me', $other, array( 'password' => 'wrong' ) );
 $ok( 403 === $code, "DELETE /me refuses a wrong password ({$code})" );
 list( $code, $body ) = $wcb_rest( 'GET', '/wcb/v1/me/deletion', $cand );
 $ok( 200 === $code && 'pending' === $body['status'], "GET /me/deletion reports the pending request ({$code})" );
@@ -244,7 +252,7 @@ update_post_meta( $busy, '_wcb_company_id', $company );
 $theirs = (int) wp_insert_post( array( 'post_type' => 'wcb_application', 'post_status' => 'publish', 'post_title' => "{$tag} theirs", 'post_author' => $appl ) );
 update_post_meta( $theirs, '_wcb_job_id', $busy );
 update_post_meta( $theirs, '_wcb_candidate_id', $appl );
-list( , $body ) = $wcb_rest( 'POST', '/wcb/v1/account/delete', $emp, array( 'confirm' => 'DELETE', 'password' => 'pw-' . $tag ) );
+list( , $body ) = $wcb_rest( 'POST', '/wcb/v1/account/delete', $emp, array( 'method' => 'email' ) );
 $erid = (int) $body['request_id'];
 $confirm( $erid );
 $ok( 'draft' === get_post_status( $busy ) && 'draft' === get_post_status( $company ), 'the paused employer\'s jobs and company are off the site' );
@@ -277,7 +285,7 @@ update_user_meta( $linked, '_wcb_company_id', $shared );
 update_user_option( $leaving, Service::PAUSE_OPTION, time() + DAY_IN_SECONDS );
 $keep = (int) wp_insert_post( array( 'post_type' => 'wcb_job', 'post_status' => 'publish', 'post_title' => "{$tag} keep", 'post_author' => $partner ) );
 update_post_meta( $keep, '_wcb_company_id', $shared );
-list( , $body ) = $wcb_rest( 'POST', '/wcb/v1/account/delete', $founder, array( 'confirm' => 'DELETE', 'password' => 'pw-' . $tag ) );
+list( , $body ) = $wcb_rest( 'POST', '/wcb/v1/account/delete', $founder, array( 'method' => 'email' ) );
 $confirm( (int) $body['request_id'] );
 $ok( 'publish' === get_post_status( $shared ) && 'draft' === get_post_status( $own ) && 'draft' === get_post_status( $halted ), 'while its creator waits, only the company a colleague runs stays online' );
 update_user_option( $founder, Service::PAUSE_OPTION, time() - 1 );
@@ -352,7 +360,7 @@ $hand = $user( 'hand' );
 $happ = (int) wp_insert_post( array( 'post_type' => 'wcb_application', 'post_status' => 'publish', 'post_title' => "{$tag} hand app", 'post_author' => $hand ) );
 update_post_meta( $happ, '_wcb_candidate_id', $hand );
 update_post_meta( $happ, '_wcb_job_id', $job );
-list( , $body ) = $wcb_rest( 'POST', '/wcb/v1/account/delete', $hand, array( 'confirm' => 'DELETE', 'password' => 'pw-' . $tag ) );
+list( , $body ) = $wcb_rest( 'POST', '/wcb/v1/account/delete', $hand, array( 'method' => 'email' ) );
 $hrid = (int) $body['request_id'];
 $confirm( $hrid );
 $ok( ! Service::deletes_content( $hand ), 'during the wait an erase anonymises, never deletes' );
@@ -388,7 +396,7 @@ $wpost  = (int) wp_insert_post( array( 'post_type' => 'post', 'post_status' => '
 $wapp   = (int) wp_insert_post( array( 'post_type' => 'wcb_application', 'post_status' => 'publish', 'post_title' => "{$tag} writer app", 'post_author' => $writer ) );
 update_post_meta( $wapp, '_wcb_candidate_id', $writer );
 update_post_meta( $wapp, '_wcb_job_id', $job );
-list( , $body ) = $wcb_rest( 'POST', '/wcb/v1/account/delete', $writer, array( 'confirm' => 'DELETE', 'password' => 'pw-' . $tag ) );
+list( , $body ) = $wcb_rest( 'POST', '/wcb/v1/account/delete', $writer, array( 'method' => 'email' ) );
 $confirm( (int) $body['request_id'] );
 update_user_option( $writer, Service::PAUSE_OPTION, time() - 1 );
 $drain( $writer );
@@ -421,7 +429,7 @@ $boss_gets_cv = static function () use ( $boss, $scv ): bool {
 };
 list( $in_list, $one, $total ) = $employer_sees();
 $ok( $in_list && 200 === $one && 1 === $total && $boss_gets_cv(), "before: the employer lists and opens it, and gets the CV ({$one}, total {$total})" );
-list( , $body ) = $wcb_rest( 'POST', '/wcb/v1/account/delete', $seek, array( 'confirm' => 'DELETE', 'password' => 'pw-' . $tag ) );
+list( , $body ) = $wcb_rest( 'POST', '/wcb/v1/account/delete', $seek, array( 'method' => 'email' ) );
 $confirm( (int) $body['request_id'] );
 list( $in_list, $one, $total ) = $employer_sees();
 list( $moved ) = $wcb_rest( 'POST', "/wcb/v1/applications/{$sapp}/status", $boss, array( 'status' => 'reviewing' ) );
@@ -475,7 +483,7 @@ if ( post_type_exists( 'wcb_resume' ) ) {
 $upost = (int) wp_insert_post( array( 'post_type' => 'post', 'post_status' => 'publish', 'post_title' => "{$tag} up post", 'post_author' => $up ) );
 list( $pimg, $pimg_file ) = $upload( 'post.png', $upost, $up );
 set_post_thumbnail( $upost, $pimg );
-list( , $body ) = $wcb_rest( 'POST', '/wcb/v1/account/delete', $up, array( 'confirm' => 'DELETE', 'password' => 'pw-' . $tag ) );
+list( , $body ) = $wcb_rest( 'POST', '/wcb/v1/account/delete', $up, array( 'method' => 'email' ) );
 $confirm( (int) $body['request_id'] );
 update_user_option( $up, Service::PAUSE_OPTION, time() - 1 );
 $drain( $up );
@@ -510,7 +518,7 @@ $ok( ! $wpdb->get_var( $wpdb->prepare( "SELECT 1 FROM {$wpdb->prefix}wcb_notific
 wp_delete_post( $job2, true );
 
 
-// 18. An owner-filed request the owner already confirmed: the member adopting it gets their own link first.
+// 18. An owner-filed request the owner already confirmed: no link for it (only the password takes it over).
 WP_CLI::log( '--- adopted owner-filed confirmed request ---' );
 $adopt = $user( 'adopt' );
 $ofile = wp_create_user_request( "{$tag}adopt@example.test", 'remove_personal_data', array(), 'confirmed' );
@@ -520,9 +528,9 @@ $count = static function ( $r ) use ( &$sent ) {
 	return $r;
 };
 add_filter( 'pre_wp_mail', $count, 5 );
-list( $code, $body ) = $wcb_rest( 'POST', '/wcb/v1/account/delete', $adopt, array( 'confirm' => 'DELETE', 'password' => 'pw-' . $tag ) );
+list( $code, $body ) = $wcb_rest( 'POST', '/wcb/v1/account/delete', $adopt, array( 'method' => 'email' ) );
 remove_filter( 'pre_wp_mail', $count, 5 );
-$ok( 200 === $code && 'pending' === ( $body['status'] ?? '' ) && 'request-pending' === get_post_status( $ofile ) && ! Service::is_paused( $adopt ) && 1 === $sent, "the adopted request goes back to pending and the link is emailed ({$code}, " . ( $body['status'] ?? '' ) . ", mails {$sent})" );
+$ok( 409 === $code && 'request-confirmed' === get_post_status( $ofile ) && ! Service::is_paused( $adopt ) && 0 === $sent, "the email path refuses it and leaves it confirmed ({$code}, mails {$sent})" );
 wp_delete_post( $ofile, true );
 
 // 19. Pausing and Cancel put posts away and back a page at a time; the job does the rest.
@@ -535,7 +543,7 @@ for ( $i = 0; $i < 25; $i++ ) {
 	$mjobs[] = (int) wp_insert_post( array( 'post_type' => 'wcb_job', 'post_status' => 'publish', 'post_title' => "{$tag} many {$i}", 'post_author' => $many ) );
 }
 $live = static fn(): int => count( array_filter( $mjobs, static fn( $id ) => 'publish' === get_post_status( $id ) ) );
-list( , $body ) = $wcb_rest( 'POST', '/wcb/v1/account/delete', $many, array( 'confirm' => 'DELETE', 'password' => 'pw-' . $tag ) );
+list( , $body ) = $wcb_rest( 'POST', '/wcb/v1/account/delete', $many, array( 'method' => 'email' ) );
 $confirm( (int) $body['request_id'] );
 array_map( 'clean_post_cache', $mjobs );
 $ok( 15 === $live() && 1 === count( $pending( $many ) ), 'confirming hides one page (' . ( 25 - $live() ) . ' of 25) and queues the job for the rest' );
@@ -560,7 +568,7 @@ foreach ( $mjobs as $id ) {
 	update_post_meta( $a, '_wcb_candidate_id', $appl );
 	$mjobs_apps[] = $a;
 }
-list( , $body ) = $wcb_rest( 'POST', '/wcb/v1/account/delete', $many, array( 'confirm' => 'DELETE', 'password' => 'pw-' . $tag ) );
+list( , $body ) = $wcb_rest( 'POST', '/wcb/v1/account/delete', $many, array( 'method' => 'email' ) );
 $confirm( (int) $body['request_id'] );
 update_user_option( $many, Service::PAUSE_OPTION, time() - 1 );
 // No administrator to receive the member's posts: the account stays paused, with its state, and says so in the log.
@@ -603,7 +611,7 @@ update_post_meta( $loose, \WCB\Core\ImageUpload::META, 1 );
 $papp = (int) wp_insert_post( array( 'post_type' => 'wcb_application', 'post_status' => 'publish', 'post_title' => "{$tag} pic app", 'post_author' => $pic ) );
 update_post_meta( $papp, '_wcb_candidate_id', $pic );
 update_post_meta( $papp, '_wcb_job_id', $job );
-list( , $body ) = $wcb_rest( 'POST', '/wcb/v1/account/delete', $pic, array( 'confirm' => 'DELETE', 'password' => 'pw-' . $tag ) );
+list( , $body ) = $wcb_rest( 'POST', '/wcb/v1/account/delete', $pic, array( 'method' => 'email' ) );
 $confirm( (int) $body['request_id'] );
 update_user_option( $pic, Service::PAUSE_OPTION, time() - 1 );
 $drain( $pic );
