@@ -1511,7 +1511,12 @@ class AdminSettings {
 					echo wp_kses_post(
 						paginate_links(
 							array(
-								'base'      => add_query_arg( 'wcb_pending_page', '%#%' ),
+								'base'      => add_query_arg(
+									array(
+										'wcb_pending_page' => '%#%',
+										'tab'              => 'privacy',
+									)
+								),
 								'format'    => '',
 								'current'   => $wcb_pending_page,
 								'total'     => $wcb_pending_pages,
@@ -1599,7 +1604,12 @@ class AdminSettings {
 						echo wp_kses_post(
 							paginate_links(
 								array(
-									'base'      => add_query_arg( 'wcb_log_page', '%#%' ),
+									'base'      => add_query_arg(
+										array(
+											'wcb_log_page' => '%#%',
+											'tab'          => 'privacy',
+										)
+									),
 									'format'    => '',
 									'current'   => $paged,
 									'total'     => $pages,
