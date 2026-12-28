@@ -69,6 +69,7 @@ Small additions for the mobile app.
 * Improve  - My Applications in the mobile app shows the company logo, and the app shows your site logo when no job board logo is set.
 * Improve  - German, Spanish, French, Korean and Dutch are complete again: about 300 texts that showed in English are translated.
 * Fix      - Delete my account now asks you to confirm by email, pauses and hides the account for 7 days so you can cancel, then deletes everything you posted with it; payment and credit records are kept without your name.
+* Fix      - The mobile app in a web browser can save and re-read on a site without BuddyNext; the site now allows its request headers across origins.
 * Fix      - Applications list: the "new" dot sits beside the name, also on phones, and a screen reader says the status with the name.
 * Fix      - On phones, a dashboard section title no longer touches the link beside it.
 * Fix      - Featured Jobs block: clearing the section title shows no title.
