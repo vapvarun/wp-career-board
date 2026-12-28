@@ -47,9 +47,9 @@ $pending = static fn( int $uid ): array => as_get_scheduled_actions(
 	'ids'
 );
 $state   = static fn( int $uid ) => get_option( 'wcb_erase_' . $uid );
-$rest    = static function ( int $as, string $method, string $route, array $body = array() ): array {
+$wcb_rest = static function ( string $method, string $route, int $as, array $body = array() ): array {
 	wp_set_current_user( $as );
-	$req = new WP_REST_Request( $method, '/wcb/v1' . $route );
+	$req = new WP_REST_Request( $method, $route );
 	foreach ( $body as $k => $v ) {
 		$req->set_param( $k, $v );
 	}
@@ -104,7 +104,7 @@ $ok( ! $pending( $empty ) && false === $state( $empty ), 'deleting a member with
 // 2. Administrators never.
 WP_CLI::log( '--- administrators ---' );
 $admin = $user( 'admin', 'administrator' );
-list( $code, $body ) = $rest( $admin, 'POST', '/account/delete', array( 'confirm' => 'DELETE', 'password' => 'pw-' . $tag ) );
+list( $code, $body ) = $wcb_rest( 'POST', '/wcb/v1/account/delete', $admin, array( 'confirm' => 'DELETE', 'password' => 'pw-' . $tag ) );
 $ok( 403 === $code && 'wcb_delete_forbidden' === ( $body['code'] ?? '' ), "an administrator is refused ({$code})" );
 $forced = wp_create_user_request( "{$tag}admin@example.test", 'remove_personal_data', array( Service::APP_DELETE_FLAG => true, Service::REQUEST_USER_KEY => $admin ), 'confirmed' );
 Service::start_wait( $forced );
@@ -129,20 +129,20 @@ for ( $i = 0; $i < $ledger; $i++ ) {
 }
 $ok( $count_apps( $cand ) >= 5200, 'seeded 5,200 applications and 300 email log rows' );
 
-list( $code ) = $rest( $cand, 'POST', '/account/delete', array( 'confirm' => 'DELETE', 'password' => 'wrong' ) );
+list( $code ) = $wcb_rest( 'POST', '/wcb/v1/account/delete', $cand, array( 'confirm' => 'DELETE', 'password' => 'wrong' ) );
 $ok( 403 === $code, "a wrong password is refused ({$code})" );
-list( $code, $body ) = $rest( $cand, 'POST', '/account/delete', array( 'confirm' => 'DELETE', 'password' => 'pw-' . $tag ) );
+list( $code, $body ) = $wcb_rest( 'POST', '/wcb/v1/account/delete', $cand, array( 'confirm' => 'DELETE', 'password' => 'pw-' . $tag ) );
 $ok( 200 === $code && 'pending' === $body['status'] && $body['can_cancel'], "asking files a pending request ({$code})" );
 $rid = (int) $body['request_id'];
 $ok( ! Service::is_paused( $cand ) && ! $pending( $cand ), 'nothing is paused or queued before the email is confirmed' );
 $confirm( $rid );
-list( $code, $body ) = $rest( $cand, 'GET', '/account/delete' );
+list( $code, $body ) = $wcb_rest( 'GET', '/wcb/v1/account/delete', $cand );
 $ok( 200 === $code && 'scheduled' === $body['status'] && $body['delete_after'] && '' !== $body['message'], 'confirming pauses the account with a date' );
 $ok( 1 === count( $pending( $cand ) ), 'one pending job for the end of the wait' );
 $ok( ! $resume || 'draft' === get_post_status( $resume ), 'the resume is off the site while paused' );
-list( $code, $body ) = $rest( $boss, 'GET', "/candidates/{$cand}" );
+list( $code, $body ) = $wcb_rest( 'GET', "/wcb/v1/candidates/{$cand}", $boss );
 $ok( 404 === $code, "the profile is hidden from others ({$code})" );
-list( $code, $body ) = $rest( $cand, 'POST', '/jobs', array( 'title' => 'x' ) );
+list( $code, $body ) = $wcb_rest( 'POST', '/wcb/v1/jobs', $cand, array( 'title' => 'x' ) );
 $ok( 403 === $code && 'wcb_account_paused' === ( $body['code'] ?? '' ), "a write from the paused member is refused ({$code})" );
 wp_set_current_user( $cand );
 $ok( ! \WCB\Core\Access::can( 'wcb/apply-jobs' ) && \WCB\Core\Access::can( 'wcb/access-candidate-dashboard' ), 'the permission layer allows only the dashboard while paused' );
@@ -153,25 +153,34 @@ $ok( 1 === count( $pending( $cand ) ), 'queuing again keeps one pending job' );
 do_action( Service::ERASE_HOOK, $cand, $blog );
 $ok( $count_apps( $cand ) >= 5200 && 1 === count( $pending( $cand ) ), 'a run before the date deletes nothing and waits again' );
 
-list( $code, $body ) = $rest( $cand, 'POST', '/account/delete/cancel' );
+list( $code, $body ) = $wcb_rest( 'POST', '/wcb/v1/account/delete/cancel', $cand );
 $ok( 200 === $code && 'none' === $body['status'], "Cancel deletion ({$code})" );
 $ok( ! Service::is_paused( $cand ) && ! $pending( $cand ) && false === $state( $cand ) && ! get_post( $rid ), 'cancel unpauses, drops the job and the request' );
 $ok( ! $resume || 'publish' === get_post_status( $resume ), 'cancel puts the resume back' );
-list( $code ) = $rest( $cand, 'POST', '/account/delete/cancel' );
+list( $code ) = $wcb_rest( 'POST', '/wcb/v1/account/delete/cancel', $cand );
 $ok( 409 === $code, "nothing left to cancel ({$code})" );
+list( $code ) = $wcb_rest( 'DELETE', '/wcb/v1/me/deletion', $cand );
+$ok( 409 === $code, "nor through DELETE /me/deletion ({$code})" );
 
 // 4. Email change drops an unconfirmed request; another member's request is never adopted.
 WP_CLI::log( '--- request matching ---' );
-list( , $body ) = $rest( $cand, 'POST', '/account/delete', array( 'confirm' => 'DELETE', 'password' => 'pw-' . $tag ) );
+list( , $body ) = $wcb_rest( 'POST', '/wcb/v1/account/delete', $cand, array( 'confirm' => 'DELETE', 'password' => 'pw-' . $tag ) );
 $old = (int) $body['request_id'];
 wp_update_user( array( 'ID' => $cand, 'user_email' => "{$tag}cand2@example.test" ) );
 $ok( ! get_post( $old ), 'an email change drops the pending request' );
 $other   = $user( 'other' );
 $foreign = wp_create_user_request( "{$tag}cand2@example.test", 'remove_personal_data', array( Service::REQUEST_USER_KEY => $other ) );
-list( , $body ) = $rest( $cand, 'POST', '/account/delete', array( 'confirm' => 'DELETE', 'password' => 'pw-' . $tag ) );
-$rid = (int) $body['request_id'];
-$ok( $rid && $rid !== $foreign && $other === (int) wp_get_user_request( $foreign )->request_data[ Service::REQUEST_USER_KEY ], 'a request naming another member is never taken over' );
+list( $code, $body ) = $wcb_rest( 'POST', '/wcb/v1/account/delete', $cand, array( 'confirm' => 'DELETE', 'password' => 'pw-' . $tag ) );
+$ok( 409 === $code && 'wcb_delete_request_open' === ( $body['code'] ?? '' ) && $other === (int) wp_get_user_request( $foreign )->request_data[ Service::REQUEST_USER_KEY ], "a request naming another member is never taken over ({$code})" );
 wp_delete_post( $foreign, true );
+list( , $body ) = $wcb_rest( 'POST', '/wcb/v1/account/delete', $cand, array( 'confirm' => 'DELETE', 'password' => 'pw-' . $tag ) );
+$rid = (int) $body['request_id'];
+
+// The app's old routes still answer, in the new flow.
+list( $code ) = $wcb_rest( 'DELETE', '/wcb/v1/me', $other, array( 'confirm' => 'DELETE', 'password' => 'wrong' ) );
+$ok( 403 === $code, "DELETE /me refuses a wrong password ({$code})" );
+list( $code, $body ) = $wcb_rest( 'GET', '/wcb/v1/me/deletion', $cand );
+$ok( 200 === $code && 'pending' === $body['status'], "GET /me/deletion reports the pending request ({$code})" );
 
 // 5. The wait ends: the job deletes in small steps, a killed step resumes, then the account goes.
 WP_CLI::log( '--- the delete job ---' );
@@ -201,7 +210,7 @@ try {
 remove_action( 'before_delete_post', $killer );
 $retry = $pending( $cand );
 $when  = $retry ? as_next_scheduled_action( Service::ERASE_HOOK, array( $cand, $blog ), 'wp-career-board' ) : 0;
-$ok( $died && 1 === count( $retry ) && $when > time() + 200 && 1 === $state( $cand )['tries'], 'a killed page leaves one retry about 5 minutes out' );
+$ok( $died && 1 === count( $retry ) && $when > time() + 200 && 1 === $state( $cand )['tries'], sprintf( 'a killed page leaves one retry about 5 minutes out (died %d, jobs %d, in %ds, tries %d)', $died, count( $retry ), $when - time(), $state( $cand )['tries'] ?? -1 ) );
 $runs = $drain( $cand );
 $ok( $runs >= 50, "the rest ran in pages of 100 ({$runs} runs)" );
 clean_user_cache( $cand );
@@ -234,7 +243,7 @@ update_post_meta( $busy, '_wcb_company_id', $company );
 $theirs = (int) wp_insert_post( array( 'post_type' => 'wcb_application', 'post_status' => 'publish', 'post_title' => "{$tag} theirs", 'post_author' => $appl ) );
 update_post_meta( $theirs, '_wcb_job_id', $busy );
 update_post_meta( $theirs, '_wcb_candidate_id', $appl );
-list( , $body ) = $rest( $emp, 'POST', '/account/delete', array( 'confirm' => 'DELETE', 'password' => 'pw-' . $tag ) );
+list( , $body ) = $wcb_rest( 'POST', '/wcb/v1/account/delete', $emp, array( 'confirm' => 'DELETE', 'password' => 'pw-' . $tag ) );
 $erid = (int) $body['request_id'];
 $confirm( $erid );
 $ok( 'draft' === get_post_status( $busy ) && 'draft' === get_post_status( $company ), 'the paused employer\'s jobs and company are off the site' );
@@ -249,16 +258,85 @@ $ok( (bool) get_post( $company ), 'the company a kept job names stays' );
 WP_CLI::log( '--- deleted in wp-admin ---' );
 $gone = $user( 'gone' );
 $bulk_applications( $gone, $job, 300 );
+$kept_apps = $wpdb->get_col( $wpdb->prepare( "SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = '_wcb_candidate_id' AND meta_value = %s", (string) $gone ) );
 wp_delete_user( $gone );
 $ok( 1 === count( $pending( $gone ) ), 'deleting the user queues one job' );
 $runs = $drain( $gone );
 $ok( $runs >= 3 && 0 === $count_apps( $gone ), "its applications were cleared in {$runs} runs" );
 
+// 9. The gate counts what the erasers clear: a member whose only data was saved as a guest under their email.
+WP_CLI::log( '--- data saved as a guest ---' );
+$guest = $user( 'guest' );
+$gmail = "{$tag}guest@example.test";
+$gapp  = (int) wp_insert_post( array( 'post_type' => 'wcb_application', 'post_status' => 'publish', 'post_title' => "{$tag} guest app", 'post_author' => 0 ) );
+update_post_meta( $gapp, '_wcb_guest_email', $gmail );
+update_post_meta( $gapp, '_wcb_job_id', $job );
+$wpdb->insert( $wpdb->prefix . 'wcb_notifications_log', array( 'user_id' => 0, 'event_type' => 'test', 'channel' => 'email', 'payload' => wp_json_encode( array( 'to' => $gmail ) ), 'status' => 'sent' ) );
+$alerts = (bool) $wpdb->get_var( "SHOW TABLES LIKE '{$wpdb->prefix}wcb_job_alerts'" );
+if ( $alerts ) {
+	$wpdb->insert( $wpdb->prefix . 'wcb_job_alerts', array( 'user_id' => 0, 'email' => $gmail, 'search_query' => $tag ) );
+}
+$ok( ! $alerts || apply_filters( 'wcb_member_has_data', false, $guest, $gmail ), 'an add-on answers for a guest alert under the member\'s email' );
+wp_delete_user( $guest );
+$ok( 1 === count( $pending( $guest ) ), 'a member with only guest data under their email queues the job' );
+$drain( $guest );
+$ok( '' === (string) get_post_meta( $gapp, '_wcb_guest_email', true ), 'their guest application loses the email' );
+$ok( 0 === (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}wcb_notifications_log WHERE user_id = 0 AND payload LIKE %s", '%' . $wpdb->esc_like( $gmail ) . '%' ) ), 'their guest email-log rows are gone' );
+if ( $alerts ) {
+	$ok( 0 === (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}wcb_job_alerts WHERE email = %s", $gmail ) ), 'their guest job alert is gone' );
+}
+wp_delete_post( $gapp, true );
+
+// 10. A CV survives no reassignment: deleted with its posts given to someone else, the private file still goes.
+WP_CLI::log( '--- private files ---' );
+$cv_owner = $user( 'cv' );
+$heir     = $user( 'heir', 'administrator' );
+$cv       = (int) wp_insert_attachment( array( 'post_title' => "{$tag} cv", 'post_mime_type' => 'application/pdf', 'post_status' => 'private', 'post_author' => $cv_owner ), false );
+update_post_meta( $cv, \WCB\Core\PrivateFiles::META, 1 );
+wp_delete_user( $cv_owner, $heir );
+$ok( $heir === (int) get_post_field( 'post_author', $cv ) && 1 === count( $pending( $cv_owner ) ), 'core gave the file to the new owner, and the job was queued with it noted' );
+$drain( $cv_owner );
+$ok( ! get_post( $cv ), 'the private file is deleted anyway' );
+
+// 11. The owner completes the request by hand during the wait: the deletion still finishes; nothing is deleted early.
+WP_CLI::log( '--- request completed by hand ---' );
+$hand = $user( 'hand' );
+$happ = (int) wp_insert_post( array( 'post_type' => 'wcb_application', 'post_status' => 'publish', 'post_title' => "{$tag} hand app", 'post_author' => $hand ) );
+update_post_meta( $happ, '_wcb_candidate_id', $hand );
+update_post_meta( $happ, '_wcb_job_id', $job );
+list( , $body ) = $wcb_rest( 'POST', '/wcb/v1/account/delete', $hand, array( 'confirm' => 'DELETE', 'password' => 'pw-' . $tag ) );
+$hrid = (int) $body['request_id'];
+$confirm( $hrid );
+$ok( ! Service::deletes_content( $hand ), 'during the wait an erase anonymises, never deletes' );
+wp_update_post( array( 'ID' => $hrid, 'post_status' => 'request-completed' ) );
+update_user_option( $hand, Service::PAUSE_OPTION, time() - 1 );
+$ok( Service::deletes_content( $hand ), 'after the wait it deletes' );
+$drain( $hand );
+clean_user_cache( $hand );
+$ok( ! get_userdata( $hand ) && ! get_post( $happ ), 'a request completed by hand still ends in the deletion' );
+
+// 12. Scheduled the old way: the member's open request is reused; a request that cannot be reused keeps the old flags.
+WP_CLI::log( '--- 1.9.1 migration ---' );
+$old_m = $user( 'oldm' );
+$filed = wp_create_user_request( "{$tag}oldm@example.test", 'remove_personal_data' );
+update_user_meta( $old_m, Service::META_SCHEDULED, time() + DAY_IN_SECONDS );
+$blocked = $user( 'oldb' );
+$theirs2 = wp_create_user_request( "{$tag}oldb@example.test", 'remove_personal_data', array( Service::REQUEST_USER_KEY => $other ) );
+update_user_meta( $blocked, Service::META_SCHEDULED, time() + DAY_IN_SECONDS );
+Service::migrate_legacy();
+$req = wp_get_user_request( $filed );
+$ok( 'request-confirmed' === $req->status && $old_m === (int) $req->request_data[ Service::REQUEST_USER_KEY ] && Service::is_paused( $old_m ) && 1 === count( $pending( $old_m ) ) && ! get_user_meta( $old_m, Service::META_SCHEDULED, true ), 'the open request is reused, confirmed and paused; the old flag goes' );
+$ok( (bool) get_user_meta( $blocked, Service::META_SCHEDULED, true ) && ! Service::is_paused( $blocked ), 'a member whose request cannot be reused keeps the old flag' );
+foreach ( array( $filed, $theirs2 ) as $id ) {
+	wp_delete_post( $id, true );
+}
+delete_user_meta( $blocked, Service::META_SCHEDULED );
+
 // Clean up.
 foreach ( array( $job, $busy, $company, $theirs ) as $id ) {
 	wp_delete_post( $id, true );
 }
-$left = $wpdb->get_col( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_name LIKE %s", $wpdb->esc_like( "{$tag}-app-" ) . '%' ) );
+$left = array_merge( $kept_apps, $wpdb->get_col( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_name LIKE %s", $wpdb->esc_like( "{$tag}-app-" ) . '%' ) ) );
 foreach ( $left as $id ) {
 	wp_delete_post( (int) $id, true );
 }

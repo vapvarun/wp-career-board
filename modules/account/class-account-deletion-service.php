@@ -72,6 +72,13 @@ class AccountDeletionService {
 	private const RETRY_AFTER = 300;
 
 	/**
+	 * The user a network delete is removing, so each per-site removal closes the account.
+	 *
+	 * @var int
+	 */
+	private static int $network_delete = 0;
+
+	/**
 	 * Hook the flow.
 	 *
 	 * @since 1.7.0
@@ -79,11 +86,11 @@ class AccountDeletionService {
 	 */
 	public function boot(): void {
 		// Any account removed, by anyone: queue the job that clears what Career Board stored for that user id.
-		// `delete_user` runs before core deletes the member's meta and files. On multisite a member removed from one
-		// site, or deleted from the network, fires the other two instead.
+		// `delete_user` runs before core reassigns or deletes the member's posts. On multisite a member removed from
+		// one site fires `remove_user_from_blog`; a network delete fires `wpmu_delete_user`, then that for each site.
 		add_action( 'delete_user', array( self::class, 'queue_user_erase' ) );
-		add_action( 'remove_user_from_blog', array( self::class, 'queue_user_erase' ) );
-		add_action( 'wpmu_delete_user', array( self::class, 'queue_user_erase' ) );
+		add_action( 'remove_user_from_blog', array( self::class, 'on_removed_from_site' ), 10, 2 );
+		add_action( 'wpmu_delete_user', array( self::class, 'on_network_delete' ) );
 		add_action( self::ERASE_HOOK, array( self::class, 'run_erase_job' ), 10, 2 );
 
 		add_action( 'user_request_action_confirmed', array( self::class, 'start_wait' ), 20 );
@@ -570,9 +577,10 @@ class AccountDeletionService {
 	 * @param bool $same_email  At confirmation: null unless the request's email is still the member's own.
 	 * @return \WP_User|null
 	 */
-	private static function member_to_delete( int $request_id, int $expect_user = 0, bool $same_email = false ): ?\WP_User {
-		$request = wp_get_user_request( $request_id );
-		if ( ! $request || 'remove_personal_data' !== $request->action_name || 'request-confirmed' !== $request->status || empty( $request->request_data[ self::APP_DELETE_FLAG ] ) ) {
+	private static function member_to_delete( int $request_id, int $expect_user = 0, bool $same_email = false, bool $or_completed = false ): ?\WP_User {
+		$request  = wp_get_user_request( $request_id );
+		$statuses = $or_completed ? array( 'request-confirmed', 'request-completed' ) : array( 'request-confirmed' );
+		if ( ! $request || 'remove_personal_data' !== $request->action_name || ! in_array( $request->status, $statuses, true ) || empty( $request->request_data[ self::APP_DELETE_FLAG ] ) ) {
 			return null;
 		}
 		$stored = (int) ( $request->request_data[ self::REQUEST_USER_KEY ] ?? 0 );
@@ -596,12 +604,16 @@ class AccountDeletionService {
 	 * @return bool
 	 */
 	public static function deletes_content( int $user_id ): bool {
+		$after = self::delete_after( $user_id );
+		if ( ! $after || time() < $after ) {
+			return false; // During the wait the member can still cancel: an erase now anonymises, never deletes.
+		}
 		$stored = (int) ( self::state( $user_id )['request'] ?? 0 );
-		if ( $stored && self::member_to_delete( $stored, $user_id ) ) {
+		if ( $stored && self::member_to_delete( $stored, $user_id, false, true ) ) {
 			return true;
 		}
 		$user = get_userdata( $user_id );
-		return $user && self::delete_after( $user_id ) > 0 && self::member_to_delete( self::open_request_id( $user, true ), $user_id );
+		return $user && self::member_to_delete( self::open_request_id( $user, true ), $user_id, false, true );
 	}
 
 	/**
@@ -635,23 +647,32 @@ class AccountDeletionService {
 	 */
 	private static function has_data( int $user_id ): bool {
 		global $wpdb;
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- indexed lookups, LIMIT 1.
+		$user  = get_userdata( $user_id );
+		$email = $user ? (string) $user->user_email : '';
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- indexed lookup, LIMIT 1.
 		$found = $wpdb->get_var( $wpdb->prepare( "SELECT 1 FROM {$wpdb->posts} WHERE post_author = %d AND post_type IN ('wcb_job','wcb_company','wcb_application','wcb_resume') LIMIT 1", $user_id ) )
-			|| $wpdb->get_var( $wpdb->prepare( "SELECT 1 FROM {$wpdb->postmeta} WHERE meta_key = '_wcb_candidate_id' AND meta_value = %s LIMIT 1", (string) $user_id ) )
-			|| $wpdb->get_var( $wpdb->prepare( "SELECT 1 FROM {$wpdb->prefix}wcb_notifications_log WHERE user_id = %d LIMIT 1", $user_id ) );
-		// phpcs:enable
+			|| self::private_file_ids( $user_id )
+			|| GdprModule::has_data(
+				array(
+					'user_id' => $user_id,
+					'email'   => $email,
+				)
+			);
 
 		/**
-		 * Whether an add-on holds data for this user id, so the clean-up job is queued for it. Pro answers for its
-		 * tables; return true when your personal-data provider has rows to clear.
+		 * Whether an add-on holds data for this member, so the clean-up job is queued for it. Pro answers for its
+		 * tables. Match exactly what your personal-data provider erases, including rows saved as a guest under the
+		 * member's email.
 		 *
 		 * @since 1.9.1
 		 *
-		 * @param bool $found   What Career Board found.
-		 * @param int  $user_id The member.
+		 * @param bool   $found   What Career Board found.
+		 * @param int    $user_id The member.
+		 * @param string $email   The member's email.
 		 */
-		return (bool) apply_filters( 'wcb_member_has_data', $found, $user_id );
+		return (bool) apply_filters( 'wcb_member_has_data', $found, $user_id, $email );
 	}
+
 
 	/**
 	 * Whoever removes an account (wp-admin, WP-CLI, another plugin, this flow): queue the job that clears what Career
@@ -665,6 +686,65 @@ class AccountDeletionService {
 	 */
 	public static function queue_user_erase( $user_id ): void {
 		$user_id = (int) $user_id;
+		self::queue( $user_id, is_multisite() && ! self::closes_account( $user_id ) );
+	}
+
+	/**
+	 * A member removed from one site of a network: clear that site's data. Their account and its user meta stay,
+	 * unless the account is being deleted or this was its last site.
+	 *
+	 * @since 1.9.1
+	 *
+	 * @param int $user_id The member.
+	 * @param int $blog_id The site they leave.
+	 * @return void
+	 */
+	public static function on_removed_from_site( $user_id, $blog_id ): void {
+		$user_id = (int) $user_id;
+		$switch  = (int) $blog_id > 0 && (int) $blog_id !== get_current_blog_id();
+		if ( $switch ) {
+			switch_to_blog( (int) $blog_id );
+		}
+		try {
+			self::queue( $user_id, ! self::closes_account( $user_id ) );
+		} finally {
+			if ( $switch ) {
+				restore_current_blog();
+			}
+		}
+	}
+
+	/**
+	 * A network delete: core then removes the member from each site, and each of those removals closes the account.
+	 *
+	 * @since 1.9.1
+	 *
+	 * @param int $user_id The member.
+	 * @return void
+	 */
+	public static function on_network_delete( $user_id ): void {
+		self::$network_delete = (int) $user_id;
+	}
+
+	/**
+	 * Whether this removal ends the account (not just its place on one site of a network).
+	 *
+	 * @param int $user_id The member.
+	 * @return bool
+	 */
+	private static function closes_account( int $user_id ): bool {
+		return ! is_multisite() || self::$network_delete === $user_id || ! get_userdata( $user_id ) || count( get_blogs_of_user( $user_id ) ) <= 1;
+	}
+
+	/**
+	 * Queue the clean-up job on this site. Runs before core reassigns or deletes the member's posts, so the ids of
+	 * their private files (CVs) are kept now and deleted later whoever owns them by then.
+	 *
+	 * @param int  $user_id   The member.
+	 * @param bool $site_only Only this site's data: the account lives on elsewhere in the network.
+	 * @return void
+	 */
+	private static function queue( int $user_id, bool $site_only ): void {
 		if ( $user_id <= 0 ) {
 			return;
 		}
@@ -673,6 +753,7 @@ class AccountDeletionService {
 			return;
 		}
 		$user  = get_userdata( $user_id );
+		$files = array_unique( array_merge( array_map( 'intval', (array) ( $state['files'] ?? array() ) ), self::private_file_ids( $user_id ) ) );
 		$state = array_merge(
 			array(
 				'request' => 0,
@@ -681,8 +762,10 @@ class AccountDeletionService {
 			),
 			$state,
 			array(
-				'index' => 0,
-				'tries' => 0,
+				'index'     => 0,
+				'tries'     => 0,
+				'site_only' => $site_only && empty( $state['request'] ),
+				'files'     => array_values( $files ),
 			)
 		);
 		update_option( self::STATE_PREFIX . $user_id, $state, false );
@@ -690,6 +773,19 @@ class AccountDeletionService {
 		self::unschedule( $args );
 		self::schedule( time(), $args );
 	}
+
+	/**
+	 * The member's private files (uploaded CVs, generated PDFs) on this site.
+	 *
+	 * @param int $user_id The member.
+	 * @return array<int>
+	 */
+	private static function private_file_ids( int $user_id ): array {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- post_author is indexed; a member has a handful of files.
+		return array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT p.ID FROM {$wpdb->posts} p INNER JOIN {$wpdb->postmeta} m ON m.post_id = p.ID AND m.meta_key = %s WHERE p.post_author = %d AND p.post_type = 'attachment'", \WCB\Core\PrivateFiles::META, $user_id ) ) );
+	}
+
 
 	/**
 	 * One page of a member's erase; queues the next page when it ends, so a member never has more than one job waiting.
@@ -739,8 +835,9 @@ class AccountDeletionService {
 				delete_option( $key ); // Cancelled.
 				return;
 			}
-			if ( ! self::member_to_delete( $request_id, $user_id ) ) {
-				// Withdrawn, completed elsewhere, or no longer this member's own request: nothing is deleted, and the
+			// The owner may have marked it completed by hand during the wait: that still ends in the deletion.
+			if ( ! self::member_to_delete( $request_id, $user_id, false, true ) ) {
+				// Withdrawn, or no longer this member's own request: nothing is deleted, and the
 				// account must not stay paused with no job to end it.
 				delete_option( $key );
 				self::unpause( $user_id );
@@ -749,6 +846,7 @@ class AccountDeletionService {
 				return;
 			}
 			if ( time() < $after ) {
+				self::unschedule( $args );
 				self::schedule( $after, $args );
 				return;
 			}
@@ -760,6 +858,8 @@ class AccountDeletionService {
 		}
 		++$state['tries'];
 		update_option( $key, $state, false );
+		// The retry replaces any pending copy: a run that was not claimed from the queue (WP-Cron, by hand) leaves one.
+		self::unschedule( $args );
 		self::schedule( time() + self::RETRY_AFTER * ( 2 ** ( (int) $state['tries'] - 1 ) ), $args );
 
 		/**
@@ -772,11 +872,13 @@ class AccountDeletionService {
 		$batch = max( 1, (int) apply_filters( 'wcb_account_delete_batch', 100 ) );
 		$step  = GdprModule::erase_step(
 			array(
-				'user_id' => $user_id,
-				'email'   => (string) $state['email'],
-				'closing' => true,
-				'delete'  => (bool) $state['delete'],
-				'limit'   => $batch,
+				'user_id'   => $user_id,
+				'email'     => (string) $state['email'],
+				'closing'   => empty( $state['site_only'] ),
+				'site_only' => ! empty( $state['site_only'] ),
+				'delete'    => (bool) $state['delete'],
+				'limit'     => $batch,
+				'files'     => array_map( 'intval', (array) ( $state['files'] ?? array() ) ),
 			),
 			(int) $state['index']
 		);
@@ -917,41 +1019,66 @@ class AccountDeletionService {
 			$user_id = (int) $user_id;
 			$when    = (int) get_user_meta( $user_id, self::META_SCHEDULED, true );
 			$locked  = metadata_exists( 'user', $user_id, self::META_LOCKED );
+			$user    = get_userdata( $user_id );
+			if ( $user && $when > 0 && ! user_can( $user, 'manage_options' ) ) {
+				$request_id = self::open_request_id( $user );
+				if ( $request_id ) {
+					// The member's own open request (or one the owner filed for them) carries the deletion on.
+					$request    = wp_get_user_request( $request_id );
+					$data       = array_merge(
+						$request ? (array) $request->request_data : array(),
+						array(
+							self::APP_DELETE_FLAG  => true,
+							self::REQUEST_USER_KEY => $user_id,
+						)
+					);
+					$saved      = wp_update_post(
+						array(
+							'ID'           => $request_id,
+							'post_status'  => 'request-confirmed',
+							'post_content' => wp_json_encode( $data ),
+						),
+						true
+					);
+					$request_id = is_wp_error( $saved ) ? $saved : $request_id;
+				} else {
+					$request_id = wp_create_user_request(
+						(string) $user->user_email,
+						'remove_personal_data',
+						array(
+							self::APP_DELETE_FLAG  => true,
+							self::REQUEST_USER_KEY => $user_id,
+						),
+						'confirmed'
+					);
+				}
+				if ( is_wp_error( $request_id ) ) {
+					// The old flags stay, so the account stays locked rather than quietly kept.
+					// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+					error_log( "[WP Career Board] The scheduled deletion of user {$user_id} could not move to the new flow: " . $request_id->get_error_message() . ' Delete the user in Users, or remove their _wcb_deletion_scheduled_at user meta to keep them.' );
+					continue;
+				}
+				update_user_option( $user_id, self::PAUSE_OPTION, $when );
+				HiddenContent::hide_member( $user_id, self::HIDDEN_BY );
+				update_option(
+					self::STATE_PREFIX . $user_id,
+					array(
+						'request' => (int) $request_id,
+						'delete'  => true,
+						'email'   => (string) $user->user_email,
+						'index'   => 0,
+						'tries'   => 0,
+					),
+					false
+				);
+				self::schedule( max( time(), $when ), array( $user_id, get_current_blog_id() ) );
+			}
+			// Only now, with the pause and the job stored (or nothing to move), do the old flags go.
 			delete_user_meta( $user_id, self::META_SCHEDULED );
 			delete_user_meta( $user_id, self::META_LOCKED );
 			if ( ! $locked ) {
 				delete_user_meta( $user_id, '_wcb_employer_banned' );
 			}
-			$user = get_userdata( $user_id );
-			if ( ! $user || $when <= 0 || user_can( $user, 'manage_options' ) ) {
-				continue;
-			}
-			$request_id = wp_create_user_request(
-				(string) $user->user_email,
-				'remove_personal_data',
-				array(
-					self::APP_DELETE_FLAG  => true,
-					self::REQUEST_USER_KEY => $user_id,
-				),
-				'confirmed'
-			);
-			if ( is_wp_error( $request_id ) ) {
-				continue;
-			}
-			update_user_option( $user_id, self::PAUSE_OPTION, $when );
-			HiddenContent::hide_member( $user_id, self::HIDDEN_BY );
-			update_option(
-				self::STATE_PREFIX . $user_id,
-				array(
-					'request' => (int) $request_id,
-					'delete'  => true,
-					'email'   => (string) $user->user_email,
-					'index'   => 0,
-					'tries'   => 0,
-				),
-				false
-			);
-			self::schedule( max( time(), $when ), array( $user_id, get_current_blog_id() ) );
 		}
 	}
 }

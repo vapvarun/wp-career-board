@@ -11,6 +11,7 @@ declare( strict_types=1 );
 namespace WCB\Modules\Gdpr;
 
 use WCB\Modules\Applications\ApplicationStatus;
+use WCB\Core\PrivateFiles;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -261,6 +262,25 @@ class GdprModule {
 	public static function limit( array $subject ): int {
 		$limit = (int) ( $subject['limit'] ?? 0 );
 		return $limit > 0 ? $limit : -1;
+	}
+
+	/**
+	 * Whether the applications and email-log providers hold anything for this person, matched exactly as they
+	 * erase it: by user id, and by email for what was saved as a guest.
+	 *
+	 * @since 1.9.1
+	 *
+	 * @param array{user_id:int, email:string} $subject Person.
+	 * @return bool
+	 */
+	public static function has_data( array $subject ): bool {
+		global $wpdb;
+		if ( self::application_ids( $subject + array( 'limit' => 1 ) ) ) {
+			return true;
+		}
+		list( $where, $values ) = self::email_log_where( $subject );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- $where is a fixed fragment; values are prepared.
+		return (bool) $wpdb->get_var( $wpdb->prepare( "SELECT 1 FROM {$wpdb->prefix}wcb_notifications_log WHERE {$where} LIMIT 1", ...$values ) );
 	}
 
 	/**
@@ -544,7 +564,7 @@ class GdprModule {
 	 * Ban and pending-deletion flags are kept: they are safety records, and
 	 * an erase must never lift a ban.
 	 *
-	 * @param array{user_id:int, email:string, closing?:bool, limit?:int} $subject Person.
+	 * @param array{user_id:int, email:string, closing?:bool, site_only?:bool, limit?:int, files?:array<int>} $subject Person.
 	 * @return array{removed:int, retained:int, messages:array<int,string>, done:bool}
 	 */
 	public static function erase_profile( array $subject ): array {
@@ -557,11 +577,19 @@ class GdprModule {
 			);
 		}
 		$removed = 0;
-		foreach ( array_keys( (array) get_user_meta( $subject['user_id'] ) ) as $key ) {
+		// Leaving one site of a network: the account and its user meta (shared by every site) stay.
+		$meta = empty( $subject['site_only'] ) ? (array) get_user_meta( $subject['user_id'] ) : array();
+		foreach ( array_keys( $meta ) as $key ) {
 			$keep = in_array( $key, self::KEEP_USER_META, true )
 				|| ( empty( $subject['closing'] ) && ( in_array( $key, self::KEEP_ACTIVE_META, true ) || str_starts_with( (string) $key, '_wcb_member_flag_' ) ) );
 			if ( str_starts_with( (string) $key, '_wcb_' ) && ! $keep ) {
 				delete_user_meta( $subject['user_id'], (string) $key );
+				++$removed;
+			}
+		}
+		// Files the account-deletion job noted before core could reassign them to someone else.
+		foreach ( (array) ( $subject['files'] ?? array() ) as $file ) {
+			if ( get_post_meta( (int) $file, PrivateFiles::META, true ) && wp_delete_attachment( (int) $file, true ) ) {
 				++$removed;
 			}
 		}

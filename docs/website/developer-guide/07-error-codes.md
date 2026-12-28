@@ -106,6 +106,7 @@ Branch on `code` and `data.status`, never on `message`: messages are translated 
 | `wcb_delete_forbidden` | 403 | Administrator accounts cannot be deleted this way |
 | `wcb_delete_email_failed` | 500 | The confirmation email could not be sent; asking again resends it |
 | `wcb_delete_not_cancellable` | 409 | Nothing to cancel, or the deleting has already started |
+| `wcb_delete_request_open` | 409 | Another erasure request is already open for this email address and names a different member; the site team closes it |
 | `wcb_user_not_found` | 404 | The member to report or block does not exist |
 | `wcb_cannot_report_self` | 400 | A member tried to report themself |
 | `wcb_cannot_block_self` | 400 | A member tried to block themself |

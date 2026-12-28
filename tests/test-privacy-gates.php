@@ -90,12 +90,24 @@ if ( post_type_exists( 'wcb_resume' ) ) {
 	WP_CLI::log( '  SKIP: resumes need Pro' );
 }
 
+// Since 1.9.1 a deleted account's data is cleared by a background job; run it to the end, as Action Scheduler would.
+if ( ! function_exists( 'wcb_test_drain_erase' ) ) {
+	function wcb_test_drain_erase( int $user_id ): void { // phpcs:ignore Universal.Files.SeparateFunctionsFromOO.Mixed
+		for ( $i = 0; $i < 100 && false !== get_option( 'wcb_erase_' . $user_id ); $i++ ) {
+			do_action( \WCB\Modules\Account\AccountDeletionService::ERASE_HOOK, $user_id, get_current_blog_id() );
+		}
+	}
+}
 // Deleting an account is logged once.
 $wcb_log   = $wpdb->prefix . 'wcb_gdpr_log';
 $wcb_count = static fn ( int $uid, string $action ): int => (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wcb_log} WHERE user_id = %d AND action = %s", $uid, $action ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 require_once ABSPATH . 'wp-admin/includes/user.php';
+// A member with nothing here queues nothing (1.9.1), so give them something to clear.
+$wcb_pg_app = (int) wp_insert_post( array( 'post_type' => 'wcb_application', 'post_status' => 'publish', 'post_title' => 'pg log', 'post_author' => $wcb_user ) );
 wp_delete_user( $wcb_user );
+wcb_test_drain_erase( (int) $wcb_user );
 wcb_pg_assert( 1 === $wcb_count( $wcb_user, 'delete' ), 'deleting an account writes one privacy log row' );
+wp_delete_post( $wcb_pg_app, true );
 
 // The Privacy tab names a guest request as a guest.
 $wcb_ip = hash( 'sha256', 'qa-pg' );

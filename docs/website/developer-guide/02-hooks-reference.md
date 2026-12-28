@@ -107,9 +107,9 @@ A ban (the `_wcb_employer_banned` user meta, from any writer) hides the member's
 | `wcb_account_delete_wait` | Filter | Seconds between the member confirming and the start of the deleting. Default one week. Args: `$wait, $user_id`. |
 | `wcb_account_delete_batch` | Filter | Rows one step of the delete job clears. Default `100`. |
 | `wcb_account_delete_gap` | Filter | Seconds between two steps of the delete job. Default `5`. |
-| `wcb_member_has_data` | Filter | Return `true` when your add-on holds rows for this user id, so the clean-up job is queued when the account is deleted. Args: `$found, $user_id`. |
+| `wcb_member_has_data` | Filter | Return `true` when your add-on holds rows its eraser would clear for this member, including rows saved as a guest under their email, so the clean-up job is queued when the account is deleted. Args: `$found, $user_id, $email`. |
 | `wcb_account_deletion_password_required` | Filter | Return `false` to skip the password check, for example for SSO accounts. Args: `$required, $user_id`. |
-| `wcb_personal_data_providers` | Filter | Register an add-on's exporter and eraser. An eraser receives `user_id`, `email`, `closing` (the account is being deleted), `delete` (the member deleted it themselves: delete, do not anonymise) and `limit` (rows per call), and returns `removed`, `retained`, `messages` and `done` (false while rows are left). |
+| `wcb_personal_data_providers` | Filter | Register an add-on's exporter and eraser. An eraser receives `user_id`, `email`, `closing` (the account is being deleted), `site_only` (the member left one site of a network: keep the account's user meta), `delete` (the member deleted it themselves: delete, do not anonymise) and `limit` (rows per call), and returns `removed`, `retained`, `messages` and `done` (false while rows are left). |
 
 ## Applications
 

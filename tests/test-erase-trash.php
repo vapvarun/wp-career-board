@@ -58,6 +58,14 @@ $clean  = static function ( array $made ) use ( $tag ): bool {
 $other      = $user( 'other' );
 $other_mail = get_userdata( $other )->user_email;
 $others     = $app( $other, $other_mail, 'trash' );
+// Since 1.9.1 a deleted account's data is cleared by a background job; run it to the end, as Action Scheduler would.
+if ( ! function_exists( 'wcb_test_drain_erase' ) ) {
+	function wcb_test_drain_erase( int $user_id ): void { // phpcs:ignore Universal.Files.SeparateFunctionsFromOO.Mixed
+		for ( $i = 0; $i < 100 && false !== get_option( 'wcb_erase_' . $user_id ); $i++ ) {
+			do_action( \WCB\Modules\Account\AccountDeletionService::ERASE_HOOK, $user_id, get_current_blog_id() );
+		}
+	}
+}
 foreach ( array( 'erase request', 'account deletion' ) as $how ) {
 	$who   = $user( str_replace( ' ', '', $how ) );
 	$email = get_userdata( $who )->user_email;
@@ -75,7 +83,12 @@ foreach ( array( 'erase request', 'account deletion' ) as $how ) {
 	}
 	$export = wp_json_encode( $pages( 'export_user_data', $email ) );
 	$ok( 4 === substr_count( $export, "Letter {$tag}" ) && ( ! $pro || str_contains( $export, "{$tag} trash resume" ) ), "{$how}: the export has every application and resume" );
-	'erase request' === $how ? $pages( 'erase_user_data', $email ) : wp_delete_user( $who );
+	if ( 'erase request' === $how ) {
+		$pages( 'erase_user_data', $email );
+	} else {
+		wp_delete_user( $who );
+		wcb_test_drain_erase( (int) $who );
+	}
 	foreach ( $made as $label => $one ) {
 		$ok( $clean( $one ), "{$how}: an application {$label} keeps no name, letter or file" );
 	}

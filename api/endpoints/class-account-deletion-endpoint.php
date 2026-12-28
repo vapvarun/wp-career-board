@@ -111,6 +111,10 @@ class AccountDeletionEndpoint extends RestController {
 			if ( 'wcb_delete_forbidden' === $state->get_error_code() ) {
 				return $state;
 			}
+			// Core allows one open erasure request per email, and the open one names another member (an old address).
+			if ( 'duplicate_request' === $state->get_error_code() ) {
+				return new \WP_Error( 'wcb_delete_request_open', __( 'Another deletion request is already open for this email address. Please contact the site team.', 'wp-career-board' ), array( 'status' => 409 ) );
+			}
 			$mail = 'privacy_email_error' === $state->get_error_code();
 			return new \WP_Error(
 				$mail ? 'wcb_delete_email_failed' : 'wcb_delete_failed',
