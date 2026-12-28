@@ -66,6 +66,21 @@ document.addEventListener( 'focusout', markWebAddress );
 document.addEventListener( 'input', markWebAddress );
 
 /**
+ * wp-admin job screen: a closing date and "No expiry" cannot both stand, the last one chosen wins.
+ *
+ * @param {Event} event Input event.
+ */
+function settleExpiry( event ) {
+	const { name, form } = event.target;
+	if ( 'wcb_deadline' === name && event.target.value ) {
+		form.elements.wcb_no_expiry.checked = false;
+	} else if ( 'wcb_no_expiry' === name && event.target.checked ) {
+		form.elements.wcb_deadline.value = '';
+	}
+}
+document.addEventListener( 'input', settleExpiry );
+
+/**
  * Read a custom field's value from the element that changed.
  *
  * @param {HTMLElement} target The input, select or textarea that changed.

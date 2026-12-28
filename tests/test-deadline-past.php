@@ -77,7 +77,27 @@ delete_post_meta( $wcb_new, '_wcb_deadline' );
 $_POST['wcb_deadline'] = '2020-05-05';
 wp_update_post( array( 'ID' => $wcb_new, 'post_title' => 'Deadline new' ) );
 $wcb_chk( '' !== (string) get_post_meta( $wcb_new, '_wcb_deadline', true ) && ! \WCB\Core\JobDeadline::has_passed( $wcb_new ), 'a new job with a refused past date gets the board default deadline' );
-unset( $_POST['wcb_job_meta_nonce'], $_POST['wcb_deadline'] );
+
+// A job saved without a date comes back with No expiry ticked; a date chosen then used to be dropped (1.9.1).
+$wcb_save = static function ( string $stored, string $typed, bool $box ) use ( $wcb_new ): string {
+	update_post_meta( $wcb_new, '_wcb_deadline', $stored );
+	$_POST['wcb_deadline']  = $typed;
+	$_POST['wcb_no_expiry'] = $box ? '1' : '';
+	wp_update_post( array( 'ID' => $wcb_new, 'post_title' => 'Deadline new' ) );
+	return \WCB\Core\JobDeadline::day( $wcb_new );
+};
+$wcb_day   = gmdate( 'Y-m-d', time() + 20 * DAY_IN_SECONDS );
+$wcb_later = gmdate( 'Y-m-d', time() + 25 * DAY_IN_SECONDS );
+$wcb_chk( $wcb_day === $wcb_save( '', $wcb_day, true ), 'a date typed while No expiry is still ticked is kept' );
+$wcb_chk( $wcb_later === $wcb_save( $wcb_day, $wcb_later, true ), 'so is a changed date' );
+$wcb_chk( '' === $wcb_save( $wcb_day, $wcb_day, true ), 'ticking No expiry without touching the date clears it' );
+$wcb_chk( '' === $wcb_save( '', '', true ), 'No expiry alone stays no expiry' );
+$wcb_chk( '' !== $wcb_save( '', '', false ), 'an empty date without the box gets the board default' );
+unset( $_POST['wcb_job_meta_nonce'], $_POST['wcb_deadline'], $_POST['wcb_no_expiry'] );
+update_post_meta( $wcb_job, '_wcb_deadline', '' );
+wp_set_current_user( $wcb_user );
+$wcb_res = $wcb_patch( $wcb_day );
+$wcb_chk( 200 === $wcb_res->get_status() && $wcb_day === \WCB\Core\JobDeadline::day( $wcb_job ), 'REST, the front form and the app: a date on a job without one is saved' );
 wp_set_current_user( $wcb_user );
 
 foreach ( get_posts( array( 'post_type' => 'wcb_job', 'post_status' => 'any', 'author' => $wcb_user, 'fields' => 'ids', 'posts_per_page' => 50 ) ) as $wcb_id ) {
