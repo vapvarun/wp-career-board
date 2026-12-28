@@ -1067,9 +1067,9 @@ final class EmployersModule {
 				'stats'        => sprintf(
 					/* translators: 1: the open jobs count, 2: the applications count (each already a phrase). */
 					_x( '%1$s · %2$s', 'company card stats', 'wp-career-board' ),
-					/* translators: %s: number of open jobs, already localised. */
+					/* translators: %s: number of open jobs. */
 					sprintf( _n( '%s open job', '%s open jobs', $n_open, 'wp-career-board' ), number_format_i18n( $n_open ) ),
-					/* translators: %s: number of applications, already localised. */
+					/* translators: %s: number of applications. */
 					sprintf( _n( '%s application', '%s applications', $n_apps, 'wp-career-board' ), number_format_i18n( $n_apps ) )
 				),
 				'permalink'    => 'publish' === $status ? (string) get_permalink( $id ) : '',

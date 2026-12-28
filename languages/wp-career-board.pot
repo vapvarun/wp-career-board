@@ -3,13 +3,13 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: WP Career Board 1.9.1\n"
-"Report-Msgid-Bugs-To: https://wbcomdesigns.com/support/#submit-ticket-section\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/wp-career-board\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-28T04:08:29+00:00\n"
+"POT-Creation-Date: 2026-12-28T08:39:59+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: wp-career-board\n"
@@ -883,8 +883,7 @@ msgid_plural "%s new company pages"
 msgstr[0] ""
 msgstr[1] ""
 
-#. translators: %s: number of applications to import.
-#. translators: %s: number of applications, already localised.
+#. translators: %s: number of applications.
 #: admin/class-admin-import.php:366
 #: modules/employers/class-employers-module.php:1073
 #, php-format
@@ -4022,6 +4021,21 @@ msgstr ""
 
 #: auth/class-app-credentials.php:579
 msgid "This site needs another step to sign you in. Use the WordPress approval screen instead."
+msgstr ""
+
+#: bin/seed-demo-data.php:231
+#: demo/class-sample-data.php:482
+msgid "What you will do"
+msgstr ""
+
+#: bin/seed-demo-data.php:232
+#: demo/class-sample-data.php:483
+msgid "What we are looking for"
+msgstr ""
+
+#: bin/seed-demo-data.php:233
+#: demo/class-sample-data.php:484
+msgid "Benefits"
 msgstr ""
 
 #: blocks/candidate-dashboard/render.php:21
@@ -8448,18 +8462,6 @@ msgstr ""
 msgid "The jobs belong to %d companies, so those are made too."
 msgstr ""
 
-#: demo/class-sample-data.php:482
-msgid "What you will do"
-msgstr ""
-
-#: demo/class-sample-data.php:483
-msgid "What we are looking for"
-msgstr ""
-
-#: demo/class-sample-data.php:484
-msgid "Benefits"
-msgstr ""
-
 #. translators: %d: number of jobs not named in the list
 #: demo/class-sample-data.php:943
 #, php-format
@@ -9308,7 +9310,7 @@ msgctxt "company card stats"
 msgid "%1$s · %2$s"
 msgstr ""
 
-#. translators: %s: number of open jobs, already localised.
+#. translators: %s: number of open jobs.
 #: modules/employers/class-employers-module.php:1071
 #, php-format
 msgid "%s open job"
@@ -10823,4 +10825,124 @@ msgstr ""
 #: blocks/similar-companies-card/block.json
 msgctxt "block keyword"
 msgid "similar"
+msgstr ""
+
+#: theme.json
+msgctxt "Font size name"
+msgid "2XS"
+msgstr ""
+
+#: theme.json
+msgctxt "Font size name"
+msgid "XS"
+msgstr ""
+
+#: theme.json
+msgctxt "Font size name"
+msgid "SM"
+msgstr ""
+
+#: theme.json
+msgctxt "Font size name"
+msgid "Base"
+msgstr ""
+
+#: theme.json
+msgctxt "Font size name"
+msgid "MD"
+msgstr ""
+
+#: theme.json
+msgctxt "Font size name"
+msgid "LG"
+msgstr ""
+
+#: theme.json
+msgctxt "Font size name"
+msgid "XL"
+msgstr ""
+
+#: theme.json
+msgctxt "Font size name"
+msgid "2XL"
+msgstr ""
+
+#: theme.json
+msgctxt "Space size name"
+msgid "1"
+msgstr ""
+
+#: theme.json
+msgctxt "Space size name"
+msgid "2"
+msgstr ""
+
+#: theme.json
+msgctxt "Space size name"
+msgid "3"
+msgstr ""
+
+#: theme.json
+msgctxt "Space size name"
+msgid "4"
+msgstr ""
+
+#: theme.json
+msgctxt "Space size name"
+msgid "5"
+msgstr ""
+
+#: theme.json
+msgctxt "Space size name"
+msgid "6"
+msgstr ""
+
+#: theme.json
+msgctxt "Space size name"
+msgid "8"
+msgstr ""
+
+#: theme.json
+msgctxt "Color name"
+msgid "WCB Base"
+msgstr ""
+
+#: theme.json
+msgctxt "Color name"
+msgid "WCB Contrast"
+msgstr ""
+
+#: theme.json
+msgctxt "Color name"
+msgid "WCB Primary"
+msgstr ""
+
+#: theme.json
+msgctxt "Color name"
+msgid "WCB Primary Dark"
+msgstr ""
+
+#: theme.json
+msgctxt "Color name"
+msgid "WCB Avatar BG"
+msgstr ""
+
+#: theme.json
+msgctxt "Color name"
+msgid "WCB Muted"
+msgstr ""
+
+#: theme.json
+msgctxt "Color name"
+msgid "WCB Surface"
+msgstr ""
+
+#: theme.json
+msgctxt "Color name"
+msgid "WCB Border"
+msgstr ""
+
+#: theme.json
+msgctxt "Color name"
+msgid "WCB Featured"
 msgstr ""

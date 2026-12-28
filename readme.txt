@@ -67,6 +67,8 @@ Go to Career Board → Settings → Import and use the built-in migration tool. 
 Small additions for the mobile app.
 
 * Improve  - My Applications in the mobile app shows the company logo, and the app shows your site logo when no job board logo is set.
+* Improve  - German, Spanish, French, Korean and Dutch are complete again: about 300 texts that showed in English are translated.
+* Fix      - On phones, a dashboard section title no longer touches the link beside it.
 * Fix      - Featured Jobs block: clearing the section title shows no title.
 * Fix      - With BuddyNext active, job pages use the community's color when it differs from the theme's.
 * Fix      - Emails and notices about a job go to the employer who runs the company, also when an administrator created the company or the job. They went to the administrator.

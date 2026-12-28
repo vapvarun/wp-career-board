@@ -362,7 +362,7 @@ class AdminImport {
 			sprintf( _n( '%s filled job will be closed', '%s filled jobs will be closed', (int) $preview['filled'], 'wp-career-board' ), number_format_i18n( $preview['filled'] ) ),
 			/* translators: %s: number of new company pages. */
 			sprintf( _n( '%s new company page', '%s new company pages', (int) $preview['companies_new'], 'wp-career-board' ), number_format_i18n( $preview['companies_new'] ) ),
-			/* translators: %s: number of applications to import. */
+			/* translators: %s: number of applications. */
 			sprintf( _n( '%s application', '%s applications', (int) $preview['applications'], 'wp-career-board' ), number_format_i18n( $preview['applications'] ) ),
 		);
 		/* translators: %s: list of counts, for example "3 jobs to import, 1 filled job will be closed, 2 new company pages, and 5 applications". */

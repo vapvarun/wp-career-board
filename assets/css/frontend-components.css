@@ -267,6 +267,7 @@
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
+	gap: var(--wcb-space-md);
 	padding: var(--wcb-space-lg) var(--wcb-space-xl);
 	border-bottom: 1px solid var(--wcb-border);
 }

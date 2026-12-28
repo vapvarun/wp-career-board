@@ -239,7 +239,8 @@ function wcb_po_problems( string $source, string $target, array $protected = arr
 	$source_printf = preg_replace( '/%[A-Z][A-Z0-9_]*%/', '', $source );
 	$target_printf = preg_replace( '/%[A-Z][A-Z0-9_]*%/', '', $target );
 	$printf = static function ( string $s ): array {
-		preg_match_all( '/%(?:\d+\$)?[-+ 0#]*\d*(?:\.\d+)?[bcdeEfFgGosuxX%]/', $s, $m );
+		// No space flag: "25% off" is text, and no string here uses "% d".
+		preg_match_all( '/%(?:\d+\$)?[-+0#]*\d*(?:\.\d+)?[bcdeEfFgGosuxX%]/', $s, $m );
 		$m = array_values( array_filter( $m[0], static fn( $p ) => '%%' !== $p ) );
 		// Numbered and plain forms are equivalent when the order is explicit.
 		$m = array_map( static fn( $p ) => preg_replace( '/^%\d+\$/', '%', $p ), $m );
@@ -298,7 +299,9 @@ function wcb_po_problems( string $source, string $target, array $protected = arr
 	foreach ( $protected as $term ) {
 		// Whole words only: "Pro" must not match inside "Protocol".
 		$word = '/(?<![\\p{L}\\p{N}])' . preg_quote( $term, '/' ) . '(?![\\p{L}\\p{N}])/u';
-		if ( preg_match( $word, $source ) && ! preg_match( $word, $target ) ) {
+		// Korean joins its particles to the word (HTML은), so only Latin letters end one here.
+		$in_target = '/(?<![A-Za-z0-9])' . preg_quote( $term, '/' ) . '(?![A-Za-z0-9])/u';
+		if ( preg_match( $word, $source ) && ! preg_match( $in_target, $target ) ) {
 			$problems[] = 'protected term "' . $term . '" must stay unchanged';
 		}
 	}

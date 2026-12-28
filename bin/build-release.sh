@@ -18,6 +18,7 @@
 #   11  lockstep mismatch (Pro)
 #   12  uncommitted changes
 #   13  composer ci failed
+#   16  translations missing or broken
 #   30  smoke gate failed
 #   40  zip content verification failed
 #    2  unknown flag
@@ -94,6 +95,9 @@ if [ "$SKIP_CI" -eq 1 ]; then
 	php "$ROOT/bin/check-route-callers.php" "$ROOT" || { echo "FAIL: orphaned REST route(s). Wire a caller or baseline in bin/route-callers-allowlist.txt." >&2; exit 14; }
 	php "$ROOT/bin/check-dead-code.php" "$ROOT"      || { echo "FAIL: dead @deprecated class(es). Remove them." >&2; exit 14; }
 fi
+
+# 4c. Every shipped language has every text; a missing one shows in English.
+php -n bin/i18n-check.php --strict || { echo "FAIL: a shipped language is missing texts, or one is broken. Run wbcom-i18n translate, then compile." >&2; exit 16; }
 
 # 5. Smoke-report gate (see docs/qa/QA_RELEASE_CHECKLIST.md)
 # Pro reads its own supplement file; Free reads the combo file.
