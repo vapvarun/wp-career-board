@@ -1520,7 +1520,7 @@ final class JobsEndpoint extends RestController {
 		$query = new \WP_Query(
 			array(
 				'post_type'      => 'wcb_application',
-				'post_status'    => 'any',
+				'post_status'    => 'publish', // Not 'any': a paused applicant's applications are hidden as drafts.
 				'posts_per_page' => $per_page,
 				'paged'          => $paged,
 				'meta_query'     => array_filter( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query

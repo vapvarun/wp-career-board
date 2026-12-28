@@ -1033,7 +1033,7 @@ final class EmployersModule {
 				"SELECT co.meta_value AS company_id, COUNT(*) AS c
 				 FROM {$wpdb->postmeta} co
 				 INNER JOIN {$wpdb->postmeta} aj ON aj.meta_key = '_wcb_job_id' AND aj.meta_value = CAST( co.post_id AS CHAR )
-				 INNER JOIN {$wpdb->posts} app ON app.ID = aj.post_id AND app.post_type = 'wcb_application' AND app.post_status <> 'trash'
+				 INNER JOIN {$wpdb->posts} app ON app.ID = aj.post_id AND app.post_type = 'wcb_application' AND app.post_status = 'publish'
 				 WHERE co.meta_key = '_wcb_company_id' AND co.meta_value IN ( {$in} )
 				 GROUP BY co.meta_value",
 				...array_map( 'strval', $ids )

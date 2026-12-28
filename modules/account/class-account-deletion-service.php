@@ -294,6 +294,7 @@ class AccountDeletionService {
 				'email'   => (string) $user->user_email,
 				'index'   => 0,
 				'tries'   => 0,
+				'files'   => self::linked_upload_ids( $user_id ),
 			),
 			false
 		);
@@ -488,7 +489,7 @@ class AccountDeletionService {
 		if ( $after ) {
 			return sprintf(
 				/* translators: 1: date, 2: what is deleted. */
-				__( 'Your account will be deleted on %1$s. %2$s Until then it is paused: you can\'t apply or post, and others can\'t see your profile, resumes or jobs. Changed your mind? Choose Cancel deletion in Settings before that date.', 'wp-career-board' ),
+				__( 'Your account will be deleted on %1$s. %2$s Until then it is paused: you can\'t apply or post, and others can\'t see your profile, resumes or jobs, and employers can\'t see your applications. Changed your mind? Choose Cancel deletion in Settings before that date.', 'wp-career-board' ),
 				\WCB\Core\Time::date_label( $after, '', null, 0 ),
 				$what
 			);
@@ -707,11 +708,34 @@ class AccountDeletionService {
 		}
 		try {
 			self::queue( $user_id, ! self::closes_account( $user_id ) );
+			if ( self::$network_delete === $user_id ) {
+				self::keep_from_network_sweep( $user_id );
+			}
 		} finally {
 			if ( $switch ) {
 				restore_current_blog();
 			}
 		}
+	}
+
+	/**
+	 * A network delete removes every post the user wrote on each site, whatever its type. A single-site delete keeps
+	 * applications (the employer's record) and listings (closed or drafted), so do the same here: close the listings,
+	 * then take what stays off the user before core's sweep. The queued job anonymises the applications as usual.
+	 *
+	 * @param int $user_id The member, on the current site.
+	 * @return void
+	 */
+	private static function keep_from_network_sweep( int $user_id ): void {
+		global $wpdb;
+		\WCB\Modules\Employers\EmployersModule::retire_owned_listings( $user_id, null );
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery -- post_author is indexed; caches cleaned below.
+		$ids = $wpdb->get_col( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_author = %d AND post_type IN ( 'wcb_application', 'wcb_job', 'wcb_company' )", $user_id ) );
+		if ( $ids ) {
+			$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->posts} SET post_author = 0 WHERE post_author = %d AND post_type IN ( 'wcb_application', 'wcb_job', 'wcb_company' )", $user_id ) );
+		}
+		// phpcs:enable
+		array_map( 'clean_post_cache', array_map( 'intval', $ids ) );
 	}
 
 	/**
@@ -775,10 +799,29 @@ class AccountDeletionService {
 	}
 
 	/**
-	 * The member's private files (uploaded CVs, generated PDFs) on this site.
+	 * Uploads linked to the member's Career Board posts (a company logo, a resume photo), noted when the account is
+	 * paused, while those posts still exist. The last step deletes the ones nothing kept still links to, so
+	 * wp_delete_user()'s reassign never hands them to the administrator.
 	 *
-	 * @param int $user_id The member.
-	 * @return array<int>
+	 * @param int $user_id Member.
+	 * @return int[]
+	 */
+	private static function linked_upload_ids( int $user_id ): array {
+		global $wpdb;
+		$keys = \WCB\Modules\Gdpr\GdprModule::upload_link_keys();
+		$in   = implode( ',', array_fill( 0, count( $keys ), '%s' ) );
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- post_author and post_parent are indexed; one member's posts.
+		$linked = $wpdb->get_col( $wpdb->prepare( "SELECT m.meta_value FROM {$wpdb->postmeta} m INNER JOIN {$wpdb->posts} p ON p.ID = m.post_id WHERE p.post_author = %d AND p.post_type IN ( 'wcb_job', 'wcb_company', 'wcb_resume', 'wcb_application' ) AND m.meta_key IN ( {$in} )", $user_id, ...$keys ) );
+		$child  = $wpdb->get_col( $wpdb->prepare( "SELECT a.ID FROM {$wpdb->posts} a INNER JOIN {$wpdb->posts} p ON p.ID = a.post_parent WHERE a.post_type = 'attachment' AND a.post_author = %d AND p.post_author = %d AND p.post_type IN ( 'wcb_job', 'wcb_company', 'wcb_resume', 'wcb_application' )", $user_id, $user_id ) );
+		// phpcs:enable
+		return array_values( array_unique( array_filter( array_map( 'intval', array_merge( $linked, $child ) ) ) ) );
+	}
+
+	/**
+	 * The member's private files (CVs, generated PDFs): flagged attachments they own.
+	 *
+	 * @param int $user_id Member.
+	 * @return int[]
 	 */
 	private static function private_file_ids( int $user_id ): array {
 		global $wpdb;
@@ -1096,6 +1139,7 @@ class AccountDeletionService {
 						'email'   => (string) $user->user_email,
 						'index'   => 0,
 						'tries'   => 0,
+						'files'   => self::linked_upload_ids( $user_id ),
 					),
 					false
 				);

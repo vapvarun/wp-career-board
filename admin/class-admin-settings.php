@@ -1443,7 +1443,10 @@ class AdminSettings {
 			<?php
 			// Accounts paused for deletion, soonest first, so the owner can answer an
 			// "I changed my mind" message before the deleting starts.
-			$wcb_pending = \WCB\Modules\Account\AccountDeletionService::pending( 1, 50 )['members'];
+			$wcb_pending_page  = isset( $_GET['wcb_pending_page'] ) ? max( 1, absint( wp_unslash( $_GET['wcb_pending_page'] ) ) ) : 1; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only pagination.
+			$wcb_pending_set   = \WCB\Modules\Account\AccountDeletionService::pending( $wcb_pending_page, $per_page );
+			$wcb_pending       = $wcb_pending_set['members'];
+			$wcb_pending_pages = (int) ceil( $wcb_pending_set['total'] / $per_page );
 			?>
 		<div class="wcb-settings-card">
 			<div class="wcb-settings-card-header">
@@ -1502,6 +1505,24 @@ class AdminSettings {
 				<?php endforeach; ?>
 				</tbody>
 			</table>
+			<?php if ( $wcb_pending_pages > 1 ) : ?>
+				<p class="wcb-settings-pagination">
+					<?php
+					echo wp_kses_post(
+						paginate_links(
+							array(
+								'base'      => add_query_arg( 'wcb_pending_page', '%#%' ),
+								'format'    => '',
+								'current'   => $wcb_pending_page,
+								'total'     => $wcb_pending_pages,
+								'prev_text' => __( '&laquo; Previous', 'wp-career-board' ),
+								'next_text' => __( 'Next &raquo;', 'wp-career-board' ),
+							)
+						)
+					);
+					?>
+				</p>
+			<?php endif; ?>
 		<?php endif; ?>
 
 			</div>

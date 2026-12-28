@@ -368,7 +368,12 @@ abstract class AbstractEmail {
 		// approaching for {job_title}" reach recipients verbatim, both in
 		// production and via AdminEndpoint::test_send_email (same code path).
 		$subject        = $this->subject_line( $vars );
-		self::$to_guest = ! $is_test && false === get_user_by( 'email', $to );
+		$member         = get_user_by( 'email', $to );
+		self::$to_guest = ! $is_test && false === $member;
+		// A row for a member's address carries their id, so finding it again needs no search of the payload.
+		if ( $user_id <= 0 && $member instanceof \WP_User ) {
+			$user_id = (int) $member->ID;
+		}
 		$body           = $this->render_body( $vars );
 		self::$to_guest = false;
 		$sent           = wp_mail( $to, $subject, $body, self::headers() );

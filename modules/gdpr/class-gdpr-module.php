@@ -278,9 +278,39 @@ class GdprModule {
 		if ( self::application_ids( $subject + array( 'limit' => 1 ) ) ) {
 			return true;
 		}
-		list( $where, $values ) = self::email_log_where( $subject );
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- $where is a fixed fragment; values are prepared.
-		return (bool) $wpdb->get_var( $wpdb->prepare( "SELECT 1 FROM {$wpdb->prefix}wcb_notifications_log WHERE {$where} LIMIT 1", ...$values ) );
+		if ( $subject['user_id'] <= 0 ) {
+			return false;
+		}
+		// By the indexed user_id only: rows sent to a member's address carry their id when written, and a guest's
+		// rows move to the account when its guest applications are claimed (claim_email_log()).
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		return (bool) $wpdb->get_var( $wpdb->prepare( "SELECT 1 FROM {$wpdb->prefix}wcb_notifications_log WHERE user_id = %d LIMIT 1", $subject['user_id'] ) );
+	}
+
+	/**
+	 * Give an account the email-log rows sent to its address while it was a guest, so they are found by user id.
+	 *
+	 * Runs with the guest-application claim, once the account has proven it owns the address.
+	 *
+	 * @since 1.9.1
+	 *
+	 * @param int $user_id Member.
+	 * @return void
+	 */
+	public static function claim_email_log( int $user_id ): void {
+		$user = get_userdata( $user_id );
+		if ( ! $user || '' === (string) $user->user_email ) {
+			return;
+		}
+		global $wpdb;
+		list( $where, $values ) = self::email_log_where(
+			array(
+				'user_id' => 0,
+				'email'   => (string) $user->user_email,
+			)
+		);
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- once per account; guest rows only, bounded by the log retention.
+		$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}wcb_notifications_log SET user_id = %d WHERE {$where}", $user_id, ...$values ) );
 	}
 
 	/**
@@ -329,10 +359,46 @@ class GdprModule {
 	}
 
 	/**
-	 * Applications a person made: as a member and as a guest with this email,
-	 * in every status. 'any' leaves out the Trash, whose items can be restored.
+	 * Post meta keys whose value is an upload linked to a Career Board post.
+	 *
+	 * @since 1.9.1
+	 *
+	 * @return string[]
+	 */
+	public static function upload_link_keys(): array {
+		/**
+		 * Filter the post meta keys that link an upload to a Career Board post (Pro adds its resume photo and file).
+		 *
+		 * @since 1.9.1
+		 *
+		 * @param string[] $keys Meta keys whose value is an attachment ID.
+		 */
+		return array_values( array_filter( array_map( 'strval', (array) apply_filters( 'wcb_upload_link_keys', array( '_thumbnail_id' ) ) ) ) );
+	}
+
+	/**
+	 * Whether a surviving post still uses an upload: it is attached to one, or one links it by a link key.
+	 *
+	 * @param \WP_Post $upload Attachment.
+	 * @return bool
+	 */
+	private static function upload_in_use( \WP_Post $upload ): bool {
+		global $wpdb;
+		$parent = $upload->post_parent ? get_post_status( $upload->post_parent ) : false;
+		if ( $parent && 'trash' !== $parent ) {
+			return true;
+		}
+		$keys = self::upload_link_keys();
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- wcb_meta_key_value index; placeholders only.
+		return (bool) $wpdb->get_var( $wpdb->prepare( "SELECT 1 FROM {$wpdb->postmeta} m INNER JOIN {$wpdb->posts} p ON p.ID = m.post_id AND p.post_status <> 'trash' WHERE m.meta_key IN ( " . implode( ',', array_fill( 0, count( $keys ), '%s' ) ) . ' ) AND m.meta_value = %s LIMIT 1', ...array_merge( $keys, array( (string) $upload->ID ) ) ) );
+	}
+
+	/**
+	 * Applications a person made: as a member (by candidate ID, or authored without one) and as a guest with this
+	 * email, in every status. 'any' leaves out the Trash, whose items can be restored.
 	 *
 	 * @since 1.8.7 Trashed ones too, and no upper limit.
+	 * @since 1.9.1 Authored ones without a candidate ID.
 	 *
 	 * @param array{user_id:int, email:string, limit?:int} $subject Person.
 	 * @return array<int>
@@ -354,21 +420,23 @@ class GdprModule {
 		if ( count( $clauses ) < 2 ) {
 			return array();
 		}
-		return array_map(
-			'intval',
-			get_posts(
-				array(
-					'post_type'      => 'wcb_application',
-					'post_status'    => array_values( get_post_stati() ),
-					'posts_per_page' => self::limit( $subject ), // IDs only, a page when erasing.
-					'orderby'        => 'ID',
-					'order'          => 'ASC',
-					'fields'         => 'ids',
-					'no_found_rows'  => true,
-					'meta_query'     => $clauses, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
-				)
-			)
+		$args = array(
+			'post_type'      => 'wcb_application',
+			'post_status'    => array_values( get_post_stati() ),
+			'posts_per_page' => self::limit( $subject ), // IDs only, a page when erasing.
+			'orderby'        => 'ID',
+			'order'          => 'ASC',
+			'fields'         => 'ids',
+			'no_found_rows'  => true,
 		);
+		$ids  = get_posts( $args + array( 'meta_query' => $clauses ) ); // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
+		// Authored but never given a candidate ID (an import, an old version): still theirs. post_author is indexed.
+		if ( $subject['user_id'] > 0 ) {
+			$ids = array_merge( $ids, get_posts( $args + array( 'author' => $subject['user_id'] ) ) );
+		}
+		$ids = array_values( array_unique( array_map( 'intval', $ids ) ) );
+		sort( $ids );
+		return self::limit( $subject ) > 0 ? array_slice( $ids, 0, self::limit( $subject ) ) : $ids;
 	}
 
 	/**
@@ -591,6 +659,16 @@ class GdprModule {
 		foreach ( (array) ( $subject['files'] ?? array() ) as $file ) {
 			if ( get_post_meta( (int) $file, PrivateFiles::META, true ) && wp_delete_attachment( (int) $file, true ) ) {
 				++$removed;
+			}
+		}
+		// A self-deletion: uploads linked to what it deleted (a company logo, a resume photo) go too, unless a kept
+		// post still uses them. Run last, after the listings; otherwise the reassign gives them to the administrator.
+		if ( ! empty( $subject['delete'] ) ) {
+			foreach ( (array) ( $subject['files'] ?? array() ) as $file ) {
+				$upload = get_post( (int) $file );
+				if ( $upload instanceof \WP_Post && 'attachment' === $upload->post_type && (int) $upload->post_author === $subject['user_id'] && ! self::upload_in_use( $upload ) && wp_delete_attachment( $upload->ID, true ) ) {
+					++$removed;
+				}
 			}
 		}
 		// Uploaded CVs and generated PDFs live in private storage as the

@@ -92,6 +92,7 @@ final class ApplicationsModule {
 		if ( ! $wcb_user || '' === (string) $wcb_user->user_email ) {
 			return;
 		}
+		\WCB\Modules\Gdpr\GdprModule::claim_email_log( $user_id );
 
 		// Every application under this email, 100 a page: a fixed cap left the
 		// rest unclaimed for a guest with a long history.
