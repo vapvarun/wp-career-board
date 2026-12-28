@@ -253,6 +253,8 @@ clean_user_cache( $emp );
 $ok( ! get_userdata( $emp ) && ! get_post( $lone ), 'the account and the job without applications are deleted' );
 $ok( 'wcb_closed' === get_post_status( $busy ) && get_post( $theirs ) && $appl === (int) get_post_meta( $theirs, '_wcb_candidate_id', true ), 'the job with another member\'s application is closed and kept, with the application' );
 $ok( (bool) get_post( $company ), 'the company a kept job names stays' );
+clean_post_cache( $busy );
+$ok( (int) get_users( array( 'role' => 'administrator', 'orderby' => 'ID', 'order' => 'ASC', 'number' => 1, 'fields' => 'ID' ) )[0] === (int) get_post( $busy )->post_author, 'the kept job passes to the first administrator' );
 
 // 8. Deleted in wp-admin: the same job clears the data, in steps (applications anonymised, owner decision D3).
 WP_CLI::log( '--- deleted in wp-admin ---' );
@@ -331,6 +333,24 @@ foreach ( array( $filed, $theirs2 ) as $id ) {
 	wp_delete_post( $id, true );
 }
 delete_user_meta( $blocked, Service::META_SCHEDULED );
+
+// 13. A member who also writes for the site: their WordPress post stays, owned by the first administrator.
+WP_CLI::log( '--- own posts pass to the first admin ---' );
+$heir   = (int) get_users( array( 'role' => 'administrator', 'orderby' => 'ID', 'order' => 'ASC', 'number' => 1, 'fields' => 'ID' ) )[0];
+$writer = $user( 'writer', 'author' );
+$wpost  = (int) wp_insert_post( array( 'post_type' => 'post', 'post_status' => 'publish', 'post_title' => "{$tag} writer post", 'post_author' => $writer ) );
+$wapp   = (int) wp_insert_post( array( 'post_type' => 'wcb_application', 'post_status' => 'publish', 'post_title' => "{$tag} writer app", 'post_author' => $writer ) );
+update_post_meta( $wapp, '_wcb_candidate_id', $writer );
+update_post_meta( $wapp, '_wcb_job_id', $job );
+list( , $body ) = $wcb_rest( 'POST', '/wcb/v1/account/delete', $writer, array( 'confirm' => 'DELETE', 'password' => 'pw-' . $tag ) );
+$confirm( (int) $body['request_id'] );
+update_user_option( $writer, Service::PAUSE_OPTION, time() - 1 );
+$drain( $writer );
+clean_user_cache( $writer );
+clean_post_cache( $wpost );
+$ok( ! get_userdata( $writer ) && ! get_post( $wapp ), 'the writer\'s account and application are deleted' );
+$ok( 'publish' === get_post_status( $wpost ) && $heir === (int) get_post( $wpost )->post_author, "their WordPress post stays, now owned by the first administrator (#{$heir})" );
+wp_delete_post( $wpost, true );
 
 // Clean up.
 foreach ( array( $job, $busy, $company, $theirs ) as $id ) {

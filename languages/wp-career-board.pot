@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-28T13:56:27+00:00\n"
+"POT-Creation-Date: 2026-12-28T14:12:46+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: wp-career-board\n"
@@ -9061,7 +9061,7 @@ msgid "Your account is waiting to be deleted, so it can't apply, post or change 
 msgstr ""
 
 #: modules/account/class-account-deletion-service.php:487
-msgid "Everything you posted is deleted with it: your profile, resumes and files, applications, saved jobs and job alerts, and the jobs and company pages you posted. A job that already has applications from other people is closed instead, so those applicants keep their records. Payment and credit records are kept for accounting, without your name."
+msgid "Everything you posted is deleted with it: your profile, resumes and files, applications, saved jobs and job alerts, and the jobs and company pages you posted. A job that already has applications from other people is closed instead, so those applicants keep their records. Payment and credit records are kept for accounting, without your name. Posts, pages or products you wrote for the site itself are kept and pass to the site administrator."
 msgstr ""
 
 #. translators: 1: date, 2: what is deleted.
