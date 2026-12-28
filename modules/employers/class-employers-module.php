@@ -402,6 +402,54 @@ final class EmployersModule {
 	}
 
 	/**
+	 * Accounts linked to a company: how an employer reaches one an administrator
+	 * created for them. company_owners() does not list these.
+	 *
+	 * @since 1.9.1
+	 *
+	 * @param int $company_id Company post ID.
+	 * @return int[]
+	 */
+	public static function linked_accounts( int $company_id ): array {
+		return array_map(
+			'intval',
+			get_users(
+				array(
+					'meta_key'   => '_wcb_company_id', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+					'meta_value' => (string) $company_id, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
+					'orderby'    => 'ID',
+					'fields'     => 'ID',
+					'number'     => 200,
+				)
+			)
+		);
+	}
+
+	/**
+	 * Who is told about a job: every employer email, community notice and bell row.
+	 *
+	 * The author, if they are an employer who runs the job's company; else the first employer who
+	 * does (an administrator posts for other companies); else the author.
+	 *
+	 * @since 1.9.1
+	 *
+	 * @param \WP_Post $job Job post.
+	 * @return int User ID, 0 for a job with no author and no employer.
+	 */
+	public static function job_contact( \WP_Post $job ): int {
+		$author     = (int) $job->post_author;
+		$company_id = (int) get_post_meta( $job->ID, '_wcb_company_id', true );
+		if ( $company_id <= 0 ) {
+			return $author;
+		}
+		$employers = array_filter(
+			array_merge( array_column( self::company_owners( $company_id ), 'id' ), self::linked_accounts( $company_id ) ),
+			static fn ( int $id ): bool => user_can( $id, 'wcb_post_jobs' ) && ! user_can( $id, 'wcb_manage_settings' ) // phpcs:ignore WordPress.WP.Capabilities.Unknown -- plugin caps.
+		);
+		return ! $employers || in_array( $author, $employers, true ) ? $author : (int) reset( $employers );
+	}
+
+	/**
 	 * Name an employer a co-owner of a company.
 	 *
 	 * The one writer of `_wcb_company_owner` (REST, the company edit screen,
@@ -559,17 +607,8 @@ final class EmployersModule {
 	private static function drop_stale_company_links( int $company_id, int $author = 0 ): void {
 		$owners   = array_map( 'intval', (array) get_post_meta( $company_id, '_wcb_company_owner', false ) );
 		$owners[] = $author ? $author : (int) get_post_field( 'post_author', $company_id );
-		$linked   = get_users(
-			array(
-				'meta_key'   => '_wcb_company_id', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
-				'meta_value' => (string) $company_id, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
-				'exclude'    => $owners,
-				'fields'     => 'ID',
-				'number'     => 200,
-			)
-		);
-		foreach ( $linked as $user_id ) {
-			delete_user_meta( (int) $user_id, '_wcb_company_id' );
+		foreach ( array_diff( self::linked_accounts( $company_id ), $owners ) as $user_id ) {
+			delete_user_meta( $user_id, '_wcb_company_id' );
 		}
 	}
 

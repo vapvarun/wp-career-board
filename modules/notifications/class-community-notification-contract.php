@@ -297,7 +297,7 @@ final class CommunityNotificationContract {
 		if ( ! $job instanceof \WP_Post || 'trash' === $job->post_status ) {
 			return false;
 		}
-		$is_owner = (int) $job->post_author === $viewer_id;
+		$is_owner = \WCB\Modules\Employers\EmployersModule::owns_job( $viewer_id, $job );
 		return in_array( $job->post_status, \WCB\Api\Endpoints\EmployersEndpoint::owner_visible_statuses( $is_owner ), true );
 	}
 
@@ -330,7 +330,7 @@ final class CommunityNotificationContract {
 			return false;
 		}
 
-		if ( (int) $job->post_author === $viewer_id ) {
+		if ( \WCB\Modules\Employers\EmployersModule::owns_job( $viewer_id, $job ) ) {
 			// A withdrawn application drops out of the employer's list, but the notice that it was withdrawn is the one
 			// they need to see: the application is set to withdrawn before the notice is built.
 			return 'application_withdrawn' === $type

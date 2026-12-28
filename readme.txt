@@ -69,6 +69,7 @@ Small additions for the mobile app.
 * Improve  - My Applications in the mobile app shows the company logo, and the app shows your site logo when no job board logo is set.
 * Fix      - Featured Jobs block: clearing the section title shows no title.
 * Fix      - With BuddyNext active, job pages use the community's color when it differs from the theme's.
+* Fix      - Emails and notices about a job go to the employer who runs the company, also when an administrator created the company or the job. They went to the administrator.
 * Dev      - REST API: an application carries `company_logo`, and a job carries the viewer's own `application_id`.
 
 = 1.9.0 - December 2026 =
