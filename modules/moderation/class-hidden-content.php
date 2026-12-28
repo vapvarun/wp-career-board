@@ -138,7 +138,8 @@ final class HiddenContent {
 		self::hide(
 			get_posts(
 				array(
-					'post_type'      => self::POST_TYPES,
+					// A paused account's applications leave employers' lists too (deletion standard); a ban keeps them.
+					'post_type'      => 'deletion' === $by ? array_merge( self::POST_TYPES, array( 'wcb_application' ) ) : self::POST_TYPES,
 					'post_status'    => array( 'publish', 'pending' ),
 					'author'         => $user_id,
 					'fields'         => 'ids',
@@ -164,7 +165,7 @@ final class HiddenContent {
 		self::restore(
 			get_posts(
 				array(
-					'post_type'      => self::POST_TYPES,
+					'post_type'      => array_merge( self::POST_TYPES, array( 'wcb_application' ) ),
 					'post_status'    => 'any',
 					'author'         => $user_id,
 					'fields'         => 'ids',
@@ -189,17 +190,21 @@ final class HiddenContent {
 	public static function hide( array $ids, string $by, string $to ): void {
 		global $wpdb;
 		$changed = array();
-		// ponytail: about four queries a post, in the request; move to a background batch if members with thousands of live posts get banned.
-		foreach ( $ids as $id ) {
-			$status = (string) get_post_status( (int) $id );
-			// Already hidden (say by reports): keep that reason, so its own restore still works.
-			if ( ! in_array( $status, array( 'publish', 'pending' ), true ) || '' !== self::reason( (int) $id ) ) {
+		// 500 posts a round, a few queries each: a member with thousands of posts pauses in one request.
+		foreach ( array_chunk( array_values( array_unique( array_map( 'intval', $ids ) ) ), 500 ) as $chunk ) {
+			$in = implode( ',', $chunk );
+			// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- integers only; see changed().
+			// Live or pending, and not hidden already (say by reports): that reason stays, so its own restore still works.
+			$live = array_map( 'intval', $wpdb->get_col( $wpdb->prepare( "SELECT p.ID FROM {$wpdb->posts} p LEFT JOIN {$wpdb->postmeta} m ON m.post_id = p.ID AND m.meta_key = %s WHERE p.ID IN ( {$in} ) AND p.post_status IN ( 'publish', 'pending' ) AND m.meta_id IS NULL", self::META_BY ) ) );
+			if ( ! $live ) {
 				continue;
 			}
-			update_post_meta( (int) $id, self::META_STATUS, $status );
-			update_post_meta( (int) $id, self::META_BY, $by );
-			$wpdb->update( $wpdb->posts, array( 'post_status' => $to ), array( 'ID' => (int) $id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- see changed().
-			$changed[] = (int) $id;
+			$in = implode( ',', $live );
+			$wpdb->query( $wpdb->prepare( "INSERT INTO {$wpdb->postmeta} ( post_id, meta_key, meta_value ) SELECT ID, %s, post_status FROM {$wpdb->posts} WHERE ID IN ( {$in} )", self::META_STATUS ) );
+			$wpdb->query( $wpdb->prepare( "INSERT INTO {$wpdb->postmeta} ( post_id, meta_key, meta_value ) SELECT ID, %s, %s FROM {$wpdb->posts} WHERE ID IN ( {$in} )", self::META_BY, $by ) );
+			$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->posts} SET post_status = %s WHERE ID IN ( {$in} )", $to ) );
+			// phpcs:enable
+			$changed = array_merge( $changed, $live );
 		}
 		self::changed( $changed );
 	}
@@ -214,23 +219,28 @@ final class HiddenContent {
 	public static function restore( array $ids, string $by ): void {
 		global $wpdb;
 		$changed = array();
-		foreach ( $ids as $id ) {
-			$id = (int) $id;
-			if ( get_post_meta( $id, self::META_BY, true ) !== $by ) {
-				continue;
+		foreach ( array_chunk( array_values( array_unique( array_map( 'intval', $ids ) ) ), 500 ) as $chunk ) {
+			$in = implode( ',', $chunk );
+			// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- integers only; see changed().
+			$rows = $wpdb->get_results( $wpdb->prepare( "SELECT p.ID, p.post_author, s.meta_value AS was FROM {$wpdb->posts} p INNER JOIN {$wpdb->postmeta} b ON b.post_id = p.ID AND b.meta_key = %s AND b.meta_value = %s LEFT JOIN {$wpdb->postmeta} s ON s.post_id = p.ID AND s.meta_key = %s WHERE p.ID IN ( {$in} )", self::META_BY, $by, self::META_STATUS ) );
+			$to   = array();
+			foreach ( $rows as $row ) {
+				// Reports dismissed, or a deletion cancelled, but the member is banned: the ban holds it now.
+				$banned = 'ban' !== $by && get_user_meta( (int) $row->post_author, self::BAN_META, true );
+				$to[ $banned ? '' : ( '' !== (string) $row->was ? (string) $row->was : 'publish' ) ][] = (int) $row->ID;
 			}
-			// Reports dismissed, or a deletion cancelled, but the member is banned: the ban holds it now.
-			if ( 'ban' !== $by && get_user_meta( (int) get_post_field( 'post_author', $id ), self::BAN_META, true ) ) {
-				update_post_meta( $id, self::META_BY, 'ban' );
-				$wpdb->update( $wpdb->posts, array( 'post_status' => 'draft' ), array( 'ID' => $id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- see changed().
-				$changed[] = $id;
-				continue;
+			foreach ( $to as $status => $group ) {
+				$in = implode( ',', $group );
+				if ( '' === $status ) {
+					$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->postmeta} SET meta_value = 'ban' WHERE meta_key = %s AND post_id IN ( {$in} )", self::META_BY ) );
+					$wpdb->query( "UPDATE {$wpdb->posts} SET post_status = 'draft' WHERE ID IN ( {$in} )" );
+				} else {
+					$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->postmeta} WHERE meta_key IN ( %s, %s ) AND post_id IN ( {$in} )", self::META_STATUS, self::META_BY ) );
+					$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->posts} SET post_status = %s WHERE ID IN ( {$in} )", $status ) );
+				}
+				$changed = array_merge( $changed, $group );
 			}
-			$status = (string) get_post_meta( $id, self::META_STATUS, true );
-			delete_post_meta( $id, self::META_STATUS );
-			delete_post_meta( $id, self::META_BY );
-			$wpdb->update( $wpdb->posts, array( 'post_status' => '' !== $status ? $status : 'publish' ), array( 'ID' => $id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- see changed().
-			$changed[] = $id;
+			// phpcs:enable
 		}
 		self::changed( $changed );
 	}
@@ -261,6 +271,9 @@ final class HiddenContent {
 		$fired = array();
 		foreach ( $ids as $id ) {
 			clean_post_cache( $id );
+		}
+		_prime_post_caches( $ids, false, false );
+		foreach ( $ids as $id ) {
 			$post = get_post( $id );
 			if ( ! $post instanceof \WP_Post ) {
 				continue;

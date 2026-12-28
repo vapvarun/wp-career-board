@@ -352,6 +352,106 @@ $ok( ! get_userdata( $writer ) && ! get_post( $wapp ), 'the writer\'s account an
 $ok( 'publish' === get_post_status( $wpost ) && $heir === (int) get_post( $wpost )->post_author, "their WordPress post stays, now owned by the first administrator (#{$heir})" );
 wp_delete_post( $wpost, true );
 
+// 14. A paused applicant's applications leave the employer's lists and screens; Cancel brings them back.
+WP_CLI::log( '--- paused applicant hidden from the employer ---' );
+$seek  = $user( 'seek' );
+$job2  = (int) wp_insert_post( array( 'post_type' => 'wcb_job', 'post_status' => 'publish', 'post_title' => "{$tag} job2", 'post_author' => $boss ) );
+$sapp  = (int) wp_insert_post( array( 'post_type' => 'wcb_application', 'post_status' => 'publish', 'post_title' => "{$tag} seek app", 'post_author' => $seek ) );
+update_post_meta( $sapp, '_wcb_candidate_id', $seek );
+update_post_meta( $sapp, '_wcb_job_id', $job2 );
+$employer_sees = static function () use ( $wcb_rest, $job2, $boss, $sapp ): array {
+	list( , $list ) = $wcb_rest( 'GET', "/wcb/v1/jobs/{$job2}/applications", $boss );
+	list( $one )    = $wcb_rest( 'GET', "/wcb/v1/applications/{$sapp}", $boss );
+	return array( in_array( $sapp, array_map( 'intval', wp_list_pluck( (array) ( $list['applications'] ?? array() ), 'id' ) ), true ), $one, (int) ( $list['total'] ?? -1 ) );
+};
+list( $in_list, $one, $total ) = $employer_sees();
+$ok( $in_list && 200 === $one && 1 === $total, "before: the employer lists and opens it ({$one}, total {$total})" );
+list( , $body ) = $wcb_rest( 'POST', '/wcb/v1/account/delete', $seek, array( 'confirm' => 'DELETE', 'password' => 'pw-' . $tag ) );
+$confirm( (int) $body['request_id'] );
+list( $in_list, $one, $total ) = $employer_sees();
+list( $moved ) = $wcb_rest( 'POST', "/wcb/v1/applications/{$sapp}/status", $boss, array( 'status' => 'reviewing' ) );
+$ok( ! $in_list && 0 === $total && 200 !== $one && 200 !== $moved, "paused: not listed, not counted, not opened ({$one}), status not changed ({$moved})" );
+list( , $mine ) = $wcb_rest( 'GET', "/wcb/v1/applications/{$sapp}", $seek );
+$ok( $sapp === (int) ( $mine['id'] ?? 0 ), 'paused: the candidate still reads their own application' );
+$wcb_rest( 'POST', '/wcb/v1/account/delete/cancel', $seek );
+list( $in_list, $one, $total ) = $employer_sees();
+$ok( $in_list && 200 === $one && 1 === $total && 'publish' === get_post_status( $sapp ), 'after Cancel: listed and opened again' );
+
+// 15. An application the member authored without a candidate ID is still theirs: anonymised when deleted in wp-admin.
+WP_CLI::log( '--- authored, no candidate ID ---' );
+$auth = $user( 'auth' );
+$aapp = (int) wp_insert_post( array( 'post_type' => 'wcb_application', 'post_status' => 'publish', 'post_title' => "{$tag} auth app", 'post_author' => $auth ) );
+update_post_meta( $aapp, '_wcb_job_id', $job2 );
+wp_delete_user( $auth );
+$drain( $auth );
+clean_post_cache( $aapp );
+$ok( get_post( $aapp ) && 0 === (int) get_post_field( 'post_author', $aapp ), 'it is kept for the employer, with no author' );
+wp_delete_post( $aapp, true );
+wp_delete_post( $sapp, true );
+
+// 16. Uploads go before the reassign: logo, resume photo and CV with their files; an ordinary post stays with the first admin.
+WP_CLI::log( '--- uploads deleted, own post kept ---' );
+$up      = $user( 'uploader', 'author' );
+$updir   = wp_upload_dir();
+$upload  = static function ( string $name, int $parent, int $author ) use ( $updir, $tag ): array {
+	$file = trailingslashit( $updir['path'] ) . "{$tag}-{$name}";
+	file_put_contents( $file, 'x' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+	$id = (int) wp_insert_attachment( array( 'post_title' => "{$tag} {$name}", 'post_mime_type' => 'image/png', 'post_status' => 'inherit', 'post_author' => $author ), $file, $parent );
+	return array( $id, $file );
+};
+$ucomp = (int) wp_insert_post( array( 'post_type' => 'wcb_company', 'post_status' => 'publish', 'post_title' => "{$tag} up co", 'post_author' => $up ) );
+list( $logo, $logo_file ) = $upload( 'logo.png', $ucomp, $up );
+set_post_thumbnail( $ucomp, $logo );
+// An add-on's own link key: its upload goes the same way.
+$banner_key = static fn( array $keys ): array => array_merge( $keys, array( '_wcb_test_banner_id' ) );
+add_filter( 'wcb_upload_link_keys', $banner_key );
+list( $banner, $banner_file ) = $upload( 'banner.png', 0, $up );
+update_post_meta( $ucomp, '_wcb_test_banner_id', $banner );
+list( $cvf, $cv_file ) = $upload( 'cv.pdf', 0, $up );
+update_post_meta( $cvf, \WCB\Core\PrivateFiles::META, 1 );
+$photo = 0;
+if ( post_type_exists( 'wcb_resume' ) ) {
+	$ures = (int) wp_insert_post( array( 'post_type' => 'wcb_resume', 'post_status' => 'publish', 'post_title' => "{$tag} up resume", 'post_author' => $up ) );
+	list( $photo, $photo_file ) = $upload( 'photo.png', 0, $up );
+	update_post_meta( $ures, '_wcb_resume_photo_id', $photo );
+}
+$upost = (int) wp_insert_post( array( 'post_type' => 'post', 'post_status' => 'publish', 'post_title' => "{$tag} up post", 'post_author' => $up ) );
+list( $pimg, $pimg_file ) = $upload( 'post.png', $upost, $up );
+set_post_thumbnail( $upost, $pimg );
+list( , $body ) = $wcb_rest( 'POST', '/wcb/v1/account/delete', $up, array( 'confirm' => 'DELETE', 'password' => 'pw-' . $tag ) );
+$confirm( (int) $body['request_id'] );
+update_user_option( $up, Service::PAUSE_OPTION, time() - 1 );
+$drain( $up );
+clean_user_cache( $up );
+$first = (int) get_users( array( 'role' => 'administrator', 'orderby' => 'ID', 'order' => 'ASC', 'number' => 1, 'fields' => 'ID' ) )[0];
+$ok( ! get_userdata( $up ) && ! get_post( $ucomp ), 'the account and its company are deleted' );
+$ok( ! get_post( $logo ) && ! file_exists( $logo_file ), 'the company logo and its file are gone' );
+$ok( ! get_post( $banner ) && ! file_exists( $banner_file ), 'an upload linked by an add-on key (wcb_upload_link_keys) is gone' );
+remove_filter( 'wcb_upload_link_keys', $banner_key );
+$ok( ! get_post( $cvf ) && ! file_exists( $cv_file ), 'the CV and its file are gone' );
+$ok( ! $photo || ( ! get_post( $photo ) && ! file_exists( $photo_file ) ), 'the resume photo and its file are gone' );
+clean_post_cache( $upost );
+clean_post_cache( $pimg );
+$ok( $first === (int) get_post_field( 'post_author', $upost ) && $first === (int) get_post_field( 'post_author', $pimg ) && file_exists( $pimg_file ), 'the ordinary post and its image stay, owned by the first administrator' );
+wp_delete_attachment( $pimg, true );
+wp_delete_post( $upost, true );
+
+// 17. The email log is found by user id: a row written to a member's address carries their id, a guest's row moves on claim.
+WP_CLI::log( '--- email log by user id ---' );
+$lg = $user( 'lg' );
+( new \WCB\Modules\Notifications\Emails\EmailAppConfirmation() )->test_send( "{$tag}lg@example.test", array() );
+$ok( (bool) $wpdb->get_var( $wpdb->prepare( "SELECT 1 FROM {$wpdb->prefix}wcb_notifications_log WHERE user_id = %d", $lg ) ), 'a row sent to a member\'s address carries their id' );
+$wpdb->delete( $wpdb->prefix . 'wcb_notifications_log', array( 'user_id' => $lg ) );
+$lg2 = $user( 'lgb' );
+$wpdb->insert( $wpdb->prefix . 'wcb_notifications_log', array( 'user_id' => 0, 'event_type' => 'test', 'channel' => 'email', 'payload' => wp_json_encode( array( 'to' => "{$tag}lgb@example.test" ) ), 'status' => 'sent' ) );
+do_action( 'wcb_email_verified', $lg2 );
+$ok( (bool) $wpdb->get_var( $wpdb->prepare( "SELECT 1 FROM {$wpdb->prefix}wcb_notifications_log WHERE user_id = %d", $lg2 ) ), 'a guest row moves to the account when it is claimed' );
+wp_delete_user( $lg2 );
+$ok( 1 === count( $pending( $lg2 ) ), 'and that row alone queues the job' );
+$drain( $lg2 );
+$ok( ! $wpdb->get_var( $wpdb->prepare( "SELECT 1 FROM {$wpdb->prefix}wcb_notifications_log WHERE user_id = %d", $lg2 ) ), 'the job clears it' );
+wp_delete_post( $job2, true );
+
 // Clean up.
 foreach ( array( $job, $busy, $company, $theirs ) as $id ) {
 	wp_delete_post( $id, true );

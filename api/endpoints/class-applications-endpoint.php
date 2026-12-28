@@ -1160,7 +1160,8 @@ final class ApplicationsEndpoint extends RestController {
 		$job_id          = (int) get_post_meta( $post->ID, '_wcb_job_id', true );
 		$job             = get_post( $job_id );
 		// Same gate as the job's applications list: owning the job is not enough without wcb/view-applications.
-		$is_employer = $job instanceof \WP_Post && \WCB\Modules\Employers\EmployersModule::owns_job( $current_user_id, $job ) && $this->check_ability( 'wcb/view-applications' );
+		// A paused applicant's application is hidden from the employer until the deletion is cancelled.
+		$is_employer = $job instanceof \WP_Post && \WCB\Modules\Employers\EmployersModule::owns_job( $current_user_id, $job ) && $this->check_ability( 'wcb/view-applications' ) && '' === \WCB\Modules\Moderation\HiddenContent::reason( $post->ID );
 		$is_admin    = $this->check_ability( 'wcb/manage-settings' );
 		return ( $is_candidate || $is_employer || $is_admin ) ? true : $this->permission_error();
 	}
@@ -1187,7 +1188,7 @@ final class ApplicationsEndpoint extends RestController {
 		}
 		// Employers may only update applications on jobs they post or whose company they run.
 		$app = get_post( (int) $request['id'] );
-		if ( ! $app || $this->application_in_trash( $app ) ) {
+		if ( ! $app || $this->application_in_trash( $app ) || '' !== \WCB\Modules\Moderation\HiddenContent::reason( $app->ID ) ) {
 			return $this->permission_error();
 		}
 		$job_id   = (int) get_post_meta( $app->ID, '_wcb_job_id', true );
