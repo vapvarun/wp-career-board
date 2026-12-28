@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-28T19:35:59+00:00\n"
+"POT-Creation-Date: 2026-12-28T19:40:53+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: wp-career-board\n"
@@ -132,7 +132,7 @@ msgstr[1] ""
 #: blocks/employer-dashboard/render.php:942
 #: blocks/job-stats/render.php:42
 #: modules/applications/widgets/class-applicant-card.php:117
-#: modules/gdpr/class-gdpr-module.php:458
+#: modules/gdpr/class-gdpr-module.php:474
 #: modules/jobs/class-jobs-module.php:319
 msgid "Job"
 msgid_plural "Jobs"
@@ -151,8 +151,8 @@ msgstr[1] ""
 #: core/class-applications-csv.php:101
 #: modules/applications/widgets/class-status-changer.php:104
 #: modules/applications/widgets/class-status-timeline.php:82
-#: modules/gdpr/class-gdpr-module.php:462
-#: modules/gdpr/class-gdpr-module.php:737
+#: modules/gdpr/class-gdpr-module.php:478
+#: modules/gdpr/class-gdpr-module.php:753
 msgid "Status"
 msgstr ""
 
@@ -342,12 +342,12 @@ msgstr ""
 
 #: admin/class-admin-candidates.php:112
 #: admin/class-admin-employers.php:128
-#: modules/gdpr/class-gdpr-module.php:478
+#: modules/gdpr/class-gdpr-module.php:494
 msgid "Name"
 msgstr ""
 
 #: admin/class-admin-candidates.php:114
-#: modules/gdpr/class-gdpr-module.php:593
+#: modules/gdpr/class-gdpr-module.php:609
 msgid "Profile visibility"
 msgstr ""
 
@@ -716,7 +716,7 @@ msgstr ""
 #: blocks/job-listings/render.php:692
 #: blocks/job-search-hero/render.php:85
 #: blocks/job-single/render.php:700
-#: modules/gdpr/class-gdpr-module.php:591
+#: modules/gdpr/class-gdpr-module.php:607
 #: modules/jobs/class-jobs-module.php:232
 #: modules/jobs/class-jobs-module.php:401
 #: blocks/job-listings/index.js:22
@@ -2381,7 +2381,7 @@ msgstr ""
 
 #: admin/class-email-settings.php:87
 #: admin/class-email-settings.php:277
-#: modules/gdpr/class-gdpr-module.php:741
+#: modules/gdpr/class-gdpr-module.php:757
 msgid "Sent"
 msgstr ""
 
@@ -2449,8 +2449,8 @@ msgstr ""
 #: blocks/employer-dashboard/render.php:1596
 #: blocks/employer-registration/render.php:144
 #: modules/applications/widgets/class-applicant-card.php:107
-#: modules/gdpr/class-gdpr-module.php:478
-#: modules/gdpr/class-gdpr-module.php:733
+#: modules/gdpr/class-gdpr-module.php:494
+#: modules/gdpr/class-gdpr-module.php:749
 msgid "Email"
 msgstr ""
 
@@ -4087,7 +4087,7 @@ msgstr ""
 #: blocks/candidate-dashboard/render.php:680
 #: blocks/employer-dashboard/render.php:415
 #: blocks/employer-dashboard/render.php:1448
-#: modules/gdpr/class-gdpr-module.php:595
+#: modules/gdpr/class-gdpr-module.php:611
 msgid "Saved jobs"
 msgstr ""
 
@@ -5000,14 +5000,14 @@ msgstr ""
 
 #: blocks/employer-dashboard/render.php:416
 #: blocks/employer-dashboard/render.php:1491
-#: modules/gdpr/class-gdpr-module.php:596
+#: modules/gdpr/class-gdpr-module.php:612
 msgid "Saved companies"
 msgstr ""
 
 #: blocks/employer-dashboard/render.php:417
 #: blocks/employer-dashboard/render.php:644
 #: blocks/employer-dashboard/render.php:1538
-#: modules/gdpr/class-gdpr-module.php:597
+#: modules/gdpr/class-gdpr-module.php:613
 msgid "Saved resumes"
 msgstr ""
 
@@ -5067,7 +5067,7 @@ msgstr ""
 
 #: blocks/employer-dashboard/render.php:450
 #: modules/applications/class-application-status.php:223
-#: modules/gdpr/class-gdpr-module.php:466
+#: modules/gdpr/class-gdpr-module.php:482
 msgid "Submitted"
 msgstr ""
 
@@ -5479,7 +5479,7 @@ msgstr ""
 #: core/class-applications-csv.php:104
 #: modules/applications/widgets/class-cover-letter.php:44
 #: modules/applications/widgets/class-cover-letter.php:78
-#: modules/gdpr/class-gdpr-module.php:470
+#: modules/gdpr/class-gdpr-module.php:486
 msgid "Cover letter"
 msgstr ""
 
@@ -9171,7 +9171,7 @@ msgid "Application: %1$s for %2$s"
 msgstr ""
 
 #: modules/applications/class-applications-meta.php:148
-#: modules/gdpr/class-gdpr-module.php:552
+#: modules/gdpr/class-gdpr-module.php:568
 msgid "Deleted candidate"
 msgstr ""
 
@@ -9355,57 +9355,63 @@ msgid_plural "%s open jobs"
 msgstr[0] ""
 msgstr[1] ""
 
-#: modules/gdpr/class-gdpr-module.php:339
-#: modules/gdpr/class-gdpr-module.php:504
+#. translators: %s: date the deletion runs.
+#: modules/gdpr/class-gdpr-module.php:194
+#, php-format
+msgid "This member asked to delete their account. WP Career Board deletes their data on %s; until then they can cancel, so nothing was erased now."
+msgstr ""
+
+#: modules/gdpr/class-gdpr-module.php:355
+#: modules/gdpr/class-gdpr-module.php:520
 msgid "Job applications"
 msgstr ""
 
-#: modules/gdpr/class-gdpr-module.php:344
+#: modules/gdpr/class-gdpr-module.php:360
 msgid "Profile, saved items and files"
 msgstr ""
 
-#: modules/gdpr/class-gdpr-module.php:349
-#: modules/gdpr/class-gdpr-module.php:729
+#: modules/gdpr/class-gdpr-module.php:365
+#: modules/gdpr/class-gdpr-module.php:745
 msgid "Email history"
 msgstr ""
 
-#: modules/gdpr/class-gdpr-module.php:354
+#: modules/gdpr/class-gdpr-module.php:370
 msgid "Jobs and company pages"
 msgstr ""
 
-#: modules/gdpr/class-gdpr-module.php:498
+#: modules/gdpr/class-gdpr-module.php:514
 msgid "Resume file"
 msgstr ""
 
-#: modules/gdpr/class-gdpr-module.php:559
+#: modules/gdpr/class-gdpr-module.php:575
 msgid "Application: Deleted candidate"
 msgstr ""
 
-#: modules/gdpr/class-gdpr-module.php:573
+#: modules/gdpr/class-gdpr-module.php:589
 msgid "Applications are kept without personal details (job, status and dates only) so employers' hiring records stay accurate."
 msgstr ""
 
-#: modules/gdpr/class-gdpr-module.php:590
+#: modules/gdpr/class-gdpr-module.php:606
 msgid "Headline"
 msgstr ""
 
-#: modules/gdpr/class-gdpr-module.php:592
+#: modules/gdpr/class-gdpr-module.php:608
 msgid "Open to Work"
 msgstr ""
 
-#: modules/gdpr/class-gdpr-module.php:594
+#: modules/gdpr/class-gdpr-module.php:610
 msgid "Profile resume"
 msgstr ""
 
-#: modules/gdpr/class-gdpr-module.php:622
+#: modules/gdpr/class-gdpr-module.php:638
 msgid "Career Board profile"
 msgstr ""
 
-#: modules/gdpr/class-gdpr-module.php:694
+#: modules/gdpr/class-gdpr-module.php:710
 msgid "A ban on this account is kept as a safety record."
 msgstr ""
 
-#: modules/gdpr/class-gdpr-module.php:765
+#: modules/gdpr/class-gdpr-module.php:781
 msgid "The record that this privacy request was handled is kept for compliance."
 msgstr ""
 

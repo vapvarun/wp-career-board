@@ -129,6 +129,20 @@ $ok( Service::is_paused( $p ) && 200 === $out->get_status(), 'sign-out answers w
 $ok( 'wcb_account_paused' === ( $write->as_error() ? $write->as_error()->get_error_code() : '' ), 'any other write is refused' );
 $ok( 200 === $read->get_status(), 'and reads still work' );
 
+WP_CLI::log( '--- Tools > Erase Personal Data during the wait ---' );
+$erasers = apply_filters( 'wp_privacy_personal_data_erasers', array() );
+$erase   = call_user_func( $erasers['wp-career-board']['callback'], "{$tag}p@example.test", 1 );
+$ok( false === $erase['items_removed'] && true === $erase['done'] && false !== strpos( (string) ( $erase['messages'][0] ?? '' ), \WCB\Core\Time::date_label( Service::delete_after( $p ), '' ) ), 'the eraser erases nothing early and names the date' );
+$ok( Service::is_paused( $p ) && 'scheduled' === Service::deletion_status( $p )['status'], 'and the member is still paused, waiting' );
+
+WP_CLI::log( '--- core app-password revoke while paused ---' );
+add_filter( 'wp_is_application_passwords_available', '__return_true' );
+list( , $item ) = WP_Application_Passwords::create_new_application_password( $p, array( 'name' => 'Phone' ) );
+wp_set_current_user( $p );
+$rv = rest_do_request( new WP_REST_Request( 'DELETE', '/wp/v2/users/me/application-passwords/' . $item['uuid'] ) );
+wp_set_current_user( 0 );
+$ok( 200 === $rv->get_status() && null === WP_Application_Passwords::get_user_application_password( $p, $item['uuid'] ), 'the app can revoke its own credential (' . $rv->get_status() . ')' );
+
 WP_CLI::log( '--- cancelling a pending link ---' );
 $h = $user( 'h' );
 $post( $h, array( 'method' => 'email' ) );

@@ -182,6 +182,22 @@ class GdprModule {
 		$key     = 'wcb_gdpr_erase_' . md5( strtolower( $email_address ) );
 		$index   = $page > 1 ? (int) get_option( $key, 0 ) : 0;
 		$subject = self::subject( $email_address );
+		$after   = $subject['user_id'] > 0 ? \WCB\Modules\Account\AccountDeletionService::delete_after( $subject['user_id'] ) : 0;
+		if ( $after && time() < $after ) {
+			// Erase pressed during the member's own wait: they can still cancel, and the job deletes it all on the date.
+			return array(
+				'items_removed'  => false,
+				'items_retained' => false,
+				'messages'       => array(
+					sprintf(
+						/* translators: %s: date the deletion runs. */
+						__( 'This member asked to delete their account. WP Career Board deletes their data on %s; until then they can cancel, so nothing was erased now.', 'wp-career-board' ),
+						\WCB\Core\Time::date_label( $after, '' )
+					),
+				),
+				'done'           => true,
+			);
+		}
 		if ( $subject['user_id'] > 0 ) {
 			$subject['delete'] = \WCB\Modules\Account\AccountDeletionService::deletes_content( $subject['user_id'] );
 		}
