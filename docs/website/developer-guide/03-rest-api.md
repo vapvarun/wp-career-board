@@ -140,7 +140,7 @@ Every job card returned by `GET /jobs`, `GET /jobs/{id}` and `GET /candidates/{i
 
 ### Account deletion
 
-Members can delete their own account from the website or the app. Asking files a WordPress erasure request and emails the confirmation link; nothing is deleted until the member opens it. Then the account is paused for the wait (`wcb_account_delete_wait`, default 7 days): it can still sign in and read, every other Career Board change returns `403 wcb_account_paused`, and its jobs, company pages, resumes and profile are hidden. After the wait a background job deletes what the member posted in small steps, then the account. Payment and credit records are kept without the member's name. Cancel deletion during the wait restores everything.
+Members can delete their own account from the website or the app. Asking files a WordPress erasure request and emails the confirmation link; nothing is deleted until the member opens it. Then the account is paused for the wait (`wcb_account_delete_wait`, default 7 days): it can still sign in and read, every other Career Board change returns `403 wcb_account_paused`, and its jobs, company pages, resumes and profile are hidden. After the wait a background job deletes what the member posted in small steps, then the account. Payment and credit records are kept without the member's name. The account is removed with `wp_delete_user( $user_id, $first_admin_id )`, so WordPress posts, pages and products the member wrote pass to the lowest-ID administrator. Cancel deletion during the wait restores everything.
 
 | Method | Route | Auth | Purpose |
 |---|---|---|---|

@@ -484,7 +484,7 @@ class AccountDeletionService {
 	 * @return string
 	 */
 	public static function wait_notice( int $after ): string {
-		$what = __( 'Everything you posted is deleted with it: your profile, resumes and files, applications, saved jobs and job alerts, and the jobs and company pages you posted. A job that already has applications from other people is closed instead, so those applicants keep their records. Payment and credit records are kept for accounting, without your name.', 'wp-career-board' );
+		$what = __( 'Everything you posted is deleted with it: your profile, resumes and files, applications, saved jobs and job alerts, and the jobs and company pages you posted. A job that already has applications from other people is closed instead, so those applicants keep their records. Payment and credit records are kept for accounting, without your name. Posts, pages or products you wrote for the site itself are kept and pass to the site administrator.', 'wp-career-board' );
 		if ( $after ) {
 			return sprintf(
 				/* translators: 1: date, 2: what is deleted. */
@@ -928,12 +928,20 @@ class AccountDeletionService {
 			 * @param int $user_id The member.
 			 */
 			do_action( 'wcb_account_deletion_executing', $user_id );
-			// What stays (a job with other people's applications) is put back first, so the usual account-removal
-			// rules close it and tell its applicants.
+			// The member's own WordPress posts, pages and products go to the first administrator, never deleted
+			// (owner decision, 2026-12-28).
+			$heir = self::first_admin_id( $user_id );
+			if ( ! $heir ) {
+				self::log_unfinished( $user_id, 'the site has no administrator to receive the member\'s posts' );
+				return;
+			}
+			// What stays (a job with other people's applications) is put back first and closed here: with a
+			// reassign, the usual account-removal rule leaves listings alone. Closing tells its applicants.
 			self::unpause( $user_id );
+			\WCB\Modules\Employers\EmployersModule::retire_owned_listings( $user_id, null );
 			require_once ABSPATH . 'wp-admin/includes/user.php';
 			// Single site: the account goes. Multisite: the member leaves this site only.
-			if ( ! wp_delete_user( $user_id ) ) {
+			if ( ! wp_delete_user( $user_id, $heir ) ) {
 				self::log_unfinished( $user_id, 'WordPress did not delete the account' );
 				return;
 			}
@@ -942,6 +950,26 @@ class AccountDeletionService {
 			require_once ABSPATH . 'wp-admin/includes/privacy-tools.php';
 			_wp_privacy_completed_request( $request_id );
 		}
+	}
+
+	/**
+	 * The lowest-id administrator of this site, who receives a deleted member's posts.
+	 *
+	 * @param int $user_id The member being deleted (never their own heir).
+	 * @return int 0 when the site has none.
+	 */
+	private static function first_admin_id( int $user_id ): int {
+		$ids = get_users(
+			array(
+				'role'    => 'administrator',
+				'orderby' => 'ID',
+				'order'   => 'ASC',
+				'number'  => 1,
+				'exclude' => array( $user_id ),
+				'fields'  => 'ID',
+			)
+		);
+		return $ids ? (int) $ids[0] : 0;
 	}
 
 	/**
