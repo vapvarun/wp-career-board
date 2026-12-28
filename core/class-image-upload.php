@@ -36,6 +36,14 @@ final class ImageUpload {
 	);
 
 	/**
+	 * Post meta flag on every picture uploaded here, so a member's own deletion finds the ones nothing links any more.
+	 *
+	 * @since 1.9.1
+	 * @var string
+	 */
+	public const META = '_wcb_upload';
+
+	/**
 	 * Store the uploaded image in `$_FILES[ $field ]` as an attachment.
 	 *
 	 * @since 1.8.0
@@ -68,6 +76,10 @@ final class ImageUpload {
 				'mimes'     => self::MIMES,
 			)
 		);
-		return is_wp_error( $id ) ? $id : (int) $id;
+		if ( is_wp_error( $id ) ) {
+			return $id;
+		}
+		add_post_meta( (int) $id, self::META, 1, true );
+		return (int) $id;
 	}
 }

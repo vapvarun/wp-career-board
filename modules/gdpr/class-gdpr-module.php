@@ -655,20 +655,18 @@ class GdprModule {
 				++$removed;
 			}
 		}
-		// Files the account-deletion job noted before core could reassign them to someone else.
+		// Files the account-deletion job noted before core could reassign them to someone else: private files always;
+		// on a self-deletion also the member's uploads (a company logo, a resume photo, a replaced picture), unless a
+		// kept post still uses them. Run last, after the listings; otherwise the reassign gives them to the administrator.
 		foreach ( (array) ( $subject['files'] ?? array() ) as $file ) {
-			if ( get_post_meta( (int) $file, PrivateFiles::META, true ) && wp_delete_attachment( (int) $file, true ) ) {
-				++$removed;
+			$upload = get_post( (int) $file );
+			if ( ! $upload instanceof \WP_Post || 'attachment' !== $upload->post_type ) {
+				continue;
 			}
-		}
-		// A self-deletion: uploads linked to what it deleted (a company logo, a resume photo) go too, unless a kept
-		// post still uses them. Run last, after the listings; otherwise the reassign gives them to the administrator.
-		if ( ! empty( $subject['delete'] ) ) {
-			foreach ( (array) ( $subject['files'] ?? array() ) as $file ) {
-				$upload = get_post( (int) $file );
-				if ( $upload instanceof \WP_Post && 'attachment' === $upload->post_type && (int) $upload->post_author === $subject['user_id'] && ! self::upload_in_use( $upload ) && wp_delete_attachment( $upload->ID, true ) ) {
-					++$removed;
-				}
+			$private = (bool) get_post_meta( $upload->ID, PrivateFiles::META, true );
+			$own     = ! empty( $subject['delete'] ) && (int) $upload->post_author === $subject['user_id'] && ! self::upload_in_use( $upload );
+			if ( ( $private || $own ) && wp_delete_attachment( $upload->ID, true ) ) {
+				++$removed;
 			}
 		}
 		// Uploaded CVs and generated PDFs live in private storage as the
@@ -791,21 +789,22 @@ class GdprModule {
 			'messages' => array(),
 			'done'     => true,
 		);
-		if ( empty( $subject['delete'] ) || empty( $subject['closing'] ) || $subject['user_id'] <= 0 ) {
+		// A member's own deletion, also when they leave just this site of a network.
+		if ( empty( $subject['delete'] ) || $subject['user_id'] <= 0 ) {
 			return $none;
 		}
 		global $wpdb;
 		$limit = self::limit( $subject ) > 0 ? self::limit( $subject ) : 100;
-		// Jobs no application points at, then (once none are left) companies nobody else runs and no job names.
-		// Each list of ids is read once into a derived table, so a page costs one pass over those rows.
+		// Jobs no application points at, then (once none are left) companies nobody else runs and no job names. Each
+		// NOT EXISTS is one lookup on the wcb_meta_key_value index (meta_key, meta_value) per candidate post.
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- a page of one member's posts.
 		$ids  = array_map(
 			'intval',
 			(array) $wpdb->get_col(
 				$wpdb->prepare(
 					"SELECT p.ID FROM {$wpdb->posts} p
-					 LEFT JOIN ( SELECT DISTINCT meta_value AS id FROM {$wpdb->postmeta} WHERE meta_key = '_wcb_job_id' ) a ON a.id = CAST( p.ID AS CHAR )
-					 WHERE p.post_type = 'wcb_job' AND p.post_author = %d AND a.id IS NULL
+					 WHERE p.post_type = 'wcb_job' AND p.post_author = %d
+					 AND NOT EXISTS ( SELECT 1 FROM {$wpdb->postmeta} a WHERE a.meta_key = '_wcb_job_id' AND a.meta_value = CAST( p.ID AS CHAR ) )
 					 ORDER BY p.ID ASC LIMIT %d",
 					$subject['user_id'],
 					$limit
@@ -819,8 +818,8 @@ class GdprModule {
 				(array) $wpdb->get_col(
 					$wpdb->prepare(
 						"SELECT p.ID FROM {$wpdb->posts} p
-						 LEFT JOIN ( SELECT DISTINCT meta_value AS id FROM {$wpdb->postmeta} WHERE meta_key = '_wcb_company_id' ) j ON j.id = CAST( p.ID AS CHAR )
-						 WHERE p.post_type = 'wcb_company' AND p.post_author = %d AND j.id IS NULL
+						 WHERE p.post_type = 'wcb_company' AND p.post_author = %d
+						 AND NOT EXISTS ( SELECT 1 FROM {$wpdb->postmeta} j WHERE j.meta_key = '_wcb_company_id' AND j.meta_value = CAST( p.ID AS CHAR ) )
 						 AND NOT EXISTS ( SELECT 1 FROM {$wpdb->postmeta} o WHERE o.post_id = p.ID AND o.meta_key = '_wcb_company_owner' AND o.meta_value <> %s )
 						 AND NOT EXISTS ( SELECT 1 FROM {$wpdb->usermeta} u WHERE u.meta_key = '_wcb_company_id' AND u.meta_value = CAST( p.ID AS CHAR ) AND u.user_id <> %d )
 						 ORDER BY p.ID ASC LIMIT %d",

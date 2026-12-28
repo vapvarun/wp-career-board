@@ -132,24 +132,35 @@ final class HiddenContent {
 	 *
 	 * @param int    $user_id Member.
 	 * @param string $by      Reason: 'ban' or 'deletion' (a paused account).
-	 * @return void
+	 * @param int    $limit   Posts this call hides; -1 for all. The account-deletion job pages with it.
+	 * @return bool Whether a full page was hidden, so more may be left.
 	 */
-	public static function hide_member( int $user_id, string $by ): void {
-		self::hide(
-			get_posts(
-				array(
-					// A paused account's applications leave employers' lists too (deletion standard); a ban keeps them.
-					'post_type'      => 'deletion' === $by ? array_merge( self::POST_TYPES, array( 'wcb_application' ) ) : self::POST_TYPES,
-					'post_status'    => array( 'publish', 'pending' ),
-					'author'         => $user_id,
-					'fields'         => 'ids',
-					'posts_per_page' => -1, // phpcs:ignore WordPress.WP.PostsPerPage.posts_per_page_posts_per_page -- one member's posts.
-					'no_found_rows'  => true,
-				)
-			),
-			$by,
-			'draft'
+	public static function hide_member( int $user_id, string $by, int $limit = -1 ): bool {
+		$ids = get_posts(
+			array(
+				// A paused account's applications leave employers' lists too (deletion standard); a ban keeps them.
+				'post_type'      => 'deletion' === $by ? array_merge( self::POST_TYPES, array( 'wcb_application' ) ) : self::POST_TYPES,
+				'post_status'    => array( 'publish', 'pending' ),
+				'author'         => $user_id,
+				'fields'         => 'ids',
+				'posts_per_page' => $limit, // phpcs:ignore WordPress.WP.PostsPerPage.posts_per_page_posts_per_page -- one member's posts.
+				'no_found_rows'  => true,
+				// Resumes, jobs and company pages before applications: what the public sees goes first.
+				'orderby'        => array(
+					'type' => 'DESC',
+					'ID'   => 'ASC',
+				),
+				// Not hidden already (say by reports): hide() leaves those alone, so a page must not count them.
+				'meta_query'     => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
+					array(
+						'key'     => self::META_BY,
+						'compare' => 'NOT EXISTS',
+					),
+				),
+			)
 		);
+		self::hide( $ids, $by, 'draft' );
+		return $limit > 0 && count( $ids ) === $limit;
 	}
 
 	/**
@@ -159,24 +170,24 @@ final class HiddenContent {
 	 *
 	 * @param int    $user_id Member.
 	 * @param string $by      Reason: 'ban' or 'deletion'.
-	 * @return void
+	 * @param int    $limit   Posts this call restores; -1 for all. The account-deletion job pages with it.
+	 * @return bool Whether a full page was restored, so more may be left.
 	 */
-	public static function restore_member( int $user_id, string $by ): void {
-		self::restore(
-			get_posts(
-				array(
-					'post_type'      => array_merge( self::POST_TYPES, array( 'wcb_application' ) ),
-					'post_status'    => 'any',
-					'author'         => $user_id,
-					'fields'         => 'ids',
-					'posts_per_page' => -1, // phpcs:ignore WordPress.WP.PostsPerPage.posts_per_page_posts_per_page -- one member's posts.
-					'no_found_rows'  => true,
-					'meta_key'       => self::META_BY, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
-					'meta_value'     => $by, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
-				)
-			),
-			$by
+	public static function restore_member( int $user_id, string $by, int $limit = -1 ): bool {
+		$ids = get_posts(
+			array(
+				'post_type'      => array_merge( self::POST_TYPES, array( 'wcb_application' ) ),
+				'post_status'    => 'any',
+				'author'         => $user_id,
+				'fields'         => 'ids',
+				'posts_per_page' => $limit, // phpcs:ignore WordPress.WP.PostsPerPage.posts_per_page_posts_per_page -- one member's posts.
+				'no_found_rows'  => true,
+				'meta_key'       => self::META_BY, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+				'meta_value'     => $by, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
+			)
 		);
+		self::restore( $ids, $by );
+		return $limit > 0 && count( $ids ) === $limit;
 	}
 
 	/**

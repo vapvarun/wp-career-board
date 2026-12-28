@@ -290,6 +290,7 @@ final class PrivateFiles {
 	 *
 	 * @since 1.8.5
 	 * @since 1.8.6 Withdrawn applications no longer grant the employer the file.
+	 * @since 1.9.1 Nor do hidden ones (a paused applicant's are drafts).
 	 *
 	 * @param int $attachment_id Attachment post ID.
 	 * @param int $user_id       Current user ID.
@@ -309,7 +310,7 @@ final class PrivateFiles {
 				LEFT JOIN {$wpdb->postmeta} jobref ON jobref.post_id = app.ID AND jobref.meta_key = '_wcb_job_id'
 				LEFT JOIN {$wpdb->posts} job ON job.ID = CAST( jobref.meta_value AS UNSIGNED ) AND job.post_type = 'wcb_job'
 				LEFT JOIN {$wpdb->postmeta} st ON st.post_id = app.ID AND st.meta_key = '_wcb_status'
-				WHERE app.post_type = 'wcb_application' AND app.post_status NOT IN ( 'trash', 'auto-draft' ) AND ( cand.meta_value = %d OR ( job.ID IS NOT NULL AND ( st.meta_value IS NULL OR st.meta_value <> %s ) AND ",
+				WHERE app.post_type = 'wcb_application' AND app.post_status NOT IN ( 'trash', 'auto-draft' ) AND ( cand.meta_value = %d OR ( job.ID IS NOT NULL AND app.post_status = 'publish' AND ( st.meta_value IS NULL OR st.meta_value <> %s ) AND ",
 				(string) $attachment_id,
 				$user_id,
 				\WCB\Modules\Applications\ApplicationStatus::WITHDRAWN

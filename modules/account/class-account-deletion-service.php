@@ -142,6 +142,7 @@ class AccountDeletionService {
 		} else {
 			// A request the site owner filed for this member becomes the member's own. open_request_id() never returns
 			// one that names another member.
+			// The owner's confirmation is not the member's: an adopted request waits for the member's own link.
 			$data = (array) wp_get_user_request( $request_id )->request_data;
 			if ( empty( $data[ self::APP_DELETE_FLAG ] ) || empty( $data[ self::REQUEST_USER_KEY ] ) ) {
 				$data[ self::APP_DELETE_FLAG ]  = true;
@@ -149,6 +150,7 @@ class AccountDeletionService {
 				wp_update_post(
 					array(
 						'ID'           => $request_id,
+						'post_status'  => 'request-pending',
 						'post_content' => wp_json_encode( $data ),
 					)
 				);
@@ -247,6 +249,7 @@ class AccountDeletionService {
 			delete_option( self::STATE_PREFIX . $user_id );
 		}
 		$was_paused = self::is_paused( $user_id );
+		// Puts back the first page now; a member with more has the rest put back by the job.
 		self::unpause( $user_id );
 		if ( $state['request_id'] ) {
 			wp_delete_post( $state['request_id'], true );
@@ -283,22 +286,7 @@ class AccountDeletionService {
 		}
 		$user_id = (int) $user->ID;
 		$after   = time() + self::wait( $user_id );
-
-		update_user_option( $user_id, self::PAUSE_OPTION, $after );
-		HiddenContent::hide_member( $user_id, self::HIDDEN_BY );
-		update_option(
-			self::STATE_PREFIX . $user_id,
-			array(
-				'request' => $request_id,
-				'delete'  => true,
-				'email'   => (string) $user->user_email,
-				'index'   => 0,
-				'tries'   => 0,
-				'files'   => self::linked_upload_ids( $user_id ),
-			),
-			false
-		);
-		if ( ! self::schedule( $after, array( $user_id, get_current_blog_id() ) ) ) {
+		if ( ! self::pause( $user, $request_id, $after ) ) {
 			self::log_unfinished( $user_id, 'the delete job could not be queued' );
 		}
 
@@ -411,14 +399,77 @@ class AccountDeletionService {
 	}
 
 	/**
-	 * Clear a member's pause and put back what it hid.
+	 * Pause a member for a confirmed request: the date, the first page of their posts off the site, the job's state,
+	 * and the job, which hides any further pages and then waits for the date.
+	 *
+	 * @param \WP_User $user       The member.
+	 * @param int      $request_id Their confirmed request.
+	 * @param int      $after      UTC time the deleting starts.
+	 * @return bool Whether the job is queued.
+	 */
+	private static function pause( \WP_User $user, int $request_id, int $after ): bool {
+		$user_id = (int) $user->ID;
+		update_user_option( $user_id, self::PAUSE_OPTION, $after );
+		$more = HiddenContent::hide_member( $user_id, self::HIDDEN_BY, self::batch() );
+		update_option(
+			self::STATE_PREFIX . $user_id,
+			array(
+				'request' => $request_id,
+				'delete'  => true,
+				'email'   => (string) $user->user_email,
+				'index'   => 0,
+				'tries'   => 0,
+				'files'   => self::linked_upload_ids( $user_id ),
+			),
+			false
+		);
+		return self::schedule( $more ? time() + self::gap() : max( time(), $after ), array( $user_id, get_current_blog_id() ) );
+	}
+
+	/**
+	 * Clear a member's pause and put back what it hid: the first page now, the rest by the job.
 	 *
 	 * @param int $user_id The member.
 	 * @return void
 	 */
 	private static function unpause( int $user_id ): void {
 		delete_user_option( $user_id, self::PAUSE_OPTION );
-		HiddenContent::restore_member( $user_id, self::HIDDEN_BY );
+		if ( HiddenContent::restore_member( $user_id, self::HIDDEN_BY, self::batch() ) ) {
+			update_option( self::STATE_PREFIX . $user_id, array( 'restore' => true ), false );
+			self::schedule( time() + self::gap(), array( $user_id, get_current_blog_id() ) );
+		}
+	}
+
+	/**
+	 * Rows one page of the delete job clears.
+	 *
+	 * @return int
+	 */
+	private static function batch(): int {
+		/**
+		 * Rows one page of the delete job clears.
+		 *
+		 * @since 1.9.1
+		 *
+		 * @param int $batch Rows. Default 100.
+		 */
+		return max( 1, (int) apply_filters( 'wcb_account_delete_batch', 100 ) );
+	}
+
+	/**
+	 * Seconds between two pages of the delete job.
+	 *
+	 * @return int
+	 */
+	private static function gap(): int {
+		/**
+		 * Seconds between two pages of the delete job, so it shares the queue with the rest of the site.
+		 *
+		 * @since 1.9.1
+		 *
+		 * @param int $gap Seconds. Default 5.
+		 */
+		return max( 0, (int) apply_filters( 'wcb_account_delete_gap', 5 ) );
 	}
 
 	/**
@@ -788,6 +839,7 @@ class AccountDeletionService {
 			array(
 				'index'     => 0,
 				'tries'     => 0,
+				'restore'   => false,
 				'site_only' => $site_only && empty( $state['request'] ),
 				'files'     => array_values( $files ),
 			)
@@ -813,8 +865,10 @@ class AccountDeletionService {
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- post_author and post_parent are indexed; one member's posts.
 		$linked = $wpdb->get_col( $wpdb->prepare( "SELECT m.meta_value FROM {$wpdb->postmeta} m INNER JOIN {$wpdb->posts} p ON p.ID = m.post_id WHERE p.post_author = %d AND p.post_type IN ( 'wcb_job', 'wcb_company', 'wcb_resume', 'wcb_application' ) AND m.meta_key IN ( {$in} )", $user_id, ...$keys ) );
 		$child  = $wpdb->get_col( $wpdb->prepare( "SELECT a.ID FROM {$wpdb->posts} a INNER JOIN {$wpdb->posts} p ON p.ID = a.post_parent WHERE a.post_type = 'attachment' AND a.post_author = %d AND p.post_author = %d AND p.post_type IN ( 'wcb_job', 'wcb_company', 'wcb_resume', 'wcb_application' )", $user_id, $user_id ) );
+		// Pictures uploaded through Career Board that nothing links any more (replaced, or never saved).
+		$own = $wpdb->get_col( $wpdb->prepare( "SELECT a.ID FROM {$wpdb->posts} a INNER JOIN {$wpdb->postmeta} m ON m.post_id = a.ID AND m.meta_key = %s WHERE a.post_type = 'attachment' AND a.post_author = %d", \WCB\Core\ImageUpload::META, $user_id ) );
 		// phpcs:enable
-		return array_values( array_unique( array_filter( array_map( 'intval', array_merge( $linked, $child ) ) ) ) );
+		return array_values( array_unique( array_filter( array_map( 'intval', array_merge( $linked, $child, $own ) ) ) ) );
 	}
 
 	/**
@@ -867,6 +921,16 @@ class AccountDeletionService {
 		$key   = self::STATE_PREFIX . $user_id;
 		$args  = array( $user_id, get_current_blog_id() );
 		$state = self::state( $user_id );
+		if ( ! empty( $state['restore'] ) ) {
+			// A cancelled deletion puts the member's posts back a page per run. The next run is queued first, so a
+			// killed run is picked up again.
+			self::schedule( time() + self::gap(), $args );
+			if ( ! HiddenContent::restore_member( $user_id, self::HIDDEN_BY, self::batch() ) ) {
+				delete_option( $key );
+				self::unschedule( $args );
+			}
+			return;
+		}
 		if ( ! isset( $state['index'] ) ) {
 			return; // Finished or cancelled.
 		}
@@ -889,8 +953,13 @@ class AccountDeletionService {
 				return;
 			}
 			if ( time() < $after ) {
+				// During the wait: take the rest of the member's posts off the site a page per run, then wait for the date.
 				self::unschedule( $args );
-				self::schedule( $after, $args );
+				self::schedule( time() + self::gap(), $args );
+				if ( ! HiddenContent::hide_member( $user_id, self::HIDDEN_BY, self::batch() ) ) {
+					self::unschedule( $args );
+					self::schedule( $after, $args );
+				}
 				return;
 			}
 		}
@@ -905,63 +974,82 @@ class AccountDeletionService {
 		self::unschedule( $args );
 		self::schedule( time() + self::RETRY_AFTER * ( 2 ** ( (int) $state['tries'] - 1 ) ), $args );
 
-		/**
-		 * Rows one page of the delete job clears.
-		 *
-		 * @since 1.9.1
-		 *
-		 * @param int $batch Rows. Default 100.
-		 */
-		$batch = max( 1, (int) apply_filters( 'wcb_account_delete_batch', 100 ) );
-		$step  = GdprModule::erase_step(
-			array(
-				'user_id'   => $user_id,
-				'email'     => (string) $state['email'],
-				'closing'   => empty( $state['site_only'] ),
-				'site_only' => ! empty( $state['site_only'] ),
-				'delete'    => (bool) $state['delete'],
-				'limit'     => $batch,
-				'files'     => array_map( 'intval', (array) ( $state['files'] ?? array() ) ),
-			),
-			(int) $state['index']
-		);
+		$batch = self::batch();
+		if ( empty( $state['finishing'] ) ) {
+			// A member's own deletion is site only while the account stays on another site of the network.
+			$site_only = $request_id ? ! self::closes_account( $user_id ) : ! empty( $state['site_only'] );
+			$step      = GdprModule::erase_step(
+				array(
+					'user_id'   => $user_id,
+					'email'     => (string) $state['email'],
+					'closing'   => ! $site_only,
+					'site_only' => $site_only,
+					'delete'    => (bool) $state['delete'],
+					'limit'     => $batch,
+					'files'     => array_map( 'intval', (array) ( $state['files'] ?? array() ) ),
+				),
+				(int) $state['index']
+			);
+			if ( ! $step['done'] ) {
+				self::unschedule( $args ); // This page finished: drop its retry.
+				$state['index'] = $step['index'];
+				$state['tries'] = 0;
+				update_option( $key, $state, false );
+				self::schedule( time() + self::gap(), $args );
+				return;
+			}
+			$state['finishing'] = true;
+			$state['site_only'] = $site_only;
+		}
 
-		self::unschedule( $args ); // This page finished: drop its retry.
-		if ( ! $step['done'] ) {
-			$state['index'] = $step['index'];
-			$state['tries'] = 0;
-			update_option( $key, $state, false );
-
-			/**
-			 * Seconds between two pages of the delete job, so it shares the queue with the rest of the site.
-			 *
-			 * @since 1.9.1
-			 *
-			 * @param int $gap Seconds. Default 5.
-			 */
-			self::schedule( time() + max( 0, (int) apply_filters( 'wcb_account_delete_gap', 5 ) ), $args );
+		$finished = $request_id ? self::finish_self_delete( $request_id, $user_id, $batch ) : 'done';
+		self::unschedule( $args ); // Drops the retry, and the copy the account removal queued on this state.
+		if ( 'done' === $finished ) {
+			delete_option( $key );
+			if ( $request_id ) {
+				// What the last steps wrote (the goodbye email's log row). The account has left this site by now, so
+				// the site-only answer comes from before.
+				self::queue( $user_id, ! empty( $state['site_only'] ) );
+			}
 			return;
 		}
-
-		delete_option( $key );
-		if ( $request_id ) {
-			self::finish_self_delete( $request_id, $user_id );
+		$state['tries'] = 0;
+		update_option( $key, $state, false );
+		if ( 'more' === $finished ) {
+			self::schedule( time() + self::gap(), $args );
 		}
+		// 'failed': logged; the account stays paused, with its state, for the owner to finish.
 	}
 
 	/**
-	 * The last step of a member's own deletion: their posts are gone, so delete the account on this site (never an
-	 * administrator) and complete the request.
+	 * The last steps of a member's own deletion: their posts are gone, so close what stays (a page per run), then
+	 * delete the account on this site (never an administrator) and complete the request. The pause holds until the
+	 * account is gone.
 	 *
 	 * @param int $request_id The user_request post.
 	 * @param int $user_id    The member.
-	 * @return void
+	 * @param int $batch      Posts of each kind a run closes.
+	 * @return string 'done', 'more' (run again) or 'failed' (logged).
 	 */
-	private static function finish_self_delete( int $request_id, int $user_id ): void {
+	private static function finish_self_delete( int $request_id, int $user_id, int $batch ): string {
 		if ( get_userdata( $user_id ) ) {
 			if ( user_can( $user_id, 'manage_options' ) ) {
 				self::log_unfinished( $user_id, 'an administrator is never deleted this way' );
-				return;
+				return 'failed';
+			}
+			// The member's own WordPress posts, pages and products go to the first administrator, never deleted
+			// (owner decision, 2026-12-28).
+			$heir = self::first_admin_id( $user_id );
+			if ( ! $heir ) {
+				self::log_unfinished( $user_id, 'the site has no administrator to receive the member\'s posts' );
+				return 'failed';
+			}
+			// What stays (a job with other people's applications) is put back and closed here, a page in the same
+			// run: with a reassign, the usual account-removal rule leaves listings alone. Closing tells its applicants.
+			$more = HiddenContent::restore_member( $user_id, self::HIDDEN_BY, $batch );
+			$more = \WCB\Modules\Employers\EmployersModule::retire_owned_listings( $user_id, null, $batch ) || $more;
+			if ( $more ) {
+				return 'more';
 			}
 			/**
 			 * Fires just before a member's own deletion removes the account (emails the member).
@@ -971,28 +1059,19 @@ class AccountDeletionService {
 			 * @param int $user_id The member.
 			 */
 			do_action( 'wcb_account_deletion_executing', $user_id );
-			// The member's own WordPress posts, pages and products go to the first administrator, never deleted
-			// (owner decision, 2026-12-28).
-			$heir = self::first_admin_id( $user_id );
-			if ( ! $heir ) {
-				self::log_unfinished( $user_id, 'the site has no administrator to receive the member\'s posts' );
-				return;
-			}
-			// What stays (a job with other people's applications) is put back first and closed here: with a
-			// reassign, the usual account-removal rule leaves listings alone. Closing tells its applicants.
-			self::unpause( $user_id );
-			\WCB\Modules\Employers\EmployersModule::retire_owned_listings( $user_id, null );
 			require_once ABSPATH . 'wp-admin/includes/user.php';
 			// Single site: the account goes. Multisite: the member leaves this site only.
 			if ( ! wp_delete_user( $user_id, $heir ) ) {
 				self::log_unfinished( $user_id, 'WordPress did not delete the account' );
-				return;
+				return 'failed';
 			}
+			delete_user_option( $user_id, self::PAUSE_OPTION ); // Multisite: the account lives on elsewhere.
 		}
 		if ( 'request-confirmed' === get_post_status( $request_id ) ) {
 			require_once ABSPATH . 'wp-admin/includes/privacy-tools.php';
 			_wp_privacy_completed_request( $request_id );
 		}
+		return 'done';
 	}
 
 	/**
@@ -1129,21 +1208,7 @@ class AccountDeletionService {
 					error_log( "[WP Career Board] The scheduled deletion of user {$user_id} could not move to the new flow: " . $request_id->get_error_message() . ' Delete the user in Users, or remove their _wcb_deletion_scheduled_at user meta to keep them.' );
 					continue;
 				}
-				update_user_option( $user_id, self::PAUSE_OPTION, $when );
-				HiddenContent::hide_member( $user_id, self::HIDDEN_BY );
-				update_option(
-					self::STATE_PREFIX . $user_id,
-					array(
-						'request' => (int) $request_id,
-						'delete'  => true,
-						'email'   => (string) $user->user_email,
-						'index'   => 0,
-						'tries'   => 0,
-						'files'   => self::linked_upload_ids( $user_id ),
-					),
-					false
-				);
-				self::schedule( max( time(), $when ), array( $user_id, get_current_blog_id() ) );
+				self::pause( $user, (int) $request_id, $when );
 			}
 			// Only now, with the pause and the job stored (or nothing to move), do the old flags go.
 			delete_user_meta( $user_id, self::META_SCHEDULED );
