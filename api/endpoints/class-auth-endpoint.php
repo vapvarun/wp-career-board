@@ -245,12 +245,11 @@ final class AuthEndpoint extends RestController {
 		// catches a run spread over login and email spellings, but a 429 from it would say "this
 		// account exists", so it answers like a wrong password: the same 401, the same failures
 		// counted, and a password hash checked for the same time spent.
-		$account = get_user_by( 'login', $username );
-		if ( ! $account && is_email( $username ) ) {
-			$account = get_user_by( 'email', $username );
-		}
-		$said    = array( 'ip:' . $ip, 'typed:' . strtolower( $username ) );
-		$account = $account ? 'acct:' . (int) $account->ID : '';
+		$said     = array( 'ip:' . $ip, 'typed:' . strtolower( $username ) );
+		$by_login = get_user_by( 'login', $username );
+		$by_email = is_email( $username ) ? get_user_by( 'email', $username ) : false;
+		$user     = $by_login ? $by_login : $by_email;
+		$account  = $user ? 'acct:' . (int) $user->ID : '';
 
 		foreach ( $said as $bucket ) {
 			if ( AppCredentials::is_locked_out( $bucket ) ) {
@@ -261,7 +260,10 @@ final class AuthEndpoint extends RestController {
 				);
 			}
 		}
-		if ( '' !== $account && AppCredentials::is_locked_out( $account ) ) {
+		// One login that is also another member's email: core would try both, but one bucket
+		// cannot track both, so it is refused. Either member still signs in by their other spelling.
+		$ambiguous = $by_login && $by_email && (int) $by_login->ID !== (int) $by_email->ID;
+		if ( $ambiguous || ( '' !== $account && AppCredentials::is_locked_out( $account ) ) ) {
 			wp_check_password( (string) $request->get_param( 'password' ), AppCredentials::DECOY_HASH );
 			foreach ( $said as $bucket ) {
 				AppCredentials::record_failure( $bucket );
@@ -291,9 +293,12 @@ final class AuthEndpoint extends RestController {
 			return $result;
 		}
 
-		// Not the IP bucket: signing in to one's own account must not reset a run against others.
-		foreach ( array_slice( $buckets, 1 ) as $bucket ) {
-			AppCredentials::clear_failures( $bucket );
+		// Only the member who signed in: not the IP (signing in to one's own account must not
+		// reset a run against others) and not a bucket another account shares.
+		$signed_in = get_user_by( 'login', (string) $result['user_login'] );
+		AppCredentials::clear_failures( $said[1] );
+		if ( $signed_in ) {
+			AppCredentials::clear_failures( 'acct:' . (int) $signed_in->ID );
 		}
 
 		$response = new \WP_REST_Response( $result, 200 );

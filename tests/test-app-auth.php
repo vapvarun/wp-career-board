@@ -532,6 +532,22 @@ wp_cache_flush();
 		wcb_auth_check( "second-factor.owner-{$wcb_o}-fails-closed", ( class_exists( '\\BuddyNext\\Auth\\TwoFactorService' ) && 'buddynext' === $wcb_o ) || 409 === $wcb_status, "status {$wcb_status}" );
 	}
 
+	// One input that is a login and also another member's email: refused, either member signs in by the other spelling.
+	$wcb_shared = 'wcbshared' . wp_generate_password( 4, false, false ) . '@example.org';
+	$wcb_a      = wp_insert_user( array( 'user_login' => $wcb_shared, 'user_pass' => $wcb_pw, 'user_email' => 'wcba' . wp_generate_password( 4, false, false ) . '@example.test', 'role' => 'wcb_candidate' ) );
+	$wcb_b      = wp_insert_user( array( 'user_login' => 'wcbb' . wp_generate_password( 4, false, false ), 'user_pass' => $wcb_pw, 'user_email' => $wcb_shared, 'role' => 'wcb_candidate' ) );
+	if ( is_wp_error( $wcb_a ) || is_wp_error( $wcb_b ) ) {
+		wcb_auth_check( 'ratelimit.shared-login-email.fixture', false, 'fixture users not created' );
+	} else {
+		list( $wcb_status, ) = $wcb_call( $wcb_shared, $wcb_pw, '198.51.100.20' );
+		wcb_auth_check( 'ratelimit.shared-login-email-refused', 401 === $wcb_status && 0 === count( \WP_Application_Passwords::get_user_application_passwords( $wcb_a ) ) && 0 === count( \WP_Application_Passwords::get_user_application_passwords( $wcb_b ) ), "status {$wcb_status}" );
+		list( $wcb_status, ) = $wcb_call( get_user_by( 'ID', $wcb_a )->user_email, $wcb_pw, '198.51.100.21' );
+		wcb_auth_check( 'ratelimit.shared-login-email-own-spelling-works', 200 === $wcb_status, "status {$wcb_status}" );
+		AppCredentials::clear_failures( 'typed:' . strtolower( $wcb_shared ) );
+		wp_delete_user( $wcb_a );
+		wp_delete_user( $wcb_b );
+	}
+
 	// A locked account answers like an unknown login, however it is typed, and the refusal costs a hash.
 	foreach ( range( 0, 4 ) as $wcb_i ) {
 		$wcb_call( $wcb_user->user_email, 'wrong-' . $wcb_i, '203.0.113.' . ( 70 + $wcb_i ) );
