@@ -35,6 +35,8 @@ wp_interactivity_state(
 		'deletionMessage' => $wcb_deletion['message'],
 		'canCancel'       => $wcb_deletion['can_cancel'],
 		'deleteFormOpen'  => false,
+		'deleteError'     => '',
+		'cancelError'     => '',
 		'deletePassword'  => '',
 		'msgPrivacy'      => __( 'Could not submit your privacy request. Please try again or contact support.', 'wp-career-board' ),
 		'msgDelete'       => __( 'Could not ask to delete your account. Please try again.', 'wp-career-board' ),
@@ -70,6 +72,7 @@ wp_enqueue_script_module( '@wcb/privacy' );
 		<?php // Asked, paused or being deleted: the site's words for where it stands, and Cancel while it still can. ?>
 		<div class="wcb-hidden" data-wp-class--wcb-hidden="!state.deletionRequested">
 			<p class="wcb-settings-note" data-wp-text="state.deletionMessage"></p>
+			<p class="wcb-privacy-note" role="alert" data-wp-class--wcb-shown="state.cancelError" data-wp-text="state.cancelError"></p>
 			<div class="wcb-form-actions" data-wp-class--wcb-hidden="!state.canCancel">
 				<button type="button" class="wcb-btn wcb-btn--secondary" data-wp-on--click="actions.cancelDeletion" data-wp-bind--disabled="state.busy"><?php esc_html_e( 'Cancel deletion', 'wp-career-board' ); ?></button>
 			</div>
@@ -86,7 +89,8 @@ wp_enqueue_script_module( '@wcb/privacy' );
 			<?php // The account's sign-in name, hidden: password managers pair it with the fields below. ?>
 			<input type="text" autocomplete="username" value="<?php echo esc_attr( wp_get_current_user()->user_login ); ?>" hidden>
 			<label class="wcb-form-label" for="wcb-delete-password"><?php esc_html_e( 'Enter your password to confirm', 'wp-career-board' ); ?></label>
-			<input type="password" id="wcb-delete-password" class="wcb-input" autocomplete="current-password" data-wp-bind--value="state.deletePassword" data-wp-on--input="actions.setPassword">
+			<input type="password" id="wcb-delete-password" class="wcb-input" aria-describedby="wcb-delete-error" autocomplete="current-password" data-wp-bind--value="state.deletePassword" data-wp-on--input="actions.setPassword">
+			<p class="wcb-privacy-note" id="wcb-delete-error" role="alert" data-wp-class--wcb-shown="state.deleteError" data-wp-text="state.deleteError"></p>
 			<div class="wcb-form-actions">
 				<button type="submit" class="wcb-btn wcb-btn--danger" data-wp-bind--disabled="state.busy"><?php esc_html_e( 'Delete my account', 'wp-career-board' ); ?></button>
 				<button type="button" class="wcb-btn wcb-btn--secondary" data-wp-on--click="actions.closeDeleteForm" data-wp-bind--disabled="state.busy" data-wp-class--wcb-hidden="state.deletionPending"><?php esc_html_e( 'Keep my account', 'wp-career-board' ); ?></button>

@@ -47,12 +47,12 @@ const { state } = store( 'wcb-privacy', {
 		},
 		openDeleteForm() {
 			state.deleteFormOpen = true;
-			state.error          = '';
+			state.deleteError    = '';
 		},
 		closeDeleteForm() {
 			state.deleteFormOpen = false;
 			state.deletePassword = '';
-			state.error          = '';
+			state.deleteError    = '';
 		},
 		setPassword( event ) {
 			state.deletePassword = event.target.value;
@@ -71,7 +71,7 @@ const { state } = store( 'wcb-privacy', {
 				return;
 			}
 			state.busy  = true;
-			state.error = '';
+			state.cancelError = '';
 			try {
 				const response = yield wcbFetch( state.apiBase + '/account/delete/cancel', {
 					method:  'POST',
@@ -81,10 +81,10 @@ const { state } = store( 'wcb-privacy', {
 				if ( response.ok ) {
 					showDeletion( body );
 				} else {
-					state.error = ( body && body.message ) || state.msgDeleteCancel;
+					state.cancelError = ( body && body.message ) || state.msgDeleteCancel;
 				}
 			} catch {
-				state.error = state.msgConnection;
+				state.cancelError = state.msgConnection;
 			} finally {
 				state.busy = false;
 			}
@@ -98,7 +98,7 @@ function* askDeletion( payload ) {
 		return;
 	}
 	state.busy  = true;
-	state.error = '';
+	state.deleteError = '';
 	try {
 		const response = yield wcbFetch( state.apiBase + '/account/delete', {
 			method:  'POST',
@@ -107,14 +107,14 @@ function* askDeletion( payload ) {
 		} );
 		const body = yield response.json().catch( () => ( {} ) );
 		if ( ! response.ok ) {
-			state.error = ( body && body.message ) || state.msgDelete;
+			state.deleteError = ( body && body.message ) || state.msgDelete;
 			return;
 		}
 		showDeletion( body );
 		state.deleteFormOpen = false;
 		state.deletePassword = '';
 	} catch {
-		state.error = state.msgConnection;
+		state.deleteError = state.msgConnection;
 	} finally {
 		state.busy = false;
 	}
