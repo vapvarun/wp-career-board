@@ -71,6 +71,9 @@ $sections = array_unique( array_column( \WCB\Admin\SettingsCatalog::fields(), 's
 $ok( count( $sections ) === count( $about['settings_sections'] ) && ! array_filter( $about['settings_sections'], static fn( $s ) => $s['id'] === $s['label'] ), 'every settings section has a label: ' . wp_json_encode( $about['settings_sections'] ) );
 
 // 2. Setup.
+// Pages the site already has count as found, so put them away (rolled back at the end).
+$wpdb->query( "UPDATE {$wpdb->posts} SET post_status = 'trash' WHERE post_type = 'page'" );
+wp_cache_flush();
 $draft = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'draft', 'post_title' => 'My own jobs page' ) );
 $s     = get_option( 'wcb_settings', array() );
 $s['jobs_archive_page'] = $draft;
