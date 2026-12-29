@@ -1251,6 +1251,37 @@ final class EmployersModule {
 	}
 
 	/**
+	 * Applications each job shows its employer, in one query. Only published ones: a paused applicant's are drafts.
+	 *
+	 * @since 1.9.1
+	 *
+	 * @param int[] $job_ids Job IDs.
+	 * @return array<int,int> Job ID => count; jobs without applications are left out.
+	 */
+	public static function application_counts( array $job_ids ): array {
+		if ( ! $job_ids ) {
+			return array();
+		}
+		global $wpdb;
+		$in = implode( ',', array_fill( 0, count( $job_ids ), '%s' ) );
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- $in holds only placeholders.
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT aj.meta_value AS job_id, COUNT(*) AS cnt FROM {$wpdb->postmeta} aj
+				 INNER JOIN {$wpdb->posts} app ON app.ID = aj.post_id AND app.post_type = 'wcb_application' AND app.post_status = 'publish'
+				 WHERE aj.meta_key = '_wcb_job_id' AND aj.meta_value IN ( {$in} ) GROUP BY aj.meta_value",
+				...array_map( 'strval', $job_ids )
+			)
+		);
+		// phpcs:enable
+		$counts = array();
+		foreach ( (array) $rows as $row ) {
+			$counts[ (int) $row->job_id ] = (int) $row->cnt;
+		}
+		return $counts;
+	}
+
+	/**
 	 * Header numbers for the employer dashboard, all over job_scope_sql().
 	 *
 	 * `jobs_with_apps` is keyed by company ID (0 = jobs with no company) so the
@@ -1279,13 +1310,13 @@ final class EmployersModule {
 				gmdate( 'Y-m-d H:i:s', time() - WEEK_IN_SECONDS )
 			)
 		);
-		// Same "has applications" rule as each tile's appCount: any _wcb_job_id row.
+		// Same rule as each tile's appCount (application_counts()).
 		$with_apps = $wpdb->get_results(
 			"SELECT COALESCE( co.meta_value, '0' ) AS company_id, COUNT(*) AS cnt
 			 FROM {$wpdb->posts} job
 			 LEFT JOIN {$wpdb->postmeta} co ON co.post_id = job.ID AND co.meta_key = '_wcb_company_id'
 			 WHERE {$jobs_where}
-			   AND EXISTS ( SELECT 1 FROM {$wpdb->postmeta} aj WHERE aj.meta_key = '_wcb_job_id' AND aj.meta_value = CAST( job.ID AS CHAR ) )
+			   AND EXISTS ( SELECT 1 FROM {$wpdb->postmeta} aj INNER JOIN {$wpdb->posts} app ON app.ID = aj.post_id AND app.post_type = 'wcb_application' AND app.post_status = 'publish' WHERE aj.meta_key = '_wcb_job_id' AND aj.meta_value = CAST( job.ID AS CHAR ) )
 			 GROUP BY company_id"
 		);
 		// phpcs:enable

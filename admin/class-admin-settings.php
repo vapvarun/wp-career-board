@@ -555,6 +555,12 @@ class AdminSettings {
 		endif;
 		?>
 
+		<?php if ( isset( $_GET['wcb_deletion_cancelled'] ) ) : // phpcs:ignore WordPress.Security.NonceVerification.Recommended ?>
+				<div class="notice notice-success wcb-notice is-dismissible">
+					<p><?php esc_html_e( 'The account is kept, and what the member posted is back on the site.', 'wp-career-board' ); ?></p>
+				</div>
+		<?php endif; ?>
+
 		<?php if ( isset( $_GET['created'] ) ) : // phpcs:ignore WordPress.Security.NonceVerification.Recommended ?>
 				<div class="notice notice-success wcb-notice is-dismissible">
 					<p><?php esc_html_e( 'Missing pages created and assigned successfully.', 'wp-career-board' ); ?></p>

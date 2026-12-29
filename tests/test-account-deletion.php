@@ -421,6 +421,12 @@ $employer_sees = static function () use ( $wcb_rest, $job2, $boss, $sapp ): arra
 	list( $one )    = $wcb_rest( 'GET', "/wcb/v1/applications/{$sapp}", $boss );
 	return array( in_array( $sapp, array_map( 'intval', wp_list_pluck( (array) ( $list['applications'] ?? array() ), 'id' ) ), true ), $one, (int) ( $list['total'] ?? -1 ) );
 };
+// The export ends the request, so it runs in its own process.
+$csv = static fn(): string => (string) WP_CLI::runcommand( 'eval ' . escapeshellarg( "wp_set_current_user( {$boss} ); rest_do_request( new WP_REST_Request( 'GET', '/wcb/v1/jobs/{$job2}/applications/export' ) );" ), array( 'return' => true ) );
+$app_count = static fn(): int => \WCB\Modules\Employers\EmployersModule::application_counts( array( $job2 ) )[ $job2 ] ?? 0;
+$with_apps = static fn(): int => array_sum( \WCB\Modules\Employers\EmployersModule::dashboard_counts( $boss )['jobs_with_apps'] );
+$seek_name = get_userdata( $seek )->display_name;
+$had_apps  = $with_apps();
 $scv = (int) wp_insert_attachment( array( 'post_title' => "{$tag} seek cv", 'post_mime_type' => 'application/pdf', 'post_status' => 'private', 'post_author' => $seek ), false );
 update_post_meta( $scv, \WCB\Core\PrivateFiles::META, 1 );
 update_post_meta( $sapp, '_wcb_resume_attachment_id', $scv );
@@ -440,9 +446,13 @@ $ok( ! $in_list && 0 === $total && 200 !== $one && 200 !== $moved, "paused: not 
 list( , $mine ) = $wcb_rest( 'GET', "/wcb/v1/applications/{$sapp}", $seek );
 $ok( $sapp === (int) ( $mine['id'] ?? 0 ), 'paused: the candidate still reads their own application' );
 $ok( ! $boss_gets_cv(), 'paused: the employer no longer gets the CV of the hidden application' );
+$ok( ! str_contains( $csv(), $seek_name ), 'paused: the CSV export leaves the applicant out' );
+$ok( 0 === $app_count() && $had_apps - 1 === $with_apps(), 'paused: the job counts no applicant' );
+$ok( null === \WCB\Modules\Notifications\Emails\EmailAppStatus::recipient( $sapp ), 'paused: a status change has nobody to email' );
 $wcb_rest( 'POST', '/wcb/v1/account/delete/cancel', $seek );
 list( $in_list, $one, $total ) = $employer_sees();
 $ok( $in_list && 200 === $one && 1 === $total && 'publish' === get_post_status( $sapp ), 'after Cancel: listed and opened again' );
+$ok( str_contains( $csv(), $seek_name ) && 1 === $app_count() && $had_apps === $with_apps(), 'after Cancel: exported and counted again' );
 
 // 15. An application the member authored without a candidate ID is still theirs: anonymised when deleted in wp-admin.
 WP_CLI::log( '--- authored, no candidate ID ---' );

@@ -63,7 +63,7 @@ final class ApplicationsEndpoint extends RestController {
 					\WCB\Core\ApplicationsCsv::stream(
 						array(
 							'post_type'   => 'wcb_application',
-							'post_status' => 'any',
+							'post_status' => 'publish', // As the list on screen: a paused applicant's are hidden as drafts.
 							'meta_key'    => '_wcb_job_id', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
 							'meta_value'  => (string) (int) $r['id'], // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
 						),

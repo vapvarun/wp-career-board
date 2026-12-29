@@ -201,6 +201,10 @@ class GdprModule {
 		}
 		if ( $subject['user_id'] > 0 ) {
 			$subject['delete'] = \WCB\Modules\Account\AccountDeletionService::deletes_content( $subject['user_id'] );
+			if ( $subject['delete'] ) {
+				// Finishing a member's own deletion: guest data goes only when they proved the address, as in the job.
+				$subject['email'] = \WCB\Modules\Account\AccountDeletionService::proven_email( $subject['user_id'] );
+			}
 		}
 		$step = self::erase_step( $subject + array( 'limit' => 500 ), $index );
 		if ( $step['done'] ) {
@@ -593,6 +597,14 @@ class GdprModule {
 			// A guest's name is in the guid too, and wp_update_post() never changes it.
 			$wpdb->update( $wpdb->posts, array( 'guid' => home_url( '/?post_type=wcb_application&p=' . $id ) ), array( 'ID' => $id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- cache cleared below.
 			clean_post_cache( $id );
+			/**
+			 * An application lost its personal details; drop any copy of the name kept elsewhere.
+			 *
+			 * @since 1.9.1
+			 *
+			 * @param int $id Application ID.
+			 */
+			do_action( 'wcb_application_anonymised', $id );
 		}
 		return array(
 			'removed'  => count( $ids ),

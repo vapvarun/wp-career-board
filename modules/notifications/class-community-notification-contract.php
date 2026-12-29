@@ -304,7 +304,7 @@ final class CommunityNotificationContract {
 	/**
 	 * An application bell row's visibility: gone once trashed (or its job
 	 * is), always visible to the candidate it belongs to, and hidden from
-	 * the employer once the candidate withdraws it.
+	 * the employer once the candidate withdraws it or pauses their account.
 	 *
 	 * @since 1.8.0
 	 *
@@ -323,6 +323,9 @@ final class CommunityNotificationContract {
 		// written after the job is gone, so checking the job first hid exactly the notice that explains it.
 		if ( (int) get_post_meta( $application->ID, '_wcb_candidate_id', true ) === $viewer_id ) {
 			return true;
+		}
+		if ( 'draft' === $application->post_status ) {
+			return false;
 		}
 
 		$job = $jobs[ (int) get_post_meta( $application->ID, '_wcb_job_id', true ) ] ?? null;

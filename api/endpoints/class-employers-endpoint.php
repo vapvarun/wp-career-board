@@ -918,10 +918,10 @@ final class EmployersEndpoint extends RestController {
 
 		$total = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->posts} job WHERE {$where}" );
 		// Sorts join by indexed keys only (meta_key, post_id); applicants is one grouped
-		// count, the same "any _wcb_job_id row" rule as each row's appCount.
+		// count, the same rule as each row's appCount (application_counts()).
 		list( $join, $order ) = match ( (string) $request->get_param( 'orderby' ) ) {
 			'applicants' => array(
-				"LEFT JOIN ( SELECT meta_value AS job_id, COUNT(*) AS cnt FROM {$wpdb->postmeta} WHERE meta_key = '_wcb_job_id' GROUP BY meta_value ) ac ON ac.job_id = CAST( job.ID AS CHAR )",
+				"LEFT JOIN ( SELECT meta_value AS job_id, COUNT(*) AS cnt FROM {$wpdb->postmeta} aj INNER JOIN {$wpdb->posts} app ON app.ID = aj.post_id AND app.post_type = 'wcb_application' AND app.post_status = 'publish' WHERE aj.meta_key = '_wcb_job_id' GROUP BY meta_value ) ac ON ac.job_id = CAST( job.ID AS CHAR )",
 				'COALESCE( ac.cnt, 0 ) DESC, ',
 			),
 			// Open deadlines soonest first; none or already passed go last.
@@ -953,21 +953,7 @@ final class EmployersEndpoint extends RestController {
 
 		// Batch-count applications for this page of jobs in ONE query.
 		$wcb_job_ids    = wp_list_pluck( $posts, 'ID' );
-		$wcb_app_counts = array();
-		if ( ! empty( $wcb_job_ids ) ) {
-			$wcb_placeholders = implode( ',', array_fill( 0, count( $wcb_job_ids ), '%d' ) );
-			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
-			$wcb_rows = $wpdb->get_results(
-				$wpdb->prepare(
-					"SELECT meta_value AS job_id, COUNT(*) AS cnt FROM {$wpdb->postmeta} WHERE meta_key = '_wcb_job_id' AND meta_value IN ({$wcb_placeholders}) GROUP BY meta_value",
-					...$wcb_job_ids
-				)
-			);
-			// phpcs:enable
-			foreach ( (array) $wcb_rows as $wcb_row ) {
-				$wcb_app_counts[ (int) $wcb_row->job_id ] = (int) $wcb_row->cnt;
-			}
-		}
+		$wcb_app_counts = \WCB\Modules\Employers\EmployersModule::application_counts( $wcb_job_ids );
 
 		// Views in the last 30 days, also one query for the page (the owner's own jobs only).
 		$wcb_view_counts = \WCB\Modules\Jobs\JobViewsRetention::counts( $wcb_job_ids );
@@ -1109,19 +1095,7 @@ final class EmployersEndpoint extends RestController {
 		);
 
 		// Fetch application counts for all retrieved jobs in one query.
-		$job_ids    = wp_list_pluck( $query->posts, 'ID' );
-		$app_counts = array();
-		if ( ! empty( $job_ids ) ) {
-			global $wpdb;
-			$placeholders = implode( ',', array_fill( 0, count( $job_ids ), '%d' ) );
-         // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
-			$sql  = $wpdb->prepare( "SELECT meta_value AS job_id, COUNT(*) AS cnt FROM {$wpdb->postmeta} WHERE meta_key = '_wcb_job_id' AND meta_value IN ({$placeholders}) GROUP BY meta_value", ...$job_ids );
-			$rows = $wpdb->get_results( $sql ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-         // phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
-			foreach ( $rows as $row ) {
-				$app_counts[ (int) $row->job_id ] = (int) $row->cnt;
-			}
-		}
+		$app_counts = \WCB\Modules\Employers\EmployersModule::application_counts( wp_list_pluck( $query->posts, 'ID' ) );
 
 		$wcb_job_form_url = $this->get_job_form_page_url();
 

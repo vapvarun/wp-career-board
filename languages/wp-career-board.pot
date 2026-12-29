@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-29T09:03:13+00:00\n"
+"POT-Creation-Date: 2026-12-29T09:08:32+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: wp-career-board\n"
@@ -63,7 +63,7 @@ msgstr ""
 #: admin/class-admin-jobs.php:140
 #: admin/class-admin-jobs.php:970
 #: admin/class-admin-settings.php:302
-#: admin/class-admin-settings.php:807
+#: admin/class-admin-settings.php:813
 #: admin/class-admin.php:209
 #: admin/class-admin.php:210
 #: admin/class-admin.php:595
@@ -132,7 +132,7 @@ msgstr[1] ""
 #: blocks/employer-dashboard/render.php:942
 #: blocks/job-stats/render.php:42
 #: modules/applications/widgets/class-applicant-card.php:117
-#: modules/gdpr/class-gdpr-module.php:485
+#: modules/gdpr/class-gdpr-module.php:489
 #: modules/jobs/class-jobs-module.php:319
 msgid "Job"
 msgid_plural "Jobs"
@@ -151,8 +151,8 @@ msgstr[1] ""
 #: core/class-applications-csv.php:101
 #: modules/applications/widgets/class-status-changer.php:104
 #: modules/applications/widgets/class-status-timeline.php:82
-#: modules/gdpr/class-gdpr-module.php:489
-#: modules/gdpr/class-gdpr-module.php:766
+#: modules/gdpr/class-gdpr-module.php:493
+#: modules/gdpr/class-gdpr-module.php:778
 msgid "Status"
 msgstr ""
 
@@ -165,7 +165,7 @@ msgstr ""
 #: admin/class-admin-applications.php:134
 #: admin/class-admin-companies.php:129
 #: admin/class-admin-jobs.php:142
-#: admin/class-admin-settings.php:1562
+#: admin/class-admin-settings.php:1568
 msgid "Date"
 msgstr ""
 
@@ -342,12 +342,12 @@ msgstr ""
 
 #: admin/class-admin-candidates.php:112
 #: admin/class-admin-employers.php:128
-#: modules/gdpr/class-gdpr-module.php:505
+#: modules/gdpr/class-gdpr-module.php:509
 msgid "Name"
 msgstr ""
 
 #: admin/class-admin-candidates.php:114
-#: modules/gdpr/class-gdpr-module.php:620
+#: modules/gdpr/class-gdpr-module.php:632
 msgid "Profile visibility"
 msgstr ""
 
@@ -417,7 +417,7 @@ msgid "Public"
 msgstr ""
 
 #: admin/class-admin-candidates.php:417
-#: api/endpoints/class-employers-endpoint.php:1870
+#: api/endpoints/class-employers-endpoint.php:1844
 #: blocks/candidate-dashboard/render.php:986
 msgid "Private"
 msgstr ""
@@ -499,7 +499,7 @@ msgstr ""
 #: admin/class-admin-companies.php:524
 #: admin/class-admin-jobs.php:331
 #: admin/class-admin-jobs.php:795
-#: api/endpoints/class-employers-endpoint.php:1867
+#: api/endpoints/class-employers-endpoint.php:1841
 #: blocks/employer-dashboard/render.php:480
 msgid "Published"
 msgstr ""
@@ -508,7 +508,7 @@ msgstr ""
 #: admin/class-admin-companies.php:525
 #: admin/class-admin-jobs.php:333
 #: admin/class-admin-jobs.php:797
-#: api/endpoints/class-employers-endpoint.php:1868
+#: api/endpoints/class-employers-endpoint.php:1842
 #: blocks/employer-dashboard/render.php:481
 #: blocks/employer-dashboard/render.php:837
 msgid "Draft"
@@ -716,7 +716,7 @@ msgstr ""
 #: blocks/job-listings/render.php:692
 #: blocks/job-search-hero/render.php:85
 #: blocks/job-single/render.php:700
-#: modules/gdpr/class-gdpr-module.php:618
+#: modules/gdpr/class-gdpr-module.php:630
 #: modules/jobs/class-jobs-module.php:232
 #: modules/jobs/class-jobs-module.php:401
 #: blocks/job-listings/index.js:22
@@ -844,7 +844,7 @@ msgid "No resumes found in WP Job Manager Resumes."
 msgstr ""
 
 #: admin/class-admin-import.php:292
-#: admin/class-admin-settings.php:623
+#: admin/class-admin-settings.php:629
 #: admin/class-admin.php:517
 #: integrations/companions/class-product-pages.php:78
 msgid "Pro"
@@ -928,7 +928,7 @@ msgstr ""
 #: admin/class-admin-jobs.php:73
 #: admin/class-admin-jobs.php:78
 #: admin/class-admin-settings.php:301
-#: admin/class-admin-settings.php:660
+#: admin/class-admin-settings.php:666
 #: admin/class-admin.php:197
 #: admin/class-admin.php:198
 #: admin/class-setup-wizard.php:212
@@ -1009,14 +1009,14 @@ msgstr ""
 
 #: admin/class-admin-jobs.php:334
 #: admin/class-admin-jobs.php:798
-#: api/endpoints/class-employers-endpoint.php:1872
+#: api/endpoints/class-employers-endpoint.php:1846
 #: blocks/employer-dashboard/render.php:482
 msgid "Expired"
 msgstr ""
 
 #: admin/class-admin-jobs.php:335
 #: admin/class-admin-jobs.php:799
-#: api/endpoints/class-employers-endpoint.php:1871
+#: api/endpoints/class-employers-endpoint.php:1845
 #: blocks/employer-dashboard/render.php:478
 #: blocks/employer-dashboard/render.php:839
 #: blocks/employer-dashboard/render.php:1000
@@ -1097,7 +1097,7 @@ msgid "Filter"
 msgstr ""
 
 #: admin/class-admin-jobs.php:796
-#: api/endpoints/class-employers-endpoint.php:1869
+#: api/endpoints/class-employers-endpoint.php:1843
 #: blocks/employer-dashboard/render.php:479
 #: blocks/employer-dashboard/render.php:838
 msgid "Pending"
@@ -1512,7 +1512,7 @@ msgid "You do not have permission to do this."
 msgstr ""
 
 #: admin/class-admin-settings.php:303
-#: admin/class-admin-settings.php:1203
+#: admin/class-admin-settings.php:1209
 msgid "Industries"
 msgstr ""
 
@@ -1522,7 +1522,7 @@ msgid "Import"
 msgstr ""
 
 #: admin/class-admin-settings.php:305
-#: admin/class-admin-settings.php:867
+#: admin/class-admin-settings.php:873
 #: admin/class-setup-wizard.php:207
 msgid "Sign-ups"
 msgstr ""
@@ -1532,8 +1532,8 @@ msgid "Privacy"
 msgstr ""
 
 #: admin/class-admin-settings.php:307
-#: admin/class-admin-settings.php:1075
-#: admin/class-admin-settings.php:1286
+#: admin/class-admin-settings.php:1081
+#: admin/class-admin-settings.php:1292
 #: admin/class-email-settings.php:125
 msgid "Brand"
 msgstr ""
@@ -1549,7 +1549,7 @@ msgid "Mobile App"
 msgstr ""
 
 #: admin/class-admin-settings.php:310
-#: admin/class-admin-settings.php:1022
+#: admin/class-admin-settings.php:1028
 #: admin/class-setup-wizard.php:202
 #: admin/class-setup.php:39
 msgid "Pages"
@@ -1561,7 +1561,7 @@ msgid "Add-ons"
 msgstr ""
 
 #: admin/class-admin-settings.php:312
-#: admin/class-admin-settings.php:944
+#: admin/class-admin-settings.php:950
 msgid "Advanced"
 msgstr ""
 
@@ -1627,26 +1627,30 @@ msgid "Settings saved."
 msgstr ""
 
 #: admin/class-admin-settings.php:560
+msgid "The account is kept, and what the member posted is back on the site."
+msgstr ""
+
+#: admin/class-admin-settings.php:566
 msgid "Missing pages created and assigned successfully."
 msgstr ""
 
-#: admin/class-admin-settings.php:567
+#: admin/class-admin-settings.php:573
 msgid "Test email sent. Please check your inbox."
 msgstr ""
 
-#: admin/class-admin-settings.php:571
+#: admin/class-admin-settings.php:577
 msgid "Test email failed. Check your server mail configuration."
 msgstr ""
 
-#: admin/class-admin-settings.php:583
+#: admin/class-admin-settings.php:589
 msgid "Missing pages:"
 msgstr ""
 
-#: admin/class-admin-settings.php:589
+#: admin/class-admin-settings.php:595
 msgid "Create Missing Pages"
 msgstr ""
 
-#: admin/class-admin-settings.php:598
+#: admin/class-admin-settings.php:604
 #: admin/class-admin.php:375
 #: admin/class-admin.php:376
 #: admin/class-admin.php:529
@@ -1661,44 +1665,44 @@ msgstr ""
 msgid "Settings"
 msgstr ""
 
-#: admin/class-admin-settings.php:600
+#: admin/class-admin-settings.php:606
 msgid "How jobs, applications, sign-ups and emails work on your site."
 msgstr ""
 
-#: admin/class-admin-settings.php:605
+#: admin/class-admin-settings.php:611
 msgid "Run Setup Wizard"
 msgstr ""
 
-#: admin/class-admin-settings.php:639
-#: admin/class-admin-settings.php:640
+#: admin/class-admin-settings.php:645
+#: admin/class-admin-settings.php:646
 msgid "Help"
 msgstr ""
 
-#: admin/class-admin-settings.php:643
+#: admin/class-admin-settings.php:649
 msgid "Documentation"
 msgstr ""
 
 #. translators: Hidden accessibility text.
-#: admin/class-admin-settings.php:644
+#: admin/class-admin-settings.php:650
 #: core/class-template-version-check.php:200
 msgid "(opens in a new tab)"
 msgstr ""
 
-#: admin/class-admin-settings.php:661
+#: admin/class-admin-settings.php:667
 msgid "How jobs are reviewed, how long they run and how they are listed."
 msgstr ""
 
-#: admin/class-admin-settings.php:691
+#: admin/class-admin-settings.php:697
 msgid "This site still lists jobs past their deadline. New sites end every job at its deadline; sites set up earlier keep their previous behaviour until you switch."
 msgstr ""
 
-#: admin/class-admin-settings.php:692
+#: admin/class-admin-settings.php:698
 #: admin/class-settings-catalog.php:280
 msgid "End jobs at their deadline"
 msgstr ""
 
 #. translators: 1: code (USD), 2: name (US Dollar), 3: symbol ($).
-#: admin/class-admin-settings.php:724
+#: admin/class-admin-settings.php:730
 #: admin/views/wizard-steps/jobs.php:41
 #: blocks/job-form-simple/render.php:536
 #: blocks/job-form/render.php:744
@@ -1706,88 +1710,88 @@ msgstr ""
 msgid "%1$s  -  %2$s (%3$s)"
 msgstr ""
 
-#: admin/class-admin-settings.php:755
+#: admin/class-admin-settings.php:761
 msgid "Search engines and sharing"
 msgstr ""
 
-#: admin/class-admin-settings.php:756
+#: admin/class-admin-settings.php:762
 msgid "How jobs and company pages appear in Google for Jobs and when shared on social media."
 msgstr ""
 
-#: admin/class-admin-settings.php:795
-#: admin/class-admin-settings.php:855
-#: admin/class-admin-settings.php:932
-#: admin/class-admin-settings.php:1010
-#: admin/class-admin-settings.php:1059
-#: admin/class-admin-settings.php:1101
-#: admin/class-admin-settings.php:1151
-#: admin/class-admin-settings.php:1377
+#: admin/class-admin-settings.php:801
+#: admin/class-admin-settings.php:861
+#: admin/class-admin-settings.php:938
+#: admin/class-admin-settings.php:1016
+#: admin/class-admin-settings.php:1065
+#: admin/class-admin-settings.php:1107
+#: admin/class-admin-settings.php:1157
+#: admin/class-admin-settings.php:1383
 #: blocks/candidate-dashboard/render.php:1270
 #: blocks/employer-dashboard/render.php:1606
 msgid "Save changes"
 msgstr ""
 
-#: admin/class-admin-settings.php:808
+#: admin/class-admin-settings.php:814
 msgid "What candidates need to apply, and what they can do afterwards."
 msgstr ""
 
-#: admin/class-admin-settings.php:868
+#: admin/class-admin-settings.php:874
 msgid "Who can create an account, and how new accounts are checked."
 msgstr ""
 
-#: admin/class-admin-settings.php:872
+#: admin/class-admin-settings.php:878
 #: admin/class-settings-catalog.php:287
 #: admin/class-setup.php:59
 msgid "Open Sign-Up"
 msgstr ""
 
-#: admin/class-admin-settings.php:875
+#: admin/class-admin-settings.php:881
 msgid "On: candidates and employers can create their own accounts."
 msgstr ""
 
-#: admin/class-admin-settings.php:877
+#: admin/class-admin-settings.php:883
 msgid "Off: the sign-up forms show a \"registration closed\" notice."
 msgstr ""
 
 #. translators: %s: link to Settings > General.
-#: admin/class-admin-settings.php:883
+#: admin/class-admin-settings.php:889
 #, php-format
 msgid "This is WordPress's \"Anyone can register\" setting under %s."
 msgstr ""
 
-#: admin/class-admin-settings.php:884
+#: admin/class-admin-settings.php:890
 msgid "Settings > General"
 msgstr ""
 
-#: admin/class-admin-settings.php:945
+#: admin/class-admin-settings.php:951
 msgid "Layout, visitor IP and data handling. Most sites never need to change these."
 msgstr ""
 
-#: admin/class-admin-settings.php:1023
+#: admin/class-admin-settings.php:1029
 msgid "Assign the WordPress pages that contain each WP Career Board block."
 msgstr ""
 
-#: admin/class-admin-settings.php:1042
+#: admin/class-admin-settings.php:1048
 msgid " -  Select a page  - "
 msgstr ""
 
-#: admin/class-admin-settings.php:1048
+#: admin/class-admin-settings.php:1054
 msgid "View Page →"
 msgstr ""
 
-#: admin/class-admin-settings.php:1076
+#: admin/class-admin-settings.php:1082
 msgid "One colour and one logo for your Career Board emails and the mobile app. The installable app takes its icon from your Site Icon (Settings > General). Your website follows your theme."
 msgstr ""
 
-#: admin/class-admin-settings.php:1090
+#: admin/class-admin-settings.php:1096
 msgid "Logo preview"
 msgstr ""
 
-#: admin/class-admin-settings.php:1092
+#: admin/class-admin-settings.php:1098
 msgid "Choose Image"
 msgstr ""
 
-#: admin/class-admin-settings.php:1093
+#: admin/class-admin-settings.php:1099
 #: admin/class-admin.php:919
 #: blocks/candidate-dashboard/render.php:774
 #: blocks/candidate-dashboard/render.php:855
@@ -1800,182 +1804,182 @@ msgstr ""
 msgid "Remove"
 msgstr ""
 
-#: admin/class-admin-settings.php:1113
+#: admin/class-admin-settings.php:1119
 msgid "Sender"
 msgstr ""
 
-#: admin/class-admin-settings.php:1114
+#: admin/class-admin-settings.php:1120
 msgid "Configure sender details and admin notification address."
 msgstr ""
 
-#: admin/class-admin-settings.php:1207
+#: admin/class-admin-settings.php:1213
 msgid "Industries offered on company profiles, the employer registration form, and the company directory filter. Rename a label any time - renaming never touches stored data. Removing an industry asks what should happen to the companies still using it."
 msgstr ""
 
-#: admin/class-admin-settings.php:1211
+#: admin/class-admin-settings.php:1217
 msgid "Loading industries…"
 msgstr ""
 
-#: admin/class-admin-settings.php:1215
+#: admin/class-admin-settings.php:1221
 msgid "Not in your list"
 msgstr ""
 
-#: admin/class-admin-settings.php:1217
+#: admin/class-admin-settings.php:1223
 msgid "These values are stored on companies but are not industries you offer - usually left behind by an import. Add one to your list to keep it, or settle it like any other removal."
 msgstr ""
 
-#: admin/class-admin-settings.php:1224
+#: admin/class-admin-settings.php:1230
 msgid "New industry"
 msgstr ""
 
-#: admin/class-admin-settings.php:1225
+#: admin/class-admin-settings.php:1231
 msgid "Aerospace & Defence"
 msgstr ""
 
-#: admin/class-admin-settings.php:1228
+#: admin/class-admin-settings.php:1234
 msgid "Add industry"
 msgstr ""
 
-#: admin/class-admin-settings.php:1234
+#: admin/class-admin-settings.php:1240
 msgid "Save Industries"
 msgstr ""
 
-#: admin/class-admin-settings.php:1274
+#: admin/class-admin-settings.php:1280
 msgid "App branding"
 msgstr ""
 
-#: admin/class-admin-settings.php:1275
+#: admin/class-admin-settings.php:1281
 msgid "How your companion app looks. These are served to the app and ignored by the website, which follows your theme."
 msgstr ""
 
-#: admin/class-admin-settings.php:1279
+#: admin/class-admin-settings.php:1285
 #: admin/class-email-settings.php:118
 msgid "Colour and Logo"
 msgstr ""
 
 #. translators: %s: link to the Brand tab.
-#: admin/class-admin-settings.php:1285
+#: admin/class-admin-settings.php:1291
 #, php-format
 msgid "The app uses your Brand colour and logo, shared with your emails. Change them under %s."
 msgstr ""
 
-#: admin/class-admin-settings.php:1318
+#: admin/class-admin-settings.php:1324
 msgid "Legal links"
 msgstr ""
 
-#: admin/class-admin-settings.php:1319
+#: admin/class-admin-settings.php:1325
 msgid "App stores require a published terms link and a way to report abuse. Anything left blank is sent as empty rather than a placeholder link, except the abuse contact, where the app shows your privacy page instead. Your privacy policy comes from Settings > Privacy in WordPress."
 msgstr ""
 
-#: admin/class-admin-settings.php:1356
+#: admin/class-admin-settings.php:1362
 msgid "Sign-in"
 msgstr ""
 
-#: admin/class-admin-settings.php:1453
+#: admin/class-admin-settings.php:1459
 msgid "Pending account deletions"
 msgstr ""
 
-#: admin/class-admin-settings.php:1457
+#: admin/class-admin-settings.php:1463
 msgid "Members who confirmed they want to delete their account. Their account is paused and hidden during the wait, and they can cancel it themselves in Settings. Keep the account on their behalf if they contact you instead."
 msgstr ""
 
-#: admin/class-admin-settings.php:1461
+#: admin/class-admin-settings.php:1467
 msgid "No account deletions are pending."
 msgstr ""
 
-#: admin/class-admin-settings.php:1466
-#: admin/class-admin-settings.php:1564
+#: admin/class-admin-settings.php:1472
+#: admin/class-admin-settings.php:1570
 #: admin/class-email-settings.php:164
 msgid "Member"
 msgstr ""
 
-#: admin/class-admin-settings.php:1467
+#: admin/class-admin-settings.php:1473
 msgid "Deletes on"
 msgstr ""
 
-#: admin/class-admin-settings.php:1468
+#: admin/class-admin-settings.php:1474
 msgid "Time left"
 msgstr ""
 
-#: admin/class-admin-settings.php:1469
+#: admin/class-admin-settings.php:1475
 msgid "Action"
 msgstr ""
 
 #. translators: %s: human-readable duration.
-#: admin/class-admin-settings.php:1495
+#: admin/class-admin-settings.php:1501
 #, php-format
 msgid "%s left"
 msgstr ""
 
 #. translators: %s: human-readable duration.
-#: admin/class-admin-settings.php:1496
+#: admin/class-admin-settings.php:1502
 msgid "Being deleted"
 msgstr ""
 
-#: admin/class-admin-settings.php:1503
+#: admin/class-admin-settings.php:1509
 msgid "Keep account"
 msgstr ""
 
-#: admin/class-admin-settings.php:1523
-#: admin/class-admin-settings.php:1616
+#: admin/class-admin-settings.php:1529
+#: admin/class-admin-settings.php:1622
 msgid "&laquo; Previous"
 msgstr ""
 
-#: admin/class-admin-settings.php:1524
-#: admin/class-admin-settings.php:1617
+#: admin/class-admin-settings.php:1530
+#: admin/class-admin-settings.php:1623
 msgid "Next &raquo;"
 msgstr ""
 
-#: admin/class-admin-settings.php:1538
+#: admin/class-admin-settings.php:1544
 msgid "Privacy request log"
 msgstr ""
 
-#: admin/class-admin-settings.php:1542
+#: admin/class-admin-settings.php:1548
 msgid "Every personal-data export and erase request this plugin has processed. Keep it as evidence that a request was honoured. Visitor IP addresses are stored only as a one-way hash, never in plain text."
 msgstr ""
 
-#: admin/class-admin-settings.php:1546
+#: admin/class-admin-settings.php:1552
 msgid "The request log table is not present. It is created on activation."
 msgstr ""
 
-#: admin/class-admin-settings.php:1548
+#: admin/class-admin-settings.php:1554
 msgid "No personal-data requests have been processed yet."
 msgstr ""
 
 #. translators: %s: number of logged requests.
-#: admin/class-admin-settings.php:1554
+#: admin/class-admin-settings.php:1560
 #, php-format
 msgid "%s request logged."
 msgid_plural "%s requests logged."
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/class-admin-settings.php:1563
+#: admin/class-admin-settings.php:1569
 msgid "Request"
 msgstr ""
 
-#: admin/class-admin-settings.php:1565
+#: admin/class-admin-settings.php:1571
 msgid "Origin (hashed)"
 msgstr ""
 
-#: admin/class-admin-settings.php:1573
+#: admin/class-admin-settings.php:1579
 msgid "Erase personal data"
 msgstr ""
 
-#: admin/class-admin-settings.php:1574
+#: admin/class-admin-settings.php:1580
 msgid "Account deleted, personal data erased"
 msgstr ""
 
-#: admin/class-admin-settings.php:1575
+#: admin/class-admin-settings.php:1581
 msgid "Export personal data"
 msgstr ""
 
-#: admin/class-admin-settings.php:1584
+#: admin/class-admin-settings.php:1590
 msgid "Guest (no account)"
 msgstr ""
 
 #. translators: %d: user ID of a member who no longer exists.
-#: admin/class-admin-settings.php:1589
+#: admin/class-admin-settings.php:1595
 #, php-format
 msgid "Deleted member (#%d)"
 msgstr ""
@@ -2381,7 +2385,7 @@ msgstr ""
 
 #: admin/class-email-settings.php:87
 #: admin/class-email-settings.php:277
-#: modules/gdpr/class-gdpr-module.php:770
+#: modules/gdpr/class-gdpr-module.php:782
 msgid "Sent"
 msgstr ""
 
@@ -2449,8 +2453,8 @@ msgstr ""
 #: blocks/employer-dashboard/render.php:1596
 #: blocks/employer-registration/render.php:144
 #: modules/applications/widgets/class-applicant-card.php:107
-#: modules/gdpr/class-gdpr-module.php:505
-#: modules/gdpr/class-gdpr-module.php:762
+#: modules/gdpr/class-gdpr-module.php:509
+#: modules/gdpr/class-gdpr-module.php:774
 msgid "Email"
 msgstr ""
 
@@ -3418,7 +3422,7 @@ msgstr ""
 
 #: api/endpoints/class-admin-endpoint.php:233
 #: modules/notifications/emails/class-email-app-confirmation.php:76
-#: modules/notifications/emails/class-email-app-status.php:145
+#: modules/notifications/emails/class-email-app-status.php:148
 msgid "View My Applications"
 msgstr ""
 
@@ -3682,9 +3686,9 @@ msgstr ""
 #: api/endpoints/class-companies-endpoint.php:168
 #: api/endpoints/class-employers-endpoint.php:635
 #: api/endpoints/class-employers-endpoint.php:658
-#: api/endpoints/class-employers-endpoint.php:1078
-#: api/endpoints/class-employers-endpoint.php:1203
-#: api/endpoints/class-employers-endpoint.php:1564
+#: api/endpoints/class-employers-endpoint.php:1064
+#: api/endpoints/class-employers-endpoint.php:1177
+#: api/endpoints/class-employers-endpoint.php:1538
 #: modules/employers/class-employers-module.php:536
 msgid "Company not found."
 msgstr ""
@@ -3742,8 +3746,8 @@ msgstr ""
 msgid "Back to draft because its company was removed. Edit it to choose another company, then submit it for review."
 msgstr ""
 
-#: api/endpoints/class-employers-endpoint.php:1013
-#: api/endpoints/class-employers-endpoint.php:1154
+#: api/endpoints/class-employers-endpoint.php:999
+#: api/endpoints/class-employers-endpoint.php:1128
 #: blocks/employer-dashboard/render.php:475
 #: blocks/employer-dashboard/render.php:483
 #: blocks/employer-dashboard/render.php:840
@@ -3752,84 +3756,84 @@ msgstr ""
 msgid "Rejected"
 msgstr ""
 
-#: api/endpoints/class-employers-endpoint.php:1021
+#: api/endpoints/class-employers-endpoint.php:1007
 msgid "Submit for review"
 msgstr ""
 
-#: api/endpoints/class-employers-endpoint.php:1021
+#: api/endpoints/class-employers-endpoint.php:1007
 #: blocks/employer-dashboard/render.php:920
 msgid "Publish"
 msgstr ""
 
 #. translators: %s: number of applicants, already localised.
-#: api/endpoints/class-employers-endpoint.php:1028
-#: api/endpoints/class-employers-endpoint.php:1167
+#: api/endpoints/class-employers-endpoint.php:1014
+#: api/endpoints/class-employers-endpoint.php:1141
 #, php-format
 msgid "%s applicant"
 msgid_plural "%s applicants"
 msgstr[0] ""
 msgstr[1] ""
 
-#: api/endpoints/class-employers-endpoint.php:1031
-#: api/endpoints/class-employers-endpoint.php:1170
+#: api/endpoints/class-employers-endpoint.php:1017
+#: api/endpoints/class-employers-endpoint.php:1144
 msgid "No applicants"
 msgstr ""
 
 #. translators: %s: number of views in the last 30 days, already localised.
-#: api/endpoints/class-employers-endpoint.php:1034
+#: api/endpoints/class-employers-endpoint.php:1020
 #, php-format
 msgid "%s view in 30 days"
 msgid_plural "%s views in 30 days"
 msgstr[0] ""
 msgstr[1] ""
 
-#: api/endpoints/class-employers-endpoint.php:1040
+#: api/endpoints/class-employers-endpoint.php:1026
 msgid "Returned by the site. Edit it and submit again."
 msgstr ""
 
-#: api/endpoints/class-employers-endpoint.php:1041
+#: api/endpoints/class-employers-endpoint.php:1027
 msgid "Not submitted yet"
 msgstr ""
 
-#: api/endpoints/class-employers-endpoint.php:1042
+#: api/endpoints/class-employers-endpoint.php:1028
 msgid "The closing date has passed. Set a new date so the job can go live."
 msgstr ""
 
 #. translators: %s: the date the job was submitted, already formatted for the site.
-#: api/endpoints/class-employers-endpoint.php:1045
+#: api/endpoints/class-employers-endpoint.php:1031
 #, php-format
 msgid "Waiting for review · submitted %s"
 msgstr ""
 
-#: api/endpoints/class-employers-endpoint.php:1471
+#: api/endpoints/class-employers-endpoint.php:1445
 msgid "You do not manage this company."
 msgstr ""
 
-#: api/endpoints/class-employers-endpoint.php:1573
+#: api/endpoints/class-employers-endpoint.php:1547
 msgid "No file uploaded."
 msgstr ""
 
-#: api/endpoints/class-employers-endpoint.php:1633
+#: api/endpoints/class-employers-endpoint.php:1607
 msgid "No company found with that ID."
 msgstr ""
 
-#: api/endpoints/class-employers-endpoint.php:1701
+#: api/endpoints/class-employers-endpoint.php:1675
 msgid "The person who created the company cannot be removed from it."
 msgstr ""
 
-#: api/endpoints/class-employers-endpoint.php:1704
+#: api/endpoints/class-employers-endpoint.php:1678
 msgid "That person is not a co-owner of this company, or was already removed."
 msgstr ""
 
-#: api/endpoints/class-employers-endpoint.php:1734
+#: api/endpoints/class-employers-endpoint.php:1708
 msgid "You can only choose a company you run."
 msgstr ""
 
-#: api/endpoints/class-employers-endpoint.php:1737
+#: api/endpoints/class-employers-endpoint.php:1711
 msgid "This company is not published, so it can't be your main company."
 msgstr ""
 
-#: api/endpoints/class-employers-endpoint.php:1757
+#: api/endpoints/class-employers-endpoint.php:1731
 msgid "The company could not be removed. Please try again."
 msgstr ""
 
@@ -4088,7 +4092,7 @@ msgstr ""
 #: blocks/candidate-dashboard/render.php:680
 #: blocks/employer-dashboard/render.php:415
 #: blocks/employer-dashboard/render.php:1448
-#: modules/gdpr/class-gdpr-module.php:622
+#: modules/gdpr/class-gdpr-module.php:634
 msgid "Saved jobs"
 msgstr ""
 
@@ -4455,7 +4459,7 @@ msgstr ""
 #: blocks/job-listings/render.php:898
 #: modules/jobs/class-jobs-module.php:322
 #: modules/notifications/emails/class-email-app-guest.php:76
-#: modules/notifications/emails/class-email-app-status.php:151
+#: modules/notifications/emails/class-email-app-status.php:154
 #: modules/notifications/emails/class-email-job-approved.php:74
 msgid "View job"
 msgstr ""
@@ -5001,14 +5005,14 @@ msgstr ""
 
 #: blocks/employer-dashboard/render.php:416
 #: blocks/employer-dashboard/render.php:1491
-#: modules/gdpr/class-gdpr-module.php:623
+#: modules/gdpr/class-gdpr-module.php:635
 msgid "Saved companies"
 msgstr ""
 
 #: blocks/employer-dashboard/render.php:417
 #: blocks/employer-dashboard/render.php:644
 #: blocks/employer-dashboard/render.php:1538
-#: modules/gdpr/class-gdpr-module.php:624
+#: modules/gdpr/class-gdpr-module.php:636
 msgid "Saved resumes"
 msgstr ""
 
@@ -5068,7 +5072,7 @@ msgstr ""
 
 #: blocks/employer-dashboard/render.php:450
 #: modules/applications/class-application-status.php:223
-#: modules/gdpr/class-gdpr-module.php:493
+#: modules/gdpr/class-gdpr-module.php:497
 msgid "Submitted"
 msgstr ""
 
@@ -5480,7 +5484,7 @@ msgstr ""
 #: core/class-applications-csv.php:104
 #: modules/applications/widgets/class-cover-letter.php:44
 #: modules/applications/widgets/class-cover-letter.php:78
-#: modules/gdpr/class-gdpr-module.php:497
+#: modules/gdpr/class-gdpr-module.php:501
 msgid "Cover letter"
 msgstr ""
 
@@ -9194,7 +9198,7 @@ msgid "Application: %1$s for %2$s"
 msgstr ""
 
 #: modules/applications/class-applications-meta.php:148
-#: modules/gdpr/class-gdpr-module.php:579
+#: modules/gdpr/class-gdpr-module.php:583
 msgid "Deleted candidate"
 msgstr ""
 
@@ -9384,57 +9388,57 @@ msgstr[1] ""
 msgid "This member asked to delete their account. WP Career Board deletes their data on %s; until then they can cancel, so nothing was erased now."
 msgstr ""
 
-#: modules/gdpr/class-gdpr-module.php:356
-#: modules/gdpr/class-gdpr-module.php:531
+#: modules/gdpr/class-gdpr-module.php:360
+#: modules/gdpr/class-gdpr-module.php:535
 msgid "Job applications"
 msgstr ""
 
-#: modules/gdpr/class-gdpr-module.php:361
+#: modules/gdpr/class-gdpr-module.php:365
 msgid "Profile, saved items and files"
 msgstr ""
 
-#: modules/gdpr/class-gdpr-module.php:366
-#: modules/gdpr/class-gdpr-module.php:758
+#: modules/gdpr/class-gdpr-module.php:370
+#: modules/gdpr/class-gdpr-module.php:770
 msgid "Email history"
 msgstr ""
 
-#: modules/gdpr/class-gdpr-module.php:371
+#: modules/gdpr/class-gdpr-module.php:375
 msgid "Jobs and company pages"
 msgstr ""
 
-#: modules/gdpr/class-gdpr-module.php:525
+#: modules/gdpr/class-gdpr-module.php:529
 msgid "Resume file"
 msgstr ""
 
-#: modules/gdpr/class-gdpr-module.php:586
+#: modules/gdpr/class-gdpr-module.php:590
 msgid "Application: Deleted candidate"
 msgstr ""
 
-#: modules/gdpr/class-gdpr-module.php:600
+#: modules/gdpr/class-gdpr-module.php:612
 msgid "Applications are kept without personal details (job, status and dates only) so employers' hiring records stay accurate."
 msgstr ""
 
-#: modules/gdpr/class-gdpr-module.php:617
+#: modules/gdpr/class-gdpr-module.php:629
 msgid "Headline"
 msgstr ""
 
-#: modules/gdpr/class-gdpr-module.php:619
+#: modules/gdpr/class-gdpr-module.php:631
 msgid "Open to Work"
 msgstr ""
 
-#: modules/gdpr/class-gdpr-module.php:621
+#: modules/gdpr/class-gdpr-module.php:633
 msgid "Profile resume"
 msgstr ""
 
-#: modules/gdpr/class-gdpr-module.php:649
+#: modules/gdpr/class-gdpr-module.php:661
 msgid "Career Board profile"
 msgstr ""
 
-#: modules/gdpr/class-gdpr-module.php:720
+#: modules/gdpr/class-gdpr-module.php:732
 msgid "A ban on this account is kept as a safety record."
 msgstr ""
 
-#: modules/gdpr/class-gdpr-module.php:794
+#: modules/gdpr/class-gdpr-module.php:806
 msgid "The record that this privacy request was handled is kept for compliance."
 msgstr ""
 
@@ -9826,7 +9830,7 @@ msgid "This is not a judgement of your abilities. We encourage you to apply for 
 msgstr ""
 
 #: modules/notifications/emails/class-email-app-rejected.php:77
-#: modules/notifications/emails/class-email-app-status.php:151
+#: modules/notifications/emails/class-email-app-status.php:154
 msgid "Browse open jobs"
 msgstr ""
 
@@ -9970,7 +9974,7 @@ msgid "Your account has been deleted"
 msgstr ""
 
 #: modules/notifications/emails/class-email-deletion-completed.php:69
-msgid "Hi {user_name}, as you asked, your account and personal data on {site_name} have been deleted. Employers keep past applications without your name or contact details."
+msgid "Hi {user_name}, as you asked, your account on {site_name} has been deleted, with your profile, your files and the applications you sent."
 msgstr ""
 
 #: modules/notifications/emails/class-email-deletion-requested.php:41

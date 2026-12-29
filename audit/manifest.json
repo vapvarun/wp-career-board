@@ -4178,6 +4178,18 @@
       "consumed_by": []
     },
     {
+      "name": "wcb_application_anonymised",
+      "type": "action",
+      "args_count": 1,
+      "args_signature": [
+        "int $application_id"
+      ],
+      "where": "modules/gdpr/class-gdpr-module.php",
+      "consumed_by": [
+        "wp-career-board-pro:modules/notificationsbell/class-notifications-bell-module.php"
+      ]
+    },
+    {
       "name": "wcb_account_deletion_cancelled",
       "type": "action",
       "args_count": 1,

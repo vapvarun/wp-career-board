@@ -834,6 +834,18 @@ class AccountDeletionService {
 	}
 
 	/**
+	 * The address a member proved is theirs when they confirmed the deletion through the emailed link, or ''.
+	 *
+	 * @since 1.9.1
+	 *
+	 * @param int $user_id The member.
+	 * @return string
+	 */
+	public static function proven_email( int $user_id ): string {
+		return (string) ( self::state( $user_id )['email'] ?? '' );
+	}
+
+	/**
 	 * Say in the log that a member's deletion stopped, and where the owner finishes it.
 	 *
 	 * @param int    $user_id The member.

@@ -103,6 +103,7 @@ A ban (the `_wcb_employer_banned` user meta, from any writer) hides the member's
 |---|---|---|
 | `wcb_account_deletion_requested` | Action | A member confirmed "Delete my account" from the email and the account is now paused. Args: `$user_id, $delete_after` (UTC timestamp the deleting starts). |
 | `wcb_account_deletion_cancelled` | Action | A member's deletion was cancelled, pending or paused (the member or the owner cancelled); the member gets one email saying so. Args: `$user_id`. |
+| `wcb_application_anonymised` | Action | An application lost its personal details (an erase request, or the account was deleted in wp-admin). Drop any copy of the applicant's name your add-on keeps. Args: `$application_id`. |
 | `wcb_account_deletion_executing` | Action | The delete job has removed what the member posted and is about to call `wp_delete_user()`. Args: `$user_id`. |
 | `wcb_account_delete_wait` | Filter | Seconds between the member confirming and the start of the deleting. Default one week. Args: `$wait, $user_id`. |
 | `wcb_account_delete_batch` | Filter | Rows one step of the delete job clears. Default `100`. |
