@@ -319,7 +319,8 @@ Listeners registered with one accepted argument are unaffected. An email whose s
 |---|---|---|---|
 | `wcb_min_app_version` | Filter | `$version` | The minimum app version `settings/app-config` reports, so the app can force an upgrade. Default `"1.0.0"`. |
 | `wcb_app_enabled` | Filter | `$enabled` | Whether `settings/app-config` reports the app as enabled. Default: whether Pro is active. |
-| `wcb_app_password_login_enabled` | Filter | `$on` | Whether password sign-in is available. Backs the **App Password Sign-In** setting, off by default. |
+| `wcb_app_password_login_enabled` | Filter | `$on` | Whether password sign-in is available. Backs the **App Password Sign-In** setting, on by default and only while the app is on. |
+| `wcb_app_password_requires_interactive` | Filter | `$needs`, `$user` | Whether a member must sign in on the website because of a second factor. Two Factor, Wordfence Login Security and WP 2FA are detected first. |
 | `wcb_app_password_max_failures` | Filter | `$max` | Failed sign-ins per bucket before lockout. Default 5. |
 | `wcb_app_password_max_attempts_per_ip` | Filter | `$max` | Attempts per IP per hour. Default 20. |
 | `wcb_client_ip_header` | Filter | `$header` | The `$_SERVER` key that carries the real client IP behind a proxy, for every per-IP limit and count. Defaults to the **Visitor IP address** setting (empty means `REMOTE_ADDR`). |

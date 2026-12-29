@@ -12,33 +12,36 @@ bug_ref: 1.7.1 auth wave (wp-career-board 70dd3fb), 10355318941
 **Why this journey exists:** `POST /wcb/v1/auth/app-password` accepts a real
 account password, which makes it the one route on this plugin that is a
 brute-force oracle in a way wp-login.php is not. Four things have to stay true
-about it, and each one was wrong at some point in 1.7.1: it must be off unless
-the owner turned it on, the owner must be able to turn it off from the admin,
+about it, and each one was wrong at some point in 1.7.1: it must be on by default
+but closed once the owner turned it off, the owner must be able to turn it off from the admin,
 signing out must end the credential rather than merely forget it, and the
 per-IP throttle must not collapse every visitor onto one bucket behind a proxy.
 
 ## Steps
 
-1. **Off by default.** On a site that has never saved the setting, call
-   `POST /wcb/v1/auth/app-password` with a correct username and password →
-   expect `403 wcb_app_passwords_off`, and expect NO new row in
-   `wp_usermeta` `_application_passwords` for that user. A correct password
-   must not mint anything while the switch is off.
+1. **On by default (since 1.9.1), off stays off.** On a site that has never
+   saved the setting (and with the app on), call `POST /wcb/v1/auth/app-password`
+   with a correct username and password → expect `200` and exactly one new
+   `_application_passwords` row. Now store `app_password_login` = false → expect
+   `403 wcb_app_passwords_off` and NO new row; `settings/app-config` must say
+   `password_login: false`. With the app itself off (`wcb_app_enabled` false) →
+   the same 403 while the switch is on. A member with a second factor → `409
+   wcb_second_factor`, no row.
 
 2. **The switch is reachable.** As an administrator, open
    **Career Board → Settings → Job Listings** → expect a visible
-   "App Password Sign-In" toggle, off. Turn it on, Save Changes, reload →
-   expect it still on, and expect neighbouring listings settings
+   "App Password Sign-In" toggle, on for a never-saved site. Turn it off, Save Changes, reload →
+   expect it still off, and expect neighbouring listings settings
    (`jobs_per_page`, `candidate_requires_role`) unchanged. A setting the
    admin cannot reach is the same as no setting: this step is the whole
    reason the toggle exists.
 
-3. **The app reflects the site.** With the switch OFF, open the app sign-in
+3. **The app reflects the site.** With the switch OFF (or the app off), open the app sign-in
    screen for this site → expect "Connect with WordPress" offered and
    **no** "Sign in with your website password" option. The app must lead with
    the browser hand-off, not show a button that 403s.
 
-4. **Exchange works when enabled.** With the switch ON, repeat step 1 →
+4. **Exchange works when enabled.** With the switch ON, repeat the first call of step 1 →
    expect `200` carrying `user_login` + `password`, exactly one new
    application-password row, and `Cache-Control: no-store` on the response.
 

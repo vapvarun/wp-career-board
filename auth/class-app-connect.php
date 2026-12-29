@@ -180,6 +180,28 @@ final class AppConnect {
 	}
 
 	/**
+	 * Is the mobile app on for this site?
+	 *
+	 * The one answer behind both `settings/app-config` (`app_enabled`) and the
+	 * password sign-in route, so what the app is told and what the site enforces
+	 * cannot drift. Free defaults to "Pro is active"; Pro ANDs a valid licence
+	 * through the same filter.
+	 *
+	 * @since 1.9.1
+	 * @return bool
+	 */
+	public static function app_enabled(): bool {
+		/**
+		 * Filter whether the mobile app may connect to this site.
+		 *
+		 * @since 1.7.0
+		 *
+		 * @param bool $enabled Default: whether Pro is active; Pro requires a valid licence.
+		 */
+		return (bool) apply_filters( 'wcb_app_enabled', (bool) apply_filters( 'wcb_pro_active', false ) );
+	}
+
+	/**
 	 * Mark that one of our doors is about to mint a credential for this install.
 	 *
 	 * Only our apps send a per-install `app_id`, so only a marked mint replaces older rows. Lives 15 minutes, long

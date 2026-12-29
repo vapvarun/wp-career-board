@@ -557,7 +557,8 @@ the site still runs. This class only decides what to hand back once core says ye
 
 | Hook | Type | Args | Purpose |
 |---|---|---|---|
-| `wcb_app_password_login_enabled` | filter | `$on` | Whether the exchange is available. Backs the `app_password_login` setting, **default OFF**. |
+| `wcb_app_password_login_enabled` | filter | `$on` | Whether the exchange is available. Backs the `app_password_login` setting, **default ON** and only while the app is on (`wcb_app_enabled`). |
+| `wcb_app_password_requires_interactive` | filter | `$needs, $user` | Whether a member must sign in on the website (a second factor from Two Factor, Wordfence Login Security or WP 2FA is detected first). Answers `409 wcb_second_factor`. |
 | `wcb_app_password_max_failures` | filter | `$max` | Failed sign-ins per bucket before lockout. Default 5. |
 | `wcb_app_password_max_attempts_per_ip` | filter | `$max` | Total attempts per IP per hour. Default 20. |
 | `wcb_app_password_client_ip_header` | filter | `$header` | `$_SERVER` key carrying the real client IP. Empty by default. |
@@ -567,13 +568,14 @@ the site still runs. This class only decides what to hand back once core says ye
 
 Three contract notes worth keeping:
 
-1. **The default is OFF, and that is not conservatism for its own sake.** This
-   route accepts real account passwords, and most sites never install the app.
-   Turning it on for everyone to serve the minority that do is the wrong trade -
-   especially since `AppConnect`'s browser hand-off is the primary sign-in flow
-   and needs no switch at all. The app's sign-in screen hides password entry when
-   the site reports the feature off, so members see the secure path, not a broken
-   button.
+1. **The default is ON** (owner, 2026-12-29: every Wbcom app signs in the same
+   way). Only a site that never saved the setting gets the default; an owner who
+   switched it off stays off. The route is also closed whenever the app itself is
+   off (`AppConnect::app_enabled()`, the same answer `settings/app-config`
+   reports), and every guard stays: https only, limited tries per IP and per
+   account, one uniform failure message, and members with a second factor are
+   sent to the website (`409 wcb_second_factor`). The app's sign-in screen hides
+   password entry when the site reports the feature off.
 
 2. **`wcb_app_credential_issued` deliberately does not carry the credential.**
    A listener that logged it would undo the reason the class is careful with it

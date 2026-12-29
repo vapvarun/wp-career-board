@@ -178,7 +178,7 @@ final class SettingsEndpoint extends RestController {
 			// WCB\Pro\Core\FreeCoordination). Default requires Pro active so a
 			// free-only site reports the app disabled. This gates the APP surface
 			// only — the plugin's own web features stay license-independent.
-			'app_enabled'           => (bool) apply_filters( 'wcb_app_enabled', $is_pro_active ),
+			'app_enabled'           => \WCB\Auth\AppConnect::app_enabled(),
 			// How this SITE signs a member into the app — the Wbcom App Auth
 			// standard block, so ONE reader in the app serves every Wbcom
 			// product. On sites where BuddyNext runs alongside Career Board,
@@ -188,7 +188,7 @@ final class SettingsEndpoint extends RestController {
 			'auth'                  => \WCB\Auth\AppConnect::auth_block(),
 			// May a member sign in by typing their WordPress password
 			// (POST /auth/app-password), or must they go through the
-			// interactive approval flow? Owner switch, default off. The app
+			// interactive approval flow? Owner switch, default on, and only while the app is on. The app
 			// needs to know BEFORE it renders the control, so it never offers
 			// a path this site will refuse.
 			'password_login'        => \WCB\Auth\AppCredentials::is_enabled(),

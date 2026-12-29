@@ -2922,7 +2922,7 @@
       "args_signature": [],
       "where": "auth/class-app-credentials.php:139",
       "consumed_by": [],
-      "description": "Whether members may exchange a WordPress password for an Application Password. Backs the app_password_login setting, default OFF.",
+      "description": "Whether members may exchange a WordPress password for an Application Password. Backs the app_password_login setting, default ON and only while the app is on.",
       "since": "1.7.2"
     },
     {

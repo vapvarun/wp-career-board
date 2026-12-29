@@ -223,9 +223,20 @@ final class AuthEndpoint extends RestController {
 		// one alone is not enough: the IP bucket stops one host grinding
 		// through passwords, the username bucket stops a distributed run at a
 		// single account. Only rejected CREDENTIALS count against them.
+		// Normalise as core does, to a fixed point (one pass is not idempotent: core
+		// sanitises again inside get_user_by() and wp_authenticate()), so every spelling
+		// of one login shares the account's bucket and the sign-in tries what was counted.
 		$username = (string) $request->get_param( 'username' );
-		$ip       = AppCredentials::client_ip();
-		$buckets  = array( 'ip:' . $ip, 'user:' . strtolower( $username ) );
+		do {
+			$raw      = $username;
+			$username = trim( sanitize_user( $raw ) );
+		} while ( $username !== $raw );
+		$account = get_user_by( 'login', $username );
+		if ( ! $account && is_email( $username ) ) {
+			$account = get_user_by( 'email', $username );
+		}
+		$ip      = AppCredentials::client_ip();
+		$buckets = array( 'ip:' . $ip, 'user:' . strtolower( $account ? $account->user_login : $username ) );
 
 		foreach ( $buckets as $bucket ) {
 			if ( AppCredentials::is_locked_out( $bucket ) ) {
