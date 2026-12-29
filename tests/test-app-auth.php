@@ -509,7 +509,7 @@ wp_cache_flush();
 	list( $wcb_status, $wcb_body ) = $wcb_call( $wcb_user->user_login, $wcb_pw, '198.51.100.4' );
 	remove_filter( 'wcb_app_password_requires_interactive', '__return_true' );
 	wcb_auth_check( 'second-factor.refuses-mint', 409 === $wcb_status && 'wcb_second_factor' === ( $wcb_body['code'] ?? '' ) && 1 === $wcb_rows(), "status {$wcb_status}" );
-	wcb_auth_check( 'second-factor.not-a-failed-attempt', ! AppCredentials::is_locked_out( 'user:' . strtolower( $wcb_user->user_login ) ) );
+	wcb_auth_check( 'second-factor.not-a-failed-attempt', ! AppCredentials::is_locked_out( 'typed:' . strtolower( $wcb_user->user_login ) ) );
 
 	// Staff always sign in on the website; so does every member where another plugin owns sign-in.
 	$wcb_ed = wp_insert_user( array( 'user_login' => 'wcbqaed' . wp_generate_password( 4, false, false ), 'user_pass' => $wcb_pw, 'user_email' => 'wcbqaed' . wp_generate_password( 4, false, false ) . '@example.test', 'role' => 'editor' ) );
@@ -522,16 +522,45 @@ wp_cache_flush();
 	remove_filter( 'wcb_app_connect_bridge', $wcb_owner );
 	wcb_auth_check( 'second-factor.other-plugin-owns-sign-in', 409 === $wcb_status && 1 === $wcb_rows(), "status {$wcb_status}" );
 
-	// A locked account reached by its email does not say it exists.
-	foreach ( range( 0, 4 ) as $wcb_i ) {
-		$wcb_call( $wcb_user->user_login, 'wrong-' . $wcb_i, '203.0.113.' . ( 70 + $wcb_i ) );
+	// Owner rule: our own bridge mints; BuddyNext without its 2FA service and any other owner go to the website.
+	// (BuddyNext confirming "no second factor" needs its class; not stubbed here.)
+	foreach ( array( 'buddynext' => '198.51.100.7', 'some-other-plugin' => '198.51.100.8' ) as $wcb_o => $wcb_oip ) {
+		$wcb_owner = static fn( $info ) => array_merge( (array) $info, array( 'owner' => $wcb_o ) );
+		add_filter( 'wcb_app_connect_bridge', $wcb_owner );
+		list( $wcb_status, ) = $wcb_call( $wcb_user->user_login, $wcb_pw, $wcb_oip );
+		remove_filter( 'wcb_app_connect_bridge', $wcb_owner );
+		wcb_auth_check( "second-factor.owner-{$wcb_o}-fails-closed", ( class_exists( '\\BuddyNext\\Auth\\TwoFactorService' ) && 'buddynext' === $wcb_o ) || 409 === $wcb_status, "status {$wcb_status}" );
 	}
-	list( $wcb_s1, $wcb_b1 ) = $wcb_call( $wcb_user->user_email, $wcb_pw, '203.0.113.90' );
-	list( $wcb_s2, $wcb_b2 ) = $wcb_call( 'nobody' . wp_generate_password( 4, false, false ) . '@example.org', $wcb_pw, '203.0.113.91' );
-	list( $wcb_s3, )         = $wcb_call( $wcb_user->user_login, $wcb_pw, '203.0.113.92' );
-	wcb_auth_check( 'ratelimit.locked-account-not-revealed-by-email', 401 === $wcb_s1 && $wcb_s1 === $wcb_s2 && ( $wcb_b1['code'] ?? '' ) === ( $wcb_b2['code'] ?? 'x' ) && 1 === $wcb_rows(), "email {$wcb_s1}, unknown {$wcb_s2}" );
-	wcb_auth_check( 'ratelimit.typed-login-still-429', 429 === $wcb_s3, "status {$wcb_s3}" );
-	AppCredentials::clear_failures( 'user:' . strtolower( $wcb_user->user_login ) );
+
+	// A locked account answers like an unknown login, however it is typed, and the refusal costs a hash.
+	foreach ( range( 0, 4 ) as $wcb_i ) {
+		$wcb_call( $wcb_user->user_email, 'wrong-' . $wcb_i, '203.0.113.' . ( 70 + $wcb_i ) );
+	}
+	$wcb_hashes = 0;
+	$wcb_count  = static function ( $r ) use ( &$wcb_hashes ) {
+		++$wcb_hashes;
+		return $r;
+	};
+	add_filter( 'check_password', $wcb_count );
+	$wcb_ghost = 'ghost' . wp_generate_password( 5, false, false );
+	$wcb_seq_a = array();
+	$wcb_code_a = array();
+	$wcb_code_g = array();
+	$wcb_seq_g = array();
+	foreach ( range( 0, 5 ) as $wcb_i ) {
+		$wcb_r         = $wcb_call( $wcb_user->user_login, ( 5 === $wcb_i ? $wcb_pw : 'x' . $wcb_i ), '203.0.114.' . $wcb_i );
+		$wcb_seq_a[]   = $wcb_r[0];
+		$wcb_code_a[ $wcb_i ] = $wcb_r[1]['code'] ?? '';
+		$wcb_r         = $wcb_call( $wcb_ghost, ( 5 === $wcb_i ? $wcb_pw : 'x' . $wcb_i ), '203.0.115.' . $wcb_i );
+		$wcb_seq_g[]   = $wcb_r[0];
+		$wcb_code_g[ $wcb_i ] = $wcb_r[1]['code'] ?? '';
+	}
+	remove_filter( 'check_password', $wcb_count );
+	wcb_auth_check( 'ratelimit.locked-account-answers-like-unknown', $wcb_code_a === $wcb_code_g && 1 === $wcb_rows(), wp_json_encode( array( $wcb_code_a, $wcb_code_g ) ) );
+	wcb_auth_check( 'ratelimit.masked-and-unknown-same-sequence', $wcb_seq_a === $wcb_seq_g && array( 401, 401, 401, 401, 401, 429 ) === $wcb_seq_a, wp_json_encode( array( $wcb_seq_a, $wcb_seq_g ) ) );
+	wcb_auth_check( 'ratelimit.masked-refusal-checks-a-hash', $wcb_hashes > 0, 'a masked refusal must cost a password hash like a wrong password' );
+	AppCredentials::clear_failures( 'acct:' . $wcb_user_id );
+	AppCredentials::clear_failures( 'typed:' . strtolower( $wcb_user->user_login ) );
 
 	// A login core would rewrite never reaches the account, even with the right password.
 	$wcb_login = $wcb_user->user_login;
@@ -542,7 +571,7 @@ wp_cache_flush();
 		$wcb_ok = $wcb_ok && 401 === $wcb_status && 'wcb_login_failed' === ( $wcb_body['code'] ?? '' );
 	}
 	wcb_auth_check( 'ratelimit.rewritten-spellings-refused', $wcb_ok && 1 === $wcb_rows(), 'right password, rewritten login: uniform 401, nothing minted' );
-	wcb_auth_check( 'ratelimit.refusal-not-a-failure', ! AppCredentials::is_locked_out( 'user:' . strtolower( $wcb_login ) ) );
+	wcb_auth_check( 'ratelimit.refusal-not-a-failure', ! AppCredentials::is_locked_out( 'typed:' . strtolower( $wcb_login ) ) );
 	list( $wcb_status, ) = $wcb_call( str_repeat( 'a', 101 ), $wcb_pw, '203.0.113.50' );
 	wcb_auth_check( 'ratelimit.overlong-login-refused', 400 === $wcb_status && 1 === $wcb_rows(), "status {$wcb_status}" );
 
