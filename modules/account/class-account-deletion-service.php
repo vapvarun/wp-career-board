@@ -47,6 +47,9 @@ class AccountDeletionService {
 	/** Request data key: the status a request someone else filed had before the member took it over (Cancel restores it). */
 	public const ADOPTED_KEY = 'wcb_adopted_from';
 
+	/** Request data key: true only when the member confirmed through the emailed link, which proves the mailbox. */
+	public const EMAIL_PROVEN_KEY = 'wcb_email_proven';
+
 	/** Per-site user option: UTC time the paused account starts being deleted. */
 	public const PAUSE_OPTION = 'wcb_delete_after';
 
@@ -289,7 +292,7 @@ class AccountDeletionService {
 			wp_update_post(
 				array(
 					'ID'           => (int) $request->ID,
-					'post_content' => wp_json_encode( array_diff_key( $data, array_flip( array( self::APP_DELETE_FLAG, self::REQUEST_USER_KEY, self::ADOPTED_KEY ) ) ) ),
+					'post_content' => wp_json_encode( array_diff_key( $data, array_flip( array( self::APP_DELETE_FLAG, self::REQUEST_USER_KEY, self::ADOPTED_KEY, self::EMAIL_PROVEN_KEY ) ) ) ),
 					'post_status'  => (string) $data[ self::ADOPTED_KEY ],
 				)
 			);
@@ -446,9 +449,17 @@ class AccountDeletionService {
 		}
 		$user_id = (int) $user->ID;
 		$after   = time() + self::wait( $user_id );
-		// Only the emailed link proves the mailbox; a password proves the account.
-		$email = doing_action( 'user_request_action_confirmed' ) && ! self::$by_password ? (string) $user->user_email : '';
-		if ( ! self::pause( $user, $request_id, $after, $email ) ) {
+		// Only the emailed link proves the mailbox; a password proves the account. Saved on the request, so the
+		// privacy eraser that finishes the deletion later reads the same answer.
+		$data                           = (array) wp_get_user_request( $request_id )->request_data;
+		$data[ self::EMAIL_PROVEN_KEY ] = doing_action( 'user_request_action_confirmed' ) && ! self::$by_password; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core's own confirm hook.
+		wp_update_post(
+			array(
+				'ID'           => $request_id,
+				'post_content' => wp_json_encode( $data ),
+			)
+		);
+		if ( ! self::pause( $user, $request_id, $after, self::proven_email( $user_id, $request_id ) ) ) {
 			self::log_unfinished( $user_id, 'the delete job could not be queued' );
 		}
 
@@ -838,11 +849,20 @@ class AccountDeletionService {
 	 *
 	 * @since 1.9.1
 	 *
-	 * @param int $user_id The member.
+	 * @param int $user_id    The member.
+	 * @param int $request_id Their deletion request; 0 finds it (erase state, then their open request).
 	 * @return string
 	 */
-	public static function proven_email( int $user_id ): string {
-		return (string) ( self::state( $user_id )['email'] ?? '' );
+	public static function proven_email( int $user_id, int $request_id = 0 ): string {
+		$user       = get_userdata( $user_id );
+		$request_id = $request_id ? $request_id : (int) ( self::state( $user_id )['request'] ?? 0 );
+		$request_id = $request_id || ! $user ? $request_id : self::open_request_id( $user, true );
+		$request    = $request_id ? wp_get_user_request( $request_id ) : false;
+		// The address the link went to, and only while it is still the member's own.
+		if ( ! $request || ! $user || empty( $request->request_data[ self::EMAIL_PROVEN_KEY ] ) || (int) ( $request->request_data[ self::REQUEST_USER_KEY ] ?? 0 ) !== $user_id || 0 !== strcasecmp( (string) $request->email, (string) $user->user_email ) ) {
+			return '';
+		}
+		return (string) $request->email;
 	}
 
 	/**
