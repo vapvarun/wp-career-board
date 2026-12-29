@@ -51,14 +51,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class AppCredentials {
 
 	/**
-	 * A real password hash of a throwaway string, checked when the account bucket
-	 * is locked so a masked refusal costs what a wrong password costs.
-	 *
-	 * @var string
-	 */
-	public const DECOY_HASH = '$wp$2y$10$xnzgtEPjWQ7JXBf.9lwcCeIjm8E3lJ78btXofSrrPd1F6UbRIHn5m';
-
-	/**
 	 * Failed attempts allowed per bucket before lockout.
 	 *
 	 * @var int

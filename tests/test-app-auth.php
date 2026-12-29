@@ -532,51 +532,17 @@ wp_cache_flush();
 		wcb_auth_check( "second-factor.owner-{$wcb_o}-fails-closed", ( class_exists( '\\BuddyNext\\Auth\\TwoFactorService' ) && 'buddynext' === $wcb_o ) || 409 === $wcb_status, "status {$wcb_status}" );
 	}
 
-	// One input that is a login and also another member's email: refused, either member signs in by the other spelling.
-	$wcb_shared = 'wcbshared' . wp_generate_password( 4, false, false ) . '@example.org';
-	$wcb_a      = wp_insert_user( array( 'user_login' => $wcb_shared, 'user_pass' => $wcb_pw, 'user_email' => 'wcba' . wp_generate_password( 4, false, false ) . '@example.test', 'role' => 'wcb_candidate' ) );
-	$wcb_b      = wp_insert_user( array( 'user_login' => 'wcbb' . wp_generate_password( 4, false, false ), 'user_pass' => $wcb_pw, 'user_email' => $wcb_shared, 'role' => 'wcb_candidate' ) );
-	if ( is_wp_error( $wcb_a ) || is_wp_error( $wcb_b ) ) {
-		wcb_auth_check( 'ratelimit.shared-login-email.fixture', false, 'fixture users not created' );
-	} else {
-		list( $wcb_status, ) = $wcb_call( $wcb_shared, $wcb_pw, '198.51.100.20' );
-		wcb_auth_check( 'ratelimit.shared-login-email-refused', 401 === $wcb_status && 0 === count( \WP_Application_Passwords::get_user_application_passwords( $wcb_a ) ) && 0 === count( \WP_Application_Passwords::get_user_application_passwords( $wcb_b ) ), "status {$wcb_status}" );
-		list( $wcb_status, ) = $wcb_call( get_user_by( 'ID', $wcb_a )->user_email, $wcb_pw, '198.51.100.21' );
-		wcb_auth_check( 'ratelimit.shared-login-email-own-spelling-works', 200 === $wcb_status, "status {$wcb_status}" );
-		AppCredentials::clear_failures( 'typed:' . strtolower( $wcb_shared ) );
-		wp_delete_user( $wcb_a );
-		wp_delete_user( $wcb_b );
-	}
-
-	// A locked account answers like an unknown login, however it is typed, and the refusal costs a hash.
+	// Lockout is per IP and per typed login, like wp-login.php: five wrong tries lock that exact login (429) and no
+	// other spelling of the account; success clears the typed bucket.
 	foreach ( range( 0, 4 ) as $wcb_i ) {
-		$wcb_call( $wcb_user->user_email, 'wrong-' . $wcb_i, '203.0.113.' . ( 70 + $wcb_i ) );
+		$wcb_call( $wcb_user->user_login, 'wrong-' . $wcb_i, '203.0.113.' . ( 70 + $wcb_i ) );
 	}
-	$wcb_hashes = 0;
-	$wcb_count  = static function ( $r ) use ( &$wcb_hashes ) {
-		++$wcb_hashes;
-		return $r;
-	};
-	add_filter( 'check_password', $wcb_count );
-	$wcb_ghost = 'ghost' . wp_generate_password( 5, false, false );
-	$wcb_seq_a = array();
-	$wcb_code_a = array();
-	$wcb_code_g = array();
-	$wcb_seq_g = array();
-	foreach ( range( 0, 5 ) as $wcb_i ) {
-		$wcb_r         = $wcb_call( $wcb_user->user_login, ( 5 === $wcb_i ? $wcb_pw : 'x' . $wcb_i ), '203.0.114.' . $wcb_i );
-		$wcb_seq_a[]   = $wcb_r[0];
-		$wcb_code_a[ $wcb_i ] = $wcb_r[1]['code'] ?? '';
-		$wcb_r         = $wcb_call( $wcb_ghost, ( 5 === $wcb_i ? $wcb_pw : 'x' . $wcb_i ), '203.0.115.' . $wcb_i );
-		$wcb_seq_g[]   = $wcb_r[0];
-		$wcb_code_g[ $wcb_i ] = $wcb_r[1]['code'] ?? '';
-	}
-	remove_filter( 'check_password', $wcb_count );
-	wcb_auth_check( 'ratelimit.locked-account-answers-like-unknown', $wcb_code_a === $wcb_code_g && 1 === $wcb_rows(), wp_json_encode( array( $wcb_code_a, $wcb_code_g ) ) );
-	wcb_auth_check( 'ratelimit.masked-and-unknown-same-sequence', $wcb_seq_a === $wcb_seq_g && array( 401, 401, 401, 401, 401, 429 ) === $wcb_seq_a, wp_json_encode( array( $wcb_seq_a, $wcb_seq_g ) ) );
-	wcb_auth_check( 'ratelimit.masked-refusal-checks-a-hash', $wcb_hashes > 0, 'a masked refusal must cost a password hash like a wrong password' );
-	AppCredentials::clear_failures( 'acct:' . $wcb_user_id );
+	list( $wcb_s1, ) = $wcb_call( $wcb_user->user_login, $wcb_pw, '203.0.113.90' );
+	list( $wcb_s2, ) = $wcb_call( $wcb_user->user_email, $wcb_pw, '203.0.113.91' );
+	wcb_auth_check( 'ratelimit.typed-login-locks-429', 429 === $wcb_s1 && 200 === $wcb_s2, "typed {$wcb_s1}, other spelling {$wcb_s2}" );
 	AppCredentials::clear_failures( 'typed:' . strtolower( $wcb_user->user_login ) );
+	AppCredentials::clear_failures( 'typed:' . strtolower( $wcb_user->user_email ) );
+	$wcb_rows_now = $wcb_rows();
 
 	// A login core would rewrite never reaches the account, even with the right password.
 	$wcb_login = $wcb_user->user_login;
@@ -586,10 +552,10 @@ wp_cache_flush();
 		list( $wcb_status, $wcb_body ) = $wcb_call( $wcb_spelling, $wcb_pw, '203.0.113.' . ( 10 + $wcb_i ) );
 		$wcb_ok = $wcb_ok && 401 === $wcb_status && 'wcb_login_failed' === ( $wcb_body['code'] ?? '' );
 	}
-	wcb_auth_check( 'ratelimit.rewritten-spellings-refused', $wcb_ok && 1 === $wcb_rows(), 'right password, rewritten login: uniform 401, nothing minted' );
+	wcb_auth_check( 'ratelimit.rewritten-spellings-refused', $wcb_ok && $wcb_rows_now === $wcb_rows(), 'right password, rewritten login: uniform 401, nothing minted' );
 	wcb_auth_check( 'ratelimit.refusal-not-a-failure', ! AppCredentials::is_locked_out( 'typed:' . strtolower( $wcb_login ) ) );
 	list( $wcb_status, ) = $wcb_call( str_repeat( 'a', 101 ), $wcb_pw, '203.0.113.50' );
-	wcb_auth_check( 'ratelimit.overlong-login-refused', 400 === $wcb_status && 1 === $wcb_rows(), "status {$wcb_status}" );
+	wcb_auth_check( 'ratelimit.overlong-login-refused', 400 === $wcb_status && $wcb_rows_now === $wcb_rows(), "status {$wcb_status}" );
 
 	remove_filter( 'wcb_app_enabled', '__return_true', 99 );
 	remove_filter( 'wp_is_application_passwords_available', '__return_true' );

@@ -240,18 +240,11 @@ final class AuthEndpoint extends RestController {
 			return AppCredentials::login_failed();
 		}
 
-		// Three buckets in separate namespaces. `ip:` and `typed:` (exactly what was sent) answer 429,
-		// the same for an account that exists and one that does not. `acct:` (the resolved account id)
-		// catches a run spread over login and email spellings, but a 429 from it would say "this
-		// account exists", so it answers like a wrong password: the same 401, the same failures
-		// counted, and a password hash checked for the same time spent.
-		$said     = array( 'ip:' . $ip, 'typed:' . strtolower( $username ) );
-		$by_login = get_user_by( 'login', $username );
-		$by_email = is_email( $username ) ? get_user_by( 'email', $username ) : false;
-		$user     = $by_login ? $by_login : $by_email;
-		$account  = $user ? 'acct:' . (int) $user->ID : '';
+		// Behaves like wp-login.php: the login is tried exactly as typed. Two failure buckets, `ip:` and
+		// `typed:` (what was sent); only they answer 429. Only rejected CREDENTIALS count against them.
+		$buckets = array( 'ip:' . $ip, 'typed:' . strtolower( $username ) );
 
-		foreach ( $said as $bucket ) {
+		foreach ( $buckets as $bucket ) {
 			if ( AppCredentials::is_locked_out( $bucket ) ) {
 				return new \WP_Error(
 					'wcb_too_many_attempts',
@@ -260,17 +253,6 @@ final class AuthEndpoint extends RestController {
 				);
 			}
 		}
-		// One login that is also another member's email: core would try both, but one bucket
-		// cannot track both, so it is refused. Either member still signs in by their other spelling.
-		$ambiguous = $by_login && $by_email && (int) $by_login->ID !== (int) $by_email->ID;
-		if ( $ambiguous || ( '' !== $account && AppCredentials::is_locked_out( $account ) ) ) {
-			wp_check_password( (string) $request->get_param( 'password' ), AppCredentials::DECOY_HASH );
-			foreach ( $said as $bucket ) {
-				AppCredentials::record_failure( $bucket );
-			}
-			return AppCredentials::login_failed();
-		}
-		$buckets = array_filter( array_merge( $said, array( $account ) ) );
 
 		$app_name = (string) $request->get_param( 'app_name' );
 		$app_name = '' !== $app_name ? $app_name : (string) $request->get_param( 'device_name' );
@@ -293,13 +275,8 @@ final class AuthEndpoint extends RestController {
 			return $result;
 		}
 
-		// Only the member who signed in: not the IP (signing in to one's own account must not
-		// reset a run against others) and not a bucket another account shares.
-		$signed_in = get_user_by( 'login', (string) $result['user_login'] );
-		AppCredentials::clear_failures( $said[1] );
-		if ( $signed_in ) {
-			AppCredentials::clear_failures( 'acct:' . (int) $signed_in->ID );
-		}
+		// Not the IP bucket: signing in to one's own account must not reset a run against others.
+		AppCredentials::clear_failures( $buckets[1] );
 
 		$response = new \WP_REST_Response( $result, 200 );
 		$response->header( 'Cache-Control', 'no-store' );
