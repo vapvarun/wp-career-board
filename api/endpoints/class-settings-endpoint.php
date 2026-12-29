@@ -108,9 +108,10 @@ final class SettingsEndpoint extends RestController {
 		$can_manage    = \WCB\Core\Access::can( 'wcb/manage-settings' );
 
 		// The site's own logo until the owner sets one for the job board.
-		$logo_url = \WCB\Core\Brand::logo_url();
+		$theme_logo = (string) wp_get_attachment_image_url( (int) get_theme_mod( 'custom_logo' ), 'medium' );
+		$logo_url   = \WCB\Core\Brand::logo_url();
 		if ( '' === $logo_url ) {
-			$logo_url = (string) wp_get_attachment_image_url( (int) get_theme_mod( 'custom_logo' ), 'medium' );
+			$logo_url = $theme_logo;
 		}
 
 		$data = array(
@@ -245,13 +246,17 @@ final class SettingsEndpoint extends RestController {
 		$data['features'] = $data['feature_toggles'] ?? array();
 		// The same answers again, where the shared app sign-in screen reads them.
 		$data['auth']['password'] = ! empty( $data['password_login'] );
-		$data['branding']         = array(
+		// The owner's own logo (the job board Brand, or one Pro set) is the app's light logo, with no dark logo
+		// so dark mode shows the same tile. The theme's logos are used only while logo_url is still the theme's.
+		$own_logo         = (string) ( $data['logo_url'] ?? '' );
+		$own_logo         = $own_logo !== $theme_logo ? $own_logo : '';
+		$data['branding'] = array(
 			'logo_url'       => (string) ( $data['logo_url'] ?? '' ),
 			'accent_color'   => (string) ( $data['accent_color'] ?? '' ),
 			// The site's own marks for the app header and sign-in, the same three fields every Wbcom app reads.
 			'site_icon_url'  => (string) get_site_icon_url( 512 ),
-			'logo_light_url' => (string) wp_get_attachment_image_url( (int) get_theme_mod( 'custom_logo' ), 'full' ),
-			'logo_dark_url'  => self::dark_logo_url(),
+			'logo_light_url' => '' !== $own_logo ? $own_logo : (string) wp_get_attachment_image_url( (int) get_theme_mod( 'custom_logo' ), 'full' ),
+			'logo_dark_url'  => '' !== $own_logo ? '' : self::dark_logo_url(),
 		);
 		if ( empty( $data['app_enabled'] ) && ( empty( $data['is_pro_active'] ) || empty( $data['is_pro_licensed'] ) ) ) {
 			$data['disabled'] = array(
