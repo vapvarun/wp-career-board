@@ -298,6 +298,20 @@ button[class*="wcb-"].wcb-apps-job-item.wcb-active {
 	background-color: var( --wcb-primary-soft ) !important;
 }
 
+/* The chosen side of a switch, tab, pill or editor button: the blanket strip
+   above cleared it too, so nothing showed which one was selected. */
+button[class*="wcb-"]:is(.wcb-cd-switch__btn, .wcb-ak-tab, .wcb-editor-toolbar__btn)[aria-pressed="true"],
+button[class*="wcb-"].wcb-layout-btn.wcb-layout-active,
+button[class*="wcb-"].wcb-editor-toolbar__btn[aria-expanded="true"] {
+	background-color: var( --wcb-primary-soft ) !important;
+	color: var( --wcb-primary-text, #1d4ed8 ) !important;
+}
+
+button[class*="wcb-"].wcb-filter-pill:is(.wcb-filter-active, .wcb-active) {
+	background-color: var( --wcb-contrast, #111111 ) !important;
+	color: var( --wcb-base, #ffffff ) !important;
+}
+
 /* Link-style + active-toggle buttons carry the primary accent on their label. */
 button[class*="wcb-"].wcb-filter-panel__clear,
 button[class*="wcb-"].wcb-salary-popover__reset,

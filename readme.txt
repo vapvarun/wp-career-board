@@ -77,6 +77,7 @@ Safer account deletion with 7 days to cancel, and fixes for employers and the mo
 * Fix      - The mobile app in a web browser can save and re-read on a site without BuddyNext; the site now allows its request headers across origins.
 * Fix      - Applications list: the "new" dot sits beside the name, also on phones, and a screen reader says the status with the name.
 * Fix      - On phones, a dashboard section title no longer touches the link beside it.
+* Fix      - With BuddyX and BuddyX Pro, the selected filter, tab or switch in the dashboards and the job editor is highlighted again.
 * Fix      - Featured Jobs block: clearing the section title shows no title.
 * Fix      - With BuddyNext active, job pages use the community's color when it differs from the theme's.
 * Fix      - Emails and notices about a job go to the employer who runs the company, also when an administrator created the company or the job. They went to the administrator.
