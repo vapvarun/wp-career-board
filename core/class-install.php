@@ -48,6 +48,7 @@ final class Install {
 	public static function activate(): void {
 		self::check_requirements();
 		self::maybe_upgrade();
+		delete_option( 'wcb_remove_data_pending' ); // An earlier removal's choice; the setting decides again.
 		// Deactivation clears the file-migration job; re-arm it so a site that
 		// was switched off mid-migration finishes. One pass is a no-op when done.
 		if ( ! wp_next_scheduled( PrivateFiles::MIGRATE_HOOK ) ) {
