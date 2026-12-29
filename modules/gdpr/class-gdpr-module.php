@@ -748,7 +748,7 @@ class GdprModule {
 	 * Members whose open reports were filed by this member (their id sits in the target's reporter list).
 	 *
 	 * Reports live in the reported member's own user meta, so only the reporter's id needs clearing when they go.
-	 * Bounded by `$limit`; the meta key is indexed and only reported members have it.
+	 * Stops once `$limit` are confirmed; only reported members have the meta key.
 	 *
 	 * @since 1.9.1
 	 *
@@ -758,15 +758,20 @@ class GdprModule {
 	 */
 	public static function reported_by( int $user_id, int $limit ): array {
 		global $wpdb;
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- bounded by LIMIT; a serialized id is confirmed below.
-		$rows  = (array) $wpdb->get_col( $wpdb->prepare( "SELECT user_id FROM {$wpdb->usermeta} WHERE meta_key = '_wcb_member_flag_reporters' AND meta_value LIKE %s ORDER BY umeta_id LIMIT %d", '%i:' . $user_id . ';%', max( 1, $limit ) * 4 ) );
+		// Only reported members hold this key, so no SQL limit: the LIKE also matches array keys (`i:2;` as an index),
+		// and a window could be all false positives. Candidates are confirmed one by one; stop at `$limit` real ones.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- indexed meta_key, ids only.
+		$rows  = (array) $wpdb->get_col( $wpdb->prepare( "SELECT user_id FROM {$wpdb->usermeta} WHERE meta_key = '_wcb_member_flag_reporters' AND meta_value LIKE %s ORDER BY umeta_id", '%i:' . $user_id . ';%' ) );
 		$found = array();
 		foreach ( $rows as $target ) {
 			if ( in_array( $user_id, array_map( 'intval', (array) get_user_meta( (int) $target, '_wcb_member_flag_reporters', true ) ), true ) ) {
 				$found[] = (int) $target;
+				if ( count( $found ) >= $limit ) {
+					break;
+				}
 			}
 		}
-		return array_slice( $found, 0, $limit );
+		return $found;
 	}
 
 	/**
@@ -784,6 +789,7 @@ class GdprModule {
 		$targets = self::reported_by( $user_id, $limit );
 		foreach ( $targets as $target ) {
 			$left = array_values( array_diff( array_map( 'intval', (array) get_user_meta( $target, '_wcb_member_flag_reporters', true ) ), array( $user_id ) ) );
+			// The reason tallies (_wcb_member_flag_reasons) keep this report's reason: who gave which reason is not stored, and they only describe the open reports to the moderator.
 			if ( $left ) {
 				update_user_meta( $target, '_wcb_member_flag_reporters', $left );
 				update_user_meta( $target, '_wcb_member_flag_count', count( $left ) );

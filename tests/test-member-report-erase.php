@@ -54,6 +54,20 @@ $wcb_logged = static fn( string $needle ): int => (int) $wpdb->get_var( $wpdb->p
 $wcb_chk( 0 === $wcb_logged( $wcb_xname ), 'the email log never holds the reported member\'s name' );
 $wcb_chk( GdprModule::has_data( array( 'user_id' => $wcb_x, 'email' => '' ) ), 'the deletion job sees the reports X filed' );
 
+// `i:{id};` also matches array KEYS: reports whose list only has the id as an index must not fill the window and hide a real one.
+$wcb_q    = $wcb_user( 'q' );
+$wcb_fake = array();
+for ( $wcb_k = 0; $wcb_k < 6; $wcb_k++ ) {
+	$wcb_fake[] = $wcb_user( 'f' . $wcb_k );
+	update_user_meta( end( $wcb_fake ), '_wcb_member_flag_reporters', array( $wcb_q => $wcb_r ) );
+}
+$wcb_real = $wcb_user( 'real' );
+update_user_meta( $wcb_real, '_wcb_member_flag_reporters', array( $wcb_r, $wcb_q ) );
+$wcb_chk( array( $wcb_real ) === GdprModule::reported_by( $wcb_q, 1 ), 'reported_by finds the real report behind several look-alikes' );
+foreach ( array_merge( $wcb_fake, array( $wcb_real, $wcb_q ) ) as $wcb_m ) {
+	wp_delete_user( $wcb_m );
+}
+
 // Leaving one site of a network keeps the account, and with it the reports it filed on every other site.
 GdprModule::erase_profile( array( 'user_id' => $wcb_x, 'email' => '', 'site_only' => true, 'limit' => 500 ) );
 $wcb_chk( in_array( $wcb_x, $wcb_reporters( $wcb_t ), true ), 'site-only erase keeps the reports X filed' );
