@@ -96,8 +96,8 @@ if [ "$SKIP_CI" -eq 1 ]; then
 	php "$ROOT/bin/check-dead-code.php" "$ROOT"      || { echo "FAIL: dead @deprecated class(es). Remove them." >&2; exit 14; }
 fi
 
-# 4c. Every shipped language has every text; a missing one shows in English.
-php -n bin/i18n-check.php --strict || { echo "FAIL: a shipped language is missing texts, or one is broken. Run wbcom-i18n translate, then compile." >&2; exit 16; }
+# 4c. No shipped translation is broken. A text a language lacks shows in English and does not block (POT-only releases).
+php -n bin/i18n-check.php || { echo "FAIL: a shipped translation is broken (placeholders, tags or file)." >&2; exit 16; }
 
 # 5. Smoke-report gate (see docs/qa/QA_RELEASE_CHECKLIST.md)
 # Pro reads its own supplement file; Free reads the combo file.
