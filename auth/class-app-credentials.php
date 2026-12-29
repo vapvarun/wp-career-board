@@ -572,8 +572,9 @@ final class AppCredentials {
 	/**
 	 * Does this member have a second factor that only the website can complete?
 	 *
-	 * Two Factor, Wordfence Login Security and WP 2FA run their second step AFTER
-	 * the password check, so `wp_authenticate()` succeeds for those members.
+	 * BuddyNext, Two Factor, Wordfence Login Security and WP 2FA run their second
+	 * step AFTER the password check, so `wp_authenticate()` succeeds for those
+	 * members. Administrators and editors always sign in on the website.
 	 *
 	 * @since 1.9.1
 	 *
@@ -581,8 +582,14 @@ final class AppCredentials {
 	 * @return bool
 	 */
 	private static function requires_interactive( WP_User $user ): bool {
-		$id    = (int) $user->ID;
-		$needs = ( class_exists( 'Two_Factor_Core' ) && method_exists( 'Two_Factor_Core', 'is_user_using_two_factor' ) && \Two_Factor_Core::is_user_using_two_factor( $id ) )
+		$id     = (int) $user->ID;
+		$bn_2fa = class_exists( '\BuddyNext\Auth\TwoFactorService' );
+		// Fails closed: staff accounts always sign in on the website, and so does every member of a
+		// site where another plugin owns sign-in and we cannot ask whether it has a second factor.
+		$needs = user_can( $user, 'manage_options' ) || user_can( $user, 'edit_others_posts' )
+			|| ( 'wp-career-board' !== ( AppConnect::bridge_info()['owner'] ?? '' ) && ! $bn_2fa )
+			|| ( $bn_2fa && ( \BuddyNext\Auth\TwoFactorService::is_enabled( $id ) || \BuddyNext\Auth\TwoFactorService::is_required_for( $user ) ) )
+			|| ( class_exists( 'Two_Factor_Core' ) && method_exists( 'Two_Factor_Core', 'is_user_using_two_factor' ) && \Two_Factor_Core::is_user_using_two_factor( $id ) )
 			|| ( class_exists( '\WordfenceLS\Controller_Users' ) && method_exists( '\WordfenceLS\Controller_Users', 'has_2fa_active' ) && \WordfenceLS\Controller_Users::shared()->has_2fa_active( $user ) )
 			|| ( class_exists( '\WP2FA\Admin\Helpers\User_Helper' ) && method_exists( '\WP2FA\Admin\Helpers\User_Helper', 'is_user_using_two_factor' ) && \WP2FA\Admin\Helpers\User_Helper::is_user_using_two_factor( $id ) );
 

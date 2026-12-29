@@ -63,7 +63,7 @@ final class AuthEndpoint extends RestController {
 					'username'    => array(
 						'required'          => true,
 						'type'              => 'string',
-						'maxLength'         => 255,
+						'maxLength'         => 100,
 						'validate_callback' => 'rest_validate_request_arg',
 						'description'       => __( 'Your email address or username.', 'wp-career-board' ),
 					),
@@ -233,30 +233,31 @@ final class AuthEndpoint extends RestController {
 
 		// Core sanitizes the login again inside get_user_by() and wp_authenticate(), and one
 		// sanitize_user() pass is not idempotent. A login it would change (entities, octets,
-		// padding) or one over 255 characters gets the uniform answer before any lookup, so the
+		// padding) or one over 100 characters gets the uniform answer before any lookup, so the
 		// bucket below is always keyed on the exact login core tries. No real login changes.
 		$username = (string) $request->get_param( 'username' );
-		if ( strlen( $username ) > 255 || trim( sanitize_user( $username ) ) !== $username ) {
+		if ( strlen( $username ) > 100 || trim( sanitize_user( $username ) ) !== $username ) {
 			return AppCredentials::login_failed();
 		}
 
-		// Two failure buckets, because one alone is not enough: the IP bucket stops one host
-		// grinding through passwords, the account bucket stops a distributed run at a single
-		// account (login and email spellings of one account share it). Only rejected
-		// CREDENTIALS count against them.
+		// Three buckets: the IP, the login as typed, and the account it resolves to (login and email
+		// spellings of one account share it). The account bucket alone must not say 429, or a
+		// locked account would show itself to someone who typed its email: it answers with the
+		// uniform 401. Only rejected CREDENTIALS count against them.
 		$account = get_user_by( 'login', $username );
 		if ( ! $account && is_email( $username ) ) {
 			$account = get_user_by( 'email', $username );
 		}
-		$buckets = array( 'ip:' . $ip, 'user:' . strtolower( $account ? $account->user_login : $username ) );
+		$said    = array( 'ip:' . $ip, 'user:' . strtolower( $username ) );
+		$buckets = array_unique( array_merge( $said, array( 'user:' . strtolower( $account ? $account->user_login : $username ) ) ) );
 
 		foreach ( $buckets as $bucket ) {
 			if ( AppCredentials::is_locked_out( $bucket ) ) {
-				return new \WP_Error(
+				return in_array( $bucket, $said, true ) ? new \WP_Error(
 					'wcb_too_many_attempts',
 					__( 'Too many sign-in attempts. Please wait a few minutes and try again.', 'wp-career-board' ),
 					array( 'status' => 429 )
-				);
+				) : AppCredentials::login_failed();
 			}
 		}
 

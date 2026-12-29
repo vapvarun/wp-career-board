@@ -558,7 +558,7 @@ the site still runs. This class only decides what to hand back once core says ye
 | Hook | Type | Args | Purpose |
 |---|---|---|---|
 | `wcb_app_password_login_enabled` | filter | `$on` | Whether the exchange is available. Backs the `app_password_login` setting, **default ON** and only while the app is on (`wcb_app_enabled`). |
-| `wcb_app_password_requires_interactive` | filter | `$needs, $user` | Whether a member must sign in on the website (a second factor from Two Factor, Wordfence Login Security or WP 2FA is detected first). Answers `409 wcb_second_factor`. |
+| `wcb_app_password_requires_interactive` | filter | `$needs, $user` | Whether a member must sign in on the website. True first for administrators and editors, a site where another plugin owns sign-in, and a second factor from BuddyNext, Two Factor, Wordfence Login Security or WP 2FA. Answers `409 wcb_second_factor`. |
 | `wcb_app_password_max_failures` | filter | `$max` | Failed sign-ins per bucket before lockout. Default 5. |
 | `wcb_app_password_max_attempts_per_ip` | filter | `$max` | Total attempts per IP per hour. Default 20. |
 | `wcb_app_password_client_ip_header` | filter | `$header` | `$_SERVER` key carrying the real client IP. Empty by default. |
