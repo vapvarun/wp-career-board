@@ -12,6 +12,7 @@ namespace WCB\Modules\Gdpr;
 
 use WCB\Modules\Applications\ApplicationStatus;
 use WCB\Core\PrivateFiles;
+use WCB\Modules\Moderation\ModerationModule;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -301,6 +302,9 @@ class GdprModule {
 		}
 		if ( $subject['user_id'] <= 0 ) {
 			return false;
+		}
+		if ( self::reported_by( $subject['user_id'], 1 ) ) {
+			return true;
 		}
 		// By the indexed user_id only: rows sent to a member's address carry their id when written, and a guest's
 		// rows move to the account when its guest applications are claimed (claim_email_log()).
@@ -725,12 +729,67 @@ class GdprModule {
 			wp_delete_attachment( (int) $file, true );
 			++$removed;
 		}
+		$filed    = self::erase_reports_filed( $subject['user_id'], $limit );
+		$removed += $filed['removed'];
 		$retained = (bool) get_user_meta( $subject['user_id'], '_wcb_employer_banned', true );
 		return array(
 			'removed'  => $removed,
 			'retained' => $retained ? 1 : 0,
 			'messages' => $retained ? array( __( 'A ban on this account is kept as a safety record.', 'wp-career-board' ) ) : array(),
-			'done'     => count( $files ) < $limit,
+			'done'     => count( $files ) < $limit && $filed['done'],
+		);
+	}
+
+	/**
+	 * Members whose open reports were filed by this member (their id sits in the target's reporter list).
+	 *
+	 * Reports live in the reported member's own user meta, so only the reporter's id needs clearing when they go.
+	 * Bounded by `$limit`; the meta key is indexed and only reported members have it.
+	 *
+	 * @since 1.9.1
+	 *
+	 * @param int $user_id Reporter.
+	 * @param int $limit   Most members to return.
+	 * @return array<int,int> Reported member ids.
+	 */
+	public static function reported_by( int $user_id, int $limit ): array {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- bounded by LIMIT; a serialized id is confirmed below.
+		$rows  = (array) $wpdb->get_col( $wpdb->prepare( "SELECT user_id FROM {$wpdb->usermeta} WHERE meta_key = '_wcb_member_flag_reporters' AND meta_value LIKE %s ORDER BY umeta_id LIMIT %d", '%i:' . $user_id . ';%', max( 1, $limit ) * 4 ) );
+		$found = array();
+		foreach ( $rows as $target ) {
+			if ( in_array( $user_id, array_map( 'intval', (array) get_user_meta( (int) $target, '_wcb_member_flag_reporters', true ) ), true ) ) {
+				$found[] = (int) $target;
+			}
+		}
+		return array_slice( $found, 0, $limit );
+	}
+
+	/**
+	 * Take a leaving member's id out of the reports they filed on other members.
+	 *
+	 * A report left with no reporter is dismissed, so nothing keeps pointing at an account that is gone.
+	 *
+	 * @since 1.9.1
+	 *
+	 * @param int $user_id Reporter.
+	 * @param int $limit   Most reports to clear in this call.
+	 * @return array{removed:int, done:bool}
+	 */
+	private static function erase_reports_filed( int $user_id, int $limit ): array {
+		$targets = self::reported_by( $user_id, $limit );
+		foreach ( $targets as $target ) {
+			$left = array_values( array_diff( array_map( 'intval', (array) get_user_meta( $target, '_wcb_member_flag_reporters', true ) ), array( $user_id ) ) );
+			if ( $left ) {
+				update_user_meta( $target, '_wcb_member_flag_reporters', $left );
+				update_user_meta( $target, '_wcb_member_flag_count', count( $left ) );
+			} else {
+				ModerationModule::resolve_member_flags( $target );
+			}
+		}
+		return array(
+			'removed' => count( $targets ),
+			'done'    => count( $targets ) < $limit,
 		);
 	}
 
