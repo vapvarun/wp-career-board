@@ -1,19 +1,19 @@
 {
-  "release_version": "1.9.0",
-  "pro_version": "1.9.0",
-  "free_version": "1.9.0",
-  "free_commit": "3cae3550",
-  "pro_commit": "64890e4",
-  "ran_at": "2026-12-24T04:09:45Z",
+  "release_version": "1.9.1",
+  "pro_version": "1.9.1",
+  "free_version": "1.9.1",
+  "free_commit": "0e8f4926",
+  "pro_commit": "a0ec04c1",
+  "ran_at": "2026-12-29T10:24:41Z",
   "tester": "qa",
   "env": {
-    "theme": "WordPress default theme",
+    "theme": "BuddyX 5.3.2, BuddyX Pro 5.3.2, Reign 8.2.0, Twenty Twenty-Five, Ipsum",
     "php": "8.5, WordPress 7.2, WP_DEBUG log on",
     "zips": {
-      "wp-career-board-1.9.0.zip": "0d71ae5ca91ff4328c75ba5c10013d706c634d71b83c51260968f848e20f3dd3",
-      "wp-career-board-pro-1.9.0.zip": "9971d8c25711970f22d5001108e445b44ac781ba7c06c9b3fd42a4d2c656e0e9"
+      "wp-career-board-1.9.1.zip": "a26c925ba74d097ae29ce22a3b45e37414851fb113ce9db9655bde7886915188",
+      "wp-career-board-pro-1.9.1.zip": "4569ca80da0afc1e0d06395cec54a7953d77c4a9dc65b308d21779feee48eaff"
     },
-    "debug_log": "Nothing from Career Board. WordPress.org connection warnings left out: the QA site blocks outgoing calls."
+    "debug_log": "Nothing from Career Board. Two WordPress automatic update lines and a BuddyX Pro migration line left out."
   },
   "hard_fails": [],
   "failures": [],
@@ -23,69 +23,90 @@
   "checks": [
     {
       "area": "static",
-      "check": "every tracked file equals its commit; extra are built CSS and Pro's vendor folder; version 1.9.0",
+      "check": "every tracked file in the zip equals its commit (507 files); the 15 extra files are built right-to-left CSS; version 1.9.1",
       "result": "pass",
-      "ran_on": "test zips 3cae3550 / 64890e4"
+      "ran_on": "zips of 0e8f4926 / a0ec04c1"
     },
     {
       "area": "install",
-      "check": "clean install of Free and Pro; 10 pages open without an error",
+      "check": "clean install through the setup wizard, sign-up with email confirmation, first job, owner approval",
       "result": "pass",
-      "ran_on": "test zips 3cae3550 / 64890e4"
+      "ran_on": "walk commits 960f0ee4 / aa5146f0"
     },
     {
       "area": "update",
-      "check": "from 1.8.6: no table or saved setting lost; 9 pages open",
+      "check": "from 1.9.0 with old data, Free first, Pro first and both: content, credits and pending deletion dates kept",
       "result": "pass",
-      "ran_on": "test zips 3cae3550 / 64890e4"
-    },
-    {
-      "area": "install",
-      "check": "over the first 1.9.0: no table or saved setting lost; 9 pages open",
-      "result": "pass",
-      "ran_on": "test zips 3cae3550 / 64890e4"
-    },
-    {
-      "area": "core",
-      "check": "through the API: company, job, approval, apply with CV, no CV refused, repeat refused, own job refused, applicants, shortlist, withdraw, edit, delete, six emails; other employers, the candidate and visitors are refused",
-      "result": "pass",
-      "ran_on": "test zips 3cae3550 / 64890e4"
+      "ran_on": "walk commits 960f0ee4 / aa5146f0"
     },
     {
       "area": "admin",
-      "check": "the Another company tab lists the right job and its notice says 1.9.0, in English and German",
+      "check": "every Career Board screen and settings tab; job, board, company and application edit screens",
       "result": "pass",
-      "ran_on": "test zips 3cae3550 / 64890e4"
+      "ran_on": "walk commits 960f0ee4 / aa5146f0"
+    },
+    {
+      "area": "member",
+      "check": "member pages, blocks and shortcodes at 1440 and 390, light and dark, on five themes; right to left; German",
+      "result": "pass",
+      "ran_on": "walk commits 960f0ee4 / aa5146f0"
+    },
+    {
+      "area": "core",
+      "check": "post a job (full and simple form), guest and member apply, applicants, stages, emails",
+      "result": "pass",
+      "ran_on": "walk commits 960f0ee4 / aa5146f0"
+    },
+    {
+      "area": "api",
+      "check": "routes the app reads, as member, visitor and with a wrong password",
+      "result": "pass",
+      "ran_on": "walk commits 960f0ee4 / aa5146f0"
     },
     {
       "area": "fixes",
-      "check": "card 10635359495, in the browser, also at 390 px",
+      "check": "deletion notice and Cancel for a paused employer and candidate: Free alone and with Pro, BuddyX Pro and Reign, 1440 and 390, light and dark; jobs and applications come back",
       "result": "pass",
-      "ran_on": "commit bbd9bd32"
+      "ran_on": "final commits 0e8f4926 / a0ec04c1"
     },
     {
       "area": "fixes",
-      "check": "card 10634806964",
+      "check": "account deletion by password, by owner and by emailed link, with saved guest applications (six scenarios, Free with Pro)",
       "result": "pass",
-      "ran_on": "commit 0515a8c3"
+      "ran_on": "final commits 0e8f4926 / a0ec04c1"
     },
     {
       "area": "fixes",
-      "check": "the three 1.9.0 cards of 23 December",
+      "check": "scheduled jobs: Jobs list, counts and filter, My Jobs, job API per role; an edit cannot publish early; pause and Cancel keep the go-live date",
       "result": "pass",
-      "ran_on": "commits ea51e1f4 / 3306045"
+      "ran_on": "final commits 0e8f4926 / a0ec04c1"
+    },
+    {
+      "area": "fixes",
+      "check": "selected state of Saved, job filters, list and board, editor buttons on BuddyX and BuddyX Pro; pipeline tabs on BuddyX Pro",
+      "result": "pass",
+      "ran_on": "final commits 0e8f4926 / a0ec04c1"
+    },
+    {
+      "area": "fixes",
+      "check": "Join page with and without a privacy page; Pending Review links; no lone Filter button; empty category hidden; saved job with no type; apply email error at its step; kept job notice; application title; Submitted badge; Dismiss button",
+      "result": "pass",
+      "ran_on": "final commits 0e8f4926 / a0ec04c1"
     }
   ],
   "untested": [
-    "the full 1.8.7 walk was not repeated on 1.9.0; its screens at 390 px and in dark mode were last walked on 1.8.7 (b7ae7da1 / 2fe59b9)",
+    "the full walk was not repeated on the final commits: the change was read in full and its effects were walked",
+    "clean install and 1.9.0 update of the final zips were run by the developer, not by QA",
     "PHP 8.1 to 8.4",
-    "other themes",
-    "real payments",
+    "a real payment inside Career Board",
     "real AI answers",
-    "multisite",
-    "phones (10631037155)"
+    "many rows",
+    "multisite in the browser",
+    "Action Scheduler",
+    "the phone app and push"
   ],
   "observations": [
-    "Changes after bbd9bd32 are texts, translations, docs, tests and @since notes only: diff read."
+    "The kept job notice takes the site colour for its border, so it is red on BuddyX. Cosmetic.",
+    "My Jobs has no Scheduled filter; scheduled jobs are listed under All."
   ]
 }
