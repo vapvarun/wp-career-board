@@ -63,7 +63,8 @@ final class AuthEndpoint extends RestController {
 					'username'    => array(
 						'required'          => true,
 						'type'              => 'string',
-						'sanitize_callback' => 'sanitize_text_field',
+						'maxLength'         => 100,
+						'validate_callback' => 'rest_validate_request_arg',
 						'description'       => __( 'Your email address or username.', 'wp-career-board' ),
 					),
 					'password'    => array(
@@ -219,43 +220,45 @@ final class AuthEndpoint extends RestController {
 	 * @return \WP_REST_Response|\WP_Error
 	 */
 	public function issue_app_password( \WP_REST_Request $request ) {
-		// Throttle BEFORE a credential is read. Two failure buckets, because
-		// one alone is not enough: the IP bucket stops one host grinding
-		// through passwords, the username bucket stops a distributed run at a
-		// single account. Only rejected CREDENTIALS count against them.
-		// Normalise as core does, to a fixed point (one pass is not idempotent: core
-		// sanitises again inside get_user_by() and wp_authenticate()), so every spelling
-		// of one login shares the account's bucket and the sign-in tries what was counted.
-		$username = (string) $request->get_param( 'username' );
-		do {
-			$raw      = $username;
-			$username = trim( sanitize_user( $raw ) );
-		} while ( $username !== $raw );
-		$account = get_user_by( 'login', $username );
-		if ( ! $account && is_email( $username ) ) {
-			$account = get_user_by( 'email', $username );
-		}
-		$ip      = AppCredentials::client_ip();
-		$buckets = array( 'ip:' . $ip, 'user:' . strtolower( $account ? $account->user_login : $username ) );
-
-		foreach ( $buckets as $bucket ) {
-			if ( AppCredentials::is_locked_out( $bucket ) ) {
-				return new \WP_Error(
-					'wcb_too_many_attempts',
-					__( 'Too many sign-in attempts. Please wait a few minutes and try again.', 'wp-career-board' ),
-					array( 'status' => 429 )
-				);
-			}
-		}
-
-		// The per-IP ceiling on TOTAL attempts, so a slow probe that never
-		// trips the failure lockout is still bounded.
+		// The per-IP ceiling on TOTAL attempts runs first, before any username work, so a
+		// slow probe that never trips the failure lockout is still bounded.
+		$ip = AppCredentials::client_ip();
 		if ( ! AppCredentials::record_attempt( $ip ) ) {
 			return new \WP_Error(
 				'wcb_too_many_attempts',
 				__( 'Too many sign-in attempts. Please wait a few minutes and try again.', 'wp-career-board' ),
 				array( 'status' => 429 )
 			);
+		}
+
+		// Core sanitizes the login again inside get_user_by() and wp_authenticate(), and one
+		// sanitize_user() pass is not idempotent. A login it would change (entities, octets,
+		// padding) or one over 100 characters gets the uniform answer before any lookup, so the
+		// bucket below is always keyed on the exact login core tries. No real login changes.
+		$username = (string) $request->get_param( 'username' );
+		if ( strlen( $username ) > 100 || trim( sanitize_user( $username ) ) !== $username ) {
+			return AppCredentials::login_failed();
+		}
+
+		// Three buckets: the IP, the login as typed, and the account it resolves to (login and email
+		// spellings of one account share it). The account bucket alone must not say 429, or a
+		// locked account would show itself to someone who typed its email: it answers with the
+		// uniform 401. Only rejected CREDENTIALS count against them.
+		$account = get_user_by( 'login', $username );
+		if ( ! $account && is_email( $username ) ) {
+			$account = get_user_by( 'email', $username );
+		}
+		$said    = array( 'ip:' . $ip, 'user:' . strtolower( $username ) );
+		$buckets = array_unique( array_merge( $said, array( 'user:' . strtolower( $account ? $account->user_login : $username ) ) ) );
+
+		foreach ( $buckets as $bucket ) {
+			if ( AppCredentials::is_locked_out( $bucket ) ) {
+				return in_array( $bucket, $said, true ) ? new \WP_Error(
+					'wcb_too_many_attempts',
+					__( 'Too many sign-in attempts. Please wait a few minutes and try again.', 'wp-career-board' ),
+					array( 'status' => 429 )
+				) : AppCredentials::login_failed();
+			}
 		}
 
 		$app_name = (string) $request->get_param( 'app_name' );

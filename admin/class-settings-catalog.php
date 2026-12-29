@@ -272,7 +272,7 @@ final class SettingsCatalog {
 				'type'    => 'boolean',
 				'label'   => __( 'App Password Sign-In', 'wp-career-board' ),
 				'toggle'  => __( 'Let members sign in to the mobile app by typing their website password', 'wp-career-board' ),
-				'help'    => __( 'On by default, so the app signs members in the same way as every other Wbcom app. Members with two-factor authentication are sent to your normal login page instead, where two-factor and your security plugins apply and no password reaches the app. The route accepts real account passwords, limits tries and needs https; turn this off if you do not use the app or prefer the browser sign-in only.', 'wp-career-board' ),
+				'help'    => __( 'On by default, so the app signs members in the same way as every other Wbcom app. Administrators and editors, and members with two-factor authentication (BuddyNext, Two Factor, Wordfence Login Security or WP 2FA), are sent to your normal login page instead, where two-factor and your security plugins apply and no password reaches the app. The route accepts real account passwords, limits tries and needs https; turn this off if you do not use the app or prefer the browser sign-in only.', 'wp-career-board' ),
 			),
 			'deadline_auto_close'        => array(
 				'section' => 'listings',

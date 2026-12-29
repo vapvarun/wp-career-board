@@ -511,14 +511,40 @@ wp_cache_flush();
 	wcb_auth_check( 'second-factor.refuses-mint', 409 === $wcb_status && 'wcb_second_factor' === ( $wcb_body['code'] ?? '' ) && 1 === $wcb_rows(), "status {$wcb_status}" );
 	wcb_auth_check( 'second-factor.not-a-failed-attempt', ! AppCredentials::is_locked_out( 'user:' . strtolower( $wcb_user->user_login ) ) );
 
-	// Entity spellings of one login share its lockout, including ones a second sanitize pass changes again.
-	$wcb_variants = array( $wcb_user->user_login . '%4&a;1@example.org', $wcb_user->user_login . '%4%4&a;11' );
+	// Staff always sign in on the website; so does every member where another plugin owns sign-in.
+	$wcb_ed = wp_insert_user( array( 'user_login' => 'wcbqaed' . wp_generate_password( 4, false, false ), 'user_pass' => $wcb_pw, 'user_email' => 'wcbqaed' . wp_generate_password( 4, false, false ) . '@example.test', 'role' => 'editor' ) );
+	list( $wcb_status, $wcb_body ) = $wcb_call( get_user_by( 'ID', $wcb_ed )->user_login, $wcb_pw, '198.51.100.5' );
+	wcb_auth_check( 'second-factor.editor-sent-to-website', 409 === $wcb_status && 'wcb_second_factor' === ( $wcb_body['code'] ?? '' ) && 0 === count( \WP_Application_Passwords::get_user_application_passwords( $wcb_ed ) ), "status {$wcb_status}" );
+	wp_delete_user( $wcb_ed );
+	$wcb_owner = static fn( $info ) => array_merge( (array) $info, array( 'owner' => 'other-plugin' ) );
+	add_filter( 'wcb_app_connect_bridge', $wcb_owner );
+	list( $wcb_status, $wcb_body ) = $wcb_call( $wcb_user->user_login, $wcb_pw, '198.51.100.6' );
+	remove_filter( 'wcb_app_connect_bridge', $wcb_owner );
+	wcb_auth_check( 'second-factor.other-plugin-owns-sign-in', 409 === $wcb_status && 1 === $wcb_rows(), "status {$wcb_status}" );
+
+	// A locked account reached by its email does not say it exists.
 	foreach ( range( 0, 4 ) as $wcb_i ) {
-		$wcb_call( $wcb_variants[ $wcb_i % 2 ], 'wrong-' . $wcb_i, '203.0.113.' . ( 10 + $wcb_i ) );
+		$wcb_call( $wcb_user->user_login, 'wrong-' . $wcb_i, '203.0.113.' . ( 70 + $wcb_i ) );
 	}
-	list( $wcb_status, $wcb_body ) = $wcb_call( $wcb_user->user_login, $wcb_pw, '203.0.113.99' );
-	wcb_auth_check( 'ratelimit.entity-variants-share-bucket', 429 === $wcb_status, "status {$wcb_status}" );
+	list( $wcb_s1, $wcb_b1 ) = $wcb_call( $wcb_user->user_email, $wcb_pw, '203.0.113.90' );
+	list( $wcb_s2, $wcb_b2 ) = $wcb_call( 'nobody' . wp_generate_password( 4, false, false ) . '@example.org', $wcb_pw, '203.0.113.91' );
+	list( $wcb_s3, )         = $wcb_call( $wcb_user->user_login, $wcb_pw, '203.0.113.92' );
+	wcb_auth_check( 'ratelimit.locked-account-not-revealed-by-email', 401 === $wcb_s1 && $wcb_s1 === $wcb_s2 && ( $wcb_b1['code'] ?? '' ) === ( $wcb_b2['code'] ?? 'x' ) && 1 === $wcb_rows(), "email {$wcb_s1}, unknown {$wcb_s2}" );
+	wcb_auth_check( 'ratelimit.typed-login-still-429', 429 === $wcb_s3, "status {$wcb_s3}" );
 	AppCredentials::clear_failures( 'user:' . strtolower( $wcb_user->user_login ) );
+
+	// A login core would rewrite never reaches the account, even with the right password.
+	$wcb_login = $wcb_user->user_login;
+	$wcb_bad   = array( $wcb_user->user_email . '&amp;', $wcb_user->user_email . '&nbsp;', ' ' . $wcb_login . ' ', $wcb_login . '%4&a;1@example.org', $wcb_login . '%4%4&a;11' );
+	$wcb_ok    = true;
+	foreach ( $wcb_bad as $wcb_i => $wcb_spelling ) {
+		list( $wcb_status, $wcb_body ) = $wcb_call( $wcb_spelling, $wcb_pw, '203.0.113.' . ( 10 + $wcb_i ) );
+		$wcb_ok = $wcb_ok && 401 === $wcb_status && 'wcb_login_failed' === ( $wcb_body['code'] ?? '' );
+	}
+	wcb_auth_check( 'ratelimit.rewritten-spellings-refused', $wcb_ok && 1 === $wcb_rows(), 'right password, rewritten login: uniform 401, nothing minted' );
+	wcb_auth_check( 'ratelimit.refusal-not-a-failure', ! AppCredentials::is_locked_out( 'user:' . strtolower( $wcb_login ) ) );
+	list( $wcb_status, ) = $wcb_call( str_repeat( 'a', 101 ), $wcb_pw, '203.0.113.50' );
+	wcb_auth_check( 'ratelimit.overlong-login-refused', 400 === $wcb_status && 1 === $wcb_rows(), "status {$wcb_status}" );
 
 	remove_filter( 'wcb_app_enabled', '__return_true', 99 );
 	remove_filter( 'wp_is_application_passwords_available', '__return_true' );

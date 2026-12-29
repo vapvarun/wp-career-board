@@ -173,11 +173,7 @@ final class AppCredentials {
 		}
 
 		if ( ! $user instanceof WP_User ) {
-			return new WP_Error(
-				'wcb_login_failed',
-				__( 'The username or password you entered is incorrect.', 'wp-career-board' ),
-				array( 'status' => 401 )
-			);
+			return self::login_failed();
 		}
 
 		// `wp_authenticate()` does not log anyone in, but a site's own filters
@@ -525,11 +521,7 @@ final class AppCredentials {
 				// Uniform on purpose: `invalid_username` vs
 				// `incorrect_password` is exactly the oracle that answers
 				// "does this account exist?".
-				return new WP_Error(
-					'wcb_login_failed',
-					__( 'The username or password you entered is incorrect.', 'wp-career-board' ),
-					array( 'status' => 401 )
-				);
+				return self::login_failed();
 			}
 		}
 
@@ -545,6 +537,21 @@ final class AppCredentials {
 		}
 
 		return self::second_factor_error();
+	}
+
+	/**
+	 * The one answer for a wrong login or password: telling them apart says whether an account exists.
+	 *
+	 * @since 1.9.1
+	 *
+	 * @return WP_Error
+	 */
+	public static function login_failed(): WP_Error {
+		return new WP_Error(
+			'wcb_login_failed',
+			__( 'The username or password you entered is incorrect.', 'wp-career-board' ),
+			array( 'status' => 401 )
+		);
 	}
 
 	/**
@@ -565,8 +572,9 @@ final class AppCredentials {
 	/**
 	 * Does this member have a second factor that only the website can complete?
 	 *
-	 * Two Factor, Wordfence Login Security and WP 2FA run their second step AFTER
-	 * the password check, so `wp_authenticate()` succeeds for those members.
+	 * BuddyNext, Two Factor, Wordfence Login Security and WP 2FA run their second
+	 * step AFTER the password check, so `wp_authenticate()` succeeds for those
+	 * members. Administrators and editors always sign in on the website.
 	 *
 	 * @since 1.9.1
 	 *
@@ -574,8 +582,14 @@ final class AppCredentials {
 	 * @return bool
 	 */
 	private static function requires_interactive( WP_User $user ): bool {
-		$id    = (int) $user->ID;
-		$needs = ( class_exists( 'Two_Factor_Core' ) && method_exists( 'Two_Factor_Core', 'is_user_using_two_factor' ) && \Two_Factor_Core::is_user_using_two_factor( $id ) )
+		$id     = (int) $user->ID;
+		$bn_2fa = class_exists( '\BuddyNext\Auth\TwoFactorService' );
+		// Fails closed: staff accounts always sign in on the website, and so does every member of a
+		// site where another plugin owns sign-in and we cannot ask whether it has a second factor.
+		$needs = user_can( $user, 'manage_options' ) || user_can( $user, 'edit_others_posts' )
+			|| ( 'wp-career-board' !== ( AppConnect::bridge_info()['owner'] ?? '' ) && ! $bn_2fa )
+			|| ( $bn_2fa && ( \BuddyNext\Auth\TwoFactorService::is_enabled( $id ) || \BuddyNext\Auth\TwoFactorService::is_required_for( $user ) ) )
+			|| ( class_exists( 'Two_Factor_Core' ) && method_exists( 'Two_Factor_Core', 'is_user_using_two_factor' ) && \Two_Factor_Core::is_user_using_two_factor( $id ) )
 			|| ( class_exists( '\WordfenceLS\Controller_Users' ) && method_exists( '\WordfenceLS\Controller_Users', 'has_2fa_active' ) && \WordfenceLS\Controller_Users::shared()->has_2fa_active( $user ) )
 			|| ( class_exists( '\WP2FA\Admin\Helpers\User_Helper' ) && method_exists( '\WP2FA\Admin\Helpers\User_Helper', 'is_user_using_two_factor' ) && \WP2FA\Admin\Helpers\User_Helper::is_user_using_two_factor( $id ) );
 
