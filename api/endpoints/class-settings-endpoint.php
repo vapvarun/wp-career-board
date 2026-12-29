@@ -129,6 +129,8 @@ final class SettingsEndpoint extends RestController {
 				// never shows a button that 403s on this version.
 				'reporting'            => true,
 				'blocking'             => true,
+				// POST /users/{id}/report: a member can report another member.
+				'report_members'       => true,
 				'account_deletion'     => true,
 			),
 			// White-label branding. Free serves its own settings (with neutral

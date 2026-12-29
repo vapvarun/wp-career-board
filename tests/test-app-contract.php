@@ -144,6 +144,18 @@ $wcb_chk( 0 === ( $wcb_row()['jobId'] ?? null ), 'deleted job: jobId is 0, no er
 
 wp_set_current_user( 0 );
 wp_delete_post( $wcb_app, true );
+// Report a member (Apple 1.2): the flag, the reasons, and the route.
+$wcb_chk( true === ( ( (array) $wcb_get( $wcb_config )->get_data() )['features']['report_members'] ?? null ), 'config: features.report_members is true' );
+$wcb_chk( ! empty( ( (array) $wcb_get( $wcb_config )->get_data() )['report_reasons']['member'] ), 'config: member report reasons are sent' );
+wp_set_current_user( $wcb_a );
+$wcb_rep = new WP_REST_Request( 'POST', '/wcb/v1/users/' . $wcb_b . '/report' );
+$wcb_rep->set_param( 'reason', 'spam' );
+$wcb_chk( 200 === rest_do_request( $wcb_rep )->get_status() && 1 === (int) get_user_meta( $wcb_b, '_wcb_member_flag_count', true ), 'reporting another member stores the report' );
+$wcb_own = new WP_REST_Request( 'POST', '/wcb/v1/users/' . $wcb_a . '/report' );
+$wcb_own->set_param( 'reason', 'spam' );
+$wcb_chk( rest_do_request( $wcb_own )->get_status() >= 400 && '' === (string) get_user_meta( $wcb_a, '_wcb_member_flag_count', true ), 'reporting yourself is refused and stores nothing' );
+wp_set_current_user( 0 );
+
 wp_delete_user( $wcb_a );
 wp_delete_user( $wcb_b );
 

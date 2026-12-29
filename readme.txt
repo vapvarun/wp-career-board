@@ -66,6 +66,7 @@ Go to Career Board → Settings → Import and use the built-in migration tool. 
 
 Small additions for the mobile app.
 
+* New      - Members can report another member from the mobile app.
 * Improve  - My Applications in the mobile app shows the company logo, and the app shows your site logo when no job board logo is set.
 * Improve  - German, Spanish, French, Korean and Dutch are complete again: about 300 texts that showed in English are translated.
 * Fix      - Delete my account now asks you to confirm with your password, pauses and hides the account, its applications included, for 7 days so you can cancel, then deletes everything you posted with it; payment and credit records are kept without your name, and posts or pages you wrote for the site pass to the site administrator.
