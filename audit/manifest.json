@@ -5526,5 +5526,17 @@
     "adapter_undefined_calls": [],
     "registry_bypasses": [],
     "registry_strategy": []
-  }
+  },
+  "entry_point_exceptions": [
+    {
+      "data": "member reports (Report a member)",
+      "surfaces": {
+        "frontend": "none for now by decision",
+        "rest": "POST report route for a member target, behind features.report_members",
+        "admin": "moderation or reported-content queue, type Member",
+        "app": "Report on member menus"
+      },
+      "decision": "Owner decision 2026-12-29: no website button to report a member for now. Members report other members from the app; admins review them in the queue. Add the website button in a later version."
+    }
+  ]
 }
