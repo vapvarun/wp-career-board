@@ -5,7 +5,7 @@
         "version": "1.9.1"
     },
     "generated": {
-        "at": "2026-12-28T14:32:44+00:00",
+        "at": "2026-12-29T09:13:38+00:00",
         "manifest_at": "2026-10-26T00:00:00Z",
         "manifest_branch": "1.8.3"
     },
@@ -396,8 +396,8 @@
             "skipped": 0
         },
         "hooks_fired": {
-            "total": 102,
-            "covered": 50,
+            "total": 103,
+            "covered": 51,
             "uncovered": 52,
             "skipped": 201,
             "covered_items": [
@@ -551,6 +551,10 @@
                 },
                 {
                     "name": "wcb_upload_link_keys",
+                    "consumer_count": 1
+                },
+                {
+                    "name": "wcb_application_anonymised",
                     "consumer_count": 1
                 },
                 {
@@ -950,15 +954,15 @@
     },
     "summary": {
         "categories_checked": 5,
-        "items_total": 207,
-        "items_covered": 126,
+        "items_total": 208,
+        "items_covered": 127,
         "items_uncovered": 81,
         "items_skipped": 201,
-        "coverage_percent": 60.9
+        "coverage_percent": 61.1
     },
     "drift": {
-        "previous_uncovered": 82,
+        "previous_uncovered": 81,
         "current_uncovered": 81,
-        "delta": -1
+        "delta": 0
     }
 }

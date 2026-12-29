@@ -318,10 +318,23 @@ $gone = $user( 'gone' );
 $bulk_applications( $gone, $job, 300 );
 $mjobs_apps = array();
 $kept_apps = $wpdb->get_col( $wpdb->prepare( "SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = '_wcb_candidate_id' AND meta_value = %s", (string) $gone ) );
+$told = array();
+add_action( 'wcb_application_anonymised', $hear = static function ( $id ) use ( &$told ): void { $told[] = (int) $id; } );
 wp_delete_user( $gone );
 $ok( 1 === count( $pending( $gone ) ), 'deleting the user queues one job' );
 $runs = $drain( $gone );
+remove_action( 'wcb_application_anonymised', $hear );
+$ok( $kept_apps && ! array_diff( array_map( 'intval', $kept_apps ), $told ), 'add-ons hear about each anonymised application (' . count( $told ) . ')' );
 $ok( $runs >= 3 && 0 === $count_apps( $gone ), "its applications were cleared in {$runs} runs" );
+
+// 8b. An add-on that says it holds rows for a member with nothing else here gets the job queued.
+$held = $user( 'held' );
+$mine = static fn( $found, $id ) => $found || (int) $id === $held;
+add_filter( 'wcb_member_has_data', $mine, 10, 2 );
+wp_delete_user( $held );
+remove_filter( 'wcb_member_has_data', $mine );
+$ok( 1 === count( $pending( $held ) ), 'an add-on\'s data queues the clean-up job' );
+$drain( $held );
 
 // 9. A user deleted in wp-admin: what was saved as a guest under their address is matched only after a claim.
 WP_CLI::log( '--- data saved as a guest ---' );

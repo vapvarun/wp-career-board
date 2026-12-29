@@ -25,7 +25,7 @@
     "tables": 3,
     "capabilities": 13,
     "services": 55,
-    "hooks_fired": 303,
+    "hooks_fired": 304,
     "hooks_unique": 206,
     "cron": 12,
     "wp_cli": 7
