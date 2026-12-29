@@ -940,7 +940,9 @@ class AccountDeletionService {
 		// The member's own uploads are noted now, before core's reassign makes them someone else's: whoever deletes the
 		// account and whatever the keep/anonymise setting, they go unless kept content still uses them.
 		$files = array_values( array_unique( array_merge( array_map( 'intval', (array) ( $state['files'] ?? array() ) ), self::private_file_ids( $user_id ), self::linked_upload_ids( $user_id ) ) ) );
-		if ( empty( $state['request'] ) && ! isset( $state['index'] ) && ! $files && ! self::has_data( $user_id ) ) {
+		// Their resumes too: a reassign would otherwise leave them public under the administrator's name.
+		$resumes = array_values( array_unique( array_merge( array_map( 'intval', (array) ( $state['resumes'] ?? array() ) ), self::resume_ids( $user_id ) ) ) );
+		if ( empty( $state['request'] ) && ! isset( $state['index'] ) && ! $files && ! $resumes && ! self::has_data( $user_id ) ) {
 			return;
 		}
 		$user  = get_userdata( $user_id );
@@ -957,6 +959,7 @@ class AccountDeletionService {
 				'restore'   => false,
 				'site_only' => $site_only && empty( $state['request'] ),
 				'files'     => $files,
+				'resumes'   => $resumes,
 			)
 		);
 		update_option( self::STATE_PREFIX . $user_id, $state, false );
@@ -985,6 +988,18 @@ class AccountDeletionService {
 		$own = $wpdb->get_col( $wpdb->prepare( "SELECT a.ID FROM {$wpdb->posts} a INNER JOIN {$wpdb->postmeta} m ON m.post_id = a.ID AND m.meta_key = %s WHERE a.post_type = 'attachment' AND a.post_author = %d", \WCB\Core\ImageUpload::META, $user_id ) );
 		// phpcs:enable
 		return array_values( array_unique( array_filter( array_map( 'intval', array_merge( $linked, $child, $own ) ) ) ) );
+	}
+
+	/**
+	 * The member's resumes (Pro's eraser deletes them), noted while they are still theirs.
+	 *
+	 * @param int $user_id Member.
+	 * @return int[]
+	 */
+	private static function resume_ids( int $user_id ): array {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- type_status_date index; a member has a handful of resumes.
+		return array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_type = 'wcb_resume' AND post_author = %d", $user_id ) ) );
 	}
 
 	/**
@@ -1103,6 +1118,7 @@ class AccountDeletionService {
 					'delete'    => (bool) $state['delete'],
 					'limit'     => $batch,
 					'files'     => array_map( 'intval', (array) ( $state['files'] ?? array() ) ),
+					'resumes'   => array_map( 'intval', (array) ( $state['resumes'] ?? array() ) ),
 				),
 				(int) $state['index']
 			);

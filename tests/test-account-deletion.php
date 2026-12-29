@@ -692,6 +692,23 @@ foreach ( array( $wa_logo, $lib ) as $id ) {
 	wp_delete_attachment( $id, true );
 }
 
+// 24b. Deleted in wp-admin with a reassign: the candidate's resume (their own profile) goes with its photo, not left
+// public under the administrator's name. Pro's eraser deletes resumes; Free notes them before the reassign.
+if ( class_exists( '\\WCB\\Pro\\Modules\\Privacy\\PrivacyModule' ) ) {
+	WP_CLI::log( '--- wp-admin delete with reassign: resume ---' );
+	$rc     = $user( 'rcand' );
+	$rc_res = (int) wp_insert_post( array( 'post_type' => 'wcb_resume', 'post_status' => 'publish', 'post_title' => "{$tag} rc resume", 'post_author' => $rc, 'meta_input' => array( '_wcb_resume_public' => '1', '_wcb_resume_summary' => 'call 555-0100' ) ) );
+	list( $rc_photo, $rc_photo_file ) = $upload( 'rc-photo.png', 0, $rc );
+	update_post_meta( $rc_res, '_wcb_resume_photo_id', $rc_photo );
+	wp_delete_user( $rc, $adm );
+	$ok( 1 === count( $pending( $rc ) ), 'a resume alone queues the job' );
+	$drain( $rc );
+	clean_post_cache( $rc_res );
+	clean_post_cache( $rc_photo );
+	$ok( ! get_post( $rc_res ), 'the resume is deleted, not handed to the administrator (' . get_post_status( $rc_res ) . ')' );
+	$ok( ! get_post( $rc_photo ) && ! file_exists( $rc_photo_file ), 'its photo and file are gone' );
+}
+
 // 25. The member's request is found by their exact id, however many requests name ids that start the same.
 WP_CLI::log( '--- request matched by exact id ---' );
 $exact = $user( 'exact' );

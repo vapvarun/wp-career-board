@@ -126,11 +126,12 @@ class GdprModule {
 		 * Each entry: `label`, `export( array $subject ): array` (privacy
 		 * exporter items) and `erase( array $subject ): array{removed:int,
 		 * retained:int, messages:string[], done?:bool}`. `$subject` is
-		 * `array{user_id:int, email:string, closing?:bool, delete?:bool, limit?:int}`;
+		 * `array{user_id:int, email:string, closing?:bool, delete?:bool, limit?:int, files?:int[], resumes?:int[]}`;
 		 * user_id is 0 for a guest, `closing` is true only when the account itself
 		 * is being deleted, `delete` is true when the member deleted it themselves
 		 * (delete what they posted, never anonymise). Erase at most `limit` rows a
-		 * call (0: no limit) and return `done` false while more are left.
+		 * call (0: no limit) and return `done` false while more are left. `files` and `resumes` are the member's own
+		 * uploads and resumes, noted before a reassign could make them someone else's.
 		 *
 		 * @since 1.8.0
 		 * @since 1.9.1 `delete`, `limit` and `done`.
