@@ -56,11 +56,14 @@ foreach ( glob( 'languages/' . $domain . '-*.po' ) as $po ) {
 		$keys[ wcb_po_key( $entry ) ] = true;
 		$state                         = wcb_po_state( $entry );
 		++$count[ $state ];
-		if ( 'done' !== $state ) {
-			continue;
+		if ( 'fuzzy' === $state ) {
+			continue; // Never compiled.
 		}
 		$forms = is_array( $entry['str'] ) ? array_values( $entry['str'] ) : array( (string) $entry['str'] );
 		foreach ( $forms as $n => $form ) {
+			if ( '' === (string) $form ) {
+				continue; // Shows in English.
+			}
 			$source = ( 0 === $n || null === $entry['plural'] ) ? (string) $entry['id'] : (string) $entry['plural'];
 			foreach ( wcb_po_problems( $source, $form, $protect ) as $problem ) {
 				$broken[] = sprintf( '%s "%s": %s', $locale, $entry['id'], $problem );
