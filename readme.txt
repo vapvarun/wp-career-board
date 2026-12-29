@@ -69,6 +69,7 @@ Safer account deletion with 7 days to cancel, and fixes for employers and the mo
 * New      - Members can report another member from the mobile app.
 * Improve  - My Applications in the mobile app shows the company logo, and the app shows your site logo when no job board logo is set.
 * Improve  - German, Spanish, French, Korean and Dutch: about 300 texts that showed in English are translated.
+* Fix      - The mobile app's email and password sign-in is on by default like the other apps; a site that turned App Password Sign-In off stays off, a member with two-factor authentication is sent to the website, the route closes when the app is off, and entity spellings of one login share its lockout.
 * Fix      - Delete my account now asks you to confirm with your password, pauses and hides the account, its applications included, for 7 days so you can cancel, then deletes everything you posted with it; payment and credit records are kept without your name, and posts or pages you wrote for the site pass to the site administrator.
 * Fix      - Delete my account shows what goes first, then asks for your password and starts the 7-day wait at once; "I don't know my password" emails a confirmation link instead, and there is no word to type; cancelling sends one email saying so.
 * Fix      - Delete my account: a wrong password is said right under the password field; on a phone the message was below the screen.

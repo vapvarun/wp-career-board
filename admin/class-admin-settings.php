@@ -1367,7 +1367,7 @@ class AdminSettings {
 			<div class="wcb-settings-row-control">
 				<label class="wcb-toggle-label">
 					<span class="wcb-toggle">
-						<input type="checkbox" name="wcb_settings[app_password_login]" value="1" <?php checked( ! empty( $settings['app_password_login'] ) ); ?>>
+						<input type="checkbox" name="wcb_settings[app_password_login]" value="1" <?php checked( Settings::bool( 'app_password_login' ) ); ?>>
 						<span class="wcb-toggle-slider"></span>
 					</span>
 					<?php echo esc_html( SettingsCatalog::text( 'app_password_login', 'toggle' ) ); ?>

@@ -23,9 +23,10 @@
  * TLS-gated, rate-limited per IP AND per username before any credential is
  * read (failures only — an honest member's typo is cleared on success), capped
  * per IP on TOTAL attempts so even a slow distributed probe is bounded,
- * uniform in its failure message so it cannot enumerate accounts, off when the
- * owner turns it off, and silent about the password in every log and error
- * path.
+ * uniform in its failure message so it cannot enumerate accounts, closed when
+ * the owner turns it off or the app itself is off, refused for a member with a
+ * second factor (their factor runs on the website), and silent about the
+ * password in every log and error path.
  *
  * @package WP_Career_Board
  * @since   1.7.2
@@ -100,27 +101,22 @@ final class AppCredentials {
 	/**
 	 * Is the credentials exchange available on this site?
 	 *
-	 * OWNER SWITCH, DEFAULT OFF — and the default is the point.
+	 * ON BY DEFAULT since 1.9.1 (owner, 2026-12-29: every Wbcom app signs in the
+	 * same way). Two things must hold: the app itself is on (`AppConnect::app_enabled()`,
+	 * the same answer `settings/app-config` advertises, so advertised and enforced
+	 * state cannot drift), and the owner has not switched App Password Sign-In off.
+	 * Only a key that was never saved takes the default; a stored 0 stays off.
 	 *
-	 * Most Career Board sites never install the app. Shipping this ON would put
-	 * a password-accepting endpoint on every one of them to serve the minority
-	 * that do, and a route that accepts real account passwords is exactly the
-	 * kind of surface that should be opted into rather than out of. An owner who
-	 * never heard of it should not be running it.
-	 *
-	 * Defaulting OFF costs the app nothing it cannot afford, because password
-	 * sign-in is NOT the app's only door: `AppConnect`'s browser hand-off is the
-	 * primary flow and the one the sign-in screen offers first. It sends the
-	 * member to their own wp-login, where 2FA and every security plugin apply,
-	 * and comes back with a credential — no password ever reaches this route.
-	 * Password sign-in is the convenience path, so it is the one that waits for
-	 * a deliberate yes.
+	 * The route still accepts real account passwords, so every guard stays: TLS,
+	 * per-IP and per-account lockout, a per-IP ceiling, one uniform failure
+	 * message, and members with a second factor sent to the website.
 	 *
 	 * @since 1.7.2
+	 * @since 1.9.1 Defaults to on; closed whenever the app is off.
 	 * @return bool
 	 */
 	public static function is_enabled(): bool {
-		$on = \WCB\Admin\Settings::bool( 'app_password_login', false );
+		$on = AppConnect::app_enabled() && \WCB\Admin\Settings::bool( 'app_password_login' );
 
 		/**
 		 * Filter whether members may exchange a WordPress password for an
@@ -188,6 +184,13 @@ final class AppCredentials {
 		// may have primed a session. The app is a stateless client; the
 		// credential it gets back IS the session.
 		wp_clear_auth_cookie();
+
+		// A password is one factor. A member with a second one signs in through core's
+		// authorize screen, where their two-factor plugin runs; minting here would walk
+		// them past it. Not a failed attempt: the password was right.
+		if ( self::requires_interactive( $user ) ) {
+			return self::second_factor_error();
+		}
 
 		if ( ! wp_is_application_passwords_available_for_user( $user ) ) {
 			return new WP_Error(
@@ -541,10 +544,50 @@ final class AppCredentials {
 			);
 		}
 
+		return self::second_factor_error();
+	}
+
+	/**
+	 * The answer that sends a member to the website for their second step.
+	 *
+	 * @since 1.9.1
+	 *
+	 * @return WP_Error
+	 */
+	private static function second_factor_error(): WP_Error {
 		return new WP_Error(
 			'wcb_second_factor',
 			__( 'This site needs another step to sign you in. Use the WordPress approval screen instead.', 'wp-career-board' ),
 			array( 'status' => 409 )
 		);
+	}
+
+	/**
+	 * Does this member have a second factor that only the website can complete?
+	 *
+	 * Two Factor, Wordfence Login Security and WP 2FA run their second step AFTER
+	 * the password check, so `wp_authenticate()` succeeds for those members.
+	 *
+	 * @since 1.9.1
+	 *
+	 * @param WP_User $user The member who passed the password check.
+	 * @return bool
+	 */
+	private static function requires_interactive( WP_User $user ): bool {
+		$id    = (int) $user->ID;
+		$needs = ( class_exists( 'Two_Factor_Core' ) && method_exists( 'Two_Factor_Core', 'is_user_using_two_factor' ) && \Two_Factor_Core::is_user_using_two_factor( $id ) )
+			|| ( class_exists( '\WordfenceLS\Controller_Users' ) && method_exists( '\WordfenceLS\Controller_Users', 'has_2fa_active' ) && \WordfenceLS\Controller_Users::shared()->has_2fa_active( $user ) )
+			|| ( class_exists( '\WP2FA\Admin\Helpers\User_Helper' ) && method_exists( '\WP2FA\Admin\Helpers\User_Helper', 'is_user_using_two_factor' ) && \WP2FA\Admin\Helpers\User_Helper::is_user_using_two_factor( $id ) );
+
+		/**
+		 * Filter whether a member must sign in through the website instead of the
+		 * app's password form, e.g. because another plugin gives them a second factor.
+		 *
+		 * @since 1.9.1
+		 *
+		 * @param bool    $needs Whether the member has a second factor.
+		 * @param WP_User $user  The member.
+		 */
+		return (bool) apply_filters( 'wcb_app_password_requires_interactive', $needs, $user );
 	}
 }
