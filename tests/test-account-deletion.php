@@ -638,6 +638,96 @@ foreach ( $sql as $q ) {
 }
 $ok( 2 === count( $sql ) && ! $derived, 'no derived table in the plan (' . count( $sql ) . ' queries)' );
 
+// 23. A paused member gets no email and no bell, except the emails about the deletion itself.
+WP_CLI::log( '--- paused: no email or bell ---' );
+$quiet = $user( 'quiet' );
+list( , $body ) = $wcb_rest( 'POST', '/wcb/v1/account/delete', $quiet, array( 'method' => 'email' ) );
+$confirm( (int) $body['request_id'] );
+$mails = array();
+$catch = static function ( $r, $atts ) use ( &$mails ) {
+	$mails[] = (string) $atts['subject'];
+	return $r;
+};
+add_filter( 'pre_wp_mail', $catch, 5, 2 );
+$bells = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}wcb_notifications_log WHERE user_id = %d", $quiet ) );
+$status_mail = new \WCB\Modules\Notifications\Emails\EmailAppStatus();
+( static function () use ( $status_mail, $tag, $quiet ): void {
+	$send = new ReflectionMethod( $status_mail, 'send' );
+	$send->setAccessible( true );
+	$send->invoke( $status_mail, "{$tag}quiet@example.test", array( 'user_name' => 'x' ), $quiet, array( 'object_type' => 'application', 'object_id' => 1 ) );
+	$send->invoke( $status_mail, "{$tag}quiet@example.test", array( 'user_name' => 'x' ) ); // By address only.
+} )();
+$after_bells = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}wcb_notifications_log WHERE user_id = %d", $quiet ) );
+$ok( ! $mails && $bells === $after_bells, 'an ordinary email to a paused member is not sent, by id or by address, and no bell row (' . count( $mails ) . ' mails)' );
+do_action( 'wcb_account_deletion_requested', $quiet, time() + DAY_IN_SECONDS );
+$ok( 1 === count( $mails ), 'the deletion email still goes (' . count( $mails ) . ')' );
+remove_filter( 'pre_wp_mail', $catch, 5 );
+$wcb_rest( 'POST', '/wcb/v1/account/delete/cancel', $quiet );
+$drain( $quiet );
+
+// 24. Deleted in wp-admin with a reassign: the member's own uploads go first, whatever the keep/anonymise setting;
+// a file kept content still uses stays, and a picture they picked from someone else's library is not theirs.
+WP_CLI::log( '--- wp-admin delete with reassign: own uploads ---' );
+$adm      = (int) get_users( array( 'role' => 'administrator', 'orderby' => 'ID', 'order' => 'ASC', 'number' => 1, 'fields' => 'ID' ) )[0];
+$wa       = $user( 'wadel', 'wcb_employer' );
+$wa_co    = (int) wp_insert_post( array( 'post_type' => 'wcb_company', 'post_status' => 'publish', 'post_title' => "{$tag} wa co", 'post_author' => $wa ) );
+list( $wa_logo, $wa_logo_file ) = $upload( 'wa-logo.png', 0, $wa );
+update_post_meta( $wa_co, '_thumbnail_id', $wa_logo );
+list( $wa_loose, $wa_loose_file ) = $upload( 'wa-loose.png', 0, $wa );
+update_post_meta( $wa_loose, \WCB\Core\ImageUpload::META, 1 );
+list( $lib, $lib_file ) = $upload( 'library.png', 0, $adm );
+$wa_job = (int) wp_insert_post( array( 'post_type' => 'wcb_job', 'post_status' => 'publish', 'post_title' => "{$tag} wa job", 'post_author' => $wa ) );
+update_post_meta( $wa_job, '_thumbnail_id', $lib );
+wp_delete_user( $wa, $adm );
+$drain( $wa );
+array_map( 'clean_post_cache', array( $wa_logo, $wa_loose, $lib, $wa_co ) );
+$ok( ! get_post( $wa_loose ) && ! file_exists( $wa_loose_file ), 'the flagged upload is deleted, not handed to the administrator' );
+$ok( ! get_post( $wa_co ) || ( get_post( $wa_logo ) && file_exists( $wa_logo_file ) ), 'the logo of a company that is kept stays with it' );
+$ok( ! get_post( $wa_co ) ? ! get_post( $wa_logo ) : true, 'the logo of a company that is gone is gone too' );
+$ok( get_post( $lib ) && file_exists( $lib_file ), 'a library picture someone else uploaded stays' );
+foreach ( array( $wa_co, $wa_job ) as $id ) {
+	wp_delete_post( $id, true );
+}
+foreach ( array( $wa_logo, $lib ) as $id ) {
+	wp_delete_attachment( $id, true );
+}
+
+// 25. The member's request is found by their exact id, however many requests name ids that start the same.
+WP_CLI::log( '--- request matched by exact id ---' );
+$exact = $user( 'exact' );
+list( , $body ) = $wcb_rest( 'POST', '/wcb/v1/account/delete', $exact, array( 'method' => 'email' ) );
+// The address changed underneath (no profile_update), so only the user id finds the request.
+$wpdb->update( $wpdb->users, array( 'user_email' => "{$tag}exact2@example.test" ), array( 'ID' => $exact ) );
+clean_user_cache( $exact );
+$others = array();
+for ( $i = 0; $i < 12; $i++ ) {
+	$others[] = (int) wp_create_user_request( "{$tag}other{$i}@example.test", 'remove_personal_data', array( Service::APP_DELETE_FLAG => true, Service::REQUEST_USER_KEY => (int) ( $exact . $i ) ) );
+}
+$st = Service::deletion_status( $exact );
+$ok( (int) $body['request_id'] > 0 && (int) $body['request_id'] === (int) $st['request_id'], "still found behind 12 newer requests for ids {$exact}0-{$exact}11 ({$st['status']})" );
+foreach ( $others as $id ) {
+	wp_delete_post( $id, true );
+}
+$wcb_rest( 'POST', '/wcb/v1/account/delete/cancel', $exact );
+
+// 26. The "will be deleted" email's Cancel link never goes to the home page.
+WP_CLI::log( '--- Cancel link ---' );
+$saved = get_option( 'wcb_settings' );
+$cdash = (int) wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => "{$tag} cand dash" ) );
+$cdash_url = (string) get_permalink( $cdash );
+update_option( 'wcb_settings', array_merge( (array) $saved, array( 'candidate_dashboard_page' => 0, 'employer_dashboard_page' => 0 ) ) );
+\WCB\Admin\Settings::flush_cache();
+$none = Service::cancel_url( $exact );
+update_option( 'wcb_settings', array_merge( (array) $saved, array( 'candidate_dashboard_page' => $cdash, 'employer_dashboard_page' => 0 ) ) );
+\WCB\Admin\Settings::flush_cache();
+$emp_url = Service::cancel_url( $user( 'cemp', 'wcb_employer' ) );
+update_option( 'wcb_settings', $saved );
+\WCB\Admin\Settings::flush_cache();
+wp_delete_post( $cdash, true );
+$ok( str_starts_with( $none, admin_url( 'profile.php' ) ), "no dashboard page: the member's wp-admin profile ({$none})" );
+$ok( str_starts_with( $emp_url, $cdash_url ), "an employer with no employer page: the candidate page, which has the same panel ({$emp_url})" );
+$ok( untrailingslashit( $none ) !== untrailingslashit( home_url() ) && untrailingslashit( $emp_url ) !== untrailingslashit( home_url() ), 'never the home page' );
+
 // Clean up.
 foreach ( array_merge( $mjobs, $mjobs_apps, array( $papp ) ) as $id ) {
 	wp_delete_post( $id, true );

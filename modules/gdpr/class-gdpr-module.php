@@ -671,17 +671,16 @@ class GdprModule {
 				++$removed;
 			}
 		}
-		// Files the account-deletion job noted before core could reassign them to someone else: private files always;
-		// on a self-deletion also the member's uploads (a company logo, a resume photo, a replaced picture), unless a
-		// kept post still uses them. Run last, after the listings; otherwise the reassign gives them to the administrator.
+		// Files the account-deletion job noted as the member's own before core could reassign them to someone else:
+		// private files always; the member's uploads (a company logo, a resume photo, a replaced picture) unless a kept
+		// post still uses them, whatever the keep/anonymise setting. Run last, after the listings.
 		foreach ( (array) ( $subject['files'] ?? array() ) as $file ) {
 			$upload = get_post( (int) $file );
 			if ( ! $upload instanceof \WP_Post || 'attachment' !== $upload->post_type ) {
 				continue;
 			}
 			$private = (bool) get_post_meta( $upload->ID, PrivateFiles::META, true );
-			$own     = ! empty( $subject['delete'] ) && (int) $upload->post_author === $subject['user_id'] && ! self::upload_in_use( $upload );
-			if ( ( $private || $own ) && wp_delete_attachment( $upload->ID, true ) ) {
+			if ( ( $private || ! self::upload_in_use( $upload ) ) && wp_delete_attachment( $upload->ID, true ) ) {
 				++$removed;
 			}
 		}

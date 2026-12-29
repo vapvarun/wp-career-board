@@ -229,7 +229,8 @@ abstract class AbstractEmail {
 	 *
 	 * With the email switched off, by the owner or the member, nothing is mailed
 	 * or logged, but an event for the member's bell is still announced: the
-	 * switch is for the email (Basecamp 10552308996).
+	 * switch is for the email (Basecamp 10552308996). A member whose account is
+	 * paused for deletion gets neither, except the deletion emails.
 	 *
 	 * @param string                                   $to      Recipient email address.
 	 * @param array<string, mixed>|\Closure            $vars    Template variables passed to render_template(). Pass a closure
@@ -253,8 +254,12 @@ abstract class AbstractEmail {
 		// whoever triggered it (an admin, a cron run). So does an account
 		// behind a bare address (the notification address); a guest gets the
 		// language they used, and anyone else the site language.
-		$owner    = $user_id > 0 ? false : get_user_by( 'email', $to );
-		$account  = $owner instanceof \WP_User ? (int) $owner->ID : $user_id;
+		$owner   = $user_id > 0 ? false : get_user_by( 'email', $to );
+		$account = $owner instanceof \WP_User ? (int) $owner->ID : $user_id;
+		// A member whose account waits to be deleted gets no email or bell, only the ones about the deletion itself.
+		if ( $account > 0 && ! str_starts_with( $this->get_id(), 'account-deletion-' ) && \WCB\Modules\Account\AccountDeletionService::is_paused( $account ) ) {
+			return;
+		}
 		$switched = $account > 0 ? switch_to_user_locale( $account ) : switch_to_locale( '' !== $locale ? $locale : get_locale() );
 		$vars     = $vars instanceof \Closure ? $vars() : $vars;
 		if ( $mail ) {
