@@ -87,7 +87,9 @@ $c = $user( 'c' );
 list( $code, $body ) = $post( $c, array( 'method' => 'email' ) );
 $ok( 200 === $code && 'pending' === ( $body['status'] ?? '' ), "the email link files a pending request ({$code})" );
 $ok( ! Service::is_paused( $c ) && 1 === count( $to( $c ) ), 'not paused; the link is emailed' );
+wp_set_current_user( $c ); // The link counts only when opened signed in as the member.
 do_action( 'user_request_action_confirmed', (int) $body['request_id'] );
+wp_set_current_user( 0 );
 $ok( Service::is_paused( $c ) && 2 === count( $to( $c ) ), 'opening the link starts the wait, with the one wait email' );
 
 WP_CLI::log( '--- no password on the account ---' );
@@ -148,7 +150,9 @@ $m   = $user( 'm' );
 $rid = (int) $post( $m, array( 'method' => 'email' ) )[1]['request_id'];
 $wpdb->update( $wpdb->users, array( 'user_email' => "{$tag}m-new@example.test" ), array( 'ID' => $m ) );
 clean_user_cache( $m );
+wp_set_current_user( $m );
 do_action( 'user_request_action_confirmed', $rid );
+wp_set_current_user( 0 );
 $ok( ! Service::is_paused( $m ), 'a link for an address the account no longer has never starts the wait' );
 $n   = $user( 'n' );
 $rid = (int) $post( $n, array( 'method' => 'email' ) )[1]['request_id'];

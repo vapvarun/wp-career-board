@@ -96,6 +96,8 @@ class AccountDeletionService {
 		add_action( 'wpmu_delete_user', array( self::class, 'on_network_delete' ) );
 		add_action( self::ERASE_HOOK, array( self::class, 'run_erase_job' ), 10, 2 );
 
+		// Proof of the request: the email link counts only when opened signed in as that member (priority 5, before core's 10).
+		add_action( 'user_request_action_confirmed', array( self::class, 'confirm_needs_member' ), 5 );
 		add_action( 'user_request_action_confirmed', array( self::class, 'start_wait' ), 20 );
 		add_action( 'profile_update', array( self::class, 'drop_pending_on_email_change' ), 10, 2 );
 		add_filter( 'user_request_action_email_content', array( self::class, 'request_email_note' ), 10, 2 );
@@ -378,6 +380,47 @@ class AccountDeletionService {
 		}
 		wp_safe_redirect( admin_url( 'profile.php#wcb-account-deletion' ) );
 		exit;
+	}
+
+	/**
+	 * The email link starts the wait only when opened signed in as the member who asked. Signed out, or signed in as
+	 * someone else, it shows "Sign in to confirm" and stops before core marks the request confirmed, so the same link
+	 * still works after sign-in. The password path fires this action while signed in as the member, so it passes.
+	 *
+	 * @since 1.9.1
+	 *
+	 * @param int $request_id The user_request post.
+	 * @return void
+	 */
+	public static function confirm_needs_member( $request_id ): void {
+		$request = wp_get_user_request( (int) $request_id );
+		if ( ! $request || 'request-pending' !== $request->status || 'remove_personal_data' !== $request->action_name || empty( $request->request_data[ self::APP_DELETE_FLAG ] ) ) {
+			return;
+		}
+		$user_id = (int) ( $request->request_data[ self::REQUEST_USER_KEY ] ?? 0 );
+		if ( ! $user_id ) {
+			$owner   = get_user_by( 'email', $request->email );
+			$user_id = $owner ? (int) $owner->ID : 0;
+		}
+		if ( ! $user_id || get_current_user_id() === $user_id ) {
+			return;
+		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- core checked the key before this action fired.
+		$key  = isset( $_GET['confirm_key'] ) ? sanitize_text_field( wp_unslash( $_GET['confirm_key'] ) ) : '';
+		$back = add_query_arg(
+			array(
+				'action'      => 'confirmaction',
+				'request_id'  => (int) $request_id,
+				'confirm_key' => $key,
+			),
+			wp_login_url()
+		);
+		wp_die(
+			'<p>' . esc_html__( 'Sign in to the account that asked to be deleted, and this link opens again. Nothing changes until then.', 'wp-career-board' ) . '</p>'
+			. '<p><a class="button button-primary button-large" href="' . esc_url( wp_login_url( $back ) ) . '">' . esc_html__( 'Sign in', 'wp-career-board' ) . '</a></p>',
+			esc_html__( 'Sign in to confirm', 'wp-career-board' ),
+			array( 'response' => 403 )
+		);
 	}
 
 	/**
