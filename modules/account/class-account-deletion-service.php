@@ -314,8 +314,8 @@ class AccountDeletionService {
 	}
 
 	/**
-	 * Where a member cancels their deletion: their dashboard page, the other dashboard page when theirs is not set
-	 * (both show Privacy & My Data), else their wp-admin profile. Never the home page, which has no Cancel.
+	 * Where a member cancels their deletion: their own dashboard page, else their wp-admin profile. Never the other
+	 * dashboard, which can refuse them, nor the home page, which has no Cancel.
 	 *
 	 * @since 1.9.1
 	 *
@@ -323,19 +323,11 @@ class AccountDeletionService {
 	 * @return string
 	 */
 	public static function cancel_url( int $user_id ): string {
-		$user  = get_userdata( $user_id );
-		$pages = array( 'candidate_dashboard_page', 'employer_dashboard_page' );
-		if ( $user && in_array( 'wcb_employer', (array) $user->roles, true ) ) {
-			$pages = array_reverse( $pages );
-		}
-		foreach ( $pages as $page_key ) {
-			$page_id = \WCB\Admin\Settings::int( $page_key, 0 );
-			$url     = $page_id > 0 && 'publish' === get_post_status( $page_id ) ? get_permalink( $page_id ) : '';
-			if ( $url ) {
-				return $url . '#settings';
-			}
-		}
-		return admin_url( 'profile.php#wcb-account-deletion' );
+		$user     = get_userdata( $user_id );
+		$employer = $user && in_array( 'wcb_employer', (array) $user->roles, true );
+		$page_id  = \WCB\Admin\Settings::int( $employer ? 'employer_dashboard_page' : 'candidate_dashboard_page', 0 );
+		$url      = $page_id > 0 && 'publish' === get_post_status( $page_id ) ? get_permalink( $page_id ) : '';
+		return $url ? $url . '#settings' : admin_url( 'profile.php#wcb-account-deletion' );
 	}
 
 	/**

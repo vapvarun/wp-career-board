@@ -558,6 +558,7 @@ wp_interactivity_config(
 
 	<!-- MAIN CONTENT -->
 	<div class="wcb-main">
+		<?php require WCB_DIR . 'templates/parts/deletion-notice.php'; ?>
 
 		<!-- VIEW: Overview -->
 		<div class="wcb-view-panel" role="region" data-wp-class--wcb-view-active="state.isTabOverview">

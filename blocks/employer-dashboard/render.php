@@ -10,7 +10,8 @@ declare( strict_types=1 );
 
 defined( 'ABSPATH' ) || exit;
 
-$wcb_can_manage = \WCB\Core\Access::can( 'wcb/manage-company' );
+// Opening it, not managing a company: an employer whose account waits to be deleted must reach Cancel deletion here.
+$wcb_can_open = \WCB\Core\Access::can( 'wcb/access-employer-dashboard' ) || \WCB\Core\Access::can( 'wcb/manage-company' );
 // The identity line names the user's real role (site admin, employer).
 $wcb_role_labels = array(
 	/* translators: 1: the user's role on the board, 2: company name. */
@@ -36,7 +37,7 @@ if ( ! is_user_logged_in() ) {
 	return;
 }
 
-if ( ! $wcb_can_manage ) {
+if ( ! $wcb_can_open ) {
 	$wcb_emp_reg_page   = \WCB\Admin\Pages::get_id( 'employer_registration_page' );
 	$wcb_cand_dash_page = \WCB\Admin\Pages::get_id( 'candidate_dashboard_page' );
 	// A candidate account can't become an employer (registration refuses it).
@@ -675,6 +676,7 @@ wp_interactivity_config( 'wcb-employer-dashboard', array( 'views' => $wcb_views 
 
 	<!-- MAIN CONTENT -->
 	<div class="wcb-main">
+		<?php require WCB_DIR . 'templates/parts/deletion-notice.php'; ?>
 
 		<!-- VIEW: Overview -->
 		<div class="wcb-view-panel" id="wcb-panel-overview" role="region" aria-labelledby="wcb-tab-overview" data-wp-class--wcb-view-active="state.isViewOverview">

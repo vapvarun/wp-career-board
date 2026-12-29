@@ -763,13 +763,36 @@ update_option( 'wcb_settings', array_merge( (array) $saved, array( 'candidate_da
 $none = Service::cancel_url( $exact );
 update_option( 'wcb_settings', array_merge( (array) $saved, array( 'candidate_dashboard_page' => $cdash, 'employer_dashboard_page' => 0 ) ) );
 \WCB\Admin\Settings::flush_cache();
-$emp_url = Service::cancel_url( $user( 'cemp', 'wcb_employer' ) );
+$emp_url  = Service::cancel_url( $user( 'cemp', 'wcb_employer' ) );
+$cand_url = Service::cancel_url( $user( 'ccand', 'wcb_candidate' ) );
 update_option( 'wcb_settings', $saved );
 \WCB\Admin\Settings::flush_cache();
 wp_delete_post( $cdash, true );
 $ok( str_starts_with( $none, admin_url( 'profile.php' ) ), "no dashboard page: the member's wp-admin profile ({$none})" );
-$ok( str_starts_with( $emp_url, $cdash_url ), "an employer with no employer page: the candidate page, which has the same panel ({$emp_url})" );
-$ok( untrailingslashit( $none ) !== untrailingslashit( home_url() ) && untrailingslashit( $emp_url ) !== untrailingslashit( home_url() ), 'never the home page' );
+$ok( str_starts_with( $cand_url, $cdash_url ), "a candidate: the candidate dashboard ({$cand_url})" );
+$ok( str_starts_with( $emp_url, admin_url( 'profile.php' ) ), "an employer with no employer page: the profile, never the candidate dashboard, which refuses employers ({$emp_url})" );
+
+// 27. The link must work: each paused member's own dashboard opens, with the notice and Cancel deletion on it.
+WP_CLI::log( '--- a paused member reaches Cancel ---' );
+foreach ( array( 'employer' => 'wcb_employer', 'candidate' => 'wcb_candidate' ) as $board => $role ) {
+	$who = $user( "open{$board}", $role );
+	$render = static function () use ( $board, $who ): string {
+		wp_set_current_user( $who );
+		$html = do_blocks( "<!-- wp:wp-career-board/{$board}-dashboard /-->" );
+		wp_set_current_user( 0 );
+		return $html;
+	};
+	$ok( ! str_contains( $render(), 'actions.cancelFromNotice' ), "{$board}: no notice while the account is not leaving" );
+	list( $code ) = $wcb_rest( 'POST', '/wcb/v1/account/delete', $who, array( 'password' => 'pw-' . $tag ) );
+	$html = $render();
+	$ok( 200 === $code && Service::is_paused( $who ) && str_contains( $html, 'actions.cancelFromNotice' ) && str_contains( $html, 'actions.cancelDeletion' ), "{$board}: the dashboard opens while paused, with Cancel deletion ({$code})" );
+	wp_set_current_user( $who );
+	$ok( ( 'employer' === $board ? __( 'Employer', 'wp-career-board' ) : __( 'Candidate', 'wp-career-board' ) ) === \WCB\Core\Roles::current_member_label(), "{$board}: and still names their role" );
+	$ok( ! \WCB\Core\Access::can( 'wcb/manage-company' ) && ! \WCB\Core\Access::can( 'wcb/post-jobs' ), "{$board}: but may change nothing" );
+	wp_set_current_user( 0 );
+	list( $code ) = $wcb_rest( 'POST', '/wcb/v1/account/delete/cancel', $who );
+	$ok( 200 === $code && ! Service::is_paused( $who ), "{$board}: Cancel works ({$code})" );
+}
 
 // Clean up.
 foreach ( array_merge( $mjobs, $mjobs_apps, array( $papp ) ) as $id ) {

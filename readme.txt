@@ -73,6 +73,7 @@ Safer account deletion with 7 days to cancel, and fixes for employers and the mo
 * Fix      - Delete my account shows what goes first, then asks for your password and starts the 7-day wait at once; "I don't know my password" emails a confirmation link instead, and there is no word to type; cancelling sends one email saying so.
 * Fix      - Delete my account: a wrong password is said right under the password field; on a phone the message was below the screen.
 * Fix      - While an account waits to be deleted it gets no emails or notifications except the ones about the deletion, its Cancel link opens a page with a Cancel button (the wp-admin profile when no dashboard page is set, never the home page), and a deletion from the Users screen also deletes the member's own uploads instead of passing them to the administrator.
+* Fix      - While an account waits to be deleted, both dashboards show the date and a Cancel deletion button at the top of every screen.
 * Fix      - A company that a colleague also runs stays online when its creator deletes their account, and passes to that colleague. It went offline.
 * Fix      - The mobile app in a web browser can save and re-read on a site without BuddyNext; the site now allows its request headers across origins.
 * Fix      - Applications list: the "new" dot sits beside the name, also on phones, and a screen reader says the status with the name.

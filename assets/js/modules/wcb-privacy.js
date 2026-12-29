@@ -66,31 +66,43 @@ const { state } = store( 'wcb-privacy', {
 		*emailDeletionLink() {
 			yield* askDeletion( { method: 'email' } );
 		},
+		// The notice above every dashboard view: reload, so the restored jobs and applications show.
+		*cancelFromNotice() {
+			yield* cancelDeletion();
+			if ( ! state.cancelError && ! state.canCancel ) {
+				window.location.reload();
+			}
+		},
 		*cancelDeletion() {
-			if ( state.busy ) {
-				return;
-			}
-			state.busy  = true;
-			state.cancelError = '';
-			try {
-				const response = yield wcbFetch( state.apiBase + '/account/delete/cancel', {
-					method:  'POST',
-					headers: { 'X-WP-Nonce': state.nonce },
-				} );
-				const body = yield response.json().catch( () => ( {} ) );
-				if ( response.ok ) {
-					showDeletion( body );
-				} else {
-					state.cancelError = ( body && body.message ) || state.msgDeleteCancel;
-				}
-			} catch {
-				state.cancelError = state.msgConnection;
-			} finally {
-				state.busy = false;
-			}
+			yield* cancelDeletion();
 		},
 	},
 } );
+
+// POST /account/delete/cancel, for both Cancel buttons.
+function* cancelDeletion() {
+	if ( state.busy ) {
+		return;
+	}
+	state.busy  = true;
+	state.cancelError = '';
+	try {
+		const response = yield wcbFetch( state.apiBase + '/account/delete/cancel', {
+			method:  'POST',
+			headers: { 'X-WP-Nonce': state.nonce },
+		} );
+		const body = yield response.json().catch( () => ( {} ) );
+		if ( response.ok ) {
+			showDeletion( body );
+		} else {
+			state.cancelError = ( body && body.message ) || state.msgDeleteCancel;
+		}
+	} catch {
+		state.cancelError = state.msgConnection;
+	} finally {
+		state.busy = false;
+	}
+}
 
 // POST /account/delete with the password or { method: 'email' }; the route's words on a refusal.
 function* askDeletion( payload ) {
