@@ -63,8 +63,11 @@ $fresh_hour = static function ( int $uid ): void {
 		delete_transient( $bucket . md5( wp_salt() . 'user:' . $uid ) );
 	}
 };
+// The emailed link counts only when opened signed in as the member who asked.
 $confirm = static function ( int $request_id ): void {
+	wp_set_current_user( (int) ( wp_get_user_request( $request_id )->request_data[ Service::REQUEST_USER_KEY ] ?? 0 ) );
 	do_action( 'user_request_action_confirmed', $request_id );
+	wp_set_current_user( 0 );
 };
 // Runs the member's job until it ends, the way Action Scheduler would; returns the number of runs.
 $drain = static function ( int $uid ) use ( $blog, $pending, $state, $ok ): int {
