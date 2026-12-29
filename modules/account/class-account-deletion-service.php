@@ -899,6 +899,7 @@ class AccountDeletionService {
 			|| GdprModule::has_data(
 				array(
 					'user_id' => $user_id,
+					'email'   => '',
 				)
 			);
 

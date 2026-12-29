@@ -95,7 +95,7 @@ final class HiddenContent {
 	}
 
 	/**
-	 * A member was banned: hide their live and pending posts.
+	 * A member was banned: hide their live, pending and scheduled posts.
 	 *
 	 * @param int|array $meta_id Meta ID(s).
 	 * @param int       $user_id User.
@@ -126,7 +126,7 @@ final class HiddenContent {
 	}
 
 	/**
-	 * Take a member's live and pending jobs, company pages and resumes off the site. A company someone else also runs
+	 * Take a member's live, pending and scheduled jobs, company pages and resumes off the site. A company someone else also runs
 	 * stays online while its author waits to be deleted; a ban still hides it.
 	 *
 	 * @since 1.9.1
@@ -141,7 +141,7 @@ final class HiddenContent {
 			array(
 				// A paused account's applications leave employers' lists too (deletion standard); a ban keeps them.
 				'post_type'      => 'deletion' === $by ? array_merge( self::POST_TYPES, array( 'wcb_application' ) ) : self::POST_TYPES,
-				'post_status'    => array( 'publish', 'pending' ),
+				'post_status'    => array( 'publish', 'pending', 'future' ),
 				'author'         => $user_id,
 				'post__not_in'   => 'deletion' === $by ? array_keys( \WCB\Modules\Employers\EmployersModule::shared_companies( $user_id ) ) : array(), // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_post__not_in -- a member's own few companies.
 				'fields'         => 'ids',
@@ -193,7 +193,7 @@ final class HiddenContent {
 	}
 
 	/**
-	 * Hide live or pending posts.
+	 * Hide live, pending or scheduled posts.
 	 *
 	 * @param int[]  $ids Post IDs.
 	 * @param string $by  Reason: 'ban', 'deletion' or 'reports'.
@@ -207,8 +207,8 @@ final class HiddenContent {
 		foreach ( array_chunk( array_values( array_unique( array_map( 'intval', $ids ) ) ), 500 ) as $chunk ) {
 			$in = implode( ',', $chunk );
 			// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- integers only; see changed().
-			// Live or pending, and not hidden already (say by reports): that reason stays, so its own restore still works.
-			$live = array_map( 'intval', $wpdb->get_col( $wpdb->prepare( "SELECT p.ID FROM {$wpdb->posts} p LEFT JOIN {$wpdb->postmeta} m ON m.post_id = p.ID AND m.meta_key = %s WHERE p.ID IN ( {$in} ) AND p.post_status IN ( 'publish', 'pending' ) AND m.meta_id IS NULL", self::META_BY ) ) );
+			// Live, pending or scheduled, and not hidden already (say by reports): that reason stays, so its own restore still works.
+			$live = array_map( 'intval', $wpdb->get_col( $wpdb->prepare( "SELECT p.ID FROM {$wpdb->posts} p LEFT JOIN {$wpdb->postmeta} m ON m.post_id = p.ID AND m.meta_key = %s WHERE p.ID IN ( {$in} ) AND p.post_status IN ( 'publish', 'pending', 'future' ) AND m.meta_id IS NULL", self::META_BY ) ) );
 			if ( ! $live ) {
 				continue;
 			}
@@ -256,6 +256,15 @@ final class HiddenContent {
 			// phpcs:enable
 		}
 		self::changed( $changed );
+		// WordPress spent the publish event of a post whose date passed while it was hidden: schedule it again, so it
+		// goes live the normal way (credits, emails) instead of staying scheduled for good.
+		foreach ( $changed as $id ) {
+			$post = get_post( $id );
+			if ( $post instanceof \WP_Post && 'future' === $post->post_status ) {
+				wp_clear_scheduled_hook( 'publish_future_post', array( $post->ID ) );
+				wp_schedule_single_event( (int) strtotime( $post->post_date_gmt . ' GMT' ), 'publish_future_post', array( $post->ID ) );
+			}
+		}
 	}
 
 	/**

@@ -82,6 +82,7 @@ Safer account deletion with 7 days to cancel, and fixes for employers and the mo
 * Fix      - Emails and notices about a job go to the employer who runs the company, also when an administrator created the company or the job. They went to the administrator.
 * Fix      - Choosing an Application Deadline on a job saved with No expiry unticks No expiry and keeps the date. The date was dropped on save.
 * Fix      - Applications from before 1.9.0 show the applicant's and the job's names in their title, not their numbers.
+* Fix      - A scheduled job, company page or resume no longer goes live while its owner is suspended or waits to be deleted. It is scheduled again when they return.
 * Fix      - Removing both plugins with "remove data" on, then installing them again, no longer makes a later removal of Pro erase its data when the setting says keep.
 * Security - The license library no longer stores the license holder's name and email, and removes them where an older version stored them.
 * Dev      - REST API: an application carries `company_logo`, and a job carries the viewer's own `application_id`.
