@@ -241,7 +241,7 @@ final class AuthEndpoint extends RestController {
 		}
 
 		// Three buckets in separate namespaces. `ip:` and `typed:` (exactly what was sent) answer 429,
-		// the same for an account that exists and one that does not. `account:` (the resolved login)
+		// the same for an account that exists and one that does not. `acct:` (the resolved account id)
 		// catches a run spread over login and email spellings, but a 429 from it would say "this
 		// account exists", so it answers like a wrong password: the same 401, the same failures
 		// counted, and a password hash checked for the same time spent.
@@ -250,7 +250,7 @@ final class AuthEndpoint extends RestController {
 			$account = get_user_by( 'email', $username );
 		}
 		$said    = array( 'ip:' . $ip, 'typed:' . strtolower( $username ) );
-		$account = $account ? 'account:' . strtolower( $account->user_login ) : '';
+		$account = $account ? 'acct:' . (int) $account->ID : '';
 
 		foreach ( $said as $bucket ) {
 			if ( AppCredentials::is_locked_out( $bucket ) ) {

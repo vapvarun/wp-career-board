@@ -578,6 +578,29 @@ final class AppCredentials {
 	}
 
 	/**
+	 * May the password form serve this member, given who owns sign-in on the site?
+	 *
+	 * Our own bridge: yes. BuddyNext: only when it CONFIRMS this member has no second
+	 * factor. Any other owner, or BuddyNext without its 2FA service, fails closed.
+	 *
+	 * @since 1.9.1
+	 *
+	 * @param WP_User $user The member.
+	 * @return bool
+	 */
+	private static function owner_allows_password( WP_User $user ): bool {
+		$owner = (string) ( AppConnect::bridge_info()['owner'] ?? '' );
+		if ( 'wp-career-board' === $owner ) {
+			return true;
+		}
+
+		return 'buddynext' === $owner
+			&& class_exists( '\BuddyNext\Auth\TwoFactorService' )
+			&& ! \BuddyNext\Auth\TwoFactorService::is_enabled( (int) $user->ID )
+			&& ! \BuddyNext\Auth\TwoFactorService::is_required_for( $user );
+	}
+
+	/**
 	 * Does this member have a second factor that only the website can complete?
 	 *
 	 * BuddyNext, Two Factor, Wordfence Login Security and WP 2FA run their second
@@ -595,7 +618,7 @@ final class AppCredentials {
 		// Fails closed: staff accounts always sign in on the website, and so does every member of a
 		// site where another plugin owns sign-in and we cannot ask whether it has a second factor.
 		$needs = user_can( $user, 'manage_options' ) || user_can( $user, 'edit_others_posts' )
-			|| ( 'wp-career-board' !== ( AppConnect::bridge_info()['owner'] ?? '' ) && ! $bn_2fa )
+			|| ! self::owner_allows_password( $user )
 			|| ( $bn_2fa && ( \BuddyNext\Auth\TwoFactorService::is_enabled( $id ) || \BuddyNext\Auth\TwoFactorService::is_required_for( $user ) ) )
 			|| ( class_exists( 'Two_Factor_Core' ) && method_exists( 'Two_Factor_Core', 'is_user_using_two_factor' ) && \Two_Factor_Core::is_user_using_two_factor( $id ) )
 			|| ( class_exists( '\WordfenceLS\Controller_Users' ) && method_exists( '\WordfenceLS\Controller_Users', 'has_2fa_active' ) && \WordfenceLS\Controller_Users::shared()->has_2fa_active( $user ) )

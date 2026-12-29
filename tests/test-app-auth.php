@@ -522,6 +522,16 @@ wp_cache_flush();
 	remove_filter( 'wcb_app_connect_bridge', $wcb_owner );
 	wcb_auth_check( 'second-factor.other-plugin-owns-sign-in', 409 === $wcb_status && 1 === $wcb_rows(), "status {$wcb_status}" );
 
+	// Owner rule: our own bridge mints; BuddyNext without its 2FA service and any other owner go to the website.
+	// (BuddyNext confirming "no second factor" needs its class; not stubbed here.)
+	foreach ( array( 'buddynext' => '198.51.100.7', 'some-other-plugin' => '198.51.100.8' ) as $wcb_o => $wcb_oip ) {
+		$wcb_owner = static fn( $info ) => array_merge( (array) $info, array( 'owner' => $wcb_o ) );
+		add_filter( 'wcb_app_connect_bridge', $wcb_owner );
+		list( $wcb_status, ) = $wcb_call( $wcb_user->user_login, $wcb_pw, $wcb_oip );
+		remove_filter( 'wcb_app_connect_bridge', $wcb_owner );
+		wcb_auth_check( "second-factor.owner-{$wcb_o}-fails-closed", ( class_exists( '\\BuddyNext\\Auth\\TwoFactorService' ) && 'buddynext' === $wcb_o ) || 409 === $wcb_status, "status {$wcb_status}" );
+	}
+
 	// A locked account answers like an unknown login, however it is typed, and the refusal costs a hash.
 	foreach ( range( 0, 4 ) as $wcb_i ) {
 		$wcb_call( $wcb_user->user_email, 'wrong-' . $wcb_i, '203.0.113.' . ( 70 + $wcb_i ) );
@@ -549,7 +559,7 @@ wp_cache_flush();
 	wcb_auth_check( 'ratelimit.locked-account-answers-like-unknown', $wcb_code_a === $wcb_code_g && 1 === $wcb_rows(), wp_json_encode( array( $wcb_code_a, $wcb_code_g ) ) );
 	wcb_auth_check( 'ratelimit.masked-and-unknown-same-sequence', $wcb_seq_a === $wcb_seq_g && array( 401, 401, 401, 401, 401, 429 ) === $wcb_seq_a, wp_json_encode( array( $wcb_seq_a, $wcb_seq_g ) ) );
 	wcb_auth_check( 'ratelimit.masked-refusal-checks-a-hash', $wcb_hashes > 0, 'a masked refusal must cost a password hash like a wrong password' );
-	AppCredentials::clear_failures( 'account:' . strtolower( $wcb_user->user_login ) );
+	AppCredentials::clear_failures( 'acct:' . $wcb_user_id );
 	AppCredentials::clear_failures( 'typed:' . strtolower( $wcb_user->user_login ) );
 
 	// A login core would rewrite never reaches the account, even with the right password.
