@@ -64,7 +64,7 @@ Go to Career Board → Settings → Import and use the built-in migration tool. 
 
 = 1.9.1 - December 2026 =
 
-Small additions for the mobile app.
+Safer account deletion with 7 days to cancel, and fixes for employers and the mobile app.
 
 * New      - Members can report another member from the mobile app.
 * Improve  - My Applications in the mobile app shows the company logo, and the app shows your site logo when no job board logo is set.

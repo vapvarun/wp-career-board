@@ -2,6 +2,15 @@
 
 You can use this page to see recent changes that affect how you set up and run your job board. For the full history, see the changelog in `readme.txt`.
 
+## In 1.9.1
+
+* **Delete my account.** A member who deletes their account confirms with their password, or with an emailed link. The account and everything they posted are hidden for 7 days, and they can cancel in that time. After that, their job board content is deleted. Payment and credit records stay, without the name. Posts or pages the member wrote for your site pass to the site administrator.
+* **Shared companies.** A company that a colleague also runs stays online when its creator deletes their account, and passes to that colleague.
+* **Emails to the right person.** Emails and notices about a job go to the employer who runs the company, also when an administrator created the job or the company.
+* **Application Deadline.** Choosing a deadline on a job saved with **No expiry** keeps the date.
+* **Removing both plugins.** After a removal with **Remove Data on Delete** on and a new install, the setting decides again. A later removal of Pro keeps its data when the setting is off.
+* **Mobile app.** Members can report another member, and **My Applications** shows the company logo.
+
 ## In 1.9.0
 
 * **AI tools do more.** For an administrator, an AI tool can now search the Jobs, Companies, Applications, Employers and Candidates lists, manage co-owners, export, trash and restore, suspend a member and dismiss reports. It can also edit categories, job types, locations, experience levels, tags and industries. See [Abilities for AI tools](../developer-guide/08-abilities.md).
