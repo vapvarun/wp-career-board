@@ -54,6 +54,11 @@ $wcb_logged = static fn( string $needle ): int => (int) $wpdb->get_var( $wpdb->p
 $wcb_chk( 0 === $wcb_logged( $wcb_xname ), 'the email log never holds the reported member\'s name' );
 $wcb_chk( GdprModule::has_data( array( 'user_id' => $wcb_x, 'email' => '' ) ), 'the deletion job sees the reports X filed' );
 
+// Leaving one site of a network keeps the account, and with it the reports it filed on every other site.
+GdprModule::erase_profile( array( 'user_id' => $wcb_x, 'email' => '', 'site_only' => true, 'limit' => 500 ) );
+$wcb_chk( in_array( $wcb_x, $wcb_reporters( $wcb_t ), true ), 'site-only erase keeps the reports X filed' );
+$wcb_chk( ! GdprModule::has_data( array( 'user_id' => $wcb_x, 'email' => '', 'site_only' => true ) ), 'site-only has_data ignores filed reports' );
+
 // Account deletion path: the closing erase, as the job runs it.
 $wcb_i = 0;
 do {

@@ -292,7 +292,7 @@ class GdprModule {
 	 *
 	 * @since 1.9.1
 	 *
-	 * @param array{user_id:int, email:string} $subject Person.
+	 * @param array{user_id:int, email:string, site_only?:bool} $subject Person.
 	 * @return bool
 	 */
 	public static function has_data( array $subject ): bool {
@@ -303,7 +303,7 @@ class GdprModule {
 		if ( $subject['user_id'] <= 0 ) {
 			return false;
 		}
-		if ( self::reported_by( $subject['user_id'], 1 ) ) {
+		if ( empty( $subject['site_only'] ) && self::reported_by( $subject['user_id'], 1 ) ) {
 			return true;
 		}
 		// By the indexed user_id only: rows sent to a member's address carry their id when written, and a guest's
@@ -729,7 +729,11 @@ class GdprModule {
 			wp_delete_attachment( (int) $file, true );
 			++$removed;
 		}
-		$filed    = self::erase_reports_filed( $subject['user_id'], $limit );
+		// Reports sit in user meta shared by the whole network: leaving one site must not clear them for the others.
+		$filed    = empty( $subject['site_only'] ) ? self::erase_reports_filed( $subject['user_id'], $limit ) : array(
+			'removed' => 0,
+			'done'    => true,
+		);
 		$removed += $filed['removed'];
 		$retained = (bool) get_user_meta( $subject['user_id'], '_wcb_employer_banned', true );
 		return array(
