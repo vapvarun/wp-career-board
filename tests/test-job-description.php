@@ -31,7 +31,7 @@ $cases = array(
 	'a script, a click handler'   => array( '<p onclick="x()">x</p><script src="https://example.test/x.js"></script>', "<p>x</p>\n<p></p>\n" ),
 	'no description'              => array( '', '' ),
 	'tags without text'           => array( '<p></p>', '' ),
-	'an employer\'s shortcode'    => array( 'Before [wcb_job_single] after', "<p>Before  after</p>\n" ),
+	'an employer\'s shortcode'    => array( 'Before [wcb_job_single] after', "<p>Before &#91;wcb_job_single] after</p>\n" ),
 );
 foreach ( $cases as $label => list( $text, $want ) ) {
 	$id  = (int) wp_insert_post( wp_slash( array( 'post_type' => 'wcb_job', 'post_status' => 'publish', 'post_title' => "{$tag} job", 'post_author' => $emp, 'post_content' => $text ) ) );

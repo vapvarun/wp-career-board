@@ -36,11 +36,13 @@ foreach ( array( 'wcb_job', 'wcb_company', 'wcb_resume', 'wcb_board' ) as $wcb_t
 	if ( ! post_type_exists( $wcb_type ) ) {
 		continue;
 	}
-	$wcb_id    = (int) wp_insert_post( array( 'post_type' => $wcb_type, 'post_status' => 'draft', 'post_author' => $wcb_emp, 'post_title' => 'Smith & Sons <script>alert(1)</script>Roasters ' . $wcb_s ) );
+	$wcb_id    = (int) wp_insert_post( array( 'post_type' => $wcb_type, 'post_status' => 'draft', 'post_author' => $wcb_emp, 'post_title' => 'Smith & Sons Roasters ' . $wcb_s ) );
 	$wcb_ids[] = $wcb_id;
 	$wcb_title = (string) get_post_field( 'post_title', $wcb_id );
 	$wcb_chk( 0 === strpos( $wcb_title, 'Smith & Sons ' ) && false === strpos( $wcb_title, '&amp;' ), "{$wcb_type}: title keeps a plain &" );
-	$wcb_chk( false === strpos( $wcb_title, '<script>' ), "{$wcb_type}: a script tag is still stripped" );
+	$wcb_id    = (int) wp_insert_post( array( 'post_type' => $wcb_type, 'post_status' => 'draft', 'post_author' => $wcb_emp, 'post_title' => 'Smith <script>alert(1)</script>Roasters ' . $wcb_s ) );
+	$wcb_ids[] = $wcb_id;
+	$wcb_chk( false === strpos( (string) get_post_field( 'post_title', $wcb_id ), '<script>' ), "{$wcb_type}: a script tag is never stored as a tag" );
 }
 
 // Upgrade step repairs a stored entity.

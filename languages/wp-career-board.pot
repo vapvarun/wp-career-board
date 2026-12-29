@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-29T09:08:32+00:00\n"
+"POT-Creation-Date: 2026-12-29T09:15:38+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: wp-career-board\n"
@@ -24,8 +24,8 @@ msgstr ""
 #: core/class-abilities.php:64
 #: core/class-plugin.php:745
 #: core/class-template-version-check.php:188
-#: modules/gdpr/class-gdpr-module.php:95
-#: modules/gdpr/class-gdpr-module.php:110
+#: modules/gdpr/class-gdpr-module.php:96
+#: modules/gdpr/class-gdpr-module.php:111
 msgid "WP Career Board"
 msgstr ""
 
@@ -132,7 +132,7 @@ msgstr[1] ""
 #: blocks/employer-dashboard/render.php:942
 #: blocks/job-stats/render.php:42
 #: modules/applications/widgets/class-applicant-card.php:117
-#: modules/gdpr/class-gdpr-module.php:489
+#: modules/gdpr/class-gdpr-module.php:493
 #: modules/jobs/class-jobs-module.php:319
 msgid "Job"
 msgid_plural "Jobs"
@@ -151,8 +151,8 @@ msgstr[1] ""
 #: core/class-applications-csv.php:101
 #: modules/applications/widgets/class-status-changer.php:104
 #: modules/applications/widgets/class-status-timeline.php:82
-#: modules/gdpr/class-gdpr-module.php:493
-#: modules/gdpr/class-gdpr-module.php:778
+#: modules/gdpr/class-gdpr-module.php:497
+#: modules/gdpr/class-gdpr-module.php:841
 msgid "Status"
 msgstr ""
 
@@ -342,12 +342,12 @@ msgstr ""
 
 #: admin/class-admin-candidates.php:112
 #: admin/class-admin-employers.php:128
-#: modules/gdpr/class-gdpr-module.php:509
+#: modules/gdpr/class-gdpr-module.php:513
 msgid "Name"
 msgstr ""
 
 #: admin/class-admin-candidates.php:114
-#: modules/gdpr/class-gdpr-module.php:632
+#: modules/gdpr/class-gdpr-module.php:636
 msgid "Profile visibility"
 msgstr ""
 
@@ -716,7 +716,7 @@ msgstr ""
 #: blocks/job-listings/render.php:692
 #: blocks/job-search-hero/render.php:85
 #: blocks/job-single/render.php:700
-#: modules/gdpr/class-gdpr-module.php:630
+#: modules/gdpr/class-gdpr-module.php:634
 #: modules/jobs/class-jobs-module.php:232
 #: modules/jobs/class-jobs-module.php:401
 #: blocks/job-listings/index.js:22
@@ -2315,7 +2315,7 @@ msgid "Saving…"
 msgstr ""
 
 #: admin/class-admin.php:929
-#: api/endpoints/class-admin-endpoint.php:583
+#: api/endpoints/class-admin-endpoint.php:585
 msgid "Industries saved."
 msgstr ""
 
@@ -2385,7 +2385,7 @@ msgstr ""
 
 #: admin/class-email-settings.php:87
 #: admin/class-email-settings.php:277
-#: modules/gdpr/class-gdpr-module.php:782
+#: modules/gdpr/class-gdpr-module.php:845
 msgid "Sent"
 msgstr ""
 
@@ -2453,8 +2453,8 @@ msgstr ""
 #: blocks/employer-dashboard/render.php:1596
 #: blocks/employer-registration/render.php:144
 #: modules/applications/widgets/class-applicant-card.php:107
-#: modules/gdpr/class-gdpr-module.php:509
-#: modules/gdpr/class-gdpr-module.php:774
+#: modules/gdpr/class-gdpr-module.php:513
+#: modules/gdpr/class-gdpr-module.php:837
 msgid "Email"
 msgstr ""
 
@@ -3430,36 +3430,36 @@ msgstr ""
 msgid "Listing did not meet the posting guidelines."
 msgstr ""
 
-#: api/endpoints/class-admin-endpoint.php:248
+#: api/endpoints/class-admin-endpoint.php:250
 msgid "5 credits held for a job listing have been returned to your account."
 msgstr ""
 
-#: api/endpoints/class-admin-endpoint.php:256
+#: api/endpoints/class-admin-endpoint.php:258
 msgid "Sample reported listing"
 msgstr ""
 
 #. translators: %s: requested email id
-#: api/endpoints/class-admin-endpoint.php:296
+#: api/endpoints/class-admin-endpoint.php:298
 #, php-format
 msgid "No registered email matches id \"%s\"."
 msgstr ""
 
-#: api/endpoints/class-admin-endpoint.php:476
+#: api/endpoints/class-admin-endpoint.php:478
 msgid "Keep at least one industry - company forms need something to offer."
 msgstr ""
 
 #. translators: %s: industry slug.
-#: api/endpoints/class-admin-endpoint.php:531
+#: api/endpoints/class-admin-endpoint.php:533
 #, php-format
 msgid "Cannot move companies to \"%s\" - it is not in the saved list."
 msgstr ""
 
-#: api/endpoints/class-admin-endpoint.php:540
+#: api/endpoints/class-admin-endpoint.php:542
 msgid "Some industries are still in use. Choose what happens to those companies before saving."
 msgstr ""
 
 #. translators: %s: number of companies moved to another industry.
-#: api/endpoints/class-admin-endpoint.php:587
+#: api/endpoints/class-admin-endpoint.php:589
 #, php-format
 msgid "Industries saved. %s company updated."
 msgid_plural "Industries saved. %s companies updated."
@@ -4012,7 +4012,7 @@ msgstr ""
 msgid "Member not found."
 msgstr ""
 
-#: api/endpoints/class-settings-endpoint.php:232
+#: api/endpoints/class-settings-endpoint.php:234
 msgid "The app is not available for this site yet. You can use the website."
 msgstr ""
 
@@ -4092,7 +4092,7 @@ msgstr ""
 #: blocks/candidate-dashboard/render.php:680
 #: blocks/employer-dashboard/render.php:415
 #: blocks/employer-dashboard/render.php:1448
-#: modules/gdpr/class-gdpr-module.php:634
+#: modules/gdpr/class-gdpr-module.php:638
 msgid "Saved jobs"
 msgstr ""
 
@@ -5005,14 +5005,14 @@ msgstr ""
 
 #: blocks/employer-dashboard/render.php:416
 #: blocks/employer-dashboard/render.php:1491
-#: modules/gdpr/class-gdpr-module.php:635
+#: modules/gdpr/class-gdpr-module.php:639
 msgid "Saved companies"
 msgstr ""
 
 #: blocks/employer-dashboard/render.php:417
 #: blocks/employer-dashboard/render.php:644
 #: blocks/employer-dashboard/render.php:1538
-#: modules/gdpr/class-gdpr-module.php:636
+#: modules/gdpr/class-gdpr-module.php:640
 msgid "Saved resumes"
 msgstr ""
 
@@ -5072,7 +5072,7 @@ msgstr ""
 
 #: blocks/employer-dashboard/render.php:450
 #: modules/applications/class-application-status.php:223
-#: modules/gdpr/class-gdpr-module.php:497
+#: modules/gdpr/class-gdpr-module.php:501
 msgid "Submitted"
 msgstr ""
 
@@ -5484,7 +5484,7 @@ msgstr ""
 #: core/class-applications-csv.php:104
 #: modules/applications/widgets/class-cover-letter.php:44
 #: modules/applications/widgets/class-cover-letter.php:78
-#: modules/gdpr/class-gdpr-module.php:501
+#: modules/gdpr/class-gdpr-module.php:505
 msgid "Cover letter"
 msgstr ""
 
@@ -9198,7 +9198,7 @@ msgid "Application: %1$s for %2$s"
 msgstr ""
 
 #: modules/applications/class-applications-meta.php:148
-#: modules/gdpr/class-gdpr-module.php:583
+#: modules/gdpr/class-gdpr-module.php:587
 msgid "Deleted candidate"
 msgstr ""
 
@@ -9383,62 +9383,62 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: date the deletion runs.
-#: modules/gdpr/class-gdpr-module.php:195
+#: modules/gdpr/class-gdpr-module.php:196
 #, php-format
 msgid "This member asked to delete their account. WP Career Board deletes their data on %s; until then they can cancel, so nothing was erased now."
 msgstr ""
 
-#: modules/gdpr/class-gdpr-module.php:360
-#: modules/gdpr/class-gdpr-module.php:535
+#: modules/gdpr/class-gdpr-module.php:364
+#: modules/gdpr/class-gdpr-module.php:539
 msgid "Job applications"
 msgstr ""
 
-#: modules/gdpr/class-gdpr-module.php:365
+#: modules/gdpr/class-gdpr-module.php:369
 msgid "Profile, saved items and files"
 msgstr ""
 
-#: modules/gdpr/class-gdpr-module.php:370
-#: modules/gdpr/class-gdpr-module.php:770
+#: modules/gdpr/class-gdpr-module.php:374
+#: modules/gdpr/class-gdpr-module.php:833
 msgid "Email history"
 msgstr ""
 
-#: modules/gdpr/class-gdpr-module.php:375
+#: modules/gdpr/class-gdpr-module.php:379
 msgid "Jobs and company pages"
 msgstr ""
 
-#: modules/gdpr/class-gdpr-module.php:529
+#: modules/gdpr/class-gdpr-module.php:533
 msgid "Resume file"
 msgstr ""
 
-#: modules/gdpr/class-gdpr-module.php:590
+#: modules/gdpr/class-gdpr-module.php:594
 msgid "Application: Deleted candidate"
 msgstr ""
 
-#: modules/gdpr/class-gdpr-module.php:612
+#: modules/gdpr/class-gdpr-module.php:616
 msgid "Applications are kept without personal details (job, status and dates only) so employers' hiring records stay accurate."
 msgstr ""
 
-#: modules/gdpr/class-gdpr-module.php:629
+#: modules/gdpr/class-gdpr-module.php:633
 msgid "Headline"
 msgstr ""
 
-#: modules/gdpr/class-gdpr-module.php:631
+#: modules/gdpr/class-gdpr-module.php:635
 msgid "Open to Work"
 msgstr ""
 
-#: modules/gdpr/class-gdpr-module.php:633
+#: modules/gdpr/class-gdpr-module.php:637
 msgid "Profile resume"
 msgstr ""
 
-#: modules/gdpr/class-gdpr-module.php:661
+#: modules/gdpr/class-gdpr-module.php:665
 msgid "Career Board profile"
 msgstr ""
 
-#: modules/gdpr/class-gdpr-module.php:732
+#: modules/gdpr/class-gdpr-module.php:742
 msgid "A ban on this account is kept as a safety record."
 msgstr ""
 
-#: modules/gdpr/class-gdpr-module.php:806
+#: modules/gdpr/class-gdpr-module.php:869
 msgid "The record that this privacy request was handled is kept for compliance."
 msgstr ""
 
@@ -10244,6 +10244,10 @@ msgstr ""
 
 #: modules/notifications/emails/class-email-report-received.php:125
 msgid "The job has been taken off the site until you review it. Dismissing the reports puts it back."
+msgstr ""
+
+#: modules/notifications/emails/class-email-report-received.php:146
+msgid "A member"
 msgstr ""
 
 #: modules/notifications/emails/class-email-verify-account.php:44

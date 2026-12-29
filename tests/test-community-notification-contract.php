@@ -135,7 +135,7 @@ $dash    = (int) wp_insert_post( array( 'post_type' => 'page', 'post_status' => 
 
 $pages( $dash, $dash );
 $built = CommunityNotificationContract::build( $employer, 'application-received', 'x', (string) get_permalink( $dash ), $about );
-wcb_cnc_assert( array( 'type' => 'job', 'id' => $job, 'label' => 'R&D lead ' . $suffix ) === ( $built['context'] ?? null ), 'the notice names its job, title as plain text' );
+wcb_cnc_assert( array( 'type' => 'job', 'id' => $job, 'label' => 'R&D <b>lead</b> ' . $suffix ) === ( $built['context'] ?? null ), 'the notice names its job, title as typed' );
 wcb_cnc_assert( get_permalink( $dash ) === $built['url'], 'with a dashboard page the notice still opens it' );
 wcb_cnc_assert( $home === $url_for( $employer, 'application-received', $home ), 'a dashboard that is the home page stays the link' );
 wcb_cnc_assert( ! isset( CommunityNotificationContract::build( $employer, 'job-approved', 'x', $home, array( 'object_type' => 'job', 'object_id' => $job ) )['context'] ), 'a notice about a job itself is unchanged' );
