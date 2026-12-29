@@ -323,7 +323,7 @@ $ok( 1 === count( $pending( $gone ) ), 'deleting the user queues one job' );
 $runs = $drain( $gone );
 $ok( $runs >= 3 && 0 === $count_apps( $gone ), "its applications were cleared in {$runs} runs" );
 
-// 9. The gate counts what the erasers clear: a member whose only data was saved as a guest under their email.
+// 9. A user deleted in wp-admin: what was saved as a guest under their address is matched only after a claim.
 WP_CLI::log( '--- data saved as a guest ---' );
 $guest = $user( 'guest' );
 $gmail = "{$tag}guest@example.test";
@@ -335,15 +335,15 @@ $alerts = (bool) $wpdb->get_var( "SHOW TABLES LIKE '{$wpdb->prefix}wcb_job_alert
 if ( $alerts ) {
 	$wpdb->insert( $wpdb->prefix . 'wcb_job_alerts', array( 'user_id' => 0, 'email' => $gmail, 'search_query' => $tag ) );
 }
-$ok( ! $alerts || apply_filters( 'wcb_member_has_data', false, $guest, $gmail ), 'an add-on answers for a guest alert under the member\'s email' );
 wp_delete_user( $guest );
-$ok( 1 === count( $pending( $guest ) ), 'a member with only guest data under their email queues the job' );
-$drain( $guest );
-$ok( '' === (string) get_post_meta( $gapp, '_wcb_guest_email', true ), 'their guest application loses the email' );
-$ok( 0 === (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}wcb_notifications_log WHERE user_id = 0 AND payload LIKE %s", '%' . $wpdb->esc_like( $gmail ) . '%' ) ), 'their guest email-log rows are gone' );
+$ok( 0 === count( $pending( $guest ) ), 'a member with nothing of their own queues no job' );
+$ok( $gmail === (string) get_post_meta( $gapp, '_wcb_guest_email', true ), 'the guest application is unchanged' );
+$ok( 1 === (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}wcb_notifications_log WHERE user_id = 0 AND payload LIKE %s", '%' . $wpdb->esc_like( $gmail ) . '%' ) ), 'and so is its email-log row' );
 if ( $alerts ) {
-	$ok( 0 === (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}wcb_job_alerts WHERE email = %s", $gmail ) ), 'their guest job alert is gone' );
+	$ok( 1 === (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}wcb_job_alerts WHERE email = %s", $gmail ) ), 'and the guest job alert' );
+	$wpdb->delete( $wpdb->prefix . 'wcb_job_alerts', array( 'email' => $gmail ) );
 }
+$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->prefix}wcb_notifications_log WHERE user_id = 0 AND payload LIKE %s", '%' . $wpdb->esc_like( $gmail ) . '%' ) ); // phpcs:ignore
 wp_delete_post( $gapp, true );
 
 // 10. A CV survives no reassignment: deleted with its posts given to someone else, the private file still goes.

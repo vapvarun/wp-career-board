@@ -81,6 +81,9 @@ class AccountDeletionService {
 	 */
 	private static int $network_delete = 0;
 
+	/** Whether the confirmation now running came from the member's password, not the emailed link. */
+	private static bool $by_password = false;
+
 	/**
 	 * Hook the flow.
 	 *
@@ -184,7 +187,9 @@ class AccountDeletionService {
 		if ( $proven ) {
 			// The password is the member's yes: core marks the request confirmed (Tools > Erase Personal Data shows it),
 			// then start_wait() pauses the account and the one email goes out with the date and Cancel link.
+			self::$by_password = true;
 			do_action( 'user_request_action_confirmed', (int) $request_id ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core's own confirm hook.
+			self::$by_password = false;
 			return self::deletion_status( (int) $user->ID );
 		}
 
@@ -441,7 +446,9 @@ class AccountDeletionService {
 		}
 		$user_id = (int) $user->ID;
 		$after   = time() + self::wait( $user_id );
-		if ( ! self::pause( $user, $request_id, $after ) ) {
+		// Only the emailed link proves the mailbox; a password proves the account.
+		$email = doing_action( 'user_request_action_confirmed' ) && ! self::$by_password ? (string) $user->user_email : '';
+		if ( ! self::pause( $user, $request_id, $after, $email ) ) {
 			self::log_unfinished( $user_id, 'the delete job could not be queued' );
 		}
 
@@ -560,9 +567,11 @@ class AccountDeletionService {
 	 * @param \WP_User $user       The member.
 	 * @param int      $request_id Their confirmed request.
 	 * @param int      $after      UTC time the deleting starts.
+	 * @param string   $email      The member's address when they proved it is theirs: the job then also clears what was
+	 *                             saved as a guest under it. Empty: only what belongs to the account.
 	 * @return bool Whether the job is queued.
 	 */
-	private static function pause( \WP_User $user, int $request_id, int $after ): bool {
+	private static function pause( \WP_User $user, int $request_id, int $after, string $email = '' ): bool {
 		$user_id = (int) $user->ID;
 		update_user_option( $user_id, self::PAUSE_OPTION, $after );
 		$more = HiddenContent::hide_member( $user_id, self::HIDDEN_BY, self::batch() );
@@ -571,7 +580,7 @@ class AccountDeletionService {
 			array(
 				'request' => $request_id,
 				'delete'  => true,
-				'email'   => (string) $user->user_email,
+				'email'   => $email,
 				'index'   => 0,
 				'tries'   => 0,
 				'files'   => self::linked_upload_ids( $user_id ),
@@ -855,30 +864,26 @@ class AccountDeletionService {
 	 */
 	private static function has_data( int $user_id ): bool {
 		global $wpdb;
-		$user  = get_userdata( $user_id );
-		$email = $user ? (string) $user->user_email : '';
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- indexed lookup, LIMIT 1.
 		$found = $wpdb->get_var( $wpdb->prepare( "SELECT 1 FROM {$wpdb->posts} WHERE post_author = %d AND post_type IN ('wcb_job','wcb_company','wcb_application','wcb_resume') LIMIT 1", $user_id ) )
 			|| self::private_file_ids( $user_id )
 			|| GdprModule::has_data(
 				array(
 					'user_id' => $user_id,
-					'email'   => $email,
+					'email'   => '',
 				)
 			);
 
 		/**
 		 * Whether an add-on holds data for this member, so the clean-up job is queued for it. Pro answers for its
-		 * tables. Match exactly what your personal-data provider erases, including rows saved as a guest under the
-		 * member's email.
+		 * tables. Match by the member's ID only.
 		 *
 		 * @since 1.9.1
 		 *
 		 * @param bool   $found   What Career Board found.
 		 * @param int    $user_id The member.
-		 * @param string $email   The member's email.
 		 */
-		return (bool) apply_filters( 'wcb_member_has_data', $found, $user_id, $email );
+		return (bool) apply_filters( 'wcb_member_has_data', $found, $user_id );
 	}
 
 
@@ -988,12 +993,11 @@ class AccountDeletionService {
 		if ( empty( $state['request'] ) && ! isset( $state['index'] ) && ! $files && ! $resumes && ! self::has_data( $user_id ) ) {
 			return;
 		}
-		$user  = get_userdata( $user_id );
 		$state = array_merge(
 			array(
 				'request' => 0,
 				'delete'  => false,
-				'email'   => $user ? (string) $user->user_email : '',
+				'email'   => '', // Not proven here, so only what belongs to the account.
 			),
 			$state,
 			array(

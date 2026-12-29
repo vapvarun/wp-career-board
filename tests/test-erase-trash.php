@@ -90,6 +90,12 @@ foreach ( array( 'erase request', 'account deletion' ) as $how ) {
 		wcb_test_drain_erase( (int) $who );
 	}
 	foreach ( $made as $label => $one ) {
+		if ( 'account deletion' === $how && 'a trashed guest one' === $label ) {
+			// Never claimed by the account, so deleting the user leaves it; an erase request by email clears it.
+			$ok( $email === get_post_meta( $one[0], '_wcb_guest_email', true ), "{$how}: an unclaimed guest application is unchanged" );
+			wp_delete_attachment( $one[1], true );
+			continue;
+		}
 		$ok( $clean( $one ), "{$how}: an application {$label} keeps no name, letter or file" );
 	}
 	$trashed = $made['trashed'][0];

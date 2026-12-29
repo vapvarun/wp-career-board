@@ -417,10 +417,12 @@ class GdprModule {
 	 * @since 1.8.7 Trashed ones too, and no upper limit.
 	 * @since 1.9.1 Authored ones without a candidate ID.
 	 *
-	 * @param array{user_id:int, email:string, limit?:int} $subject Person.
+	 * @param array{user_id:int, email:string, delete?:bool, limit?:int} $subject Person.
 	 * @return array<int>
 	 */
 	private static function application_ids( array $subject ): array {
+		// A member's own deletion takes a guest application only while it has no owner.
+		$unowned = ! empty( $subject['delete'] ) && $subject['user_id'] > 0;
 		$clauses = array( 'relation' => 'OR' );
 		if ( $subject['user_id'] > 0 ) {
 			$clauses[] = array(
@@ -428,7 +430,7 @@ class GdprModule {
 				'value' => (string) $subject['user_id'],
 			);
 		}
-		if ( '' !== $subject['email'] ) {
+		if ( '' !== $subject['email'] && ! $unowned ) {
 			$clauses[] = array(
 				'key'   => '_wcb_guest_email',
 				'value' => $subject['email'],
@@ -450,6 +452,14 @@ class GdprModule {
 		// Authored but never given a candidate ID (an import, an old version): still theirs. post_author is indexed.
 		if ( $subject['user_id'] > 0 ) {
 			$ids = array_merge( $ids, get_posts( $args + array( 'author' => $subject['user_id'] ) ) );
+		}
+		if ( $unowned && '' !== $subject['email'] ) {
+			$guest = array(
+				'author__in' => array( 0 ),
+				'meta_key'   => '_wcb_guest_email', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+				'meta_value' => $subject['email'], // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
+			);
+			$ids   = array_merge( $ids, get_posts( $args + $guest ) );
 		}
 		$ids = array_values( array_unique( array_map( 'intval', $ids ) ) );
 		sort( $ids );
@@ -720,6 +730,9 @@ class GdprModule {
 	 */
 	private static function email_log_where( array $subject ): array {
 		global $wpdb;
+		if ( '' === $subject['email'] ) {
+			return array( 'user_id = %d AND user_id > 0', array( $subject['user_id'] ) );
+		}
 		$like = '%' . $wpdb->esc_like( '"to":' . (string) wp_json_encode( $subject['email'] ) ) . '%';
 		// A guest is user_id 0, which is every guest's rows: only the address tells them apart.
 		return $subject['user_id'] > 0

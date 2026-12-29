@@ -4152,7 +4152,7 @@
     {
       "name": "wcb_member_has_data",
       "type": "filter",
-      "args_count": 3,
+      "args_count": 2,
       "args_signature": [],
       "where": "modules/account/class-account-deletion-service.php",
       "consumed_by": [
