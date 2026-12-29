@@ -177,7 +177,7 @@ class AccountDeletionService {
 					array(
 						'ID'           => $request_id,
 						'post_status'  => 'request-pending',
-						'post_content' => wp_json_encode( $data ),
+						'post_content' => wp_slash( wp_json_encode( $data ) ),
 					)
 				);
 			}
@@ -292,7 +292,7 @@ class AccountDeletionService {
 			wp_update_post(
 				array(
 					'ID'           => (int) $request->ID,
-					'post_content' => wp_json_encode( array_diff_key( $data, array_flip( array( self::APP_DELETE_FLAG, self::REQUEST_USER_KEY, self::ADOPTED_KEY, self::EMAIL_PROVEN_KEY ) ) ) ),
+					'post_content' => wp_slash( wp_json_encode( array_diff_key( $data, array_flip( array( self::APP_DELETE_FLAG, self::REQUEST_USER_KEY, self::ADOPTED_KEY, self::EMAIL_PROVEN_KEY ) ) ) ) ),
 					'post_status'  => (string) $data[ self::ADOPTED_KEY ],
 				)
 			);
@@ -456,10 +456,10 @@ class AccountDeletionService {
 		wp_update_post(
 			array(
 				'ID'           => $request_id,
-				'post_content' => wp_json_encode( $data ),
+				'post_content' => wp_slash( wp_json_encode( $data ) ),
 			)
 		);
-		if ( ! self::pause( $user, $request_id, $after, self::proven_email( $user_id, $request_id ) ) ) {
+		if ( ! self::pause( $user, $request_id, $after ) ) {
 			self::log_unfinished( $user_id, 'the delete job could not be queued' );
 		}
 
@@ -578,11 +578,9 @@ class AccountDeletionService {
 	 * @param \WP_User $user       The member.
 	 * @param int      $request_id Their confirmed request.
 	 * @param int      $after      UTC time the deleting starts.
-	 * @param string   $email      The member's address when they proved it is theirs: the job then also clears what was
-	 *                             saved as a guest under it. Empty: only what belongs to the account.
 	 * @return bool Whether the job is queued.
 	 */
-	private static function pause( \WP_User $user, int $request_id, int $after, string $email = '' ): bool {
+	private static function pause( \WP_User $user, int $request_id, int $after ): bool {
 		$user_id = (int) $user->ID;
 		update_user_option( $user_id, self::PAUSE_OPTION, $after );
 		$more = HiddenContent::hide_member( $user_id, self::HIDDEN_BY, self::batch() );
@@ -591,7 +589,6 @@ class AccountDeletionService {
 			array(
 				'request' => $request_id,
 				'delete'  => true,
-				'email'   => $email,
 				'index'   => 0,
 				'tries'   => 0,
 				'files'   => self::linked_upload_ids( $user_id ),
@@ -902,7 +899,6 @@ class AccountDeletionService {
 			|| GdprModule::has_data(
 				array(
 					'user_id' => $user_id,
-					'email'   => '',
 				)
 			);
 
@@ -1029,7 +1025,6 @@ class AccountDeletionService {
 			array(
 				'request' => 0,
 				'delete'  => false,
-				'email'   => '', // Not proven here, so only what belongs to the account.
 			),
 			$state,
 			array(
@@ -1191,7 +1186,7 @@ class AccountDeletionService {
 			$step      = GdprModule::erase_step(
 				array(
 					'user_id'   => $user_id,
-					'email'     => (string) $state['email'],
+					'email'     => self::proven_email( $user_id, (int) $request_id ), // One answer, saved on the request.
 					'closing'   => ! $site_only,
 					'site_only' => $site_only,
 					'delete'    => (bool) $state['delete'],
@@ -1397,7 +1392,7 @@ class AccountDeletionService {
 						array(
 							'ID'           => $request_id,
 							'post_status'  => 'request-confirmed',
-							'post_content' => wp_json_encode( $data ),
+							'post_content' => wp_slash( wp_json_encode( $data ) ),
 						),
 						true
 					);
