@@ -63,7 +63,8 @@ final class AuthEndpoint extends RestController {
 					'username'    => array(
 						'required'          => true,
 						'type'              => 'string',
-						'sanitize_callback' => 'sanitize_text_field',
+						'maxLength'         => 255,
+						'validate_callback' => 'rest_validate_request_arg',
 						'description'       => __( 'Your email address or username.', 'wp-career-board' ),
 					),
 					'password'    => array(
@@ -219,23 +220,34 @@ final class AuthEndpoint extends RestController {
 	 * @return \WP_REST_Response|\WP_Error
 	 */
 	public function issue_app_password( \WP_REST_Request $request ) {
-		// Throttle BEFORE a credential is read. Two failure buckets, because
-		// one alone is not enough: the IP bucket stops one host grinding
-		// through passwords, the username bucket stops a distributed run at a
-		// single account. Only rejected CREDENTIALS count against them.
-		// Normalise as core does, to a fixed point (one pass is not idempotent: core
-		// sanitises again inside get_user_by() and wp_authenticate()), so every spelling
-		// of one login shares the account's bucket and the sign-in tries what was counted.
+		// The per-IP ceiling on TOTAL attempts runs first, before any username work, so a
+		// slow probe that never trips the failure lockout is still bounded.
+		$ip = AppCredentials::client_ip();
+		if ( ! AppCredentials::record_attempt( $ip ) ) {
+			return new \WP_Error(
+				'wcb_too_many_attempts',
+				__( 'Too many sign-in attempts. Please wait a few minutes and try again.', 'wp-career-board' ),
+				array( 'status' => 429 )
+			);
+		}
+
+		// Core sanitizes the login again inside get_user_by() and wp_authenticate(), and one
+		// sanitize_user() pass is not idempotent. A login it would change (entities, octets,
+		// padding) or one over 255 characters gets the uniform answer before any lookup, so the
+		// bucket below is always keyed on the exact login core tries. No real login changes.
 		$username = (string) $request->get_param( 'username' );
-		do {
-			$raw      = $username;
-			$username = trim( sanitize_user( $raw ) );
-		} while ( $username !== $raw );
+		if ( strlen( $username ) > 255 || trim( sanitize_user( $username ) ) !== $username ) {
+			return AppCredentials::login_failed();
+		}
+
+		// Two failure buckets, because one alone is not enough: the IP bucket stops one host
+		// grinding through passwords, the account bucket stops a distributed run at a single
+		// account (login and email spellings of one account share it). Only rejected
+		// CREDENTIALS count against them.
 		$account = get_user_by( 'login', $username );
 		if ( ! $account && is_email( $username ) ) {
 			$account = get_user_by( 'email', $username );
 		}
-		$ip      = AppCredentials::client_ip();
 		$buckets = array( 'ip:' . $ip, 'user:' . strtolower( $account ? $account->user_login : $username ) );
 
 		foreach ( $buckets as $bucket ) {
@@ -246,16 +258,6 @@ final class AuthEndpoint extends RestController {
 					array( 'status' => 429 )
 				);
 			}
-		}
-
-		// The per-IP ceiling on TOTAL attempts, so a slow probe that never
-		// trips the failure lockout is still bounded.
-		if ( ! AppCredentials::record_attempt( $ip ) ) {
-			return new \WP_Error(
-				'wcb_too_many_attempts',
-				__( 'Too many sign-in attempts. Please wait a few minutes and try again.', 'wp-career-board' ),
-				array( 'status' => 429 )
-			);
 		}
 
 		$app_name = (string) $request->get_param( 'app_name' );

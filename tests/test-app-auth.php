@@ -511,14 +511,18 @@ wp_cache_flush();
 	wcb_auth_check( 'second-factor.refuses-mint', 409 === $wcb_status && 'wcb_second_factor' === ( $wcb_body['code'] ?? '' ) && 1 === $wcb_rows(), "status {$wcb_status}" );
 	wcb_auth_check( 'second-factor.not-a-failed-attempt', ! AppCredentials::is_locked_out( 'user:' . strtolower( $wcb_user->user_login ) ) );
 
-	// Entity spellings of one login share its lockout, including ones a second sanitize pass changes again.
-	$wcb_variants = array( $wcb_user->user_login . '%4&a;1@example.org', $wcb_user->user_login . '%4%4&a;11' );
-	foreach ( range( 0, 4 ) as $wcb_i ) {
-		$wcb_call( $wcb_variants[ $wcb_i % 2 ], 'wrong-' . $wcb_i, '203.0.113.' . ( 10 + $wcb_i ) );
+	// A login core would rewrite never reaches the account, even with the right password.
+	$wcb_login = $wcb_user->user_login;
+	$wcb_bad   = array( $wcb_user->user_email . '&amp;', $wcb_user->user_email . '&nbsp;', ' ' . $wcb_login . ' ', $wcb_login . '%4&a;1@example.org', $wcb_login . '%4%4&a;11' );
+	$wcb_ok    = true;
+	foreach ( $wcb_bad as $wcb_i => $wcb_spelling ) {
+		list( $wcb_status, $wcb_body ) = $wcb_call( $wcb_spelling, $wcb_pw, '203.0.113.' . ( 10 + $wcb_i ) );
+		$wcb_ok = $wcb_ok && 401 === $wcb_status && 'wcb_login_failed' === ( $wcb_body['code'] ?? '' );
 	}
-	list( $wcb_status, $wcb_body ) = $wcb_call( $wcb_user->user_login, $wcb_pw, '203.0.113.99' );
-	wcb_auth_check( 'ratelimit.entity-variants-share-bucket', 429 === $wcb_status, "status {$wcb_status}" );
-	AppCredentials::clear_failures( 'user:' . strtolower( $wcb_user->user_login ) );
+	wcb_auth_check( 'ratelimit.rewritten-spellings-refused', $wcb_ok && 1 === $wcb_rows(), 'right password, rewritten login: uniform 401, nothing minted' );
+	wcb_auth_check( 'ratelimit.refusal-not-a-failure', ! AppCredentials::is_locked_out( 'user:' . strtolower( $wcb_login ) ) );
+	list( $wcb_status, ) = $wcb_call( str_repeat( 'a', 256 ), $wcb_pw, '203.0.113.50' );
+	wcb_auth_check( 'ratelimit.overlong-login-refused', 400 === $wcb_status && 1 === $wcb_rows(), "status {$wcb_status}" );
 
 	remove_filter( 'wcb_app_enabled', '__return_true', 99 );
 	remove_filter( 'wp_is_application_passwords_available', '__return_true' );

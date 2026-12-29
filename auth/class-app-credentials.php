@@ -173,11 +173,7 @@ final class AppCredentials {
 		}
 
 		if ( ! $user instanceof WP_User ) {
-			return new WP_Error(
-				'wcb_login_failed',
-				__( 'The username or password you entered is incorrect.', 'wp-career-board' ),
-				array( 'status' => 401 )
-			);
+			return self::login_failed();
 		}
 
 		// `wp_authenticate()` does not log anyone in, but a site's own filters
@@ -525,11 +521,7 @@ final class AppCredentials {
 				// Uniform on purpose: `invalid_username` vs
 				// `incorrect_password` is exactly the oracle that answers
 				// "does this account exist?".
-				return new WP_Error(
-					'wcb_login_failed',
-					__( 'The username or password you entered is incorrect.', 'wp-career-board' ),
-					array( 'status' => 401 )
-				);
+				return self::login_failed();
 			}
 		}
 
@@ -545,6 +537,21 @@ final class AppCredentials {
 		}
 
 		return self::second_factor_error();
+	}
+
+	/**
+	 * The one answer for a wrong login or password: telling them apart says whether an account exists.
+	 *
+	 * @since 1.9.1
+	 *
+	 * @return WP_Error
+	 */
+	public static function login_failed(): WP_Error {
+		return new WP_Error(
+			'wcb_login_failed',
+			__( 'The username or password you entered is incorrect.', 'wp-career-board' ),
+			array( 'status' => 401 )
+		);
 	}
 
 	/**
