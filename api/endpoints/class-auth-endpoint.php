@@ -240,26 +240,35 @@ final class AuthEndpoint extends RestController {
 			return AppCredentials::login_failed();
 		}
 
-		// Three buckets: the IP, the login as typed, and the account it resolves to (login and email
-		// spellings of one account share it). The account bucket alone must not say 429, or a
-		// locked account would show itself to someone who typed its email: it answers with the
-		// uniform 401. Only rejected CREDENTIALS count against them.
+		// Three buckets in separate namespaces. `ip:` and `typed:` (exactly what was sent) answer 429,
+		// the same for an account that exists and one that does not. `account:` (the resolved login)
+		// catches a run spread over login and email spellings, but a 429 from it would say "this
+		// account exists", so it answers like a wrong password: the same 401, the same failures
+		// counted, and a password hash checked for the same time spent.
 		$account = get_user_by( 'login', $username );
 		if ( ! $account && is_email( $username ) ) {
 			$account = get_user_by( 'email', $username );
 		}
-		$said    = array( 'ip:' . $ip, 'user:' . strtolower( $username ) );
-		$buckets = array_unique( array_merge( $said, array( 'user:' . strtolower( $account ? $account->user_login : $username ) ) ) );
+		$said    = array( 'ip:' . $ip, 'typed:' . strtolower( $username ) );
+		$account = $account ? 'account:' . strtolower( $account->user_login ) : '';
 
-		foreach ( $buckets as $bucket ) {
+		foreach ( $said as $bucket ) {
 			if ( AppCredentials::is_locked_out( $bucket ) ) {
-				return in_array( $bucket, $said, true ) ? new \WP_Error(
+				return new \WP_Error(
 					'wcb_too_many_attempts',
 					__( 'Too many sign-in attempts. Please wait a few minutes and try again.', 'wp-career-board' ),
 					array( 'status' => 429 )
-				) : AppCredentials::login_failed();
+				);
 			}
 		}
+		if ( '' !== $account && AppCredentials::is_locked_out( $account ) ) {
+			wp_check_password( (string) $request->get_param( 'password' ), AppCredentials::DECOY_HASH );
+			foreach ( $said as $bucket ) {
+				AppCredentials::record_failure( $bucket );
+			}
+			return AppCredentials::login_failed();
+		}
+		$buckets = array_filter( array_merge( $said, array( $account ) ) );
 
 		$app_name = (string) $request->get_param( 'app_name' );
 		$app_name = '' !== $app_name ? $app_name : (string) $request->get_param( 'device_name' );
@@ -282,7 +291,8 @@ final class AuthEndpoint extends RestController {
 			return $result;
 		}
 
-		foreach ( $buckets as $bucket ) {
+		// Not the IP bucket: signing in to one's own account must not reset a run against others.
+		foreach ( array_slice( $buckets, 1 ) as $bucket ) {
 			AppCredentials::clear_failures( $bucket );
 		}
 
