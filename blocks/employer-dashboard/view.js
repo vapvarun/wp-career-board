@@ -181,6 +181,8 @@ const jobStatusLabel = ( job ) => {
 			return t( 'jobStatusClosed', 'Closed' );
 		case 'expired':
 			return t( 'jobStatusExpired', 'Expired' );
+		case 'scheduled':
+			return t( 'jobStatusScheduled', 'Scheduled' );
 		case 'pending':
 			return t( 'jobStatusPending', 'Pending' );
 		case 'draft':

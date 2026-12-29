@@ -299,7 +299,7 @@ final class JobsEndpoint extends RestController {
 	 *
 	 * @since 1.9.0
 	 */
-	public const LIST_STATUSES = array( 'publish', 'pending', 'draft', 'closed', 'expired', 'rejected', 'reported', 'awaiting_payment', 'trash', 'any' );
+	public const LIST_STATUSES = array( 'publish', 'scheduled', 'pending', 'draft', 'closed', 'expired', 'rejected', 'reported', 'awaiting_payment', 'trash', 'any' );
 
 	/**
 	 * Narrow a job search to one of LIST_STATUSES.
@@ -309,8 +309,9 @@ final class JobsEndpoint extends RestController {
 	 * @return array<string, mixed>
 	 */
 	private static function status_args( array $args, string $status ): array {
-		$every               = array( 'publish', 'pending', 'draft', 'wcb_expired', 'wcb_closed' );
+		$every               = EmployersEndpoint::owner_visible_statuses( true );
 		$args['post_status'] = match ( $status ) {
+			'scheduled'        => 'future',
 			'closed'           => 'wcb_closed',
 			'expired'          => 'wcb_expired',
 			'rejected'         => 'draft',
@@ -1902,10 +1903,13 @@ final class JobsEndpoint extends RestController {
 			'title'                  => \WCB\Core\Text::title( $post->post_title ),
 			'description'            => $post->post_content,
 			'excerpt'                => \WCB\Core\Text::excerpt( $post->post_content, 25, '…' ),
-			// Map internal wcb_closed → public 'closed' so the dashboard JS
+			// Map internal wcb_closed → public 'closed' (and future → 'scheduled') so the dashboard JS
 			// can keep its prefix-free status comparisons (mirrors the inverse
 			// mapping in update_item()).
-			'status'                 => 'wcb_closed' === $post->post_status ? 'closed' : $post->post_status,
+			'status'                 => array(
+				'wcb_closed' => 'closed',
+				'future'     => 'scheduled',
+			)[ $post->post_status ] ?? $post->post_status,
 			// A rejected job is kept as a draft carrying a rejection reason; expose
 			// a flag so the dashboard labels/filters it as "Rejected", not "Draft".
 			'rejected'               => EmployersEndpoint::is_rejected_job( $post ),

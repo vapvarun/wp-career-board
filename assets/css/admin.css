@@ -49,6 +49,10 @@
 	text-transform: uppercase;
 }
 
+.wcb-page-header__title .wcb-pro-badge {
+	margin-inline-start: 0;
+}
+
 .wcb-topbar-links {
 	display: flex;
 	align-items: center;
@@ -495,6 +499,13 @@
 	padding: 14px 20px;
 	border-bottom: 1px solid var(--wcb-border, #e2e8f0);
 	background: var(--wcb-surface, #f1f5f9);
+}
+
+/* The Pro card's Dismiss sits beside its title. */
+.wcb-pro-upgrade-card .wcb-settings-card-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
 }
 
 /* One card title across Settings, list cards and integrations. */
@@ -1309,7 +1320,8 @@ body.wcb-wizard-focus #wpbody-content > .update-nag {
 
 .wcb-import-notice {
 	background: var(--wcb-warning-bg-soft, #fffbeb);
-	border-inline-start: 4px solid var(--wcb-warning, #d97706);
+	border: 1px solid var(--wcb-warning, #d97706);
+	border-radius: var(--wcb-radius-sm, 6px);
 	padding: 8px 12px;
 	margin: 0;
 	font-size: 13px;

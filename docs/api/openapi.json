@@ -3532,6 +3532,7 @@
                             "type": "string",
                             "enum": [
                                 "publish",
+                                "scheduled",
                                 "pending",
                                 "draft",
                                 "closed",
@@ -5164,6 +5165,7 @@
                             "type": "string",
                             "enum": [
                                 "publish",
+                                "scheduled",
                                 "pending",
                                 "draft",
                                 "closed",

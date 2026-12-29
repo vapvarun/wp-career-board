@@ -24,7 +24,7 @@
  */
 import { store, getContext } from '@wordpress/interactivity';
 import { wcbFetch } from '@wcb/fetch';
-import { customFieldValue, fitDeadline, groupOnBoard, isWebAddress, jobLocation, jobLocationLabel, restErrorMessage, salaryInverted, salaryOutOfRange } from '@wcb/fields';
+import { customFieldValue, fitDeadline, groupOnBoard, isEmailAddress, isWebAddress, jobLocation, jobLocationLabel, restErrorMessage, salaryInverted, salaryOutOfRange } from '@wcb/fields';
 import { flushEditors, formatSiteDate, formDraft } from '@wcb/ui';
 
 /**
@@ -456,7 +456,7 @@ const { state } = store(
 			// Only a board that charges gets the banner; a free board shows nothing.
 			get hasCreditBanner() {
 				const { state } = store( 'wcb-job-form' );
-				return state.creditApplies && state.creditCost > 0;
+				return ! state.submitted && state.creditApplies && state.creditCost > 0;
 			},
 			get insufficientCredits() {
 				const { state } = store( 'wcb-job-form' );
@@ -690,6 +690,13 @@ const { state } = store(
 						const field = document.getElementById( 'wcb-apply-url' );
 						field?.setAttribute( 'aria-invalid', 'true' );
 						field?.setAttribute( 'aria-describedby', 'wcb-apply-url-error' );
+						field?.focus();
+						return;
+					}
+					if ( state.step === 2 && ! isEmailAddress( state.applyEmail ) ) {
+						const field = document.getElementById( 'wcb-apply-email' );
+						field?.setAttribute( 'aria-invalid', 'true' );
+						field?.setAttribute( 'aria-describedby', 'wcb-apply-email-error' );
 						field?.focus();
 						return;
 					}

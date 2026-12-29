@@ -785,7 +785,7 @@ final class EmployersEndpoint extends RestController {
 	 */
 	public static function owner_visible_statuses( bool $is_owner_or_admin ): array {
 		return $is_owner_or_admin
-			? array( 'publish', 'pending', 'draft', 'wcb_closed', 'wcb_expired' )
+			? array( 'publish', 'future', 'pending', 'draft', 'wcb_closed', 'wcb_expired' )
 			: array( 'publish' );
 	}
 
@@ -984,6 +984,7 @@ final class EmployersEndpoint extends RestController {
 				$public_status = match ( $p->post_status ) {
 					'wcb_closed'  => 'closed',
 					'wcb_expired' => 'expired',
+					'future'      => 'scheduled',
 					default       => $p->post_status,
 				};
 				// Past its deadline but not swept yet (or expiry is paused on this
@@ -1023,6 +1024,11 @@ final class EmployersEndpoint extends RestController {
 						// A job nobody can see yet says why, instead of "0 views".
 						'statusNote'       => match ( true ) {
 							$rejected                       => '',
+							'future' === $p->post_status    => sprintf(
+								/* translators: %s: the date and time the job goes live, already formatted for the site. */
+								__( 'Goes live on %s', 'wp-career-board' ),
+								\WCB\Core\Time::date_label( \WCB\Core\Time::post_date_utc( $p ) )
+							),
 							'draft' === $p->post_status && metadata_exists( 'post', $p->ID, \WCB\Modules\Moderation\ModerationModule::RETURNED ) => __( 'Returned by the site. Edit it and submit again.', 'wp-career-board' ),
 							'draft' === $p->post_status     => __( 'Not submitted yet', 'wp-career-board' ),
 							'pending' === $p->post_status && \WCB\Core\JobDeadline::has_passed( $p->ID ) => __( 'The closing date has passed. Set a new date so the job can go live.', 'wp-career-board' ),
@@ -1112,6 +1118,7 @@ final class EmployersEndpoint extends RestController {
 				$public_status = match ( $p->post_status ) {
 					'wcb_closed'  => 'closed',
 					'wcb_expired' => 'expired',
+					'future'      => 'scheduled',
 					default       => $p->post_status,
 				};
 				// Past its deadline but not swept yet (or expiry is paused on this
@@ -1839,6 +1846,7 @@ final class EmployersEndpoint extends RestController {
 	private static function job_status_labels(): array {
 		return array(
 			'publish'     => __( 'Published', 'wp-career-board' ),
+			'future'      => __( 'Scheduled', 'wp-career-board' ),
 			'draft'       => __( 'Draft', 'wp-career-board' ),
 			'pending'     => __( 'Pending', 'wp-career-board' ),
 			'private'     => __( 'Private', 'wp-career-board' ),

@@ -477,6 +477,7 @@ wp_interactivity_state(
 
 			// Job status labels used by the optimistic close/reopen updates.
 			'jobStatusClosed'          => __( 'Closed', 'wp-career-board' ),
+			'jobStatusScheduled'       => __( 'Scheduled', 'wp-career-board' ),
 			'jobStatusPending'         => __( 'Pending', 'wp-career-board' ),
 			'jobStatusPublished'       => __( 'Published', 'wp-career-board' ),
 			'jobStatusDraft'           => __( 'Draft', 'wp-career-board' ),

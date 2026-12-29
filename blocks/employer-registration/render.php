@@ -393,6 +393,7 @@ wp_interactivity_state(
 					<span data-wp-class--wcb-hidden="!state.submitting"><?php echo $wcb_user ? esc_html__( 'Saving…', 'wp-career-board' ) : esc_html__( 'Creating account…', 'wp-career-board' ); ?></span>
 				</button>
 
+				<?php if ( get_privacy_policy_url() ) : // Empty until the site publishes its privacy page. ?>
 				<p class="wcb-reg-terms">
 					<?php
 					printf(
@@ -406,6 +407,7 @@ wp_interactivity_state(
 					);
 					?>
 				</p>
+				<?php endif; ?>
 			</form>
 		</div>
 	</div>

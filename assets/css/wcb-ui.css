@@ -2541,8 +2541,7 @@ html[data-wcb-tab-pending] .wcb-dashboard .wcb-main {
 	gap: var(--wcb-space-sm);
 	margin-block-end: var(--wcb-space-md);
 	padding: var(--wcb-space-sm) var(--wcb-space-md);
-	border: 1px solid var(--wcb-border);
-	border-inline-start: 3px solid var(--wcb-info);
+	border: 1px solid var(--wcb-info);
 	border-radius: var(--wcb-radius-md);
 	background: var(--wcb-info-bg-soft);
 	color: var(--wcb-contrast);

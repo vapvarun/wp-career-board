@@ -604,7 +604,7 @@ class Admin {
 					<span class="wcb-stat-number"><?php echo esc_html( number_format_i18n( $total_cand ) ); ?></span>
 					<span class="wcb-stat-label"><?php esc_html_e( 'Candidates', 'wp-career-board' ); ?></span>
 				</a>
-				<a href="<?php echo esc_url( admin_url( 'admin.php?page=wcb-jobs' ) ); ?>" class="wcb-stat-box<?php echo $pending_jobs > 0 ? ' wcb-stat-alert' : ''; ?>">
+				<a href="<?php echo esc_url( admin_url( 'admin.php?page=wcb-jobs&post_status=pending' ) ); ?>" class="wcb-stat-box<?php echo $pending_jobs > 0 ? ' wcb-stat-alert' : ''; ?>">
 					<span class="wcb-stat-icon"><i data-lucide="flag"></i></span>
 					<span class="wcb-stat-number"><?php echo esc_html( number_format_i18n( $pending_jobs ) ); ?></span>
 					<span class="wcb-stat-label"><?php esc_html_e( 'Pending Review', 'wp-career-board' ); ?></span>
@@ -619,7 +619,7 @@ class Admin {
 						<h2 class="wcb-panel-header" data-panel="pending_review">
 			<?php esc_html_e( 'Pending Review', 'wp-career-board' ); ?>
 							<span class="wcb-panel-header-right">
-								<a href="<?php echo esc_url( admin_url( 'admin.php?page=wcb-jobs' ) ); ?>" class="wcb-panel-link">
+								<a href="<?php echo esc_url( admin_url( 'admin.php?page=wcb-jobs&post_status=pending' ) ); ?>" class="wcb-panel-link">
 									<?php esc_html_e( 'View all →', 'wp-career-board' ); ?>
 								</a>
 								<button type="button" class="wcb-panel-toggle" aria-label="<?php esc_attr_e( 'Toggle panel', 'wp-career-board' ); ?>">

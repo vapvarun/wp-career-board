@@ -85,9 +85,18 @@ Safer account deletion with 7 days to cancel, and fixes for employers and the mo
 * Fix      - Choosing an Application Deadline on a job saved with No expiry unticks No expiry and keeps the date. The date was dropped on save.
 * Fix      - Applications from before 1.9.0 show the applicant's and the job's names in their title, not their numbers.
 * Fix      - A scheduled job, company page or resume no longer goes live while its owner is suspended or waits to be deleted. It is scheduled again when they return.
+* Fix      - A scheduled job is listed again: under Career Board > Jobs with its own Scheduled filter, and in the employer's My Jobs with the date it goes live.
+* Fix      - After posting on a paid board, the line about the credits it will take goes away. It read like a second charge.
+* Fix      - The multi-step job form says a wrong apply email right under the field, not at the last step.
+* Fix      - The join form names the privacy policy only when the site has published one. The link reopened the same page.
+* Fix      - Pending Review on the Career Board dashboard opens the pending jobs.
+* Fix      - The Category field and the Jobs filter button are left out while there is nothing to choose from, and a saved job with no type shows no empty badge.
+* Fix      - Application titles show "&" and "<" as typed on the edit screen.
+* Fix      - Status badges in the admin are easier to read.
 * Fix      - Removing both plugins with "remove data" on, then installing them again, no longer makes a later removal of Pro erase its data when the setting says keep.
 * Security - The license library no longer stores the license holder's name and email, and removes them where an older version stored them.
 * Dev      - REST API: an application carries `company_logo`, and a job carries the viewer's own `application_id`.
+* Dev      - REST API and abilities: job lists take the status `scheduled`, and a scheduled job reports it.
 * Compat   - Released together with WP Career Board Pro 1.9.1. Install both updates together.
 
 = 1.9.0 - December 2026 =

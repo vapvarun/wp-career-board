@@ -23,6 +23,7 @@ The pills at the top narrow the list: **All**, **Live**, **Draft**, **Pending**,
 | **Published** (Live) | The job is live on the board and visible to candidates |
 | **Draft** | Saved but not yet submitted. A job the site sent back to Draft says **Returned by the site**: edit it and submit it again |
 | **Pending** | Submitted and waiting for a moderator |
+| **Scheduled** | The site set a later date for it. The row says when it goes live |
 | **Awaiting payment** | Approved, but your credit balance did not cover it. It goes live once you top up |
 | **Rejected** | A moderator declined the job. You can edit it and resubmit |
 | **Closed** | You closed it. It no longer takes applications and is hidden from the board |

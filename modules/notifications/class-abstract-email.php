@@ -160,7 +160,7 @@ abstract class AbstractEmail {
 	 * @return string[]
 	 */
 	public static function opted_out( int $user_id ): array {
-		return array_values( array_filter( (array) get_user_meta( $user_id, '_wcb_email_optout', true ), 'is_string' ) );
+		return array_values( array_filter( (array) get_user_meta( $user_id, '_wcb_email_optout', true ), static fn( $id ): bool => is_string( $id ) && '' !== $id ) );
 	}
 
 	/**

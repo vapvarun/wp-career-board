@@ -375,6 +375,7 @@ final class AbilityRows {
 						'reported'         => array( 'wcb_flag' => 'open' ),
 						'awaiting_payment' => array( 'wcb_payment' => 'awaiting' ),
 						'rejected'         => array( 'post_status' => 'draft' ),
+						'scheduled'        => array( 'post_status' => 'future' ),
 						'closed'           => array( 'post_status' => 'wcb_closed' ),
 						'expired'          => array( 'post_status' => 'wcb_expired' ),
 					);
