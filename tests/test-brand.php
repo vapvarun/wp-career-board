@@ -101,6 +101,25 @@ wp_delete_attachment( $wcb_brand_logo, true );
 update_option( 'wcb_settings', $wcb_brand_snapshot );
 \WCB\Admin\Settings::flush_cache();
 
+// The site's marks in app-config branding: Site Icon, light logo (Custom Logo), the theme's dark logo (Reign's setting, then the filter).
+$wcb_brand_mods  = get_theme_mods();
+$wcb_brand_icon  = static fn() => 'https://example.test/icon-512.png';
+$wcb_brand_other = static fn() => 'https://example.test/other-theme-dark.png';
+$wcb_brand_marks = static fn() => (array) ( rest_do_request( new WP_REST_Request( 'GET', '/wcb/v1/settings/app-config' ) )->get_data()['branding'] ?? array() );
+add_filter( 'get_site_icon_url', $wcb_brand_icon );
+set_theme_mod( 'custom_logo', 0 );
+set_theme_mod( 'reign_dark_mode_logo', 'https://example.test/reign-dark.png' );
+$wcb_brand_sent = $wcb_brand_marks();
+wcb_brand_assert( 'https://example.test/icon-512.png' === ( $wcb_brand_sent['site_icon_url'] ?? null ), 'app-config branding.site_icon_url is the Site Icon' );
+wcb_brand_assert( '' === ( $wcb_brand_sent['logo_light_url'] ?? null ), 'app-config branding.logo_light_url is empty with no Custom Logo' );
+wcb_brand_assert( 'https://example.test/reign-dark.png' === ( $wcb_brand_sent['logo_dark_url'] ?? null ), 'app-config branding.logo_dark_url is Reign\'s dark logo' );
+add_filter( 'wcb_app_dark_logo_url', $wcb_brand_other );
+$wcb_brand_sent = $wcb_brand_marks();
+remove_filter( 'wcb_app_dark_logo_url', $wcb_brand_other );
+remove_filter( 'get_site_icon_url', $wcb_brand_icon );
+update_option( 'theme_mods_' . get_option( 'stylesheet' ), $wcb_brand_mods );
+wcb_brand_assert( 'https://example.test/other-theme-dark.png' === ( $wcb_brand_sent['logo_dark_url'] ?? null ), 'app-config branding.logo_dark_url follows wcb_app_dark_logo_url' );
+
 WP_CLI::log( '' );
 WP_CLI::log( sprintf( '=== Results: %d passed, %d failed ===', (int) $GLOBALS['wcb_brand_pass'], (int) $GLOBALS['wcb_brand_fail'] ) );
 if ( (int) $GLOBALS['wcb_brand_fail'] > 0 ) {

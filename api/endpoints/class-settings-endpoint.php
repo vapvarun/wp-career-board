@@ -72,6 +72,27 @@ final class SettingsEndpoint extends RestController {
 	}
 
 	/**
+	 * The active theme's dark-mode logo, for the app's dark scheme.
+	 *
+	 * Reign keeps `reign_dark_mode_logo` (an attachment id or a URL); BuddyX and BuddyX Pro keep
+	 * `dark_mode_logo` (a URL). Theme mods belong to the active theme, so only its key holds a value.
+	 *
+	 * @return string Absolute URL, or '' when the theme has none.
+	 */
+	private static function dark_logo_url(): string {
+		$logo = get_theme_mod( 'reign_dark_mode_logo' ) ?: get_theme_mod( 'dark_mode_logo' );
+		$url  = is_numeric( $logo ) ? (string) wp_get_attachment_image_url( (int) $logo, 'full' ) : (string) $logo;
+
+		/**
+		 * Filter the dark-mode logo the app shows, so a theme WP Career Board does not know can supply its own.
+		 *
+		 * @since 1.9.1
+		 * @param string $url Dark logo URL, or ''.
+		 */
+		return esc_url_raw( (string) apply_filters( 'wcb_app_dark_logo_url', $url ) );
+	}
+
+	/**
 	 * Return non-sensitive bootstrap config for app/SPA clients.
 	 *
 	 * @since 1.1.1
@@ -225,8 +246,12 @@ final class SettingsEndpoint extends RestController {
 		// The same answers again, where the shared app sign-in screen reads them.
 		$data['auth']['password'] = ! empty( $data['password_login'] );
 		$data['branding']         = array(
-			'logo_url'     => (string) ( $data['logo_url'] ?? '' ),
-			'accent_color' => (string) ( $data['accent_color'] ?? '' ),
+			'logo_url'       => (string) ( $data['logo_url'] ?? '' ),
+			'accent_color'   => (string) ( $data['accent_color'] ?? '' ),
+			// The site's own marks for the app header and sign-in, the same three fields every Wbcom app reads.
+			'site_icon_url'  => (string) get_site_icon_url( 512 ),
+			'logo_light_url' => (string) wp_get_attachment_image_url( (int) get_theme_mod( 'custom_logo' ), 'full' ),
+			'logo_dark_url'  => self::dark_logo_url(),
 		);
 		if ( empty( $data['app_enabled'] ) && ( empty( $data['is_pro_active'] ) || empty( $data['is_pro_licensed'] ) ) ) {
 			$data['disabled'] = array(
