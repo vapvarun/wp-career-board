@@ -317,6 +317,7 @@ Listeners registered with one accepted argument are unaffected. An email whose s
 
 | Hook | Type | Args | Purpose |
 |---|---|---|---|
+| `wcb_app_dark_logo_url` | Filter | `$url` | The dark-mode logo `settings/app-config` sends as `branding.logo_dark_url`. Default: the active theme's dark logo (Reign, BuddyX, BuddyX Pro), else `""`. |
 | `wcb_min_app_version` | Filter | `$version` | The minimum app version `settings/app-config` reports, so the app can force an upgrade. Default `"1.0.0"`. |
 | `wcb_app_enabled` | Filter | `$enabled` | Whether `settings/app-config` reports the app as enabled. Default: whether Pro is active. |
 | `wcb_app_password_login_enabled` | Filter | `$on` | Whether password sign-in is available. Backs the **App Password Sign-In** setting, on by default and only while the app is on. |
