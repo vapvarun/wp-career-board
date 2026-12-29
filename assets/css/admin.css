@@ -1772,6 +1772,10 @@ body.wcb-wizard-focus #wpbody-content > .update-nag {
 /* ── Free vs Pro and Add-ons pages: the same in every Wbcom plugin ── */
 .wcb-pages {
 	--wcb-pages-accent: #2563eb;
+	--wcb-pages-active-bg: #dcfce7;
+	--wcb-pages-active-text: #166534;
+	--wcb-pages-inactive-bg: #fef3c7;
+	--wcb-pages-inactive-text: #92400e;
 	--wcb-pages-surface: #fff;
 	--wcb-pages-soft: #f6f7f9;
 	--wcb-pages-line: #e3e6ea;
@@ -1919,8 +1923,8 @@ body.wcb-wizard-focus #wpbody-content > .update-nag {
 }
 
 .wcb-pages__badge { flex-shrink: 0; white-space: nowrap; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; line-height: 1.6; }
-.wcb-pages__badge.is-active { background: #dcfce7; color: #166534; }
-.wcb-pages__badge.is-installed_inactive { background: #fef3c7; color: #92400e; }
+.wcb-pages__badge.is-active { background: var(--wcb-pages-active-bg); color: var(--wcb-pages-active-text); }
+.wcb-pages__badge.is-installed_inactive { background: var(--wcb-pages-inactive-bg); color: var(--wcb-pages-inactive-text); }
 .wcb-pages__badge.is-not_installed { background: var(--wcb-pages-soft); color: var(--wcb-pages-muted); }
 .wcb-pages .wcb-pages__card .wcb-pages__unlocks { margin-block-start: 6px; font-size: 13px; }
 .wcb-pages .wcb-pages__card .wcb-pages__unlocks.is-active { color: var(--wcb-pages-yes); }
