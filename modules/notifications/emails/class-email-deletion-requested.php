@@ -111,7 +111,7 @@ class EmailDeletionRequested extends AbstractEmail {
 				'user_name'   => $user->display_name,
 				'delete_date' => \WCB\Core\Time::date_label( $when ?: time(), '', null, (int) $user->ID ),
 				'login_url'   => wp_login_url(),
-				'cancel_url'  => \WCB\Modules\Account\EmailVerification::dashboard_url( (int) $user->ID ) . '#settings',
+				'cancel_url'  => \WCB\Modules\Account\AccountDeletionService::cancel_url( (int) $user->ID ),
 			),
 			$user_id
 		);

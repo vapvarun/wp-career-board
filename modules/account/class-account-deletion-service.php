@@ -101,6 +101,10 @@ class AccountDeletionService {
 		add_filter( 'user_request_action_email_content', array( self::class, 'request_email_note' ), 10, 2 );
 		add_filter( 'user_request_action_confirmed_message', array( self::class, 'confirmed_message' ), 10, 2 );
 
+		// A site with no dashboard page: the member cancels on their wp-admin profile, where the email's link goes.
+		add_action( 'show_user_profile', array( self::class, 'render_profile_cancel' ) );
+		add_action( 'admin_post_wcb_cancel_own_deletion', array( self::class, 'cancel_from_profile' ) );
+
 		// Every Career Board REST write from a paused member is refused, whatever its permission callback.
 		add_filter( 'rest_request_before_callbacks', array( self::class, 'refuse_paused_writes' ), 10, 3 );
 	}
@@ -297,6 +301,83 @@ class AccountDeletionService {
 		 */
 		do_action( 'wcb_account_deletion_cancelled', $user_id );
 		return true;
+	}
+
+	/**
+	 * Where a member cancels their deletion: their dashboard page, the other dashboard page when theirs is not set
+	 * (both show Privacy & My Data), else their wp-admin profile. Never the home page, which has no Cancel.
+	 *
+	 * @since 1.9.1
+	 *
+	 * @param int $user_id The member.
+	 * @return string
+	 */
+	public static function cancel_url( int $user_id ): string {
+		$user  = get_userdata( $user_id );
+		$pages = array( 'candidate_dashboard_page', 'employer_dashboard_page' );
+		if ( $user && in_array( 'wcb_employer', (array) $user->roles, true ) ) {
+			$pages = array_reverse( $pages );
+		}
+		foreach ( $pages as $page_key ) {
+			$page_id = \WCB\Admin\Settings::int( $page_key, 0 );
+			$url     = $page_id > 0 && 'publish' === get_post_status( $page_id ) ? get_permalink( $page_id ) : '';
+			if ( $url ) {
+				return $url . '#settings';
+			}
+		}
+		return admin_url( 'profile.php#wcb-account-deletion' );
+	}
+
+	/**
+	 * The member's own wp-admin profile: the deletion date and a Cancel deletion button while it can be cancelled.
+	 *
+	 * @since 1.9.1
+	 *
+	 * @param \WP_User $user The member whose profile this is (their own: show_user_profile).
+	 * @return void
+	 */
+	public static function render_profile_cancel( $user ): void {
+		$state = self::deletion_status( (int) $user->ID );
+		if ( ! $state['can_cancel'] ) {
+			return;
+		}
+		$payload = self::status_payload( $state );
+		// The button sits inside the profile form; its own form is printed after that one (forms can't nest).
+		add_action(
+			'admin_footer',
+			static function (): void {
+				?>
+				<form id="wcb-cancel-deletion" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+					<input type="hidden" name="action" value="wcb_cancel_own_deletion">
+					<?php wp_nonce_field( 'wcb_cancel_own_deletion' ); ?>
+				</form>
+				<?php
+			}
+		);
+		?>
+		<h2 id="wcb-account-deletion"><?php esc_html_e( 'Account deletion', 'wp-career-board' ); ?></h2>
+		<p><?php echo esc_html( $payload['message'] ); ?></p>
+		<p><button type="submit" class="button" form="wcb-cancel-deletion"><?php esc_html_e( 'Cancel deletion', 'wp-career-board' ); ?></button></p>
+		<?php
+	}
+
+	/**
+	 * The profile's Cancel deletion button (a POST, so a link scanner never cancels).
+	 *
+	 * @since 1.9.1
+	 * @return void
+	 */
+	public static function cancel_from_profile(): void {
+		if ( 'POST' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) || ! is_user_logged_in() ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotValidated, WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- compared to a literal.
+			wp_die( esc_html__( 'Choose Cancel deletion on your profile.', 'wp-career-board' ), '', array( 'response' => 405 ) );
+		}
+		check_admin_referer( 'wcb_cancel_own_deletion' );
+		$done = self::cancel_account_deletion( get_current_user_id() );
+		if ( is_wp_error( $done ) ) {
+			wp_die( esc_html( $done->get_error_message() ), '', array( 'response' => 409 ) );
+		}
+		wp_safe_redirect( admin_url( 'profile.php#wcb-account-deletion' ) );
+		exit;
 	}
 
 	/**
@@ -597,10 +678,11 @@ class AccountDeletionService {
 	private static function open_request_id( \WP_User $user, bool $flagged_only = false ): int {
 		global $wpdb;
 		$uid = (int) $user->ID;
-		// Request data is JSON in post_content; user_request posts are few, so the LIKE is a short scan, and the exact
-		// id is checked below.
+		// Request data is JSON in post_content; open user_request posts are few, so the LIKE is a short scan. The match
+		// is anchored on the character after the id (user 12 never matches 123), and the exact id is checked below.
+		$key = $wpdb->esc_like( '"' . self::REQUEST_USER_KEY . '":' . $uid );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$own   = $uid ? $wpdb->get_col( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_type = 'user_request' AND post_name = 'remove_personal_data' AND post_status IN ('request-pending','request-confirmed') AND post_content LIKE %s ORDER BY ID DESC LIMIT 10", '%' . $wpdb->esc_like( '"' . self::REQUEST_USER_KEY . '":' . $uid ) . '%' ) ) : array();
+		$own   = $uid ? $wpdb->get_col( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_type = 'user_request' AND post_name = 'remove_personal_data' AND post_status IN ('request-pending','request-confirmed') AND ( post_content LIKE %s OR post_content LIKE %s ) ORDER BY ID DESC", '%' . $key . ',%', '%' . $key . '}%' ) ) : array();
 		$email = '' !== (string) $user->user_email ? get_posts(
 			array(
 				'post_type'      => 'user_request',
@@ -855,11 +937,13 @@ class AccountDeletionService {
 			return;
 		}
 		$state = self::state( $user_id );
-		if ( empty( $state['request'] ) && ! isset( $state['index'] ) && ! self::has_data( $user_id ) ) {
+		// The member's own uploads are noted now, before core's reassign makes them someone else's: whoever deletes the
+		// account and whatever the keep/anonymise setting, they go unless kept content still uses them.
+		$files = array_values( array_unique( array_merge( array_map( 'intval', (array) ( $state['files'] ?? array() ) ), self::private_file_ids( $user_id ), self::linked_upload_ids( $user_id ) ) ) );
+		if ( empty( $state['request'] ) && ! isset( $state['index'] ) && ! $files && ! self::has_data( $user_id ) ) {
 			return;
 		}
 		$user  = get_userdata( $user_id );
-		$files = array_unique( array_merge( array_map( 'intval', (array) ( $state['files'] ?? array() ) ), self::private_file_ids( $user_id ) ) );
 		$state = array_merge(
 			array(
 				'request' => 0,
@@ -872,7 +956,7 @@ class AccountDeletionService {
 				'tries'     => 0,
 				'restore'   => false,
 				'site_only' => $site_only && empty( $state['request'] ),
-				'files'     => array_values( $files ),
+				'files'     => $files,
 			)
 		);
 		update_option( self::STATE_PREFIX . $user_id, $state, false );
@@ -882,8 +966,8 @@ class AccountDeletionService {
 	}
 
 	/**
-	 * Uploads linked to the member's Career Board posts (a company logo, a resume photo), noted when the account is
-	 * paused, while those posts still exist. The last step deletes the ones nothing kept still links to, so
+	 * The member's own uploads linked to their Career Board posts (a company logo, a resume photo) or flagged at upload,
+	 * noted when the account is paused or removed, while those posts are still theirs. The last step deletes the ones nothing kept still links to, so
 	 * wp_delete_user()'s reassign never hands them to the administrator.
 	 *
 	 * @param int $user_id Member.
@@ -894,7 +978,8 @@ class AccountDeletionService {
 		$keys = \WCB\Modules\Gdpr\GdprModule::upload_link_keys();
 		$in   = implode( ',', array_fill( 0, count( $keys ), '%s' ) );
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- post_author and post_parent are indexed; one member's posts.
-		$linked = $wpdb->get_col( $wpdb->prepare( "SELECT m.meta_value FROM {$wpdb->postmeta} m INNER JOIN {$wpdb->posts} p ON p.ID = m.post_id WHERE p.post_author = %d AND p.post_type IN ( 'wcb_job', 'wcb_company', 'wcb_resume', 'wcb_application' ) AND m.meta_key IN ( {$in} )", $user_id, ...$keys ) );
+		// Only the member's own uploads: a picture they picked from the library stays with its owner.
+		$linked = $wpdb->get_col( $wpdb->prepare( "SELECT a.ID FROM {$wpdb->postmeta} m INNER JOIN {$wpdb->posts} p ON p.ID = m.post_id INNER JOIN {$wpdb->posts} a ON a.ID = CAST( m.meta_value AS UNSIGNED ) AND a.post_type = 'attachment' AND a.post_author = p.post_author WHERE p.post_author = %d AND p.post_type IN ( 'wcb_job', 'wcb_company', 'wcb_resume', 'wcb_application' ) AND m.meta_key IN ( {$in} )", $user_id, ...$keys ) );
 		$child  = $wpdb->get_col( $wpdb->prepare( "SELECT a.ID FROM {$wpdb->posts} a INNER JOIN {$wpdb->posts} p ON p.ID = a.post_parent WHERE a.post_type = 'attachment' AND a.post_author = %d AND p.post_author = %d AND p.post_type IN ( 'wcb_job', 'wcb_company', 'wcb_resume', 'wcb_application' )", $user_id, $user_id ) );
 		// Pictures uploaded through Career Board that nothing links any more (replaced, or never saved).
 		$own = $wpdb->get_col( $wpdb->prepare( "SELECT a.ID FROM {$wpdb->posts} a INNER JOIN {$wpdb->postmeta} m ON m.post_id = a.ID AND m.meta_key = %s WHERE a.post_type = 'attachment' AND a.post_author = %d", \WCB\Core\ImageUpload::META, $user_id ) );
