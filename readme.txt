@@ -62,7 +62,7 @@ Go to Career Board → Settings → Import and use the built-in migration tool. 
 
 == Changelog ==
 
-= 1.9.1 - January 2027 =
+= 1.9.1 - December 2026 =
 
 Small additions for the mobile app.
 

@@ -64,6 +64,10 @@
     {
       "id": "hook-consumed-never-fired:wcb_backfill_candidate_role",
       "reason": "WP-Cron hook, not a plugin action. Scheduled with wp_schedule_single_event( CandidatesModule::BACKFILL_HOOK, ... ) in core/class-install.php (1.3.8 upgrade) and re-armed by backfill_roles() for each full batch; WP-Cron fires it. The audit reads only literal hook names, not the class constant. Covered by tests/test-cron-events.php (fires it, asserts the role)."
+    },
+    {
+      "id": "hook-consumed-never-fired:wcb_erase_user",
+      "reason": "Background job hook. AccountDeletionService schedules it by the class constant ERASE_HOOK through Action Scheduler, with WP-Cron as the fallback, so the literal never appears in a do_action call; covered by tests/test-account-deletion.php."
     }
   ]
 }
