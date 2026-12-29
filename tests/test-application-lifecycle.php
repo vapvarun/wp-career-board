@@ -140,6 +140,9 @@ $wcb_leaver     = wp_create_user( 'wcb-lc-leaver-' . wp_rand(), wp_generate_pass
 $wcb_leaver_app = wcb_lc_app( 0, $wcb_leaver );
 require_once ABSPATH . 'wp-admin/includes/user.php';
 wp_delete_user( $wcb_leaver );
+for ( $wcb_i = 0; $wcb_i < 50 && false !== get_option( 'wcb_erase_' . $wcb_leaver ); $wcb_i++ ) {
+	do_action( \WCB\Modules\Account\AccountDeletionService::ERASE_HOOK, $wcb_leaver, get_current_blog_id() ); // The queued clean-up.
+}
 $wcb_who = \WCB\Modules\Applications\ApplicationsMeta::admin_applicant( $wcb_leaver_app );
 wcb_assert( ! $wcb_who['guest'] && 'Deleted candidate' === $wcb_who['name'] && '' === $wcb_who['email'], 'a deleted member reads "Deleted candidate" with no Guest badge or email' );
 foreach ( array( $wcb_guest_app, $wcb_member_app, $wcb_gone_app, $wcb_leaver_app ) as $wcb_id ) {

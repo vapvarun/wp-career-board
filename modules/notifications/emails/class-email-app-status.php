@@ -101,7 +101,7 @@ class EmailAppStatus extends AbstractEmail {
 	}
 
 	/**
-	 * Who hears about an application: the member, or the guest by email.
+	 * Who hears about an application: the member, or the guest by email. Nobody while the member's account is paused.
 	 *
 	 * @since 1.8.0
 	 *
@@ -111,6 +111,9 @@ class EmailAppStatus extends AbstractEmail {
 	public static function recipient( int $app_id ): ?array {
 		$candidate = get_userdata( (int) get_post_meta( $app_id, '_wcb_candidate_id', true ) );
 		if ( $candidate instanceof \WP_User ) {
+			if ( \WCB\Modules\Account\AccountDeletionService::is_paused( (int) $candidate->ID ) ) {
+				return null;
+			}
 			return array(
 				'email'   => $candidate->user_email,
 				'name'    => $candidate->display_name,

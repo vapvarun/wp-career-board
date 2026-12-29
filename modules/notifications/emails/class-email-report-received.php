@@ -142,7 +142,8 @@ class EmailReportReceived extends AbstractEmail {
 		}
 		$page = in_array( 'wcb_candidate', (array) $user->roles, true ) ? 'wcb-candidates' : 'wcb-employers';
 		$this->notify(
-			$user->display_name,
+			// Not the name: the email log keeps this text after the member is gone. The link opens the Reported view.
+			__( 'A member', 'wp-career-board' ),
 			static fn(): string => \WCB\Api\Endpoints\MembersEndpoint::report_reasons()[ $reason ] ?? $reason,
 			$count,
 			static fn(): string => '',

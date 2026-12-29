@@ -22,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class Text {
 
 	/** Post types whose title is text a member typed. */
-	private const TITLE_TYPES = array( 'wcb_job', 'wcb_company', 'wcb_resume' );
+	private const TITLE_TYPES = array( 'wcb_job', 'wcb_company', 'wcb_resume', 'wcb_application' );
 
 	/**
 	 * Trim authored HTML to a word-count summary, without fusing blocks.
@@ -87,7 +87,7 @@ final class Text {
 	}
 
 	/**
-	 * Keep a typed "<" encoded in job, company and resume titles, whoever saves them.
+	 * Keep a typed "<" encoded in job, company, resume and application titles, whoever saves them.
 	 *
 	 * WordPress lets an administrator store "<b>" in a title as a real tag, and
 	 * removes "<b>" when the user has no unfiltered_html (multisite). So a title
@@ -113,7 +113,7 @@ final class Text {
 	}
 
 	/**
-	 * The wp-admin title box shows a job, company or resume title as typed.
+	 * The wp-admin title box shows a job, company, resume or application title as typed.
 	 *
 	 * @since 1.8.7
 	 *

@@ -266,7 +266,7 @@ class AdminMetaBoxes {
 	 * @return void
 	 */
 	public function render_job_details_box( \WP_Post $post ): void {
-		wp_enqueue_script_module( '@wcb/fields' ); // Checks the Apply URL as it is typed; the block editor saves without a page load.
+		wp_enqueue_script_module( '@wcb/fields' ); // Checks the Apply URL as it is typed, and settles the closing date against No expiry; the block editor saves without a page load.
 		wp_nonce_field( self::NONCE_ACTION, self::NONCE_NAME );
 
 		$wcb_salary_min          = (string) get_post_meta( $post->ID, '_wcb_salary_min', true );
@@ -767,8 +767,8 @@ class AdminMetaBoxes {
 		// Deadline: empty means the board's listing length, unless the admin
 		// ticked No expiry (owner decision, 1.8.1).
 		$deadline = isset( $_POST['wcb_deadline'] ) ? sanitize_text_field( wp_unslash( $_POST['wcb_deadline'] ) ) : '';
-		if ( ! empty( $_POST['wcb_no_expiry'] ) ) {
-			$deadline = '';
+		if ( ! empty( $_POST['wcb_no_expiry'] ) && in_array( $deadline, array( '', \WCB\Core\JobDeadline::day( $post_id ) ), true ) ) {
+			$deadline = ''; // A date just chosen beats the box, which comes ticked on a job without one.
 		} elseif ( '' === $deadline ) {
 			$deadline = \WCB\Core\JobDeadline::default_end_for_board( (int) get_post_meta( $post_id, '_wcb_board_id', true ) );
 		}

@@ -260,47 +260,10 @@ if ( $wcb_has_views ) {
 	WP_CLI::log( '  skip: wcb_job_views table absent' );
 }
 
-// ---------------------------------------------------------------------------
-// wcb_process_account_deletions — a member past their grace date is finalised,
-// one still inside it is not. This is the destructive one, so it runs on a
-// throwaway user created here and nothing else.
-// ---------------------------------------------------------------------------
-
-WP_CLI::log( '--- wcb_process_account_deletions ---' );
-
-require_once ABSPATH . 'wp-admin/includes/user.php';
-
-$wcb_due_id = wp_insert_user(
-	array(
-		'user_login' => 'wcb_cron_due_' . wp_generate_password( 6, false ),
-		'user_pass'  => wp_generate_password( 16 ),
-		'user_email' => 'wcb_cron_due_' . wp_generate_password( 6, false ) . '@example.test',
-		'role'       => 'wcb_candidate',
-	)
-);
-$wcb_wait_id = wp_insert_user(
-	array(
-		'user_login' => 'wcb_cron_wait_' . wp_generate_password( 6, false ),
-		'user_pass'  => wp_generate_password( 16 ),
-		'user_email' => 'wcb_cron_wait_' . wp_generate_password( 6, false ) . '@example.test',
-		'role'       => 'wcb_candidate',
-	)
-);
-
-update_user_meta( $wcb_due_id, '_wcb_deletion_scheduled_at', time() - DAY_IN_SECONDS );
-update_user_meta( $wcb_wait_id, '_wcb_deletion_scheduled_at', time() + ( 7 * DAY_IN_SECONDS ) );
-
-do_action( 'wcb_process_account_deletions' );
-
-wcb_assert( false === get_userdata( $wcb_due_id ), 'a member past their grace date is deleted' );
-wcb_assert( false !== get_userdata( $wcb_wait_id ), 'a member inside the grace window is kept' );
-
-if ( get_userdata( $wcb_wait_id ) ) {
-	wp_delete_user( $wcb_wait_id );
-}
-if ( get_userdata( $wcb_due_id ) ) {
-	wp_delete_user( $wcb_due_id );
-}
+// wcb_process_account_deletions is gone (1.9.1): each member's deletion is its
+// own Action Scheduler job, covered by tests/test-account-deletion.php.
+WP_CLI::log( '--- wcb_process_account_deletions retired ---' );
+wcb_assert( ! in_array( 'wcb_process_account_deletions', \WCB\Core\CronRegistry::all(), true ) && false === wp_next_scheduled( 'wcb_process_account_deletions' ), 'the daily deletion sweep is not registered or scheduled' );
 
 // wcb_backfill_candidate_role (1.8.1): an applicant from before 1.8.1 still
 // holding only the subscriber role gets wcb_candidate; an admin does not.

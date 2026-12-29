@@ -30,4 +30,4 @@ Untick them under **Candidate Dashboard > Settings > Email Notifications**. Emai
 
 ## How do I delete my account?
 
-Go to **Candidate Dashboard > Settings > Privacy & My Data** and click **Delete my account**. Your account is locked at once and deleted after a waiting period, 14 days by default. To cancel, sign in again before then and choose **Keep my account**. Employers keep your applications with your details removed. They show as "Deleted candidate".
+Go to **Candidate Dashboard > Settings > Privacy & My Data** and click **Delete my account**. Confirm with your password (or the link we email you), and your account is paused at once and deleted 7 days later (the site can change the wait). To keep it, choose **Cancel deletion** in the same panel, in the app's Settings, or from the link in the email before then. When it is deleted, everything you posted goes with it, including your applications and, with Pro, your resumes.

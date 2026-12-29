@@ -109,6 +109,8 @@ final class AuthEndpoint extends RestController {
 				'permission_callback' => static function (): bool {
 					return is_user_logged_in();
 				},
+				// Signing out must still work while the account waits to be deleted.
+				'allow_paused'        => true,
 			)
 		);
 

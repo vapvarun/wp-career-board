@@ -66,7 +66,7 @@ class EmailDeletionCompleted extends AbstractEmail {
 	 */
 	public function get_default_body(): string {
 		return self::heading( __( 'Your account has been deleted', 'wp-career-board' ) )
-			. '<p>' . esc_html__( 'Hi {user_name}, as you asked, your account and personal data on {site_name} have been deleted. Employers keep past applications without your name or contact details.', 'wp-career-board' ) . '</p>';
+			. '<p>' . esc_html__( 'Hi {user_name}, as you asked, your account on {site_name} has been deleted, with your profile, your files and the applications you sent.', 'wp-career-board' ) . '</p>';
 	}
 
 	/**

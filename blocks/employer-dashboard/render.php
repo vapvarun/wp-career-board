@@ -10,7 +10,8 @@ declare( strict_types=1 );
 
 defined( 'ABSPATH' ) || exit;
 
-$wcb_can_manage = \WCB\Core\Access::can( 'wcb/manage-company' );
+// Opening it, not managing a company: an employer whose account waits to be deleted must reach Cancel deletion here.
+$wcb_can_open = \WCB\Core\Access::can( 'wcb/access-employer-dashboard' ) || \WCB\Core\Access::can( 'wcb/manage-company' );
 // The identity line names the user's real role (site admin, employer).
 $wcb_role_labels = array(
 	/* translators: 1: the user's role on the board, 2: company name. */
@@ -36,7 +37,7 @@ if ( ! is_user_logged_in() ) {
 	return;
 }
 
-if ( ! $wcb_can_manage ) {
+if ( ! $wcb_can_open ) {
 	$wcb_emp_reg_page   = \WCB\Admin\Pages::get_id( 'employer_registration_page' );
 	$wcb_cand_dash_page = \WCB\Admin\Pages::get_id( 'candidate_dashboard_page' );
 	// A candidate account can't become an employer (registration refuses it).
@@ -476,6 +477,7 @@ wp_interactivity_state(
 
 			// Job status labels used by the optimistic close/reopen updates.
 			'jobStatusClosed'          => __( 'Closed', 'wp-career-board' ),
+			'jobStatusScheduled'       => __( 'Scheduled', 'wp-career-board' ),
 			'jobStatusPending'         => __( 'Pending', 'wp-career-board' ),
 			'jobStatusPublished'       => __( 'Published', 'wp-career-board' ),
 			'jobStatusDraft'           => __( 'Draft', 'wp-career-board' ),
@@ -675,6 +677,7 @@ wp_interactivity_config( 'wcb-employer-dashboard', array( 'views' => $wcb_views 
 
 	<!-- MAIN CONTENT -->
 	<div class="wcb-main">
+		<?php require WCB_DIR . 'templates/parts/deletion-notice.php'; ?>
 
 		<!-- VIEW: Overview -->
 		<div class="wcb-view-panel" id="wcb-panel-overview" role="region" aria-labelledby="wcb-tab-overview" data-wp-class--wcb-view-active="state.isViewOverview">
@@ -1030,7 +1033,7 @@ wp_interactivity_config( 'wcb-employer-dashboard', array( 'views' => $wcb_views 
 						<div class="wcb-applicant-row" role="button" tabindex="0" data-wp-class--wcb-selected="state.isSelectedApp" data-wp-bind--data-wcb-app-id="context.app.id" data-wp-bind--aria-label="state.applicantRowLabel" data-wp-on--click="actions.selectApplicant" data-wp-on--keydown="actions.handleRowKeydown">
 							<span class="wcb-avatar wcb-avatar--round wcb-app-avatar" aria-hidden="true"><img alt="" loading="lazy" data-wp-class--wcb-hidden="!context.app.avatar_url" data-wp-bind--src="context.app.avatar_url" /><span data-wp-class--wcb-hidden="context.app.avatar_url" data-wp-text="context.app.initials"></span></span>
 							<div class="wcb-app-info">
-								<span class="wcb-app-name" data-wp-text="context.app.applicant_name"></span>
+								<span class="wcb-app-name"><span data-wp-text="context.app.applicant_name"></span><span class="wcb-unread-dot" data-wp-class--wcb-shown="state.isUnread"></span></span>
 								<span class="wcb-app-job" data-wp-class--wcb-hidden="!state.isAllApps" data-wp-text="context.app.job_title"></span>
 								<span class="wcb-ai-summary" data-wp-class--wcb-hidden="!context.app.aiSummary" data-wp-text="context.app.aiSummary"></span>
 								<span class="wcb-app-date" data-wp-text="context.app.submitted_at_label"></span>
@@ -1038,7 +1041,6 @@ wp_interactivity_config( 'wcb-employer-dashboard', array( 'views' => $wcb_views 
 							<span class="wcb-ai-score" data-wp-class--wcb-hidden="!context.app.aiScoreLabel" data-wp-text="context.app.aiScoreLabel"></span>
 							<?php // The same status label as the control in the detail pane; stage names stay on the Pipeline board. ?>
 							<span class="wcb-status-badge" data-wp-bind--data-status="context.app.status" data-wp-text="context.app.statusLabel"></span>
-							<span class="wcb-unread-dot" data-wp-class--wcb-shown="state.isUnread"></span>
 						</div>
 					</template>
 				</div>

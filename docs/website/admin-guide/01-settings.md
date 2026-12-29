@@ -63,7 +63,7 @@ Sign-ups from one connection are limited to 5 an hour. Developers can change tha
 
 The **Privacy** tab shows two lists:
 
-- **Pending account deletions** - members who asked to delete their account, with the date it runs and a **Keep account** button to cancel it for them. The grace period is 14 days by default.
+- **Pending account deletions** - members whose account is paused for deletion, with the date the deleting starts and a **Keep account** button to cancel it for them. The wait is 7 days by default (`wcb_account_delete_wait`).
 - **Privacy request log** - every personal-data export and erase request the plugin processed, and every deleted account, kept as evidence. Requests from people with no account show as **Guest (no account)**. Visitor IP addresses are stored only as a one-way hash.
 
 See [GDPR & Privacy](./04-gdpr.md).
@@ -89,6 +89,12 @@ See [GDPR & Privacy](./04-gdpr.md).
 | **Terms of service URL**, **EULA URL**, **Community guidelines URL** | Empty | App stores require published terms. A blank link is sent as empty, not as a placeholder |
 | **Abuse contact email** | Empty | Public. Members email it about abuse. Blank shows your privacy page instead |
 | **App Password Sign-In** | Off | Lets members type their website password in the app. Leave off if you use two-factor authentication or do not run the app: the app's "Connect with WordPress" option already signs members in through your normal login page |
+
+### Minimum age for the mobile app: 16
+
+The app is for people aged 16 or older. The first time it opens, it asks the phone for an age range, or asks for a month and year of birth. Anyone younger cannot use the app. The rule is the same for every site, and there is no setting for it. The app does not send the date of birth to your site.
+
+Your website has no such limit, so younger candidates can keep using it in a browser. Tell them this if you offer first jobs or student jobs.
 
 ## Site
 

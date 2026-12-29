@@ -49,7 +49,7 @@
 .wcb-badge--default { background: #f0f0f1; color: #50575e; }
 .wcb-badge--danger { background: rgba(224,62,62,.1); color: var(--wcb-danger-fg, #991b1b); }
 .wcb-badge--muted { background: #f0f0f1; color: #9ca3af; }
-.wcb-badge--info { background: #dff0fa; color: #007cba; }
+.wcb-badge--info { background: var(--wcb-info-bg, #dbeafe); color: var(--wcb-info-fg, #1d4ed8); }
 
 /* ── Buttons ── */
 .wcb-btn {

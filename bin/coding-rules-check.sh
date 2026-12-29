@@ -265,7 +265,7 @@ fi
 # `.wcb-btn` (--primary|--secondary|--outline|--ghost|--danger) is the only
 # button ladder; `.wcb-cbtn` is retired and no block may bring it back or
 # redefine its own button.
-CBTN=$(grep -nE 'wcb-cbtn' $PHP_FILES $JS_FILES $CSS_FILES 2>/dev/null || true)
+CBTN=$(grep -nE 'wcb-cbtn' /dev/null $PHP_FILES $JS_FILES $CSS_FILES 2>/dev/null || true)
 if [ -n "$CBTN" ]; then
 	echo "$CBTN" | sed 's/^/    /'
 	report "Rule 10: legacy .wcb-cbtn class - use .wcb-btn (--outline replaces --ghost on archive cards)"

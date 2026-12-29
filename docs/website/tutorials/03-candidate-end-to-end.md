@@ -103,7 +103,7 @@ Open **Account > Settings** and find **Email Notifications**. The panel lists th
 Open **Candidate Dashboard > Account > Settings** and scroll to **Privacy & My Data**.
 
 - **Request data export** - we email you to confirm the request, then send the file once the site has prepared it.
-- **Delete my account** - enter your password and type DELETE to confirm, then click **Schedule deletion**. Your account is signed out everywhere and scheduled for deletion, 14 days later by default. To stop it, sign back in before the date and choose **Keep my account**.
+- **Delete my account** - read what is deleted and kept, then enter your password (or choose **I don't know my password** and open the link we email you). Your account is paused and deleted 7 days later by default. To stop it, choose **Cancel deletion** in the same panel or from the email before the date.
 
 You receive emails when deletion is requested, cancelled and completed. Deletion cannot be undone once it completes.
 

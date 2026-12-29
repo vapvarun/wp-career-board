@@ -5,10 +5,11 @@
  * Always (blocking, exit 1):
  *   - a translated entry whose placeholders, {tokens}, HTML or protected terms
  *     differ from the English (it breaks at runtime, reviewed or not);
- *   - a catalogue msgfmt cannot compile;
- *   - a .po that is behind the POT (an English string with no entry at all).
+ *   - a catalogue msgfmt cannot compile.
+ * Listed, not blocking: texts a language does not have yet (they show in English;
+ * releases refresh the POT only).
  * With --strict (the "100% translation ready" bar, also exit 1):
- *   - any empty or fuzzy entry in any locale.
+ *   - any missing, empty or fuzzy entry in any locale.
  *
  * Prints a per-locale table either way. --json prints it as JSON.
  *
@@ -38,6 +39,7 @@ foreach ( wcb_po_read( $pot )['blocks'] as $entry ) {
 
 $rows   = array();
 $broken = array();
+$behind = array();
 foreach ( glob( 'languages/' . $domain . '-*.po' ) as $po ) {
 	$locale = substr( basename( $po, '.po' ), strlen( $domain ) + 1 );
 	$parsed = wcb_po_read( $po );
@@ -54,11 +56,14 @@ foreach ( glob( 'languages/' . $domain . '-*.po' ) as $po ) {
 		$keys[ wcb_po_key( $entry ) ] = true;
 		$state                         = wcb_po_state( $entry );
 		++$count[ $state ];
-		if ( 'done' !== $state ) {
-			continue;
+		if ( 'fuzzy' === $state ) {
+			continue; // Never compiled.
 		}
 		$forms = is_array( $entry['str'] ) ? array_values( $entry['str'] ) : array( (string) $entry['str'] );
 		foreach ( $forms as $n => $form ) {
+			if ( '' === (string) $form ) {
+				continue; // Shows in English.
+			}
 			$source = ( 0 === $n || null === $entry['plural'] ) ? (string) $entry['id'] : (string) $entry['plural'];
 			foreach ( wcb_po_problems( $source, $form, $protect ) as $problem ) {
 				$broken[] = sprintf( '%s "%s": %s', $locale, $entry['id'], $problem );
@@ -72,7 +77,7 @@ foreach ( glob( 'languages/' . $domain . '-*.po' ) as $po ) {
 	}
 	$msgfmt_out = array();
 	if ( $missing > 0 ) {
-		$broken[] = sprintf( '%s: %d POT strings have no entry (run bin/make-translations.sh to merge)', $locale, $missing );
+		$behind[ $locale ] = $missing;
 	}
 	$total          = array_sum( $count );
 	$rows[ $locale ] = $count + array(
@@ -92,9 +97,12 @@ if ( isset( $opt['json'] ) ) {
 	foreach ( $broken as $line ) {
 		echo '  BROKEN ' . $line . "\n";
 	}
+	foreach ( $behind as $locale => $missing ) {
+		echo "  NOTE {$locale}: {$missing} texts show in English until translated (bin/make-translations.sh merges them)\n";
+	}
 }
 
-$incomplete = array_filter( $rows, static fn( $r ) => $r['fuzzy'] + $r['empty'] > 0 );
+$incomplete = $behind + array_filter( $rows, static fn( $r ) => $r['fuzzy'] + $r['empty'] > 0 );
 if ( $broken ) {
 	exit( 1 );
 }

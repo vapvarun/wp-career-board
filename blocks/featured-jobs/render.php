@@ -18,7 +18,7 @@ declare( strict_types=1 );
 defined( 'ABSPATH' ) || exit;
 
 $wcb_per_page     = (int) ( $attributes['perPage'] ?? 3 );
-$wcb_title        = trim( (string) ( $attributes['title'] ?? '' ) );
+$wcb_title        = trim( (string) ( $attributes['title'] ?? __( 'Featured Jobs', 'wp-career-board' ) ) ); // Cleared by the owner = no heading.
 $wcb_show_all     = (bool) ( $attributes['showViewAll'] ?? true );
 $wcb_view_all_url = trim( (string) ( $attributes['viewAllUrl'] ?? '' ) );
 
@@ -57,9 +57,9 @@ if ( empty( $wcb_featured_posts ) ) {
 }
 ?>
 <div <?php echo get_block_wrapper_attributes( array( 'class' => 'wcb-featured-jobs' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
-	<h2 class="wcb-featured-title">
-		<?php echo esc_html( $wcb_title ? $wcb_title : __( 'Featured Jobs', 'wp-career-board' ) ); ?>
-	</h2>
+	<?php if ( '' !== $wcb_title ) : ?>
+		<h2 class="wcb-featured-title"><?php echo esc_html( $wcb_title ); ?></h2>
+	<?php endif; ?>
 
 	<div class="wcb-featured-grid">
 		<?php \WCB\Core\CompanyMetaShape::prime_for_jobs( $wcb_featured_posts ); ?>

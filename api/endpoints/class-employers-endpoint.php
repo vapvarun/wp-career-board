@@ -785,7 +785,7 @@ final class EmployersEndpoint extends RestController {
 	 */
 	public static function owner_visible_statuses( bool $is_owner_or_admin ): array {
 		return $is_owner_or_admin
-			? array( 'publish', 'pending', 'draft', 'wcb_closed', 'wcb_expired' )
+			? array( 'publish', 'future', 'pending', 'draft', 'wcb_closed', 'wcb_expired' )
 			: array( 'publish' );
 	}
 
@@ -918,10 +918,10 @@ final class EmployersEndpoint extends RestController {
 
 		$total = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->posts} job WHERE {$where}" );
 		// Sorts join by indexed keys only (meta_key, post_id); applicants is one grouped
-		// count, the same "any _wcb_job_id row" rule as each row's appCount.
+		// count, the same rule as each row's appCount (application_counts()).
 		list( $join, $order ) = match ( (string) $request->get_param( 'orderby' ) ) {
 			'applicants' => array(
-				"LEFT JOIN ( SELECT meta_value AS job_id, COUNT(*) AS cnt FROM {$wpdb->postmeta} WHERE meta_key = '_wcb_job_id' GROUP BY meta_value ) ac ON ac.job_id = CAST( job.ID AS CHAR )",
+				"LEFT JOIN ( SELECT meta_value AS job_id, COUNT(*) AS cnt FROM {$wpdb->postmeta} aj INNER JOIN {$wpdb->posts} app ON app.ID = aj.post_id AND app.post_type = 'wcb_application' AND app.post_status = 'publish' WHERE aj.meta_key = '_wcb_job_id' GROUP BY meta_value ) ac ON ac.job_id = CAST( job.ID AS CHAR )",
 				'COALESCE( ac.cnt, 0 ) DESC, ',
 			),
 			// Open deadlines soonest first; none or already passed go last.
@@ -953,21 +953,7 @@ final class EmployersEndpoint extends RestController {
 
 		// Batch-count applications for this page of jobs in ONE query.
 		$wcb_job_ids    = wp_list_pluck( $posts, 'ID' );
-		$wcb_app_counts = array();
-		if ( ! empty( $wcb_job_ids ) ) {
-			$wcb_placeholders = implode( ',', array_fill( 0, count( $wcb_job_ids ), '%d' ) );
-			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
-			$wcb_rows = $wpdb->get_results(
-				$wpdb->prepare(
-					"SELECT meta_value AS job_id, COUNT(*) AS cnt FROM {$wpdb->postmeta} WHERE meta_key = '_wcb_job_id' AND meta_value IN ({$wcb_placeholders}) GROUP BY meta_value",
-					...$wcb_job_ids
-				)
-			);
-			// phpcs:enable
-			foreach ( (array) $wcb_rows as $wcb_row ) {
-				$wcb_app_counts[ (int) $wcb_row->job_id ] = (int) $wcb_row->cnt;
-			}
-		}
+		$wcb_app_counts = \WCB\Modules\Employers\EmployersModule::application_counts( $wcb_job_ids );
 
 		// Views in the last 30 days, also one query for the page (the owner's own jobs only).
 		$wcb_view_counts = \WCB\Modules\Jobs\JobViewsRetention::counts( $wcb_job_ids );
@@ -998,6 +984,7 @@ final class EmployersEndpoint extends RestController {
 				$public_status = match ( $p->post_status ) {
 					'wcb_closed'  => 'closed',
 					'wcb_expired' => 'expired',
+					'future'      => 'scheduled',
 					default       => $p->post_status,
 				};
 				// Past its deadline but not swept yet (or expiry is paused on this
@@ -1037,6 +1024,11 @@ final class EmployersEndpoint extends RestController {
 						// A job nobody can see yet says why, instead of "0 views".
 						'statusNote'       => match ( true ) {
 							$rejected                       => '',
+							'future' === $p->post_status    => sprintf(
+								/* translators: %s: the date and time the job goes live, already formatted for the site. */
+								__( 'Goes live on %s', 'wp-career-board' ),
+								\WCB\Core\Time::date_label( \WCB\Core\Time::post_date_utc( $p ) )
+							),
 							'draft' === $p->post_status && metadata_exists( 'post', $p->ID, \WCB\Modules\Moderation\ModerationModule::RETURNED ) => __( 'Returned by the site. Edit it and submit again.', 'wp-career-board' ),
 							'draft' === $p->post_status     => __( 'Not submitted yet', 'wp-career-board' ),
 							'pending' === $p->post_status && \WCB\Core\JobDeadline::has_passed( $p->ID ) => __( 'The closing date has passed. Set a new date so the job can go live.', 'wp-career-board' ),
@@ -1109,19 +1101,7 @@ final class EmployersEndpoint extends RestController {
 		);
 
 		// Fetch application counts for all retrieved jobs in one query.
-		$job_ids    = wp_list_pluck( $query->posts, 'ID' );
-		$app_counts = array();
-		if ( ! empty( $job_ids ) ) {
-			global $wpdb;
-			$placeholders = implode( ',', array_fill( 0, count( $job_ids ), '%d' ) );
-         // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
-			$sql  = $wpdb->prepare( "SELECT meta_value AS job_id, COUNT(*) AS cnt FROM {$wpdb->postmeta} WHERE meta_key = '_wcb_job_id' AND meta_value IN ({$placeholders}) GROUP BY meta_value", ...$job_ids );
-			$rows = $wpdb->get_results( $sql ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-         // phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
-			foreach ( $rows as $row ) {
-				$app_counts[ (int) $row->job_id ] = (int) $row->cnt;
-			}
-		}
+		$app_counts = \WCB\Modules\Employers\EmployersModule::application_counts( wp_list_pluck( $query->posts, 'ID' ) );
 
 		$wcb_job_form_url = $this->get_job_form_page_url();
 
@@ -1138,6 +1118,7 @@ final class EmployersEndpoint extends RestController {
 				$public_status = match ( $p->post_status ) {
 					'wcb_closed'  => 'closed',
 					'wcb_expired' => 'expired',
+					'future'      => 'scheduled',
 					default       => $p->post_status,
 				};
 				// Past its deadline but not swept yet (or expiry is paused on this
@@ -1865,6 +1846,7 @@ final class EmployersEndpoint extends RestController {
 	private static function job_status_labels(): array {
 		return array(
 			'publish'     => __( 'Published', 'wp-career-board' ),
+			'future'      => __( 'Scheduled', 'wp-career-board' ),
 			'draft'       => __( 'Draft', 'wp-career-board' ),
 			'pending'     => __( 'Pending', 'wp-career-board' ),
 			'private'     => __( 'Private', 'wp-career-board' ),

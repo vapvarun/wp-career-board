@@ -375,6 +375,7 @@ final class AbilityRows {
 						'reported'         => array( 'wcb_flag' => 'open' ),
 						'awaiting_payment' => array( 'wcb_payment' => 'awaiting' ),
 						'rejected'         => array( 'post_status' => 'draft' ),
+						'scheduled'        => array( 'post_status' => 'future' ),
 						'closed'           => array( 'post_status' => 'wcb_closed' ),
 						'expired'          => array( 'post_status' => 'wcb_expired' ),
 					);
@@ -1394,7 +1395,7 @@ final class AbilityRows {
 								'login'      => $user->user_login,
 								'name'       => \WCB\Core\Text::title( $user->display_name ),
 								'email'      => $user->user_email,
-								'deletes_at' => gmdate( 'c', (int) get_user_meta( $user->ID, AccountDeletionService::META_SCHEDULED, true ) ),
+								'deletes_at' => gmdate( 'c', AccountDeletionService::delete_after( $user->ID ) ),
 							),
 							$pending['members']
 						),
@@ -1421,12 +1422,16 @@ final class AbilityRows {
 				'callback'    => static function ( array $input ) {
 					$user = get_userdata( (int) $input['id'] );
 					// On multisite the request is network-wide: only for a member of this site.
-					if ( ! $user || ! is_user_member_of_blog( $user->ID ) || ! get_user_meta( $user->ID, AccountDeletionService::META_SCHEDULED, true ) ) {
+					if ( ! $user || ! is_user_member_of_blog( $user->ID ) || 'none' === AccountDeletionService::deletion_status( $user->ID )['status'] ) {
 						return new \WP_Error( 'wcb_deletion_not_pending', __( 'This member has no account deletion waiting.', 'wp-career-board' ), array( 'status' => 404 ) );
+					}
+					$done = AccountDeletionService::cancel_account_deletion( $user->ID );
+					if ( is_wp_error( $done ) ) {
+						return $done;
 					}
 					return array(
 						'id'     => $user->ID,
-						'status' => (string) ( new AccountDeletionService() )->cancel( $user )['status'],
+						'status' => AccountDeletionService::deletion_status( $user->ID )['status'],
 					);
 				},
 			),

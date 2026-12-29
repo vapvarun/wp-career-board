@@ -649,6 +649,11 @@
 	background: var(--wcb-bg-subtle);
 }
 
+/* Inside the row: the list clips an outer ring. */
+.wcb-dashboard .wcb-applicant-row[role="button"]:focus-visible {
+	outline-offset: -2px;
+}
+
 .wcb-applicant-row.wcb-selected {
 	background: var(--wcb-bg-subtle);
 	border-inline-start-color: var(--wcb-primary);
@@ -661,11 +666,11 @@
 	height: var(--wcb-space-sm);
 	border-radius: 50%;
 	background: var(--wcb-primary);
-	flex-shrink: 0;
+	margin-inline-start: var(--wcb-space-sm);
 }
 
 .wcb-unread-dot.wcb-shown {
-	display: block;
+	display: inline-block;
 }
 
 /* AI applicant ranking */

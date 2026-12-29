@@ -43,18 +43,27 @@ export function isWebAddress( raw ) {
 	return WEB_HOST.test( authority.replace( /:\d+$/, '' ) );
 }
 
+/**
+ * Whether the server takes this email address (is_email: something@domain.tld). Empty is fine.
+ *
+ * @param {string} value Typed address.
+ * @return {boolean} False when the server would refuse it.
+ */
+export const isEmailAddress = ( value ) => ! value.trim() || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test( value.trim() );
+
 /*
- * Web-address inputs (inputmode="url" with a .wcb-field-error--url after
- * them): marked aria-invalid and pointed at the error when the field is
- * left with an address the server would drop; cleared as soon as it is fixed.
+ * Web-address and email inputs (inputmode="url" or type="email" with a
+ * .wcb-field-error--url after them): marked aria-invalid and pointed at the
+ * error when the field is left with an address the server would refuse;
+ * cleared as soon as it is fixed.
  */
 const markWebAddress = ( event ) => {
 	const el    = event.target;
 	const error = el.nextElementSibling;
-	if ( ! el.matches?.( 'input[inputmode="url"]' ) || ! error?.classList.contains( 'wcb-field-error--url' ) ) {
+	if ( ! el.matches?.( 'input[inputmode="url"], input[type="email"]' ) || ! error?.classList.contains( 'wcb-field-error--url' ) ) {
 		return;
 	}
-	if ( isWebAddress( el.value ) ) {
+	if ( 'email' === el.type ? isEmailAddress( el.value ) : isWebAddress( el.value ) ) {
 		el.removeAttribute( 'aria-invalid' );
 		el.removeAttribute( 'aria-describedby' );
 	} else if ( 'focusout' === event.type || el.hasAttribute( 'aria-invalid' ) ) {
@@ -64,6 +73,21 @@ const markWebAddress = ( event ) => {
 };
 document.addEventListener( 'focusout', markWebAddress );
 document.addEventListener( 'input', markWebAddress );
+
+/**
+ * wp-admin job screen: a closing date and "No expiry" cannot both stand, the last one chosen wins.
+ *
+ * @param {Event} event Input event.
+ */
+function settleExpiry( event ) {
+	const { name, form } = event.target;
+	if ( 'wcb_deadline' === name && event.target.value ) {
+		form.elements.wcb_no_expiry.checked = false;
+	} else if ( 'wcb_no_expiry' === name && event.target.checked ) {
+		form.elements.wcb_deadline.value = '';
+	}
+}
+document.addEventListener( 'input', settleExpiry );
 
 /**
  * Read a custom field's value from the element that changed.

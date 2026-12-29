@@ -1,30 +1,25 @@
 /**
  * "Privacy & My Data" panel (both dashboards): data export through WordPress's
- * privacy requests, and the plugin's own account deletion (grace period,
- * self-cancel). Markup: templates/parts/privacy-settings.php.
+ * privacy requests, and "Delete my account" (a warning, then the password or
+ * an emailed link, a paused wait, Cancel deletion). Markup: templates/parts/privacy-settings.php.
  */
 import { store } from '@wordpress/interactivity';
 import { wcbFetch } from '@wcb/fetch';
-import { formatSiteTime } from '@wcb/ui';
 
 const { state } = store( 'wcb-privacy', {
 	state: {
-		get deletionPending() {
-			return 'scheduled' === state.deletionStatus;
+		get deletionRequested() {
+			return 'none' !== state.deletionStatus;
 		},
 		get deleteButtonHidden() {
-			return state.deletionPending || state.deleteFormOpen;
+			return state.deletionRequested || state.deleteFormOpen;
 		},
+		get deletionPending() {
+			return 'pending' === state.deletionStatus;
+		},
+		// While the link is out the password starts the wait too, beside Cancel.
 		get deleteFormHidden() {
-			return ! state.deleteFormOpen || state.deletionPending;
-		},
-		// Scheduling signs the member out everywhere, so right after it a
-		// "Keep my account" button would only 403: explain how to cancel instead.
-		get showSignedOutNotice() {
-			return state.deletionPending && state.deletionJustScheduled;
-		},
-		get showCancelControl() {
-			return state.deletionPending && ! state.deletionJustScheduled;
+			return ! state.deletionPending && ( ! state.deleteFormOpen || state.deletionRequested );
 		},
 	},
 	actions: {
@@ -52,77 +47,94 @@ const { state } = store( 'wcb-privacy', {
 		},
 		openDeleteForm() {
 			state.deleteFormOpen = true;
-			state.error          = '';
+			state.deleteError    = '';
 		},
 		closeDeleteForm() {
 			state.deleteFormOpen = false;
 			state.deletePassword = '';
-			state.deleteConfirm  = '';
-			state.error          = '';
+			state.deleteError    = '';
 		},
 		setPassword( event ) {
 			state.deletePassword = event.target.value;
 		},
-		setConfirm( event ) {
-			state.deleteConfirm = event.target.value;
-		},
 		*confirmDeletion( event ) {
 			// Submitted from its <form> (so password managers see the fields): stay on the page.
 			event?.preventDefault();
-			if ( state.busy ) {
-				return;
-			}
-			state.busy  = true;
-			state.error = '';
-			try {
-				const response = yield wcbFetch( state.apiBase + '/me', {
-					method:  'DELETE',
-					headers: { 'X-WP-Nonce': state.nonce, 'Content-Type': 'application/json' },
-					body:    JSON.stringify( { password: state.deletePassword, confirm: state.deleteConfirm } ),
-				} );
-				const body = yield response.json().catch( () => ( {} ) );
-				if ( ! response.ok ) {
-					// The route tells a wrong password from a missing confirmation.
-					state.error = ( body && body.message ) || state.msgDelete;
-					return;
-				}
-				state.deletionStatus        = body.status || 'scheduled';
-				state.deletionJustScheduled = true;
-				if ( body.scheduled_for ) {
-					// ISO 8601 from the route: the site's locale and timezone.
-					state.deletionScheduledFor = formatSiteTime( body.scheduled_for, state.locale, { year: 'numeric', month: 'long', day: 'numeric' } ) || String( body.scheduled_for );
-				}
-				state.deleteFormOpen = false;
-				state.deletePassword = '';
-				state.deleteConfirm  = '';
-			} catch {
-				state.error = state.msgConnection;
-			} finally {
-				state.busy = false;
+			yield* askDeletion( { password: state.deletePassword } );
+		},
+		// "I don't know my password": the site emails a confirmation link instead.
+		*emailDeletionLink() {
+			yield* askDeletion( { method: 'email' } );
+		},
+		// The notice above every dashboard view: reload, so the restored jobs and applications show.
+		*cancelFromNotice() {
+			yield* cancelDeletion();
+			if ( ! state.cancelError && ! state.canCancel ) {
+				window.location.reload();
 			}
 		},
 		*cancelDeletion() {
-			if ( state.busy ) {
-				return;
-			}
-			state.busy  = true;
-			state.error = '';
-			try {
-				const response = yield wcbFetch( state.apiBase + '/me/deletion', {
-					method:  'DELETE',
-					headers: { 'X-WP-Nonce': state.nonce },
-				} );
-				if ( response.ok ) {
-					state.deletionStatus       = 'active';
-					state.deletionScheduledFor = '';
-				} else {
-					state.error = state.msgDeleteCancel;
-				}
-			} catch {
-				state.error = state.msgConnection;
-			} finally {
-				state.busy = false;
-			}
+			yield* cancelDeletion();
 		},
 	},
 } );
+
+// POST /account/delete/cancel, for both Cancel buttons.
+function* cancelDeletion() {
+	if ( state.busy ) {
+		return;
+	}
+	state.busy  = true;
+	state.cancelError = '';
+	try {
+		const response = yield wcbFetch( state.apiBase + '/account/delete/cancel', {
+			method:  'POST',
+			headers: { 'X-WP-Nonce': state.nonce },
+		} );
+		const body = yield response.json().catch( () => ( {} ) );
+		if ( response.ok ) {
+			showDeletion( body );
+		} else {
+			state.cancelError = ( body && body.message ) || state.msgDeleteCancel;
+		}
+	} catch {
+		state.cancelError = state.msgConnection;
+	} finally {
+		state.busy = false;
+	}
+}
+
+// POST /account/delete with the password or { method: 'email' }; the route's words on a refusal.
+function* askDeletion( payload ) {
+	if ( state.busy ) {
+		return;
+	}
+	state.busy  = true;
+	state.deleteError = '';
+	try {
+		const response = yield wcbFetch( state.apiBase + '/account/delete', {
+			method:  'POST',
+			headers: { 'X-WP-Nonce': state.nonce, 'Content-Type': 'application/json' },
+			body:    JSON.stringify( payload ),
+		} );
+		const body = yield response.json().catch( () => ( {} ) );
+		if ( ! response.ok ) {
+			state.deleteError = ( body && body.message ) || state.msgDelete;
+			return;
+		}
+		showDeletion( body );
+		state.deleteFormOpen = false;
+		state.deletePassword = '';
+	} catch {
+		state.deleteError = state.msgConnection;
+	} finally {
+		state.busy = false;
+	}
+}
+
+// Where the deletion stands, as the route words it.
+function showDeletion( body ) {
+	state.deletionStatus  = body.status || 'none';
+	state.deletionMessage = body.message || '';
+	state.canCancel       = !! body.can_cancel;
+}

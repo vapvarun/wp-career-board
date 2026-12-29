@@ -523,6 +523,24 @@
       "permission_callback": "WCB\\Api\\Endpoints\\JobsEndpoint::update_item_permissions_check",
       "object_id": true,
       "writes": true
+    },
+    "GET /wcb/v1/account/delete": {
+      "audience": "member",
+      "permission_callback": "WCB\\Api\\Endpoints\\AccountDeletionEndpoint::is_logged_in",
+      "object_id": false,
+      "writes": false
+    },
+    "POST /wcb/v1/account/delete": {
+      "audience": "member",
+      "permission_callback": "WCB\\Api\\Endpoints\\AccountDeletionEndpoint::is_logged_in",
+      "object_id": false,
+      "writes": true
+    },
+    "POST /wcb/v1/account/delete/cancel": {
+      "audience": "member",
+      "permission_callback": "WCB\\Api\\Endpoints\\AccountDeletionEndpoint::is_logged_in",
+      "object_id": false,
+      "writes": true
     }
   }
 }

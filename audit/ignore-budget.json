@@ -1,9 +1,9 @@
 {
-    "generated": "2026-12-24T03:31:29+00:00",
+    "generated": "2026-12-29T09:10:33+00:00",
     "note": "Counts of coding-rule call sites silenced by phpcs:ignore. May shrink, never grow. See bin/check-ignore-budget.php.",
     "budgets": {
         "abilities-api": 8,
-        "prepared-sql": 19
+        "prepared-sql": 18
     },
     "sites": {
         "abilities-api": [
@@ -17,12 +17,11 @@
             "modules/boards/class-board-rest-controller.php:69"
         ],
         "prepared-sql": [
-            "api/endpoints/class-admin-endpoint.php:318",
-            "api/endpoints/class-admin-endpoint.php:327",
-            "api/endpoints/class-admin-endpoint.php:377",
+            "api/endpoints/class-admin-endpoint.php:319",
+            "api/endpoints/class-admin-endpoint.php:328",
             "api/endpoints/class-admin-endpoint.php:378",
-            "api/endpoints/class-admin-endpoint.php:382",
-            "api/endpoints/class-employers-endpoint.php:1104",
+            "api/endpoints/class-admin-endpoint.php:379",
+            "api/endpoints/class-admin-endpoint.php:383",
             "cli/class-scale-command.php:331",
             "cli/class-scale-command.php:332",
             "cli/class-scale-command.php:333",
@@ -31,11 +30,11 @@
             "cli/class-scale-command.php:684",
             "cli/class-scale-command.php:689",
             "core/class-install.php:500",
-            "import/class-wpjm-importer.php:198",
+            "import/class-wpjm-importer.php:209",
             "modules/candidates/class-candidates-module.php:123",
-            "modules/gdpr/class-gdpr-module.php:668",
+            "modules/gdpr/class-gdpr-module.php:946",
             "modules/jobs/class-job-search.php:135",
-            "modules/notifications/class-abstract-email.php:491"
+            "modules/notifications/class-abstract-email.php:501"
         ]
     }
 }

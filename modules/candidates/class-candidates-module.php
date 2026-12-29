@@ -686,7 +686,7 @@ final class CandidatesModule {
 		$found = $wpdb->get_col(
 			$wpdb->prepare(
 				"SELECT DISTINCT cand.meta_value FROM {$wpdb->postmeta} cand
-				INNER JOIN {$wpdb->posts} app ON app.ID = cand.post_id AND app.post_type = 'wcb_application' AND app.post_status NOT IN ( 'trash', 'auto-draft' )
+				INNER JOIN {$wpdb->posts} app ON app.ID = cand.post_id AND app.post_type = 'wcb_application' AND app.post_status = 'publish'
 				INNER JOIN {$wpdb->postmeta} jm ON jm.post_id = app.ID AND jm.meta_key = '_wcb_job_id'
 				INNER JOIN {$wpdb->posts} job ON job.ID = CAST( jm.meta_value AS UNSIGNED ) AND job.post_type = 'wcb_job'
 				LEFT JOIN {$wpdb->postmeta} st ON st.post_id = app.ID AND st.meta_key = '_wcb_status'

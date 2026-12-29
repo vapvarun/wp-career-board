@@ -160,6 +160,7 @@ final class Plugin {
 		add_action( 'admin_enqueue_scripts', array( Text::class, 'quick_edit_title' ) );
 		add_filter( 'rest_request_after_callbacks', array( Time::class, 'iso_response_dates' ), 10, 3 );
 		add_filter( 'rest_request_after_callbacks', array( ConditionalGet::class, 'after_callbacks' ), 20, 3 );
+		Cors::register();
 		add_action( 'init', array( $this, 'register_blocks' ) );
 		add_action( 'init', array( $this, 'register_shortcodes' ) );
 		add_action( 'init', array( $this, 'register_block_templates' ) );

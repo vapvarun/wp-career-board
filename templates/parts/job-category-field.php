@@ -23,6 +23,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+// Nothing to choose from until the site adds categories.
+if ( ! $wcb_jobcat_terms ) {
+	return;
+}
+
 /** This filter is documented in api/endpoints/class-jobs-endpoint.php */
 $wcb_jobcat_limit = max( 1, (int) apply_filters( 'wcb_job_category_limit', 1 ) );
 

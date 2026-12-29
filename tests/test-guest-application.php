@@ -30,7 +30,8 @@ add_filter( 'pre_wp_mail', static function ( $short, array $atts ) use ( &$mail 
 }, PHP_INT_MAX, 2 );
 add_filter( 'wcb_application_form_fields_groups', '__return_empty_array', 99 );
 add_filter( 'wcb_registration_rate_limit', '__return_zero' );
-add_filter( 'option_wcb_settings', static fn( $s ) => array( 'resume_required' => false, 'apply_require_login' => false ) + (array) $s );
+add_filter( 'option_wcb_settings', static fn( $s ) => array( 'apply_resume_required' => false, 'apply_require_login' => false ) + (array) $s );
+\WCB\Admin\Settings::flush_cache();
 add_filter( 'option_wcb_email_settings', '__return_empty_array' );
 
 $call = static function ( string $route, array $params ): array {

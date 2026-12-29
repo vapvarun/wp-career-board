@@ -14,6 +14,6 @@
     { "locale": "fr_FR", "name": "French",  "register": "informal (tu, never vous, site owners included)" },
     { "locale": "es_ES", "name": "Spanish", "register": "informal (tú)" },
     { "locale": "nl_NL", "name": "Dutch",   "register": "informal (je)" },
-    { "locale": "ko_KR", "name": "Korean",  "register": "polite (해요체)" }
+    { "locale": "ko_KR", "name": "Korean",  "register": "polite (해요체: sentences end in -아요/-어요/-해요/-이에요, never -니다 or -십시오)" }
   ]
 }

@@ -108,7 +108,7 @@ class EmailJobRejected extends AbstractEmail {
 	 */
 	public function handle( int $job_id, string $reason ): void {
 		$job      = get_post( $job_id );
-		$employer = $job instanceof \WP_Post ? get_user_by( 'ID', (int) $job->post_author ) : false;
+		$employer = $job instanceof \WP_Post ? get_user_by( 'ID', \WCB\Modules\Employers\EmployersModule::job_contact( $job ) ) : false;
 		if ( ! $job instanceof \WP_Post || ! $employer instanceof \WP_User ) {
 			return;
 		}

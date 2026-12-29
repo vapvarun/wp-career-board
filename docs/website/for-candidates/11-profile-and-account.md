@@ -47,9 +47,9 @@ Emails about your account and applications are always sent. The panel does not a
 ### Privacy and my data
 
 - **Request data export** - asks the site for a copy of your personal data. The site emails you to confirm the request, then sends the file once it has prepared it.
-- **Delete my account** - enter your password and type DELETE. Your account is locked at once and deleted after a grace period, 14 days by default. Sign back in before then and click **Keep my account** to cancel.
+- **Delete my account** - read what is deleted and kept, then enter your password (or choose **I don't know my password** and open the link we email you). Your account is then paused, and deleted 7 days later (the site can change the wait); we email you the date with a **Cancel deletion** link. While it is paused you cannot apply or post, and nobody else sees your profile, resumes or jobs, and employers do not see your applications. Choose **Cancel deletion** in the same panel, or in the app's Settings, before then to keep it; we email you to say it was cancelled. Until you open the emailed link, the panel also takes your password to start the wait.
 
-When the account is deleted, your profile, saved items and uploaded files are removed. With Pro, your resumes and job alerts are removed too. Employers keep the applications you sent, with your name, email, cover letter, answers and files removed. They see "Deleted candidate". You get an email when you request the deletion, when you cancel it, and when it runs.
+When the account is deleted, everything you posted goes with it: your profile, saved items, uploaded files and the applications you sent. With Pro, your resumes and job alerts are removed too. An employer's jobs and company pages are deleted; a job that already has applications from other people is closed instead, so those applicants keep their records. Payment and credit records are kept for accounting, without your name. Posts, pages or products you wrote for the site itself are kept and pass to the site administrator. You get an email when the account is paused, when you cancel, and when it is deleted.
 
 ## Notifications (Pro)
 

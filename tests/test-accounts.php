@@ -238,8 +238,11 @@ foreach ( $wcb_null_safe as $wcb_hook => $wcb_args ) {
 WP_CLI::log( '--- deletion request + cancel keeps a ban ---' );
 $wcb_emp = $wcb_mk( 'emp', 'wcb_employer' );
 update_user_meta( $wcb_emp, '_wcb_employer_banned', '1' );
-wcb_rest( 'DELETE', '/wcb/v1/me', array( 'confirm' => 'DELETE', 'password' => $wcb_pw ), $wcb_emp );
-wcb_assert( 200 === wcb_rest( 'DELETE', '/wcb/v1/me/deletion', array(), $wcb_emp )->get_status(), 'cancel succeeds' );
+add_filter( 'pre_wp_mail', '__return_true' );
+wcb_rest( 'POST', '/wcb/v1/account/delete', array( 'password' => $wcb_pw ), $wcb_emp );
+wcb_assert( \WCB\Modules\Account\AccountDeletionService::is_paused( $wcb_emp ), 'the password pauses the account' );
+wcb_assert( 200 === wcb_rest( 'POST', '/wcb/v1/account/delete/cancel', array(), $wcb_emp )->get_status(), 'cancel succeeds' );
+remove_filter( 'pre_wp_mail', '__return_true' );
 wcb_assert( '1' === get_user_meta( $wcb_emp, '_wcb_employer_banned', true ), 'ban is still set after cancel' );
 wcb_assert( ! \WCB\Core\Access::can( 'wcb/post-jobs' ), 'banned employer still cannot post jobs' );
 

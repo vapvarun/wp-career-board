@@ -160,7 +160,7 @@ abstract class AbstractEmail {
 	 * @return string[]
 	 */
 	public static function opted_out( int $user_id ): array {
-		return array_values( array_filter( (array) get_user_meta( $user_id, '_wcb_email_optout', true ), 'is_string' ) );
+		return array_values( array_filter( (array) get_user_meta( $user_id, '_wcb_email_optout', true ), static fn( $id ): bool => is_string( $id ) && '' !== $id ) );
 	}
 
 	/**
@@ -229,7 +229,8 @@ abstract class AbstractEmail {
 	 *
 	 * With the email switched off, by the owner or the member, nothing is mailed
 	 * or logged, but an event for the member's bell is still announced: the
-	 * switch is for the email (Basecamp 10552308996).
+	 * switch is for the email (Basecamp 10552308996). A member whose account is
+	 * paused for deletion gets neither, except the deletion emails.
 	 *
 	 * @param string                                   $to      Recipient email address.
 	 * @param array<string, mixed>|\Closure            $vars    Template variables passed to render_template(). Pass a closure
@@ -253,8 +254,12 @@ abstract class AbstractEmail {
 		// whoever triggered it (an admin, a cron run). So does an account
 		// behind a bare address (the notification address); a guest gets the
 		// language they used, and anyone else the site language.
-		$owner    = $user_id > 0 ? false : get_user_by( 'email', $to );
-		$account  = $owner instanceof \WP_User ? (int) $owner->ID : $user_id;
+		$owner   = $user_id > 0 ? false : get_user_by( 'email', $to );
+		$account = $owner instanceof \WP_User ? (int) $owner->ID : $user_id;
+		// A member whose account waits to be deleted gets no email or bell, only the ones about the deletion itself.
+		if ( $account > 0 && ! str_starts_with( $this->get_id(), 'account-deletion-' ) && \WCB\Modules\Account\AccountDeletionService::is_paused( $account ) ) {
+			return;
+		}
 		$switched = $account > 0 ? switch_to_user_locale( $account ) : switch_to_locale( '' !== $locale ? $locale : get_locale() );
 		$vars     = $vars instanceof \Closure ? $vars() : $vars;
 		if ( $mail ) {
@@ -368,7 +373,12 @@ abstract class AbstractEmail {
 		// approaching for {job_title}" reach recipients verbatim, both in
 		// production and via AdminEndpoint::test_send_email (same code path).
 		$subject        = $this->subject_line( $vars );
-		self::$to_guest = ! $is_test && false === get_user_by( 'email', $to );
+		$member         = get_user_by( 'email', $to );
+		self::$to_guest = ! $is_test && false === $member;
+		// A row for a member's address carries their id, so finding it again needs no search of the payload.
+		if ( $user_id <= 0 && $member instanceof \WP_User ) {
+			$user_id = (int) $member->ID;
+		}
 		$body           = $this->render_body( $vars );
 		self::$to_guest = false;
 		$sent           = wp_mail( $to, $subject, $body, self::headers() );

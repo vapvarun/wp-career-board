@@ -218,10 +218,11 @@ class AdminJobs extends \WP_List_Table {
 		// wcb_expired (cron-expired) and wcb_closed (employer-closed) are
 		// surfaced here so admins can audit and republish past-deadline listings
 		// without forcing the employer to close-then-reopen.
-		$allowed_statuses = array( 'publish', 'pending', 'draft', 'wcb_expired', 'wcb_closed', 'trash' );
+		$every            = \WCB\Api\Endpoints\EmployersEndpoint::owner_visible_statuses( true );
+		$allowed_statuses = array_merge( $every, array( 'trash' ) );
 		$post_status      = in_array( $status_filter, $allowed_statuses, true )
 			? $status_filter
-			: array( 'publish', 'pending', 'draft', 'wcb_expired', 'wcb_closed' );
+			: $every;
 
 		$query_args = array(
 			'post_type'      => 'wcb_job',
@@ -301,11 +302,8 @@ class AdminJobs extends \WP_List_Table {
 	protected function get_views(): array {
 		$author = $this->author_filter();
 		$counts = $author > 0 ? $this->author_counts( $author ) : wp_count_posts( 'wcb_job' );
-		$all    = ( isset( $counts->publish ) ? (int) $counts->publish : 0 )
-					+ ( isset( $counts->pending ) ? (int) $counts->pending : 0 )
-					+ ( isset( $counts->draft ) ? (int) $counts->draft : 0 )
-					+ ( isset( $counts->wcb_expired ) ? (int) $counts->wcb_expired : 0 )
-					+ ( isset( $counts->wcb_closed ) ? (int) $counts->wcb_closed : 0 );
+		$every  = \WCB\Api\Endpoints\EmployersEndpoint::owner_visible_statuses( true );
+		$all    = array_sum( array_intersect_key( (array) $counts, array_flip( $every ) ) );
 		// Views keep the employer filter (Career Board > Employers links here).
 		$base_url = $author > 0 ? add_query_arg( 'author', $author, admin_url( 'admin.php?page=wcb-jobs' ) ) : admin_url( 'admin.php?page=wcb-jobs' );
 
@@ -329,6 +327,7 @@ class AdminJobs extends \WP_List_Table {
 
 		$statuses = array(
 			'publish'     => __( 'Published', 'wp-career-board' ),
+			'future'      => __( 'Scheduled', 'wp-career-board' ),
 			'pending'     => __( 'Pending Review', 'wp-career-board' ),
 			'draft'       => __( 'Draft', 'wp-career-board' ),
 			'wcb_expired' => __( 'Expired', 'wp-career-board' ),
@@ -355,7 +354,7 @@ class AdminJobs extends \WP_List_Table {
 		$flagged_query = new \WP_Query(
 			array(
 				'post_type'      => 'wcb_job',
-				'post_status'    => array( 'publish', 'pending', 'draft', 'wcb_expired', 'wcb_closed' ),
+				'post_status'    => $every,
 				'meta_key'       => '_wcb_flag_status', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
 				'meta_value'     => 'open', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
 				'author'         => $author,
@@ -642,6 +641,7 @@ class AdminJobs extends \WP_List_Table {
 	 */
 	private function render_tax_filters(): void {
 		$current = $this->tax_filters();
+		$shown   = false;
 		echo '<div class="wcb-list-filters wcb-list-filters--select">';
 		foreach ( $this->tax_filter_labels() as $taxonomy => $all_label ) {
 			$terms = get_terms(
@@ -663,6 +663,7 @@ class AdminJobs extends \WP_List_Table {
 			if ( ! $terms ) {
 				continue;
 			}
+			$shown = true;
 			usort( $terms, static fn( $a, $b ) => strcasecmp( $a->name, $b->name ) );
 			printf( '<label class="screen-reader-text" for="wcb-filter-%1$s">%2$s</label>', esc_attr( $taxonomy ), esc_html( $all_label ) );
 			printf( '<select id="wcb-filter-%1$s" name="%1$s">', esc_attr( $taxonomy ) );
@@ -672,7 +673,9 @@ class AdminJobs extends \WP_List_Table {
 			}
 			echo '</select>';
 		}
-		submit_button( __( 'Filter', 'wp-career-board' ), '', '', false );
+		if ( $shown ) {
+			submit_button( __( 'Filter', 'wp-career-board' ), '', '', false );
+		}
 		echo '</div>';
 	}
 
@@ -690,7 +693,7 @@ class AdminJobs extends \WP_List_Table {
 	 */
 	private function author_counts( int $author ): object {
 		$counts = new \stdClass();
-		foreach ( array( 'publish', 'pending', 'draft', 'wcb_expired', 'wcb_closed', 'trash' ) as $status ) {
+		foreach ( array_merge( \WCB\Api\Endpoints\EmployersEndpoint::owner_visible_statuses( true ), array( 'trash' ) ) as $status ) {
 			$counts->$status = ( new \WP_Query(
 				array(
 					'post_type'      => 'wcb_job',
@@ -739,7 +742,7 @@ class AdminJobs extends \WP_List_Table {
 		$query = new \WP_Query(
 			array(
 				'post_type'         => 'wcb_job',
-				'post_status'       => array( 'publish', 'pending', 'draft', 'wcb_expired', 'wcb_closed' ),
+				'post_status'       => \WCB\Api\Endpoints\EmployersEndpoint::owner_visible_statuses( true ),
 				'author'            => $author,
 				'posts_per_page'    => 1,
 				'fields'            => 'ids',
@@ -793,6 +796,7 @@ class AdminJobs extends \WP_List_Table {
 	protected function column_status( $item ): string {
 		$labels = array(
 			'publish'     => __( 'Published', 'wp-career-board' ),
+			'future'      => __( 'Scheduled', 'wp-career-board' ),
 			'pending'     => __( 'Pending', 'wp-career-board' ),
 			'draft'       => __( 'Draft', 'wp-career-board' ),
 			'wcb_expired' => __( 'Expired', 'wp-career-board' ),

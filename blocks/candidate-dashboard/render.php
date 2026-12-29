@@ -558,6 +558,7 @@ wp_interactivity_config(
 
 	<!-- MAIN CONTENT -->
 	<div class="wcb-main">
+		<?php require WCB_DIR . 'templates/parts/deletion-notice.php'; ?>
 
 		<!-- VIEW: Overview -->
 		<div class="wcb-view-panel" role="region" data-wp-class--wcb-view-active="state.isTabOverview">
@@ -687,7 +688,7 @@ wp_interactivity_config(
 									<a class="wcb-app-name" role="link" tabindex="0" aria-label="<?php esc_attr_e( 'Saved job', 'wp-career-board' ); ?>" data-wp-bind--href="context.saved.permalink" data-wp-bind--aria-label="context.saved.title" data-wp-text="context.saved.title" target="_blank" rel="noopener noreferrer"></a>
 									<span class="wcb-app-job" data-wp-text="context.saved.company"></span>
 								</div>
-								<span class="wcb-status-badge" role="status" data-wp-text="context.saved.type"></span>
+								<span class="wcb-status-badge" role="status" data-wp-class--wcb-hidden="!context.saved.type" data-wp-text="context.saved.type"></span>
 							</div>
 						</template>
 					</div>

@@ -432,7 +432,7 @@ final class Roles {
 		if ( \WCB\Core\Access::can( 'wcb/manage-settings' ) ) {
 			return __( 'Site admin', 'wp-career-board' );
 		}
-		if ( \WCB\Core\Access::can( 'wcb/manage-company' ) ) {
+		if ( \WCB\Core\Access::can( 'wcb/access-employer-dashboard' ) || \WCB\Core\Access::can( 'wcb/manage-company' ) ) {
 			return __( 'Employer', 'wp-career-board' );
 		}
 		if ( \WCB\Core\Access::can( 'wcb/moderate-jobs' ) ) {

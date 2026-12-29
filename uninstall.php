@@ -62,8 +62,11 @@ if ( is_dir( $wcb_private ) ) {
 	}
 }
 
-// Pro's uninstall (it may run after this) needs to know removal was asked for.
-update_option( 'wcb_remove_data_pending', 1, false );
+// Pro's uninstall, when Pro is still here, needs to know removal was asked for. Without Pro the marker would
+// stay, and a later Pro delete would erase data the owner chose to keep.
+if ( file_exists( WP_PLUGIN_DIR . '/wp-career-board-pro/wp-career-board-pro.php' ) ) {
+	update_option( 'wcb_remove_data_pending', 1, false );
+}
 
 $wcb_tables = array(
 	$wpdb->prefix . 'wcb_notifications_log',

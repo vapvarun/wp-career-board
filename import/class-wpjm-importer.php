@@ -152,15 +152,7 @@ class WpjmImporter {
 		// Linked, its applicants would show to whoever runs that company, on a typed name alone.
 		$author = (int) $source->post_author;
 		if ( $company_id && ! user_can( $author, 'manage_options' ) ) {
-			$linked  = get_users(
-				array(
-					'meta_key'   => '_wcb_company_id', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
-					'meta_value' => (string) $company_id, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
-					'fields'     => 'ID',
-					'number'     => 200,
-				)
-			);
-			$runners = array_map( 'intval', array_merge( array_column( \WCB\Modules\Employers\EmployersModule::company_owners( $company_id ), 'id' ), $linked ) );
+			$runners = array_merge( array_column( \WCB\Modules\Employers\EmployersModule::company_owners( $company_id ), 'id' ), \WCB\Modules\Employers\EmployersModule::linked_accounts( $company_id ) );
 			$runners = array_filter( $runners, static fn ( int $id ): bool => ! user_can( $id, 'manage_options' ) );
 			if ( $runners && ! in_array( $author, $runners, true ) ) {
 				return 0;

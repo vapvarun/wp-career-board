@@ -63,7 +63,7 @@ final class ApplicationsEndpoint extends RestController {
 					\WCB\Core\ApplicationsCsv::stream(
 						array(
 							'post_type'   => 'wcb_application',
-							'post_status' => 'any',
+							'post_status' => 'publish', // As the list on screen: a paused applicant's are hidden as drafts.
 							'meta_key'    => '_wcb_job_id', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
 							'meta_value'  => (string) (int) $r['id'], // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
 						),
@@ -1160,7 +1160,8 @@ final class ApplicationsEndpoint extends RestController {
 		$job_id          = (int) get_post_meta( $post->ID, '_wcb_job_id', true );
 		$job             = get_post( $job_id );
 		// Same gate as the job's applications list: owning the job is not enough without wcb/view-applications.
-		$is_employer = $job instanceof \WP_Post && \WCB\Modules\Employers\EmployersModule::owns_job( $current_user_id, $job ) && $this->check_ability( 'wcb/view-applications' );
+		// A paused applicant's application is hidden from the employer until the deletion is cancelled.
+		$is_employer = $job instanceof \WP_Post && \WCB\Modules\Employers\EmployersModule::owns_job( $current_user_id, $job ) && $this->check_ability( 'wcb/view-applications' ) && '' === \WCB\Modules\Moderation\HiddenContent::reason( $post->ID );
 		$is_admin    = $this->check_ability( 'wcb/manage-settings' );
 		return ( $is_candidate || $is_employer || $is_admin ) ? true : $this->permission_error();
 	}
@@ -1187,7 +1188,7 @@ final class ApplicationsEndpoint extends RestController {
 		}
 		// Employers may only update applications on jobs they post or whose company they run.
 		$app = get_post( (int) $request['id'] );
-		if ( ! $app || $this->application_in_trash( $app ) ) {
+		if ( ! $app || $this->application_in_trash( $app ) || '' !== \WCB\Modules\Moderation\HiddenContent::reason( $app->ID ) ) {
 			return $this->permission_error();
 		}
 		$job_id   = (int) get_post_meta( $app->ID, '_wcb_job_id', true );
@@ -1374,6 +1375,7 @@ final class ApplicationsEndpoint extends RestController {
 				'jobTitle'         => $job_exists ? \WCB\Core\Text::title( $job->post_title ) : ( $title_snapshot ? \WCB\Core\Text::title( $title_snapshot ) : __( 'Job no longer available', 'wp-career-board' ) ),
 				'jobPermalink'     => $job_opens ? (string) get_permalink( $job_id ) : '',
 				'company'          => \WCB\Core\Text::title( (string) ( $job_exists ? \WCB\Core\CompanyMetaShape::name_for_job( $job ) : get_post_meta( $app->ID, '_wcb_company_name_snapshot', true ) ) ),
+				'company_logo'     => $job_exists ? \WCB\Core\CompanyMetaShape::logo_url( \WCB\Core\CompanyMetaShape::for_job( $job ) ) : '',
 				// The job is gone for good, so DELETE removes the row. A trashed job can come back: Withdraw stays.
 				'jobRemoved'       => \WCB\Modules\Applications\ApplicationStatus::JOB_REMOVED === $status || ! $job_exists,
 				'canWithdraw'      => $can_withdraw,

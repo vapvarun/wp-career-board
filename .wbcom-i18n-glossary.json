@@ -50,10 +50,10 @@
     },
     "credits": {
       "meaning": "the site currency an employer buys and spends on job posts",
-      "de_DE": "Credits / Guthaben",
+      "de_DE": "Credits",
       "fr_FR": "crédits",
       "es_ES": "créditos",
-      "nl_NL": "credits / tegoed",
+      "nl_NL": "credits",
       "ko_KR": "크레딧"
     },
     "featured": {

@@ -57,7 +57,14 @@ final class EmployersModule {
 			}
 		);
 
-		add_action( 'delete_user', array( self::class, 'retire_owned_listings' ), 10, 2 );
+		add_action(
+			'delete_user',
+			static function ( $user_id, $reassign ): void {
+				self::retire_owned_listings( (int) $user_id, $reassign ? (int) $reassign : null );
+			},
+			10,
+			2
+		);
 		add_action( 'transition_post_status', array( self::class, 'on_status_change' ), 10, 3 );
 		add_filter( 'wp_insert_post_data', array( self::class, 'plain_company_title' ), 10, 1 );
 		add_action( 'before_delete_post', array( self::class, 'on_company_deleted' ), 10, 2 );
@@ -102,7 +109,7 @@ final class EmployersModule {
 			|| (int) $company->post_author !== $user_id || '0000-00-00 00:00:00' !== $company->post_date_gmt ) {
 			return;
 		}
-		if ( \WCB\Core\Access::is_banned( $user_id ) || \WCB\Modules\Account\EmailVerification::sign_in_refusal( $user_id ) ) {
+		if ( \WCB\Core\Access::is_banned( $user_id ) || \WCB\Modules\Account\AccountDeletionService::is_paused( $user_id ) || \WCB\Modules\Account\EmailVerification::sign_in_refusal( $user_id ) ) {
 			return;
 		}
 		wp_update_post(
@@ -402,6 +409,116 @@ final class EmployersModule {
 	}
 
 	/**
+	 * Accounts linked to a company: how an employer reaches one an administrator
+	 * created for them. company_owners() does not list these.
+	 *
+	 * @since 1.9.1
+	 *
+	 * @param int $company_id Company post ID.
+	 * @return int[]
+	 */
+	public static function linked_accounts( int $company_id ): array {
+		return array_map(
+			'intval',
+			get_users(
+				array(
+					'meta_key'   => '_wcb_company_id', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+					'meta_value' => (string) $company_id, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
+					'orderby'    => 'ID',
+					'fields'     => 'ID',
+					'number'     => 200,
+				)
+			)
+		);
+	}
+
+	/**
+	 * A member's companies that another active employer also runs, as a co-owner or through a linked account.
+	 *
+	 * @since 1.9.1
+	 *
+	 * @param int $user_id Author of the companies.
+	 * @return array<int, int[]> Company ID => the other people who run it, co-owners first.
+	 */
+	public static function shared_companies( int $user_id ): array {
+		$companies = get_posts(
+			array(
+				'post_type'      => 'wcb_company',
+				'post_status'    => 'any',
+				'author'         => $user_id,
+				'fields'         => 'ids',
+				// shortcut: same 200-company cap as owned_companies().
+				'posts_per_page' => 200, // phpcs:ignore WordPress.WP.PostsPerPage.posts_per_page_posts_per_page
+				'no_found_rows'  => true,
+			)
+		);
+		$shared    = array();
+		foreach ( wp_parse_id_list( $companies ) as $company_id ) {
+			$people = array_filter(
+				array_unique( array_merge( array_column( self::company_owners( $company_id ), 'id' ), self::linked_accounts( $company_id ) ) ),
+				static fn ( int $id ): bool => $id !== $user_id
+					&& user_can( $id, 'wcb_post_jobs' ) // phpcs:ignore WordPress.WP.Capabilities.Unknown -- plugin cap.
+					&& ! \WCB\Core\Access::is_banned( $id )
+					&& ! \WCB\Modules\Account\AccountDeletionService::is_paused( $id )
+			);
+			if ( $people ) {
+				$shared[ $company_id ] = array_values( $people );
+			}
+		}
+		return $shared;
+	}
+
+	/**
+	 * Pass a leaving member's shared companies to the next person who runs each, so they stay online and managed.
+	 *
+	 * @since 1.9.1
+	 *
+	 * @param int $user_id Member being deleted.
+	 * @return void
+	 */
+	private static function hand_over_shared_companies( int $user_id ): void {
+		foreach ( self::shared_companies( $user_id ) as $company_id => $people ) {
+			$next   = array_shift( $people );
+			$owners = array_map( 'intval', (array) get_post_meta( $company_id, '_wcb_company_owner', false ) );
+			// A new author drops linked accounts that are not co-owners: these people keep the company.
+			foreach ( array_diff( $people, $owners ) as $id ) {
+				add_post_meta( $company_id, '_wcb_company_owner', (string) $id );
+			}
+			wp_update_post(
+				array(
+					'ID'          => $company_id,
+					'post_author' => $next,
+				)
+			);
+			delete_post_meta( $company_id, '_wcb_company_owner', (string) $next );
+		}
+	}
+
+	/**
+	 * Who is told about a job: every employer email, community notice and bell row.
+	 *
+	 * The author, if they are an employer who runs the job's company; else the first employer who
+	 * does (an administrator posts for other companies); else the author.
+	 *
+	 * @since 1.9.1
+	 *
+	 * @param \WP_Post $job Job post.
+	 * @return int User ID, 0 for a job with no author and no employer.
+	 */
+	public static function job_contact( \WP_Post $job ): int {
+		$author     = (int) $job->post_author;
+		$company_id = (int) get_post_meta( $job->ID, '_wcb_company_id', true );
+		if ( $company_id <= 0 ) {
+			return $author;
+		}
+		$employers = array_filter(
+			array_merge( array_column( self::company_owners( $company_id ), 'id' ), self::linked_accounts( $company_id ) ),
+			static fn ( int $id ): bool => user_can( $id, 'wcb_post_jobs' ) && ! user_can( $id, 'wcb_manage_settings' ) // phpcs:ignore WordPress.WP.Capabilities.Unknown -- plugin caps.
+		);
+		return ! $employers || in_array( $author, $employers, true ) ? $author : (int) reset( $employers );
+	}
+
+	/**
 	 * Name an employer a co-owner of a company.
 	 *
 	 * The one writer of `_wcb_company_owner` (REST, the company edit screen,
@@ -559,17 +676,8 @@ final class EmployersModule {
 	private static function drop_stale_company_links( int $company_id, int $author = 0 ): void {
 		$owners   = array_map( 'intval', (array) get_post_meta( $company_id, '_wcb_company_owner', false ) );
 		$owners[] = $author ? $author : (int) get_post_field( 'post_author', $company_id );
-		$linked   = get_users(
-			array(
-				'meta_key'   => '_wcb_company_id', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
-				'meta_value' => (string) $company_id, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
-				'exclude'    => $owners,
-				'fields'     => 'ID',
-				'number'     => 200,
-			)
-		);
-		foreach ( $linked as $user_id ) {
-			delete_user_meta( (int) $user_id, '_wcb_company_id' );
+		foreach ( array_diff( self::linked_accounts( $company_id ), $owners ) as $user_id ) {
+			delete_user_meta( $user_id, '_wcb_company_id' );
 		}
 	}
 
@@ -609,15 +717,17 @@ final class EmployersModule {
 	 * @param array<string, mixed> $query      get_posts() args (must exclude $new_status).
 	 * @param string               $new_status Status to set.
 	 * @param callable|null        $before     Called with each post ID before it moves.
-	 * @return void
+	 * @param int                  $limit      Move one page of this many and stop; 0 moves them all.
+	 * @return bool Whether the last page was full, so more may be left.
 	 */
-	private static function move_posts( array $query, string $new_status, ?callable $before = null ): void {
+	private static function move_posts( array $query, string $new_status, ?callable $before = null, int $limit = 0 ): bool {
+		$page = $limit > 0 ? $limit : 100;
 		// Each pass moves rows out of the query, so page 1 always holds the next batch.
 		do {
 			$ids = get_posts(
 				$query + array(
 					'fields'         => 'ids',
-					'posts_per_page' => 100,
+					'posts_per_page' => $page,
 					'no_found_rows'  => true,
 				)
 			);
@@ -632,8 +742,9 @@ final class EmployersModule {
 					)
 				);
 			}
-			$full = 100 === count( $ids );
-		} while ( $full );
+			$full = count( $ids ) === $page;
+		} while ( $full && $limit <= 0 );
+		return $full;
 	}
 
 	/**
@@ -643,18 +754,22 @@ final class EmployersModule {
 	 * all content to"; without that, neither post type is deleted with its
 	 * author, so they stayed public with no owner. Jobs close (applicants are
 	 * told, the history stays) and companies go back to draft: off the site
-	 * but recoverable (owner decision, 1.8.1).
+	 * but recoverable (owner decision, 1.8.1). A company someone else also
+	 * runs passes to them instead and stays online.
 	 *
 	 * @since 1.8.1
 	 *
 	 * @param int      $user_id  User being deleted.
 	 * @param int|null $reassign User receiving the content, or null.
-	 * @return void
+	 * @param int      $limit    Posts of each kind this call moves; 0 for all. The account-deletion job pages with it.
+	 * @return bool Whether a page was full, so more may be left.
 	 */
-	public static function retire_owned_listings( int $user_id, ?int $reassign ): void {
+	public static function retire_owned_listings( int $user_id, ?int $reassign, int $limit = 0 ): bool {
 		if ( $reassign ) {
-			return;
+			return false;
 		}
+		self::hand_over_shared_companies( $user_id );
+		$more = false;
 		// Reviewed jobs close; unreviewed ones go to draft, because reopening a
 		// closed job skips moderation and a colleague of the company could.
 		$targets = array(
@@ -663,15 +778,18 @@ final class EmployersModule {
 			array( 'wcb_company', 'draft', array( 'publish', 'pending', 'future' ) ),
 		);
 		foreach ( $targets as list( $post_type, $new_status, $from ) ) {
-			self::move_posts(
+			$more = self::move_posts(
 				array(
 					'post_type'   => $post_type,
 					'post_status' => $from,
 					'author'      => $user_id,
 				),
-				$new_status
-			);
+				$new_status,
+				null,
+				$limit
+			) || $more;
 		}
+		return $more;
 	}
 
 	/* Note: the `wcb-company-sidebar` widget area was retired in 1.2.x.
@@ -994,7 +1112,7 @@ final class EmployersModule {
 				"SELECT co.meta_value AS company_id, COUNT(*) AS c
 				 FROM {$wpdb->postmeta} co
 				 INNER JOIN {$wpdb->postmeta} aj ON aj.meta_key = '_wcb_job_id' AND aj.meta_value = CAST( co.post_id AS CHAR )
-				 INNER JOIN {$wpdb->posts} app ON app.ID = aj.post_id AND app.post_type = 'wcb_application' AND app.post_status <> 'trash'
+				 INNER JOIN {$wpdb->posts} app ON app.ID = aj.post_id AND app.post_type = 'wcb_application' AND app.post_status = 'publish'
 				 WHERE co.meta_key = '_wcb_company_id' AND co.meta_value IN ( {$in} )
 				 GROUP BY co.meta_value",
 				...array_map( 'strval', $ids )
@@ -1028,9 +1146,9 @@ final class EmployersModule {
 				'stats'        => sprintf(
 					/* translators: 1: the open jobs count, 2: the applications count (each already a phrase). */
 					_x( '%1$s · %2$s', 'company card stats', 'wp-career-board' ),
-					/* translators: %s: number of open jobs, already localised. */
+					/* translators: %s: number of open jobs. */
 					sprintf( _n( '%s open job', '%s open jobs', $n_open, 'wp-career-board' ), number_format_i18n( $n_open ) ),
-					/* translators: %s: number of applications, already localised. */
+					/* translators: %s: number of applications. */
 					sprintf( _n( '%s application', '%s applications', $n_apps, 'wp-career-board' ), number_format_i18n( $n_apps ) )
 				),
 				'permalink'    => 'publish' === $status ? (string) get_permalink( $id ) : '',
@@ -1133,6 +1251,37 @@ final class EmployersModule {
 	}
 
 	/**
+	 * Applications each job shows its employer, in one query. Only published ones: a paused applicant's are drafts.
+	 *
+	 * @since 1.9.1
+	 *
+	 * @param int[] $job_ids Job IDs.
+	 * @return array<int,int> Job ID => count; jobs without applications are left out.
+	 */
+	public static function application_counts( array $job_ids ): array {
+		if ( ! $job_ids ) {
+			return array();
+		}
+		global $wpdb;
+		$in = implode( ',', array_fill( 0, count( $job_ids ), '%s' ) );
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- $in holds only placeholders.
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT aj.meta_value AS job_id, COUNT(*) AS cnt FROM {$wpdb->postmeta} aj
+				 INNER JOIN {$wpdb->posts} app ON app.ID = aj.post_id AND app.post_type = 'wcb_application' AND app.post_status = 'publish'
+				 WHERE aj.meta_key = '_wcb_job_id' AND aj.meta_value IN ( {$in} ) GROUP BY aj.meta_value",
+				...array_map( 'strval', $job_ids )
+			)
+		);
+		// phpcs:enable
+		$counts = array();
+		foreach ( (array) $rows as $row ) {
+			$counts[ (int) $row->job_id ] = (int) $row->cnt;
+		}
+		return $counts;
+	}
+
+	/**
 	 * Header numbers for the employer dashboard, all over job_scope_sql().
 	 *
 	 * `jobs_with_apps` is keyed by company ID (0 = jobs with no company) so the
@@ -1161,13 +1310,13 @@ final class EmployersModule {
 				gmdate( 'Y-m-d H:i:s', time() - WEEK_IN_SECONDS )
 			)
 		);
-		// Same "has applications" rule as each tile's appCount: any _wcb_job_id row.
+		// Same rule as each tile's appCount (application_counts()).
 		$with_apps = $wpdb->get_results(
 			"SELECT COALESCE( co.meta_value, '0' ) AS company_id, COUNT(*) AS cnt
 			 FROM {$wpdb->posts} job
 			 LEFT JOIN {$wpdb->postmeta} co ON co.post_id = job.ID AND co.meta_key = '_wcb_company_id'
 			 WHERE {$jobs_where}
-			   AND EXISTS ( SELECT 1 FROM {$wpdb->postmeta} aj WHERE aj.meta_key = '_wcb_job_id' AND aj.meta_value = CAST( job.ID AS CHAR ) )
+			   AND EXISTS ( SELECT 1 FROM {$wpdb->postmeta} aj INNER JOIN {$wpdb->posts} app ON app.ID = aj.post_id AND app.post_type = 'wcb_application' AND app.post_status = 'publish' WHERE aj.meta_key = '_wcb_job_id' AND aj.meta_value = CAST( job.ID AS CHAR ) )
 			 GROUP BY company_id"
 		);
 		// phpcs:enable

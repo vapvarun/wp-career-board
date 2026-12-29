@@ -243,6 +243,8 @@ final class AdminEndpoint extends RestController {
 			'user_name'      => $user->display_name,
 			'site_name'      => (string) get_bloginfo( 'name' ),
 			'login_url'      => wp_login_url(),
+			'cancel_url'     => \WCB\Modules\Account\AccountDeletionService::cancel_url( (int) $user->ID ),
+			'password_url'   => wp_lostpassword_url(),
 			'delete_date'    => \WCB\Core\Time::date_label( time() + 7 * DAY_IN_SECONDS ),
 			'credits'        => 5,
 			'refund_message' => $mark( __( '5 credits held for a job listing have been returned to your account.', 'wp-career-board' ) ),

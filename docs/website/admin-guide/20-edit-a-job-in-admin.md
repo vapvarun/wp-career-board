@@ -9,7 +9,7 @@ You can create or change any job from **Career Board > Jobs**. The **Job Details
 | **Company** | Pick the company from the list. When no company exists yet, a text box takes the name instead |
 | **Currency**, **Per**, **Salary Min**, **Salary Max** | The pay range. Leave both amounts blank to hide the salary. Amounts are saved as typed, with no rounding |
 | **Application Deadline** | The last day the job takes applications. Leave it empty to use the board's listing length, **Default listing length (days)** under **Settings > Jobs** |
-| **No expiry (stays open until closed)** | Tick for an evergreen job. The deadline is cleared and the job never expires by date |
+| **No expiry (stays open until closed)** | Tick for an evergreen job. The deadline is cleared and the job never expires by date. Choosing a deadline later unticks it |
 | **Apply URL** | Optional link to apply on your own site. The public page then shows **Apply on Company Site** instead of the on-site form |
 | **Apply Email** | Optional. Shown on the public page as an **Apply Email** link |
 | **Remote-friendly position** | Marks the job as remote. A job whose location is Remote is also treated as remote everywhere |

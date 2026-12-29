@@ -252,3 +252,5 @@ Critical journeys today: 23 (`grep -l 'priority: critical' -r audit/journeys`; t
 ## Pre-release smoke
 
 Use the global `/wp-plugin-smoke` skill - one skill across the Wbcom portfolio, no per-plugin skill duplication. It reads `docs/qa/qa-config.json` (plugin facts) and `docs/qa/AGENT_SMOKE_RUNBOOK.md` (sections A-H, with the Pro supplement in the Pro repo). It writes `docs/qa/.last-smoke-pass.json` for combo mode and `docs/qa/.last-smoke-pass-free.json` for free-only mode; the Pro supplement report `.last-smoke-pass-pro.json` is written in the Pro repo's `docs/qa/`. `bin/build-release.sh` reads `.last-smoke-pass.json` (Free) or `.last-smoke-pass-pro.json` (Pro) and blocks packaging when it is missing, for another version, older than the code, or lists failures; the `-free` report is not read by the gate. Trigger: ask Claude Code to "run /wp-plugin-smoke combo mode for wp-career-board".
+
+Handoff and resume point: in the private Pro repo, docs/plans/HANDOFF.md (app: docs/plans/app/HANDOFF.md).

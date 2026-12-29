@@ -55,7 +55,7 @@ Work down this list:
 
 ## A member asked to delete their account by mistake
 
-**Fix.** The account is locked, not yet deleted, for a waiting period of 14 days by default. The member can sign in again and choose **Keep my account**. You can also cancel it for them with **Keep account** under **Settings > Privacy > Pending account deletions**. Both send an "Account Deletion Cancelled" email.
+**Fix.** The account is paused, not yet deleted, for 7 days (the site can change the wait). The member can choose **Cancel deletion** at the top of their dashboard, in **Account Settings**, in the app's Settings, or from the link in the email we sent them. You can also cancel it for them with **Keep account** under **Settings > Privacy > Pending account deletions**. Each of these sends an "Account Deletion Cancelled" email.
 
 ## A member cannot change their email
 

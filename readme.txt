@@ -3,7 +3,7 @@ Contributors: wbcomdesigns
 Tags: job board, jobs, employment, career, gutenberg
 Requires at least: 6.9
 Tested up to: 7.2
-Stable tag: 1.9.0
+Stable tag: 1.9.1
 Requires PHP: 8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -61,6 +61,43 @@ Go to Career Board → Settings → Import and use the built-in migration tool. 
 6. Admin settings with tabbed configuration panels.
 
 == Changelog ==
+
+= 1.9.1 - December 2026 =
+
+Safer account deletion with 7 days to cancel, and fixes for employers and the mobile app.
+
+* New      - Members can report another member from the mobile app.
+* Improve  - My Applications in the mobile app shows the company logo, and the app shows your site logo when no job board logo is set.
+* Improve  - German, Spanish, French, Korean and Dutch: about 300 texts that showed in English are translated.
+* Fix      - Delete my account now asks you to confirm with your password, pauses and hides the account, its applications included, for 7 days so you can cancel, then deletes everything you posted with it; payment and credit records are kept without your name, and posts or pages you wrote for the site pass to the site administrator.
+* Fix      - Delete my account shows what goes first, then asks for your password and starts the 7-day wait at once; "I don't know my password" emails a confirmation link instead, and there is no word to type; cancelling sends one email saying so.
+* Fix      - Delete my account: a wrong password is said right under the password field; on a phone the message was below the screen.
+* Fix      - While an account waits to be deleted it gets no emails or notifications except the ones about the deletion, its Cancel link opens a page with a Cancel button (the wp-admin profile when no dashboard page is set, never the home page), and a deletion from the Users screen also deletes the member's own uploads instead of passing them to the administrator.
+* Fix      - While an account waits to be deleted, both dashboards show the date and a Cancel deletion button at the top of every screen.
+* Fix      - A company that a colleague also runs stays online when its creator deletes their account, and passes to that colleague. It went offline.
+* Fix      - The mobile app in a web browser can save and re-read on a site without BuddyNext; the site now allows its request headers across origins.
+* Fix      - Applications list: the "new" dot sits beside the name, also on phones, and a screen reader says the status with the name.
+* Fix      - On phones, a dashboard section title no longer touches the link beside it.
+* Fix      - With BuddyX and BuddyX Pro, the selected filter, tab or switch in the dashboards and the job editor is highlighted again.
+* Fix      - Featured Jobs block: clearing the section title shows no title.
+* Fix      - With BuddyNext active, job pages use the community's color when it differs from the theme's.
+* Fix      - Emails and notices about a job go to the employer who runs the company, also when an administrator created the company or the job. They went to the administrator.
+* Fix      - Choosing an Application Deadline on a job saved with No expiry unticks No expiry and keeps the date. The date was dropped on save.
+* Fix      - Applications from before 1.9.0 show the applicant's and the job's names in their title, not their numbers.
+* Fix      - A scheduled job, company page or resume no longer goes live while its owner is suspended or waits to be deleted. It is scheduled again when they return.
+* Fix      - A scheduled job is listed again: under Career Board > Jobs with its own Scheduled filter, and in the employer's My Jobs with the date it goes live.
+* Fix      - After posting on a paid board, the line about the credits it will take goes away. It read like a second charge.
+* Fix      - The multi-step job form says a wrong apply email right under the field, not at the last step.
+* Fix      - The join form names the privacy policy only when the site has published one. The link reopened the same page.
+* Fix      - Pending Review on the Career Board dashboard opens the pending jobs.
+* Fix      - The Category field and the Jobs filter button are left out while there is nothing to choose from, and a saved job with no type shows no empty badge.
+* Fix      - Application titles show "&" and "<" as typed on the edit screen.
+* Fix      - Status badges in the admin are easier to read.
+* Fix      - Removing both plugins with "remove data" on, then installing them again, no longer makes a later removal of Pro erase its data when the setting says keep.
+* Security - The license library no longer stores the license holder's name and email, and removes them where an older version stored them.
+* Dev      - REST API: an application carries `company_logo`, and a job carries the viewer's own `application_id`.
+* Dev      - REST API and abilities: job lists take the status `scheduled`, and a scheduled job reports it.
+* Compat   - Released together with WP Career Board Pro 1.9.1. Install both updates together.
 
 = 1.9.0 - December 2026 =
 

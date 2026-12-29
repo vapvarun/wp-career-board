@@ -450,13 +450,13 @@ class EmailVerification {
 	}
 
 	/**
-	 * The dashboard a member lands on after confirming.
+	 * The member's dashboard: where they land after confirming, and where they cancel an account deletion.
 	 *
 	 * @since 1.8.0
 	 * @param int $user_id Account ID.
 	 * @return string
 	 */
-	private static function dashboard_url( int $user_id ): string {
+	public static function dashboard_url( int $user_id ): string {
 		$user     = get_userdata( $user_id );
 		$page_key = $user && in_array( 'wcb_employer', (array) $user->roles, true ) ? 'employer_dashboard_page' : 'candidate_dashboard_page';
 		$page_id  = \WCB\Admin\Settings::int( $page_key, 0 );

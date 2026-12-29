@@ -181,6 +181,8 @@ const jobStatusLabel = ( job ) => {
 			return t( 'jobStatusClosed', 'Closed' );
 		case 'expired':
 			return t( 'jobStatusExpired', 'Expired' );
+		case 'scheduled':
+			return t( 'jobStatusScheduled', 'Scheduled' );
 		case 'pending':
 			return t( 'jobStatusPending', 'Pending' );
 		case 'draft':
@@ -848,7 +850,8 @@ const { state, actions } = store( 'wcb-employer-dashboard', {
 		get applicantRowLabel() {
 			const ctx  = getContext();
 			const name = ctx.app?.applicant_name || '';
-			return t( 'viewApplicationFrom', 'View application from %1$s' ).replace( '%1$s', name );
+			const label = t( 'viewApplicationFrom', 'View application from %1$s' ).replace( '%1$s', name );
+			return ctx.app?.statusLabel ? label + ', ' + ctx.app.statusLabel : label;
 		},
 
 		// Overview panel getters.

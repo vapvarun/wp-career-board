@@ -27,7 +27,7 @@ final class Install {
 	 * @since 1.0.0
 	 * @var string
 	 */
-	const DB_VERSION = '1.5.0';
+	const DB_VERSION = '1.5.1';
 
 	/**
 	 * Prevent instantiation — all methods are static.
@@ -48,6 +48,7 @@ final class Install {
 	public static function activate(): void {
 		self::check_requirements();
 		self::maybe_upgrade();
+		delete_option( 'wcb_remove_data_pending' ); // An earlier removal's choice; the setting decides again.
 		// Deactivation clears the file-migration job; re-arm it so a site that
 		// was switched off mid-migration finishes. One pass is a no-op when done.
 		if ( ! wp_next_scheduled( PrivateFiles::MIGRATE_HOOK ) ) {
@@ -631,6 +632,12 @@ final class Install {
 				global $wpdb;
 				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- one-time cleanup of expired-by-design transients.
 				$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s", $wpdb->esc_like( '_transient_wcb_job_view_' ) . '%', $wpdb->esc_like( '_transient_timeout_wcb_job_view_' ) . '%' ) );
+			}
+
+			// 1.5.1 - account deletion follows the Account Deletion Standard: deletions
+			// scheduled the old way become paused requests with their date kept.
+			if ( '0' !== (string) $installed && version_compare( (string) $installed, '1.5.1', '<' ) ) {
+				add_action( 'init', array( \WCB\Modules\Account\AccountDeletionService::class, 'migrate_legacy' ), 30 );
 			}
 
 			// Only bump the stored DB version if every expected table now

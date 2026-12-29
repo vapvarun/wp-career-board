@@ -555,6 +555,12 @@ class AdminSettings {
 		endif;
 		?>
 
+		<?php if ( isset( $_GET['wcb_deletion_cancelled'] ) ) : // phpcs:ignore WordPress.Security.NonceVerification.Recommended ?>
+				<div class="notice notice-success wcb-notice is-dismissible">
+					<p><?php esc_html_e( 'The account is kept, and what the member posted is back on the site.', 'wp-career-board' ); ?></p>
+				</div>
+		<?php endif; ?>
+
 		<?php if ( isset( $_GET['created'] ) ) : // phpcs:ignore WordPress.Security.NonceVerification.Recommended ?>
 				<div class="notice notice-success wcb-notice is-dismissible">
 					<p><?php esc_html_e( 'Missing pages created and assigned successfully.', 'wp-career-board' ); ?></p>
@@ -1407,10 +1413,7 @@ class AdminSettings {
 			return;
 		}
 
-		$user = get_userdata( $user_id );
-		if ( $user && class_exists( '\WCB\Modules\Account\AccountDeletionService' ) ) {
-			( new \WCB\Modules\Account\AccountDeletionService() )->cancel( $user );
-		}
+		\WCB\Modules\Account\AccountDeletionService::cancel_account_deletion( $user_id );
 
 		wp_safe_redirect( admin_url( 'admin.php?page=wcb-settings&wcb_deletion_cancelled=1#privacy' ) );
 		exit;
@@ -1444,11 +1447,12 @@ class AdminSettings {
 		$pages = (int) ceil( $total / $per_page );
 		?>
 			<?php
-			// Pending account deletions. Members can schedule their own deletion with
-			// a 14-day grace window, and until now the owner could not see that a
-			// single one was pending - not who, not when, and not in time to answer a
-			// "I changed my mind" support message before the cron ran.
-			$wcb_pending = \WCB\Modules\Account\AccountDeletionService::pending( 1, 50 )['members'];
+			// Accounts paused for deletion, soonest first, so the owner can answer an
+			// "I changed my mind" message before the deleting starts.
+			$wcb_pending_page  = isset( $_GET['wcb_pending_page'] ) ? max( 1, absint( wp_unslash( $_GET['wcb_pending_page'] ) ) ) : 1; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only pagination.
+			$wcb_pending_set   = \WCB\Modules\Account\AccountDeletionService::pending( $wcb_pending_page, $per_page );
+			$wcb_pending       = $wcb_pending_set['members'];
+			$wcb_pending_pages = (int) ceil( $wcb_pending_set['total'] / $per_page );
 			?>
 		<div class="wcb-settings-card">
 			<div class="wcb-settings-card-header">
@@ -1456,7 +1460,7 @@ class AdminSettings {
 			</div>
 			<div class="wcb-settings-card-body">
 		<p class="description">
-			<?php esc_html_e( 'Members who asked to delete their account. They stay signed out during the wait and can stop it themselves by signing back in. Cancel on their behalf if they contact you instead.', 'wp-career-board' ); ?>
+			<?php esc_html_e( 'Members who confirmed they want to delete their account. Their account is paused and hidden during the wait, and they can cancel it themselves in Settings. Keep the account on their behalf if they contact you instead.', 'wp-career-board' ); ?>
 		</p>
 
 		<?php if ( empty( $wcb_pending ) ) : ?>
@@ -1474,7 +1478,7 @@ class AdminSettings {
 				<tbody>
 				<?php foreach ( $wcb_pending as $wcb_member ) : ?>
 					<?php
-					$wcb_when = (int) get_user_meta( $wcb_member->ID, \WCB\Modules\Account\AccountDeletionService::META_SCHEDULED, true );
+					$wcb_when = \WCB\Modules\Account\AccountDeletionService::delete_after( $wcb_member->ID );
 					$wcb_left = $wcb_when - time();
 					$wcb_undo = wp_nonce_url(
 						add_query_arg(
@@ -1495,14 +1499,41 @@ class AdminSettings {
 							<?php
 							echo $wcb_left > 0
 								? esc_html( sprintf( /* translators: %s: human-readable duration. */ __( '%s left', 'wp-career-board' ), human_time_diff( time(), $wcb_when ) ) )
-								: esc_html__( 'Due - runs on the next scheduled task', 'wp-career-board' );
+								: esc_html__( 'Being deleted', 'wp-career-board' );
 							?>
 						</td>
-						<td><a href="<?php echo esc_url( $wcb_undo ); ?>" class="button button-small"><?php esc_html_e( 'Keep account', 'wp-career-board' ); ?></a></td>
+						<td>
+						<?php
+						if ( $wcb_left > 0 ) :
+							?>
+							<a href="<?php echo esc_url( $wcb_undo ); ?>" class="button button-small"><?php esc_html_e( 'Keep account', 'wp-career-board' ); ?></a><?php endif; ?></td>
 					</tr>
 				<?php endforeach; ?>
 				</tbody>
 			</table>
+			<?php if ( $wcb_pending_pages > 1 ) : ?>
+				<p class="wcb-settings-pagination">
+					<?php
+					echo wp_kses_post(
+						paginate_links(
+							array(
+								'base'      => add_query_arg(
+									array(
+										'wcb_pending_page' => '%#%',
+										'tab'              => 'privacy',
+									)
+								),
+								'format'    => '',
+								'current'   => $wcb_pending_page,
+								'total'     => $wcb_pending_pages,
+								'prev_text' => __( '&laquo; Previous', 'wp-career-board' ),
+								'next_text' => __( 'Next &raquo;', 'wp-career-board' ),
+							)
+						)
+					);
+					?>
+				</p>
+			<?php endif; ?>
 		<?php endif; ?>
 
 			</div>
@@ -1579,7 +1610,12 @@ class AdminSettings {
 						echo wp_kses_post(
 							paginate_links(
 								array(
-									'base'      => add_query_arg( 'wcb_log_page', '%#%' ),
+									'base'      => add_query_arg(
+										array(
+											'wcb_log_page' => '%#%',
+											'tab'          => 'privacy',
+										)
+									),
 									'format'    => '',
 									'current'   => $paged,
 									'total'     => $pages,

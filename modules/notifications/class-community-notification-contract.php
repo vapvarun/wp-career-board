@@ -297,14 +297,14 @@ final class CommunityNotificationContract {
 		if ( ! $job instanceof \WP_Post || 'trash' === $job->post_status ) {
 			return false;
 		}
-		$is_owner = (int) $job->post_author === $viewer_id;
+		$is_owner = \WCB\Modules\Employers\EmployersModule::owns_job( $viewer_id, $job );
 		return in_array( $job->post_status, \WCB\Api\Endpoints\EmployersEndpoint::owner_visible_statuses( $is_owner ), true );
 	}
 
 	/**
 	 * An application bell row's visibility: gone once trashed (or its job
 	 * is), always visible to the candidate it belongs to, and hidden from
-	 * the employer once the candidate withdraws it.
+	 * the employer once the candidate withdraws it or pauses their account.
 	 *
 	 * @since 1.8.0
 	 *
@@ -324,13 +324,16 @@ final class CommunityNotificationContract {
 		if ( (int) get_post_meta( $application->ID, '_wcb_candidate_id', true ) === $viewer_id ) {
 			return true;
 		}
+		if ( 'draft' === $application->post_status ) {
+			return false;
+		}
 
 		$job = $jobs[ (int) get_post_meta( $application->ID, '_wcb_job_id', true ) ] ?? null;
 		if ( ! $job instanceof \WP_Post || 'trash' === $job->post_status ) {
 			return false;
 		}
 
-		if ( (int) $job->post_author === $viewer_id ) {
+		if ( \WCB\Modules\Employers\EmployersModule::owns_job( $viewer_id, $job ) ) {
 			// A withdrawn application drops out of the employer's list, but the notice that it was withdrawn is the one
 			// they need to see: the application is set to withdrawn before the notice is built.
 			return 'application_withdrawn' === $type

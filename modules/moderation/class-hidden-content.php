@@ -17,9 +17,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Hides jobs, company pages and resumes, remembering what each one was.
  *
- * Two reasons hide content: a ban (every public post the member authored,
- * restored exactly on unban, owner decision D10) and reports (a job that
- * reached the auto-hide threshold, restored when the flags are dismissed).
+ * Three reasons hide content: a ban (every public post the member authored,
+ * restored exactly on unban, owner decision D10), a member's account paused
+ * for deletion (restored when they cancel) and reports (a job that reached
+ * the auto-hide threshold, restored when the flags are dismissed).
  * A hidden post keeps its original status in `_wcb_hidden_status` and the
  * reason in `_wcb_hidden_by`, so a restore only undoes its own hide.
  *
@@ -35,7 +36,7 @@ final class HiddenContent {
 	public const META_STATUS = '_wcb_hidden_status';
 
 	/**
-	 * Post meta: why it was hidden ('ban' or 'reports').
+	 * Post meta: why it was hidden ('ban', 'deletion' or 'reports').
 	 *
 	 * @var string
 	 */
@@ -94,7 +95,7 @@ final class HiddenContent {
 	}
 
 	/**
-	 * A member was banned: hide their live and pending posts.
+	 * A member was banned: hide their live, pending and scheduled posts.
 	 *
 	 * @param int|array $meta_id Meta ID(s).
 	 * @param int       $user_id User.
@@ -104,23 +105,9 @@ final class HiddenContent {
 	 */
 	public static function on_ban_set( $meta_id, int $user_id, string $key, $value ): void {
 		unset( $meta_id );
-		if ( self::BAN_META !== $key || '1' !== (string) $value ) {
-			return;
+		if ( self::BAN_META === $key && '1' === (string) $value ) {
+			self::hide_member( $user_id, 'ban' );
 		}
-		self::hide(
-			get_posts(
-				array(
-					'post_type'      => self::POST_TYPES,
-					'post_status'    => array( 'publish', 'pending' ),
-					'author'         => $user_id,
-					'fields'         => 'ids',
-					'posts_per_page' => -1, // phpcs:ignore WordPress.WP.PostsPerPage.posts_per_page_posts_per_page -- one member's posts.
-					'no_found_rows'  => true,
-				)
-			),
-			'ban',
-			'draft'
-		);
 	}
 
 	/**
@@ -133,48 +120,104 @@ final class HiddenContent {
 	 */
 	public static function on_ban_lifted( array $meta_ids, int $user_id, string $key ): void {
 		unset( $meta_ids );
-		if ( self::BAN_META !== $key || isset( self::$deleting[ $user_id ] ) ) {
-			return;
+		if ( self::BAN_META === $key && ! isset( self::$deleting[ $user_id ] ) ) {
+			self::restore_member( $user_id, 'ban' );
 		}
-		self::restore(
-			get_posts(
-				array(
-					'post_type'      => self::POST_TYPES,
-					'post_status'    => 'any',
-					'author'         => $user_id,
-					'fields'         => 'ids',
-					'posts_per_page' => -1, // phpcs:ignore WordPress.WP.PostsPerPage.posts_per_page_posts_per_page -- one member's posts.
-					'no_found_rows'  => true,
-					'meta_key'       => self::META_BY, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
-					'meta_value'     => 'ban', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
-				)
-			),
-			'ban'
-		);
 	}
 
 	/**
-	 * Hide live or pending posts.
+	 * Take a member's live, pending and scheduled jobs, company pages and resumes off the site. A company someone else also runs
+	 * stays online while its author waits to be deleted; a ban still hides it.
+	 *
+	 * @since 1.9.1
+	 *
+	 * @param int    $user_id Member.
+	 * @param string $by      Reason: 'ban' or 'deletion' (a paused account).
+	 * @param int    $limit   Posts this call hides; -1 for all. The account-deletion job pages with it.
+	 * @return bool Whether a full page was hidden, so more may be left.
+	 */
+	public static function hide_member( int $user_id, string $by, int $limit = -1 ): bool {
+		$ids = get_posts(
+			array(
+				// A paused account's applications leave employers' lists too (deletion standard); a ban keeps them.
+				'post_type'      => 'deletion' === $by ? array_merge( self::POST_TYPES, array( 'wcb_application' ) ) : self::POST_TYPES,
+				'post_status'    => array( 'publish', 'pending', 'future' ),
+				'author'         => $user_id,
+				'post__not_in'   => 'deletion' === $by ? array_keys( \WCB\Modules\Employers\EmployersModule::shared_companies( $user_id ) ) : array(), // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_post__not_in -- a member's own few companies.
+				'fields'         => 'ids',
+				'posts_per_page' => $limit, // phpcs:ignore WordPress.WP.PostsPerPage.posts_per_page_posts_per_page -- one member's posts.
+				'no_found_rows'  => true,
+				// Resumes, jobs and company pages before applications: what the public sees goes first.
+				'orderby'        => array(
+					'type' => 'DESC',
+					'ID'   => 'ASC',
+				),
+				// Not hidden already (say by reports): hide() leaves those alone, so a page must not count them.
+				'meta_query'     => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
+					array(
+						'key'     => self::META_BY,
+						'compare' => 'NOT EXISTS',
+					),
+				),
+			)
+		);
+		self::hide( $ids, $by, 'draft' );
+		return $limit > 0 && count( $ids ) === $limit;
+	}
+
+	/**
+	 * Put back the member's posts hidden for this reason.
+	 *
+	 * @since 1.9.1
+	 *
+	 * @param int    $user_id Member.
+	 * @param string $by      Reason: 'ban' or 'deletion'.
+	 * @param int    $limit   Posts this call restores; -1 for all. The account-deletion job pages with it.
+	 * @return bool Whether a full page was restored, so more may be left.
+	 */
+	public static function restore_member( int $user_id, string $by, int $limit = -1 ): bool {
+		$ids = get_posts(
+			array(
+				'post_type'      => array_merge( self::POST_TYPES, array( 'wcb_application' ) ),
+				'post_status'    => 'any',
+				'author'         => $user_id,
+				'fields'         => 'ids',
+				'posts_per_page' => $limit, // phpcs:ignore WordPress.WP.PostsPerPage.posts_per_page_posts_per_page -- one member's posts.
+				'no_found_rows'  => true,
+				'meta_key'       => self::META_BY, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+				'meta_value'     => $by, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
+			)
+		);
+		self::restore( $ids, $by );
+		return $limit > 0 && count( $ids ) === $limit;
+	}
+
+	/**
+	 * Hide live, pending or scheduled posts.
 	 *
 	 * @param int[]  $ids Post IDs.
-	 * @param string $by  Reason: 'ban' or 'reports'.
+	 * @param string $by  Reason: 'ban', 'deletion' or 'reports'.
 	 * @param string $to  Status while hidden: 'draft' (ban) or 'pending' (awaiting review).
 	 * @return void
 	 */
 	public static function hide( array $ids, string $by, string $to ): void {
 		global $wpdb;
 		$changed = array();
-		// ponytail: about four queries a post, in the request; move to a background batch if members with thousands of live posts get banned.
-		foreach ( $ids as $id ) {
-			$status = (string) get_post_status( (int) $id );
-			// Already hidden (say by reports): keep that reason, so its own restore still works.
-			if ( ! in_array( $status, array( 'publish', 'pending' ), true ) || '' !== self::reason( (int) $id ) ) {
+		// 500 posts a round, a few queries each: a member with thousands of posts pauses in one request.
+		foreach ( array_chunk( array_values( array_unique( array_map( 'intval', $ids ) ) ), 500 ) as $chunk ) {
+			$in = implode( ',', $chunk );
+			// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- integers only; see changed().
+			// Live, pending or scheduled, and not hidden already (say by reports): that reason stays, so its own restore still works.
+			$live = array_map( 'intval', $wpdb->get_col( $wpdb->prepare( "SELECT p.ID FROM {$wpdb->posts} p LEFT JOIN {$wpdb->postmeta} m ON m.post_id = p.ID AND m.meta_key = %s WHERE p.ID IN ( {$in} ) AND p.post_status IN ( 'publish', 'pending', 'future' ) AND m.meta_id IS NULL", self::META_BY ) ) );
+			if ( ! $live ) {
 				continue;
 			}
-			update_post_meta( (int) $id, self::META_STATUS, $status );
-			update_post_meta( (int) $id, self::META_BY, $by );
-			$wpdb->update( $wpdb->posts, array( 'post_status' => $to ), array( 'ID' => (int) $id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- see changed().
-			$changed[] = (int) $id;
+			$in = implode( ',', $live );
+			$wpdb->query( $wpdb->prepare( "INSERT INTO {$wpdb->postmeta} ( post_id, meta_key, meta_value ) SELECT ID, %s, post_status FROM {$wpdb->posts} WHERE ID IN ( {$in} )", self::META_STATUS ) );
+			$wpdb->query( $wpdb->prepare( "INSERT INTO {$wpdb->postmeta} ( post_id, meta_key, meta_value ) SELECT ID, %s, %s FROM {$wpdb->posts} WHERE ID IN ( {$in} )", self::META_BY, $by ) );
+			$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->posts} SET post_status = %s WHERE ID IN ( {$in} )", $to ) );
+			// phpcs:enable
+			$changed = array_merge( $changed, $live );
 		}
 		self::changed( $changed );
 	}
@@ -183,35 +226,49 @@ final class HiddenContent {
 	 * Restore posts this reason hid, unless someone has changed them since.
 	 *
 	 * @param int[]  $ids Post IDs.
-	 * @param string $by  Reason: 'ban' or 'reports'.
+	 * @param string $by  Reason: 'ban', 'deletion' or 'reports'.
 	 * @return void
 	 */
 	public static function restore( array $ids, string $by ): void {
 		global $wpdb;
 		$changed = array();
-		foreach ( $ids as $id ) {
-			$id = (int) $id;
-			if ( get_post_meta( $id, self::META_BY, true ) !== $by ) {
-				continue;
+		foreach ( array_chunk( array_values( array_unique( array_map( 'intval', $ids ) ) ), 500 ) as $chunk ) {
+			$in = implode( ',', $chunk );
+			// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- integers only; see changed().
+			$rows = $wpdb->get_results( $wpdb->prepare( "SELECT p.ID, p.post_author, s.meta_value AS was FROM {$wpdb->posts} p INNER JOIN {$wpdb->postmeta} b ON b.post_id = p.ID AND b.meta_key = %s AND b.meta_value = %s LEFT JOIN {$wpdb->postmeta} s ON s.post_id = p.ID AND s.meta_key = %s WHERE p.ID IN ( {$in} )", self::META_BY, $by, self::META_STATUS ) );
+			$to   = array();
+			foreach ( $rows as $row ) {
+				// Reports dismissed, or a deletion cancelled, but the member is banned: the ban holds it now.
+				$banned = 'ban' !== $by && get_user_meta( (int) $row->post_author, self::BAN_META, true );
+				$to[ $banned ? '' : ( '' !== (string) $row->was ? (string) $row->was : 'publish' ) ][] = (int) $row->ID;
 			}
-			// Reports were dismissed but the employer is banned: the ban holds it now.
-			if ( 'reports' === $by && get_user_meta( (int) get_post_field( 'post_author', $id ), self::BAN_META, true ) ) {
-				update_post_meta( $id, self::META_BY, 'ban' );
-				$wpdb->update( $wpdb->posts, array( 'post_status' => 'draft' ), array( 'ID' => $id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- see changed().
-				$changed[] = $id;
-				continue;
+			foreach ( $to as $status => $group ) {
+				$in = implode( ',', $group );
+				if ( '' === $status ) {
+					$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->postmeta} SET meta_value = 'ban' WHERE meta_key = %s AND post_id IN ( {$in} )", self::META_BY ) );
+					$wpdb->query( "UPDATE {$wpdb->posts} SET post_status = 'draft' WHERE ID IN ( {$in} )" );
+				} else {
+					$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->postmeta} WHERE meta_key IN ( %s, %s ) AND post_id IN ( {$in} )", self::META_STATUS, self::META_BY ) );
+					$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->posts} SET post_status = %s WHERE ID IN ( {$in} )", $status ) );
+				}
+				$changed = array_merge( $changed, $group );
 			}
-			$status = (string) get_post_meta( $id, self::META_STATUS, true );
-			delete_post_meta( $id, self::META_STATUS );
-			delete_post_meta( $id, self::META_BY );
-			$wpdb->update( $wpdb->posts, array( 'post_status' => '' !== $status ? $status : 'publish' ), array( 'ID' => $id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- see changed().
-			$changed[] = $id;
+			// phpcs:enable
 		}
 		self::changed( $changed );
+		// WordPress spent the publish event of a post whose date passed while it was hidden: schedule it again, so it
+		// goes live the normal way (credits, emails) instead of staying scheduled for good.
+		foreach ( $changed as $id ) {
+			$post = get_post( $id );
+			if ( $post instanceof \WP_Post && 'future' === $post->post_status ) {
+				wp_clear_scheduled_hook( 'publish_future_post', array( $post->ID ) );
+				wp_schedule_single_event( (int) strtotime( $post->post_date_gmt . ' GMT' ), 'publish_future_post', array( $post->ID ) );
+			}
+		}
 	}
 
 	/**
-	 * Why a post is hidden: 'ban', 'reports' or '' when it is not.
+	 * Why a post is hidden: 'ban', 'deletion', 'reports' or '' when it is not.
 	 *
 	 * @param int $post_id Post ID.
 	 * @return string
@@ -236,6 +293,9 @@ final class HiddenContent {
 		$fired = array();
 		foreach ( $ids as $id ) {
 			clean_post_cache( $id );
+		}
+		_prime_post_caches( $ids, false, false );
+		foreach ( $ids as $id ) {
 			$post = get_post( $id );
 			if ( ! $post instanceof \WP_Post ) {
 				continue;

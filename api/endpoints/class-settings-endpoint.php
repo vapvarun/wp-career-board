@@ -84,7 +84,13 @@ final class SettingsEndpoint extends RestController {
 		// Reads use \WCB\Admin\Settings so internal callers and this endpoint
 		// share one source of truth for canonical keys.
 		$is_pro_active = (bool) apply_filters( 'wcb_pro_active', false );
-		$can_manage = \WCB\Core\Access::can( 'wcb/manage-settings' );
+		$can_manage    = \WCB\Core\Access::can( 'wcb/manage-settings' );
+
+		// The site's own logo until the owner sets one for the job board.
+		$logo_url = \WCB\Core\Brand::logo_url();
+		if ( '' === $logo_url ) {
+			$logo_url = (string) wp_get_attachment_image_url( (int) get_theme_mod( 'custom_logo' ), 'medium' );
+		}
 
 		$data = array(
 			'site_name'             => (string) get_bloginfo( 'name' ),
@@ -123,6 +129,8 @@ final class SettingsEndpoint extends RestController {
 				// never shows a button that 403s on this version.
 				'reporting'            => true,
 				'blocking'             => true,
+				// POST /users/{id}/report: a member can report another member.
+				'report_members'       => true,
 				'account_deletion'     => true,
 			),
 			// White-label branding. Free serves its own settings (with neutral
@@ -130,7 +138,7 @@ final class SettingsEndpoint extends RestController {
 			// wcb_rest_app_config filter. Never restate site name/icon here —
 			// those come from the core /wp-json/ index.
 			'accent_color'          => \WCB\Core\Brand::color(),
-			'logo_url'              => \WCB\Core\Brand::logo_url(),
+			'logo_url'              => $logo_url,
 			'login_bg_url'          => \WCB\Admin\Settings::string( 'login_bg_url', '' ),
 			'dark_mode_default'     => \WCB\Admin\Settings::bool( 'dark_mode_default', false ),
 			// Per-site legal surface (Apple 1.2 / 5.1.1). Each site owns its own
@@ -184,6 +192,11 @@ final class SettingsEndpoint extends RestController {
 			// needs to know BEFORE it renders the control, so it never offers
 			// a path this site will refuse.
 			'password_login'        => \WCB\Auth\AppCredentials::is_enabled(),
+			// "Delete my account": the wait and the site's own words for it.
+			'account_deletion'      => array(
+				'wait_days' => \WCB\Modules\Account\AccountDeletionService::wait_days(),
+				'notice'    => \WCB\Modules\Account\AccountDeletionService::wait_notice( 0 ),
+			),
 			'timezone'              => (string) wp_timezone_string(),
 			// The shape every Wbcom app reads; `timezone` stays for older clients.
 			'time'                  => array(

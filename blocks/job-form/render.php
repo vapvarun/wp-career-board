@@ -875,6 +875,7 @@ $wcb_step_labels = array(
 					data-wp-bind--value="state.applyEmail"
 					data-wp-on--input="actions.updateField"
 				/>
+				<p class="wcb-field-error wcb-field-error--url" id="wcb-apply-email-error"><?php esc_html_e( 'Apply email is not a valid email address.', 'wp-career-board' ); ?></p>
 				<span class="wcb-form-hint">
 					<?php esc_html_e( 'Candidates can apply directly by email.', 'wp-career-board' ); ?>
 				</span>
