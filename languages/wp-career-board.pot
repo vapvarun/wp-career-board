@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: WP Career Board 1.9.1\n"
+"Project-Id-Version: WP Career Board 1.9.2\n"
 "Report-Msgid-Bugs-To: https://wbcomdesigns.com/support/#submit-ticket-section\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-29T10:09:28+00:00\n"
+"POT-Creation-Date: 2026-12-30T05:55:48+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: wp-career-board\n"
@@ -3049,7 +3049,7 @@ msgid "Let members sign in to the mobile app by typing their website password"
 msgstr ""
 
 #: admin/class-settings-catalog.php:275
-msgid "Off by default. The app can already sign members in without this: its \"Connect with WordPress\" option sends them to your normal login page, where two-factor and your security plugins apply, and no password ever reaches the app. Turn this on only if you want the extra convenience of typing a password directly in the app - it opens a route that accepts real account passwords, so leave it off if you run two-factor authentication or do not use the app at all."
+msgid "On by default, so the app signs members in the same way as every other Wbcom app. Administrators and editors, and members with two-factor authentication (BuddyNext, Two Factor, Wordfence Login Security, WP 2FA, Solid Security, AIOS or Shield; for any other two-factor plugin use the wcb_app_password_requires_interactive filter or turn this off), are sent to your normal login page instead, where two-factor and your security plugins apply and no password reaches the app. The route accepts real account passwords, limits tries and needs https; turn this off if you do not use the app or prefer the browser sign-in only."
 msgstr ""
 
 #: admin/class-settings-catalog.php:281
@@ -3609,40 +3609,39 @@ msgstr ""
 msgid "Hiring team"
 msgstr ""
 
-#: api/endpoints/class-auth-endpoint.php:67
+#: api/endpoints/class-auth-endpoint.php:68
 msgid "Your email address or username."
 msgstr ""
 
-#: api/endpoints/class-auth-endpoint.php:72
+#: api/endpoints/class-auth-endpoint.php:73
 msgid "Your account password."
 msgstr ""
 
-#: api/endpoints/class-auth-endpoint.php:78
+#: api/endpoints/class-auth-endpoint.php:79
 msgid "Name shown beside this credential in your profile."
 msgstr ""
 
-#: api/endpoints/class-auth-endpoint.php:84
+#: api/endpoints/class-auth-endpoint.php:85
 msgid "Phone name, shown beside this credential when app_name is not sent."
 msgstr ""
 
-#: api/endpoints/class-auth-endpoint.php:90
+#: api/endpoints/class-auth-endpoint.php:91
 msgid "Stable per-install id, so a repeat sign-in replaces the row instead of adding another."
 msgstr ""
 
-#: api/endpoints/class-auth-endpoint.php:148
+#: api/endpoints/class-auth-endpoint.php:149
 msgid "Too many requests. Please try again in an hour."
 msgstr ""
 
-#: api/endpoints/class-auth-endpoint.php:155
+#: api/endpoints/class-auth-endpoint.php:156
 msgid "If that address has an unconfirmed account, a new link is on its way."
 msgstr ""
 
-#: api/endpoints/class-auth-endpoint.php:234
-#: api/endpoints/class-auth-endpoint.php:245
+#: api/endpoints/class-auth-endpoint.php:243
 msgid "Too many sign-in attempts. Please wait a few minutes and try again."
 msgstr ""
 
-#: api/endpoints/class-auth-endpoint.php:257
+#: api/endpoints/class-auth-endpoint.php:256
 msgid "Career Board app"
 msgstr ""
 
@@ -4026,38 +4025,37 @@ msgstr ""
 msgid "Member not found."
 msgstr ""
 
-#: api/endpoints/class-settings-endpoint.php:234
+#: api/endpoints/class-settings-endpoint.php:264
 msgid "The app is not available for this site yet. You can use the website."
 msgstr ""
 
-#: auth/class-app-credentials.php:152
+#: auth/class-app-credentials.php:141
 msgid "This site has turned off app sign-in. Ask the site owner to enable it."
 msgstr ""
 
-#: auth/class-app-credentials.php:163
+#: auth/class-app-credentials.php:152
 msgid "This site cannot issue app passwords. It needs a secure (https) connection."
 msgstr ""
 
-#: auth/class-app-credentials.php:182
-#: auth/class-app-credentials.php:527
-msgid "The username or password you entered is incorrect."
-msgstr ""
-
-#: auth/class-app-credentials.php:195
+#: auth/class-app-credentials.php:205
 msgid "App sign-in is not available for this account."
 msgstr ""
 
-#: auth/class-app-credentials.php:214
+#: auth/class-app-credentials.php:224
 msgid "This site could not issue an app password. Ask the site owner to check their settings."
 msgstr ""
 
-#: auth/class-app-credentials.php:539
+#: auth/class-app-credentials.php:522
 #: modules/account/class-email-verification.php:98
 #: modules/account/class-email-verification.php:317
 msgid "Please confirm your email address first. We sent you a link when you signed up."
 msgstr ""
 
-#: auth/class-app-credentials.php:546
+#: auth/class-app-credentials.php:540
+msgid "The username or password you entered is incorrect."
+msgstr ""
+
+#: auth/class-app-credentials.php:555
 msgid "This site needs another step to sign you in. Use the WordPress approval screen instead."
 msgstr ""
 

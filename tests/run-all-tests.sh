@@ -77,6 +77,7 @@ echo ""
 
 echo "=== App Auth Tests ==="
 wp eval-file wp-content/plugins/wp-career-board/tests/test-app-auth.php
+wp eval-file wp-content/plugins/wp-career-board/tests/test-app-second-factor-failclosed.php
 echo ""
 
 echo "=== App Connect Prune Tests ==="

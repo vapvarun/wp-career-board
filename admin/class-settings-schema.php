@@ -82,7 +82,7 @@ final class SettingsSchema {
 			'candidate_requires_role'    => array( false, $bool ),
 			'apply_require_login'        => array( false, $bool ),
 			'require_email_verification' => array( false, $bool ),
-			'app_password_login'         => array( false, $bool ),
+			'app_password_login'         => array( true, $bool ),
 			// Layout.
 			'container_max_width'        => array(
 				0,

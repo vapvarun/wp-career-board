@@ -127,10 +127,9 @@ echo $wcb_bn_active
 	? "  (topology: BuddyNext ACTIVE — combined)\n"
 	: "  (topology: standalone — no BuddyNext)\n";
 
-// Password sign-in is OFF by default since 1.7.2 (it accepts real account
-// passwords, and most sites never install the app). Sections 1 and 5 test what
-// the exchange DOES when a site has opted in, so they opt in here and restore
-// the site's own value at the end. Section 7 owns the default itself.
+// Password sign-in is ON by default since 1.9.1. Sections 1 and 5 pin it on so
+// they do not depend on the site's saved value, and restore it at the end.
+// Section 7 owns the default itself.
 $wcb_settings_snapshot                       = (array) get_option( 'wcb_settings', array() );
 $wcb_settings_on                             = $wcb_settings_snapshot;
 $wcb_settings_on['app_password_login']       = true;
@@ -164,7 +163,7 @@ wcb_auth_check(
 	array(
 		'logo_url'     => $wcb_config['logo_url'] ?? null,
 		'accent_color' => $wcb_config['accent_color'] ?? null,
-	) === ( $wcb_config['branding'] ?? null )
+	) === array_intersect_key( (array) ( $wcb_config['branding'] ?? array() ), array_flip( array( 'logo_url', 'accent_color' ) ) )
 );
 $wcb_white_label = static function ( $data ) {
 	$data['accent_color'] = '#123456';
@@ -446,63 +445,300 @@ wp_cache_flush();
 {
 	$wcb_settings_before = get_option( 'wcb_settings', array() );
 
-	// --- 7a. Default OFF. -------------------------------------------------
+	// --- 7a. Default ON (1.9.1), explicit off stays off, closed when the app is off. ---
+	// In-process (rest_do_request) so the app and TLS state are the test's own, not the site's.
+	add_filter( 'wp_is_application_passwords_available', '__return_true' );
+	add_filter( 'wcb_app_enabled', '__return_true', 99 );
+
+	$wcb_user_id = wp_insert_user(
+		array(
+			'user_login' => 'wcbqamember' . wp_generate_password( 4, false, false ),
+			'user_pass'  => 'QaPass!Known123',
+			'user_email' => 'unused@example.test',
+			'role'       => 'wcb_candidate',
+		)
+	);
+	$wcb_user = get_user_by( 'ID', $wcb_user_id );
+	wp_update_user( array( 'ID' => $wcb_user_id, 'user_email' => $wcb_user->user_login . '@example.org' ) );
+	$wcb_user = get_user_by( 'ID', $wcb_user_id );
+	$wcb_pw   = 'QaPass!Known123';
+
+	$wcb_call = static function ( string $login, string $pw, string $ip ) {
+		$_SERVER['REMOTE_ADDR'] = $ip;
+		$req                    = new WP_REST_Request( 'POST', '/wcb/v1/auth/app-password' );
+		$req->set_body_params( array( 'username' => $login, 'password' => $pw, 'app_id' => wp_generate_uuid4() ) );
+		$res = rest_do_request( $req );
+		return array( $res->get_status(), (array) $res->get_data() );
+	};
+	$wcb_rows = static fn() => count( \WP_Application_Passwords::get_user_application_passwords( $wcb_user_id ) );
+
 	$wcb_s = (array) $wcb_settings_before;
 	unset( $wcb_s['app_password_login'] );
 	update_option( 'wcb_settings', $wcb_s );
 	wp_cache_flush();
 
-	wcb_auth_check(
-		'switch.default-off',
-		false === AppCredentials::is_enabled(),
-		'a site that never saved the setting must not accept passwords'
-	);
+	wcb_auth_check( 'switch.default-on', true === AppCredentials::is_enabled(), 'a site that never saved the setting gets the owner default: on' );
+	$wcb_cfg = ( rest_do_request( new WP_REST_Request( 'GET', '/wcb/v1/settings/app-config' ) ) )->get_data();
+	wcb_auth_check( 'switch.config-says-on', true === ( $wcb_cfg['auth']['password'] ?? null ) && true === ( $wcb_cfg['password_login'] ?? null ) );
+	list( $wcb_status, $wcb_body ) = $wcb_call( $wcb_user->user_login, $wcb_pw, '198.51.100.1' );
+	wcb_auth_check( 'switch.route-mints-when-unset', 200 === $wcb_status && 1 === $wcb_rows(), "status {$wcb_status}" );
 
-	list( , $wcb_config )          = wcb_auth_request( 'GET', '/settings/app-config' );
-	list( $wcb_status, $wcb_body ) = wcb_auth_request(
-		'POST',
-		'/auth/app-password',
-		array(
-			'username' => 'anyone',
-			'password' => 'anything',
-		)
-	);
-	wcb_auth_check( 'switch.config-says-off', false === ( $wcb_config['auth']['password'] ?? null ) && false === ( $wcb_config['password_login'] ?? null ) );
-	wcb_auth_check( 'switch.route-403-while-off', 403 === $wcb_status && 'wcb_app_passwords_off' === ( $wcb_body['code'] ?? '' ), "status {$wcb_status}" );
+	$wcb_s['app_password_login'] = false;
+	update_option( 'wcb_settings', $wcb_s );
+	wp_cache_flush();
+	list( $wcb_status, $wcb_body ) = $wcb_call( $wcb_user->user_login, $wcb_pw, '198.51.100.2' );
+	wcb_auth_check( 'switch.explicit-off-stays-off', false === AppCredentials::is_enabled() && 403 === $wcb_status && 'wcb_app_passwords_off' === ( $wcb_body['code'] ?? '' ) && 1 === $wcb_rows(), "status {$wcb_status}" );
 
-	$wcb_user_id = wp_insert_user(
-		array(
-			'user_login' => 'wcb_auth_qa_' . wp_generate_password( 6, false ),
-			'user_pass'  => 'QaPass!' . wp_generate_password( 8, false ),
-			'user_email' => 'wcb_auth_qa_' . wp_generate_password( 6, false ) . '@example.test',
-			'role'       => 'wcb_candidate',
-		)
+	unset( $wcb_s['app_password_login'] );
+	update_option( 'wcb_settings', $wcb_s );
+	wp_cache_flush();
+	remove_filter( 'wcb_app_enabled', '__return_true', 99 );
+	add_filter( 'wcb_app_enabled', '__return_false', 99 );
+	$wcb_cfg = ( rest_do_request( new WP_REST_Request( 'GET', '/wcb/v1/settings/app-config' ) ) )->get_data();
+	list( $wcb_status, $wcb_body ) = $wcb_call( $wcb_user->user_login, $wcb_pw, '198.51.100.3' );
+	wcb_auth_check(
+		'switch.closed-when-app-off',
+		false === ( $wcb_cfg['app_enabled'] ?? null ) && false === ( $wcb_cfg['password_login'] ?? null ) && 403 === $wcb_status && 1 === $wcb_rows(),
+		"status {$wcb_status}: advertised and enforced state must agree"
 	);
-	$wcb_user = get_user_by( 'ID', $wcb_user_id );
-	$wcb_pw   = 'QaPass!Known123';
-	wp_set_password( $wcb_pw, $wcb_user_id );
+	remove_filter( 'wcb_app_enabled', '__return_false', 99 );
+	add_filter( 'wcb_app_enabled', '__return_true', 99 );
 
-	$wcb_off = AppCredentials::exchange( $wcb_user->user_login, $wcb_pw, 'QA', 'qa-app' );
-	wcb_auth_check(
-		'switch.refuses-while-off',
-		is_wp_error( $wcb_off ) && 'wcb_app_passwords_off' === $wcb_off->get_error_code(),
-		'a CORRECT password must not mint anything while the switch is off'
+	// A second factor: the password is right, so no failure is counted and no credential is minted.
+	add_filter( 'wcb_app_password_requires_interactive', '__return_true' );
+	list( $wcb_status, $wcb_body ) = $wcb_call( $wcb_user->user_login, $wcb_pw, '198.51.100.4' );
+	remove_filter( 'wcb_app_password_requires_interactive', '__return_true' );
+	wcb_auth_check( 'second-factor.refuses-mint', 409 === $wcb_status && 'wcb_second_factor' === ( $wcb_body['code'] ?? '' ) && 1 === $wcb_rows(), "status {$wcb_status}" );
+	wcb_auth_check( 'second-factor.not-a-failed-attempt', ! AppCredentials::is_locked_out( 'typed:' . strtolower( $wcb_user->user_login ) ) );
+
+	// Staff always sign in on the website; so does every member where another plugin owns sign-in.
+	$wcb_ed = wp_insert_user( array( 'user_login' => 'wcbqaed' . wp_generate_password( 4, false, false ), 'user_pass' => $wcb_pw, 'user_email' => 'wcbqaed' . wp_generate_password( 4, false, false ) . '@example.test', 'role' => 'editor' ) );
+	list( $wcb_status, $wcb_body ) = $wcb_call( get_user_by( 'ID', $wcb_ed )->user_login, $wcb_pw, '198.51.100.5' );
+	wcb_auth_check( 'second-factor.editor-sent-to-website', 409 === $wcb_status && 'wcb_second_factor' === ( $wcb_body['code'] ?? '' ) && 0 === count( \WP_Application_Passwords::get_user_application_passwords( $wcb_ed ) ), "status {$wcb_status}" );
+	wp_delete_user( $wcb_ed );
+	$wcb_owner = static fn( $info ) => array_merge( (array) $info, array( 'owner' => 'other-plugin' ) );
+	add_filter( 'wcb_app_connect_bridge', $wcb_owner );
+	list( $wcb_status, $wcb_body ) = $wcb_call( $wcb_user->user_login, $wcb_pw, '198.51.100.6' );
+	remove_filter( 'wcb_app_connect_bridge', $wcb_owner );
+	wcb_auth_check( 'second-factor.other-plugin-owns-sign-in', 409 === $wcb_status && 1 === $wcb_rows(), "status {$wcb_status}" );
+
+	// Owner rule: our own bridge mints; BuddyNext without its 2FA service and any other owner go to the website.
+	// (BuddyNext confirming "no second factor" needs its class; not stubbed here.)
+	foreach ( array( 'buddynext' => '198.51.100.7', 'some-other-plugin' => '198.51.100.8' ) as $wcb_o => $wcb_oip ) {
+		$wcb_owner = static fn( $info ) => array_merge( (array) $info, array( 'owner' => $wcb_o ) );
+		add_filter( 'wcb_app_connect_bridge', $wcb_owner );
+		list( $wcb_status, ) = $wcb_call( $wcb_user->user_login, $wcb_pw, $wcb_oip );
+		remove_filter( 'wcb_app_connect_bridge', $wcb_owner );
+		wcb_auth_check( "second-factor.owner-{$wcb_o}-fails-closed", ( class_exists( '\\BuddyNext\\Auth\\TwoFactorService' ) && 'buddynext' === $wcb_o ) || 409 === $wcb_status, "status {$wcb_status}" );
+	}
+
+	// Lockout is per IP and per typed login, like wp-login.php: five wrong tries lock that exact login (429) and no
+	// other spelling of the account; success clears the typed bucket.
+	foreach ( range( 0, 4 ) as $wcb_i ) {
+		$wcb_call( $wcb_user->user_login, 'wrong-' . $wcb_i, '203.0.113.' . ( 70 + $wcb_i ) );
+	}
+	list( $wcb_s1, ) = $wcb_call( $wcb_user->user_login, $wcb_pw, '203.0.113.90' );
+	list( $wcb_s2, ) = $wcb_call( $wcb_user->user_email, $wcb_pw, '203.0.113.91' );
+	wcb_auth_check( 'ratelimit.typed-login-locks-429', 429 === $wcb_s1 && 200 === $wcb_s2, "typed {$wcb_s1}, other spelling {$wcb_s2}" );
+	AppCredentials::clear_failures( 'typed:' . strtolower( $wcb_user->user_login ) );
+	AppCredentials::clear_failures( 'typed:' . strtolower( $wcb_user->user_email ) );
+	$wcb_rows_now = $wcb_rows();
+
+	// BuddyNext's second factor is asked even when Career Board owns the bridge.
+	if ( ! class_exists( '\\BuddyNext\\Auth\\TwoFactorService', false ) ) {
+		eval( 'namespace BuddyNext\\Auth; final class TwoFactorService { public static array $enabled = array(); public static function is_enabled( int $id ): bool { return in_array( $id, self::$enabled, true ); } public static function is_required_for( $user ): bool { return false; } }' ); // phpcs:ignore Squiz.PHP.Eval.Discouraged -- test stub of an optional plugin.
+		$wcb_bn_stub = true;
+	}
+	\BuddyNext\Auth\TwoFactorService::$enabled = array( $wcb_user_id );
+	list( $wcb_status, ) = $wcb_call( $wcb_user->user_login, $wcb_pw, '198.51.100.9' );
+	\BuddyNext\Auth\TwoFactorService::$enabled = array();
+	wcb_auth_check( 'second-factor.buddynext-asked-when-we-own-the-bridge', 409 === $wcb_status && $wcb_rows_now === $wcb_rows(), "status {$wcb_status}" );
+
+	// Second factors: each plugin is asked of every member; one that throws counts as yes. Stubs carry a switch each.
+	// phpcs:disable Squiz.PHP.Eval.Discouraged -- stubs of optional third-party plugins.
+	if ( ! class_exists( '\\WordfenceLS\\Controller_Users', false ) ) {
+		eval( 'namespace WordfenceLS; final class Controller_Users { public static bool $requires = false; public static function shared(): self { return new self(); } public function has_2fa_active( $u ): bool { return false; } public function requires_2fa( $u ): bool { return self::$requires; } }' );
+	}
+	if ( ! class_exists( '\\WP2FA\\Admin\\Helpers\\User_Helper', false ) ) {
+		eval( 'namespace WP2FA\\Admin\\Helpers; final class User_Helper { public static bool $enforced = false; public static function is_user_using_two_factor( $id ): bool { return false; } public static function is_enforced( $id, $x = false ): bool { return self::$enforced; } }' );
+	}
+	if ( ! class_exists( 'ITSEC_Two_Factor', false ) ) {
+		eval( 'final class ITSEC_Two_Factor { public static bool $requires = false; public static function get_instance(): self { return new self(); } public function is_user_using_two_factor( $id ): bool { return false; } public function user_requires_two_factor( $id ): bool { return self::$requires; } }' );
+	}
+	if ( ! class_exists( 'Two_Factor_Core', false ) ) {
+		eval( 'final class Two_Factor_Core { public static bool $throw = false; public static function is_user_using_two_factor( $id ): bool { if ( self::$throw ) { throw new \\RuntimeException( "boom" ); } return false; } }' );
+	}
+	// phpcs:enable Squiz.PHP.Eval.Discouraged
+	$wcb_factors = array(
+		'wordfence-role'    => static function ( bool $on ): void {
+			\WordfenceLS\Controller_Users::$requires = $on;
+		},
+		'wp2fa-enforced'    => static function ( bool $on ): void {
+			\WP2FA\Admin\Helpers\User_Helper::$enforced = $on;
+		},
+		'solid-required'    => static function ( bool $on ): void {
+			\ITSEC_Two_Factor::$requires = $on;
+		},
+		'plugin-that-throws' => static function ( bool $on ): void {
+			\Two_Factor_Core::$throw = $on;
+		},
+		'aios'              => static function ( bool $on ): void {
+			if ( $on ) {
+				$GLOBALS['simba_two_factor_authentication'] = new class() {
+					public function is_activated_for_user( $id ): bool {
+						return true;
+					}
+					public function is_activated_by_user( $id ): bool {
+						return true;
+					}
+				};
+			} else {
+				unset( $GLOBALS['simba_two_factor_authentication'] );
+			}
+		},
 	);
-	wcb_auth_check(
-		'switch.mints-nothing-while-off',
-		0 === count( \WP_Application_Passwords::get_user_application_passwords( $wcb_user_id ) ),
-		'no credential row may exist after a refused exchange'
-	);
+	foreach ( $wcb_factors as $wcb_name => $wcb_set ) {
+		$wcb_set( true );
+		list( $wcb_status, ) = $wcb_call( $wcb_user->user_login, $wcb_pw, '198.51.100.' . ( 100 + array_search( $wcb_name, array_keys( $wcb_factors ), true ) ) );
+		$wcb_set( false );
+		wcb_auth_check( "second-factor.{$wcb_name}", 409 === $wcb_status && $wcb_rows_now === $wcb_rows(), "status {$wcb_status}" );
+	}
+
+	// A valid auth cookie on the request never stands in for the typed login ("0" counts as blank).
+	$wcb_cookie_user = get_user_by( 'ID', $wcb_user_id );
+	$_COOKIE[ AUTH_COOKIE ] = wp_generate_auth_cookie( $wcb_cookie_user->ID, time() + HOUR_IN_SECONDS, 'auth' );
+	$wcb_cookie_ok = true;
+	foreach ( array( array( '0', '0' ), array( $wcb_user->user_login, '0' ) ) as $wcb_i => $wcb_pair ) {
+		list( $wcb_status, ) = $wcb_call( $wcb_pair[0], $wcb_pair[1], '198.51.101.' . $wcb_i );
+		$wcb_cookie_ok       = $wcb_cookie_ok && 401 === $wcb_status;
+	}
+	unset( $_COOKIE[ AUTH_COOKIE ] );
+	wcb_auth_check( 'cookie.never-stands-in', $wcb_cookie_ok && $wcb_rows_now === $wcb_rows() );
+
+	// A response that carries the credential is never cacheable.
+	$wcb_req = new WP_REST_Request( 'POST', '/wcb/v1/auth/app-password' );
+	$_SERVER['REMOTE_ADDR'] = '198.51.101.50';
+	$wcb_req->set_body_params( array( 'username' => $wcb_user->user_login, 'password' => $wcb_pw, 'app_id' => wp_generate_uuid4() ) );
+	$wcb_ok_res = rest_do_request( $wcb_req );
+	wcb_auth_check( 'mint.no-store', 200 === $wcb_ok_res->get_status() && 'no-store' === ( $wcb_ok_res->get_headers()['Cache-Control'] ?? '' ), 'status ' . $wcb_ok_res->get_status() );
+	$wcb_rows_now = $wcb_rows();
+
+	// A blank login or password never reaches wp_authenticate() (core falls through to cookie auth for it).
+	$wcb_reached = 0;
+	$wcb_spy     = static function ( $user ) use ( &$wcb_reached ) {
+		++$wcb_reached;
+		return $user;
+	};
+	add_filter( 'authenticate', $wcb_spy, 1 );
+	$wcb_blank = array();
+	foreach ( array( array( '', $wcb_pw ), array( $wcb_user->user_login, '' ), array( $wcb_user->user_login, '   ' ), array( $wcb_user->user_login, '0' ) ) as $wcb_i => $wcb_pair ) {
+		$wcb_blank[] = $wcb_call( $wcb_pair[0], $wcb_pair[1], '198.51.100.' . ( 30 + $wcb_i ) );
+	}
+	remove_filter( 'authenticate', $wcb_spy, 1 );
+	$wcb_blank_ok = 0 === $wcb_reached;
+	foreach ( $wcb_blank as $wcb_r ) {
+		$wcb_blank_ok = $wcb_blank_ok && 401 === $wcb_r[0] && 'wcb_login_failed' === ( $wcb_r[1]['code'] ?? '' );
+	}
+	wcb_auth_check( 'blank.uniform-401-before-authenticate', $wcb_blank_ok && $wcb_rows() === $wcb_rows(), "authenticate ran {$wcb_reached} times" );
+	AppCredentials::clear_failures( 'typed:' . strtolower( $wcb_user->user_login ) );
+	AppCredentials::clear_failures( 'typed:' );
+
+	// Successes never count: 25 correct sign-ins from one address all succeed (the old 20-an-hour ceiling stops at 21).
+	$wcb_all_ok = true;
+	foreach ( range( 1, 25 ) as $wcb_n ) {
+		list( $wcb_status, ) = $wcb_call( $wcb_user->user_login, $wcb_pw, '198.51.100.200' );
+		$wcb_all_ok          = $wcb_all_ok && 200 === $wcb_status;
+	}
+	wcb_auth_check( 'ip.25-correct-sign-ins-all-succeed', $wcb_all_ok );
+	foreach ( \WP_Application_Passwords::get_user_application_passwords( $wcb_user_id ) as $wcb_row ) {
+		\WP_Application_Passwords::delete_application_password( $wcb_user_id, $wcb_row['uuid'] );
+	}
+	AppCredentials::clear_failures( 'ip:198.51.100.200' );
+
+	// The IP counts failures only: 30 failures (different logins, so no per-login lock) lock the 31st.
+	$wcb_ip_seq = array();
+	foreach ( range( 1, 31 ) as $wcb_n ) {
+		// Another plugin's own sign-in limiter on a dev site can answer first; keep it out of this count.
+		$GLOBALS['wpdb']->query( "DELETE FROM {$GLOBALS['wpdb']->options} WHERE option_name LIKE '%wbcom_ee_login_%'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$wcb_ip_seq[] = $wcb_call( 'ghost' . $wcb_n, 'wrong', '198.51.100.201' )[0];
+	}
+	wcb_auth_check( 'ip.31st-failure-is-429', 429 === $wcb_ip_seq[30] && 401 === $wcb_ip_seq[29], wp_json_encode( array_slice( $wcb_ip_seq, 28 ) ) );
+	AppCredentials::clear_failures( 'ip:198.51.100.201' );
+	$wcb_rows_now = $wcb_rows();
+
+	// app-config advertises password sign-in only while the route would accept it.
+	$wcb_cfg_set = static function ( bool $on ) {
+		$s                         = (array) get_option( 'wcb_settings', array() );
+		$s['app_password_login']   = $on;
+		update_option( 'wcb_settings', $s );
+		wp_cache_flush();
+		$cfg = ( rest_do_request( new WP_REST_Request( 'GET', '/wcb/v1/settings/app-config' ) ) )->get_data();
+		return array( $cfg['auth']['password'] ?? null, $cfg['password_login'] ?? null );
+	};
+	wcb_auth_check( 'config.password-on-when-switch-on', array( true, true ) === $wcb_cfg_set( true ) );
+	wcb_auth_check( 'config.password-off-when-switch-off', array( false, false ) === $wcb_cfg_set( false ) );
+	add_filter( 'wp_is_application_passwords_available', '__return_false', 99 );
+	$wcb_https_off = $wcb_cfg_set( true );
+	remove_filter( 'wp_is_application_passwords_available', '__return_false', 99 );
+	wcb_auth_check( 'config.password-off-without-https', array( false, false ) === $wcb_https_off );
+	$wcb_cfg_set( true );
+
+	// A success mid-run never resets the IP: 29 wrong, 1 right, 1 wrong gives a 429 on the next try; and it clears typed.
+	$wcb_ip_mid = array();
+	foreach ( range( 1, 29 ) as $wcb_n ) {
+		$GLOBALS['wpdb']->query( "DELETE FROM {$GLOBALS['wpdb']->options} WHERE option_name LIKE '%wbcom_ee_login_%'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$wcb_call( 'ghost' . $wcb_n, 'wrong', '198.51.100.210' );
+	}
+	$wcb_mid_ok = $wcb_call( $wcb_user->user_login, $wcb_pw, '198.51.100.210' )[0];
+	$GLOBALS['wpdb']->query( "DELETE FROM {$GLOBALS['wpdb']->options} WHERE option_name LIKE '%wbcom_ee_login_%'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	$wcb_mid_bad  = $wcb_call( 'ghost30', 'wrong', '198.51.100.210' )[0];
+	$wcb_mid_next = $wcb_call( 'ghost31', 'wrong', '198.51.100.210' )[0];
+	wcb_auth_check( 'ip.success-mid-run-does-not-reset-it', 200 === $wcb_mid_ok && 401 === $wcb_mid_bad && 429 === $wcb_mid_next, "{$wcb_mid_ok}/{$wcb_mid_bad}/{$wcb_mid_next}" );
+	AppCredentials::clear_failures( 'ip:198.51.100.210' );
+	foreach ( \WP_Application_Passwords::get_user_application_passwords( $wcb_user_id ) as $wcb_row ) {
+		\WP_Application_Passwords::delete_application_password( $wcb_user_id, $wcb_row['uuid'] );
+	}
+	$wcb_rows_now = $wcb_rows();
+	foreach ( range( 1, 4 ) as $wcb_n ) {
+		$wcb_call( $wcb_user->user_login, 'wrong' . $wcb_n, '198.51.100.211' );
+	}
+	$wcb_call( $wcb_user->user_login, $wcb_pw, '198.51.100.212' );
+	wcb_auth_check( 'typed.success-clears-it', false === get_transient( 'wcb_apw_fail_' . md5( wp_salt() . 'typed:' . strtolower( $wcb_user->user_login ) ) ) );
+	foreach ( \WP_Application_Passwords::get_user_application_passwords( $wcb_user_id ) as $wcb_row ) {
+		\WP_Application_Passwords::delete_application_password( $wcb_user_id, $wcb_row['uuid'] );
+	}
+	$wcb_rows_now = $wcb_rows();
+
+	// A login core would rewrite never reaches the account, even with the right password.
+	$wcb_login = $wcb_user->user_login;
+	$wcb_bad   = array( $wcb_user->user_email . '&amp;', $wcb_user->user_email . '&nbsp;', ' ' . $wcb_login . ' ', $wcb_login . '%4&a;1@example.org', $wcb_login . '%4%4&a;11' );
+	$wcb_ok    = true;
+	foreach ( $wcb_bad as $wcb_i => $wcb_spelling ) {
+		list( $wcb_status, $wcb_body ) = $wcb_call( $wcb_spelling, $wcb_pw, '203.0.113.' . ( 10 + $wcb_i ) );
+		$wcb_ok = $wcb_ok && 401 === $wcb_status && 'wcb_login_failed' === ( $wcb_body['code'] ?? '' );
+	}
+	wcb_auth_check( 'ratelimit.rewritten-spellings-refused', $wcb_ok && $wcb_rows_now === $wcb_rows(), 'right password, rewritten login: uniform 401, nothing minted' );
+	wcb_auth_check( 'ratelimit.refusal-not-a-failure', ! AppCredentials::is_locked_out( 'typed:' . strtolower( $wcb_login ) ) );
+	list( $wcb_status, ) = $wcb_call( str_repeat( 'a', 101 ), $wcb_pw, '203.0.113.50' );
+	wcb_auth_check( 'ratelimit.overlong-login-refused', 401 === $wcb_status && $wcb_rows_now === $wcb_rows(), "status {$wcb_status}" );
+
+	remove_filter( 'wcb_app_enabled', '__return_true', 99 );
+	remove_filter( 'wp_is_application_passwords_available', '__return_true' );
+	foreach ( \WP_Application_Passwords::get_user_application_passwords( $wcb_user_id ) as $wcb_row ) {
+		\WP_Application_Passwords::delete_application_password( $wcb_user_id, $wcb_row['uuid'] );
+	}
 
 	// --- 7b. The setting is what flips it. --------------------------------
 	$wcb_s['app_password_login'] = true;
 	update_option( 'wcb_settings', $wcb_s );
 	wp_cache_flush();
+	add_filter( 'wcb_app_enabled', '__return_true', 99 );
 	wcb_auth_check( 'switch.setting-enables', true === AppCredentials::is_enabled() );
 
 	add_filter( 'wcb_app_password_login_enabled', '__return_false', 99 );
 	wcb_auth_check( 'switch.filter-overrides', false === AppCredentials::is_enabled() );
 	remove_filter( 'wcb_app_password_login_enabled', '__return_false', 99 );
+	remove_filter( 'wcb_app_enabled', '__return_true', 99 );
 
 	// --- 7c. Revocation. --------------------------------------------------
 	// wp_authenticate_application_password() early-returns outside a REST
@@ -594,19 +830,6 @@ wp_cache_flush();
 	}
 
 	// --- 7e. Both throttle ceilings are tunable. --------------------------
-	add_filter( 'wcb_app_password_max_attempts_per_ip', static fn() => 2 );
-	$wcb_ip = 'qa-' . wp_generate_password( 6, false );
-	$wcb_seq = array(
-		AppCredentials::record_attempt( $wcb_ip ),
-		AppCredentials::record_attempt( $wcb_ip ),
-		AppCredentials::record_attempt( $wcb_ip ),
-	);
-	wcb_auth_check(
-		'throttle.per-ip-ceiling-filterable',
-		array( true, true, false ) === $wcb_seq,
-		wp_json_encode( $wcb_seq )
-	);
-	remove_all_filters( 'wcb_app_password_max_attempts_per_ip' );
 
 	add_filter( 'wcb_app_password_max_failures', static fn() => 2 );
 	$wcb_bucket = 'user:qa-' . wp_generate_password( 6, false );

@@ -72,6 +72,27 @@ final class SettingsEndpoint extends RestController {
 	}
 
 	/**
+	 * The active theme's dark-mode logo, for the app's dark scheme.
+	 *
+	 * Reign keeps `reign_dark_mode_logo` (an attachment id or a URL); BuddyX and BuddyX Pro keep
+	 * `dark_mode_logo` (a URL). Theme mods belong to the active theme, so only its key holds a value.
+	 *
+	 * @return string Absolute URL, or '' when the theme has none.
+	 */
+	private static function dark_logo_url(): string {
+		$logo = get_theme_mod( 'reign_dark_mode_logo' ) ?: get_theme_mod( 'dark_mode_logo' );
+		$url  = is_numeric( $logo ) ? (string) wp_get_attachment_image_url( (int) $logo, 'full' ) : (string) $logo;
+
+		/**
+		 * Filter the dark-mode logo the app shows, so a theme WP Career Board does not know can supply its own.
+		 *
+		 * @since 1.9.1
+		 * @param string $url Dark logo URL, or ''.
+		 */
+		return esc_url_raw( (string) apply_filters( 'wcb_app_dark_logo_url', $url ) );
+	}
+
+	/**
 	 * Return non-sensitive bootstrap config for app/SPA clients.
 	 *
 	 * @since 1.1.1
@@ -87,9 +108,10 @@ final class SettingsEndpoint extends RestController {
 		$can_manage    = \WCB\Core\Access::can( 'wcb/manage-settings' );
 
 		// The site's own logo until the owner sets one for the job board.
-		$logo_url = \WCB\Core\Brand::logo_url();
+		$theme_logo = (string) wp_get_attachment_image_url( (int) get_theme_mod( 'custom_logo' ), 'medium' );
+		$logo_url   = \WCB\Core\Brand::logo_url();
 		if ( '' === $logo_url ) {
-			$logo_url = (string) wp_get_attachment_image_url( (int) get_theme_mod( 'custom_logo' ), 'medium' );
+			$logo_url = $theme_logo;
 		}
 
 		$data = array(
@@ -178,7 +200,7 @@ final class SettingsEndpoint extends RestController {
 			// WCB\Pro\Core\FreeCoordination). Default requires Pro active so a
 			// free-only site reports the app disabled. This gates the APP surface
 			// only — the plugin's own web features stay license-independent.
-			'app_enabled'           => (bool) apply_filters( 'wcb_app_enabled', $is_pro_active ),
+			'app_enabled'           => \WCB\Auth\AppConnect::app_enabled(),
 			// How this SITE signs a member into the app — the Wbcom App Auth
 			// standard block, so ONE reader in the app serves every Wbcom
 			// product. On sites where BuddyNext runs alongside Career Board,
@@ -188,10 +210,10 @@ final class SettingsEndpoint extends RestController {
 			'auth'                  => \WCB\Auth\AppConnect::auth_block(),
 			// May a member sign in by typing their WordPress password
 			// (POST /auth/app-password), or must they go through the
-			// interactive approval flow? Owner switch, default off. The app
+			// interactive approval flow? Owner switch, default on, and only while the app is on. The app
 			// needs to know BEFORE it renders the control, so it never offers
 			// a path this site will refuse.
-			'password_login'        => \WCB\Auth\AppCredentials::is_enabled(),
+			'password_login'        => \WCB\Auth\AppCredentials::sign_in_offered(),
 			// "Delete my account": the wait and the site's own words for it.
 			'account_deletion'      => array(
 				'wait_days' => \WCB\Modules\Account\AccountDeletionService::wait_days(),
@@ -224,9 +246,17 @@ final class SettingsEndpoint extends RestController {
 		$data['features'] = $data['feature_toggles'] ?? array();
 		// The same answers again, where the shared app sign-in screen reads them.
 		$data['auth']['password'] = ! empty( $data['password_login'] );
-		$data['branding']         = array(
-			'logo_url'     => (string) ( $data['logo_url'] ?? '' ),
-			'accent_color' => (string) ( $data['accent_color'] ?? '' ),
+		// The owner's own logo (the job board Brand, or one Pro set) is the app's light logo, with no dark logo
+		// so dark mode shows the same tile. The theme's logos are used only while logo_url is still the theme's.
+		$own_logo         = (string) ( $data['logo_url'] ?? '' );
+		$own_logo         = $own_logo !== $theme_logo ? $own_logo : '';
+		$data['branding'] = array(
+			'logo_url'       => (string) ( $data['logo_url'] ?? '' ),
+			'accent_color'   => (string) ( $data['accent_color'] ?? '' ),
+			// The site's own marks for the app header and sign-in, the same three fields every Wbcom app reads.
+			'site_icon_url'  => (string) get_site_icon_url( 512 ),
+			'logo_light_url' => '' !== $own_logo ? $own_logo : (string) wp_get_attachment_image_url( (int) get_theme_mod( 'custom_logo' ), 'full' ),
+			'logo_dark_url'  => '' !== $own_logo ? '' : self::dark_logo_url(),
 		);
 		if ( empty( $data['app_enabled'] ) && ( empty( $data['is_pro_active'] ) || empty( $data['is_pro_licensed'] ) ) ) {
 			$data['disabled'] = array(

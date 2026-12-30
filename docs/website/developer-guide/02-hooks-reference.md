@@ -317,11 +317,13 @@ Listeners registered with one accepted argument are unaffected. An email whose s
 
 | Hook | Type | Args | Purpose |
 |---|---|---|---|
+| `wcb_app_dark_logo_url` | Filter | `$url` | The dark-mode logo `settings/app-config` sends as `branding.logo_dark_url`. Default: the active theme's dark logo (Reign, BuddyX, BuddyX Pro), else `""`. |
 | `wcb_min_app_version` | Filter | `$version` | The minimum app version `settings/app-config` reports, so the app can force an upgrade. Default `"1.0.0"`. |
 | `wcb_app_enabled` | Filter | `$enabled` | Whether `settings/app-config` reports the app as enabled. Default: whether Pro is active. |
-| `wcb_app_password_login_enabled` | Filter | `$on` | Whether password sign-in is available. Backs the **App Password Sign-In** setting, off by default. |
+| `wcb_app_password_login_enabled` | Filter | `$on` | Whether password sign-in is available. Backs the **App Password Sign-In** setting, on by default and only while the app is on. |
+| `wcb_app_password_requires_interactive` | Filter | `$needs`, `$user` | Whether a member must sign in on the website because of a second factor. True first for administrators and editors, a site where another plugin owns sign-in, and a second factor from BuddyNext, Two Factor, Wordfence Login Security, WP 2FA, Solid Security, AIOS or Shield (miniOrange and Loginizer count for every member). |
 | `wcb_app_password_max_failures` | Filter | `$max` | Failed sign-ins per bucket before lockout. Default 5. |
-| `wcb_app_password_max_attempts_per_ip` | Filter | `$max` | Attempts per IP per hour. Default 20. |
+| `wcb_app_password_max_ip_failures` | Filter | `$max` | Failed sign-ins per IP address before lockout. Default 30 in 15 minutes; a success never counts. |
 | `wcb_client_ip_header` | Filter | `$header` | The `$_SERVER` key that carries the real client IP behind a proxy, for every per-IP limit and count. Defaults to the **Visitor IP address** setting (empty means `REMOTE_ADDR`). |
 | `wcb_app_password_client_ip_header` | Filter | `$header` | Older name, still applied after `wcb_client_ip_header`. Use `wcb_client_ip_header` in new code. |
 | `wcb_client_ip_trusted_hops` | Filter | `$trusted_hops` | How many proxies append to a forwarded header, counted from the server. Default 1 reads the right-most hop; set 2 for a CDN in front of a load balancer. |

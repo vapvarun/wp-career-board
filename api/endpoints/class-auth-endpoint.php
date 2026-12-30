@@ -63,7 +63,6 @@ final class AuthEndpoint extends RestController {
 					'username'    => array(
 						'required'          => true,
 						'type'              => 'string',
-						'sanitize_callback' => 'sanitize_text_field',
 						'description'       => __( 'Your email address or username.', 'wp-career-board' ),
 					),
 					'password'    => array(
@@ -219,13 +218,21 @@ final class AuthEndpoint extends RestController {
 	 * @return \WP_REST_Response|\WP_Error
 	 */
 	public function issue_app_password( \WP_REST_Request $request ) {
-		// Throttle BEFORE a credential is read. Two failure buckets, because
-		// one alone is not enough: the IP bucket stops one host grinding
-		// through passwords, the username bucket stops a distributed run at a
-		// single account. Only rejected CREDENTIALS count against them.
+		$ip = AppCredentials::client_ip();
+
+		// Core sanitizes the login again inside get_user_by() and wp_authenticate(), and one
+		// sanitize_user() pass is not idempotent. A login it would change (entities, octets,
+		// padding) or one over 100 characters gets the uniform answer before any lookup, so the
+		// bucket below is always keyed on the exact login core tries. No real login changes.
 		$username = (string) $request->get_param( 'username' );
-		$ip       = AppCredentials::client_ip();
-		$buckets  = array( 'ip:' . $ip, 'user:' . strtolower( $username ) );
+		if ( strlen( $username ) > 100 || trim( sanitize_user( $username ) ) !== $username ) {
+			return AppCredentials::login_failed();
+		}
+
+		// Behaves like wp-login.php: the login is tried exactly as typed. Two failure buckets, `ip:` and
+		// `typed:` (what was sent); only they answer 429. Only rejected CREDENTIALS count against them, so a
+		// success never adds to either, and it clears `typed:` only.
+		$buckets = array( 'ip:' . $ip, 'typed:' . strtolower( $username ) );
 
 		foreach ( $buckets as $bucket ) {
 			if ( AppCredentials::is_locked_out( $bucket ) ) {
@@ -235,16 +242,6 @@ final class AuthEndpoint extends RestController {
 					array( 'status' => 429 )
 				);
 			}
-		}
-
-		// The per-IP ceiling on TOTAL attempts, so a slow probe that never
-		// trips the failure lockout is still bounded.
-		if ( ! AppCredentials::record_attempt( $ip ) ) {
-			return new \WP_Error(
-				'wcb_too_many_attempts',
-				__( 'Too many sign-in attempts. Please wait a few minutes and try again.', 'wp-career-board' ),
-				array( 'status' => 429 )
-			);
 		}
 
 		$app_name = (string) $request->get_param( 'app_name' );
@@ -268,9 +265,8 @@ final class AuthEndpoint extends RestController {
 			return $result;
 		}
 
-		foreach ( $buckets as $bucket ) {
-			AppCredentials::clear_failures( $bucket );
-		}
+		// Not the IP bucket: signing in to one's own account must not reset a run against others.
+		AppCredentials::clear_failures( $buckets[1] );
 
 		$response = new \WP_REST_Response( $result, 200 );
 		$response->header( 'Cache-Control', 'no-store' );

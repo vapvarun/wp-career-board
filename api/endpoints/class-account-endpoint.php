@@ -220,7 +220,9 @@ final class AccountEndpoint extends RestController {
 			);
 		}
 
-		$result = wp_update_user( $update );
+		// Whether this request is the member's own browser session, read before the password change ends it.
+		$browser = $password_changed && wp_validate_auth_cookie( '', 'logged_in' ) === $user_id;
+		$result  = wp_update_user( $update );
 		if ( is_wp_error( $result ) ) {
 			return $result;
 		}
@@ -232,7 +234,8 @@ final class AccountEndpoint extends RestController {
 			'password_changed' => $password_changed,
 		);
 
-		if ( $password_changed ) {
+		// Only for the member's own browser session, never a request signed in with an app key.
+		if ( $browser ) {
 			wp_set_current_user( $user_id );
 			wp_set_auth_cookie( $user_id, true );
 			$response['nonce'] = wp_create_nonce( 'wp_rest' );

@@ -49,7 +49,7 @@ Work down this list:
 
 ## The mobile app cannot sign in with a password
 
-**Cause.** **App Password Sign-In** is off by default. It also needs a secure (HTTPS) connection, and you should leave it off if you use two-factor authentication.
+**Cause.** **App Password Sign-In** was turned off under **Settings > Mobile App**, the app is not active on the site, the site is not on HTTPS, or the member is an administrator or editor or uses two-factor authentication (they are sent to the website instead).
 
 **Fix.** Turn it on under **Settings > Mobile App**, or have members use the app's **Connect with WordPress** option. That option sends them to your normal login page and needs no setting.
 
