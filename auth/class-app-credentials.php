@@ -161,6 +161,12 @@ final class AppCredentials {
 			);
 		}
 
+		// A blank login or password never reaches wp_authenticate(): core would fall through to cookie auth
+		// for it. wp-login.php treats a password of '0' as missing too, hence empty().
+		if ( '' === trim( $username ) || empty( trim( $password ) ) ) {
+			return self::login_failed();
+		}
+
 		// The password field takes the account password only, as wp-login.php does. On a REST
 		// request core would also accept an application password here, so a leaked, revocable
 		// app credential could be exchanged for a fresh one that outlives its revoke.
@@ -434,14 +440,24 @@ final class AppCredentials {
 	 * @return bool True while the caller is under the ceiling.
 	 */
 	public static function record_attempt( string $ip ): bool {
-		$key   = 'wcb_apw_try_' . md5( wp_salt() . $ip );
-		$count = (int) get_transient( $key );
+		$key  = 'wcb_apw_try_' . md5( wp_salt() . $ip );
+		$data = get_transient( $key );
+		$now  = time();
 
-		if ( $count >= self::max_attempts_per_ip() ) {
+		// The window starts at the first attempt and is not extended by later ones.
+		if ( ! is_array( $data ) || $now - (int) ( $data['start'] ?? 0 ) >= self::ATTEMPT_WINDOW ) {
+			$data = array(
+				'count' => 0,
+				'start' => $now,
+			);
+		}
+
+		if ( (int) $data['count'] >= self::max_attempts_per_ip() ) {
 			return false;
 		}
 
-		set_transient( $key, $count + 1, self::ATTEMPT_WINDOW );
+		++$data['count'];
+		set_transient( $key, $data, max( 1, self::ATTEMPT_WINDOW - ( $now - (int) $data['start'] ) ) );
 
 		return true;
 	}
@@ -605,13 +621,11 @@ final class AppCredentials {
 	 * @return bool
 	 */
 	private static function requires_interactive( WP_User $user ): bool {
-		$id     = (int) $user->ID;
-		$bn_2fa = class_exists( '\BuddyNext\Auth\TwoFactorService' );
+		$id = (int) $user->ID;
 		// Fails closed: staff accounts always sign in on the website, and so does every member of a
 		// site where another plugin owns sign-in and we cannot ask whether it has a second factor.
 		$needs = user_can( $user, 'manage_options' ) || user_can( $user, 'edit_others_posts' )
 			|| ! self::owner_allows_password( $user )
-			|| ( $bn_2fa && ( \BuddyNext\Auth\TwoFactorService::is_enabled( $id ) || \BuddyNext\Auth\TwoFactorService::is_required_for( $user ) ) )
 			|| ( class_exists( 'Two_Factor_Core' ) && method_exists( 'Two_Factor_Core', 'is_user_using_two_factor' ) && \Two_Factor_Core::is_user_using_two_factor( $id ) )
 			|| ( class_exists( '\WordfenceLS\Controller_Users' ) && method_exists( '\WordfenceLS\Controller_Users', 'has_2fa_active' ) && \WordfenceLS\Controller_Users::shared()->has_2fa_active( $user ) )
 			|| ( class_exists( '\WP2FA\Admin\Helpers\User_Helper' ) && method_exists( '\WP2FA\Admin\Helpers\User_Helper', 'is_user_using_two_factor' ) && \WP2FA\Admin\Helpers\User_Helper::is_user_using_two_factor( $id ) );

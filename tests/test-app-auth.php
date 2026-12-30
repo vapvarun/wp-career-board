@@ -544,6 +544,40 @@ wp_cache_flush();
 	AppCredentials::clear_failures( 'typed:' . strtolower( $wcb_user->user_email ) );
 	$wcb_rows_now = $wcb_rows();
 
+	// A blank login or password never reaches wp_authenticate() (core falls through to cookie auth for it).
+	$wcb_reached = 0;
+	$wcb_spy     = static function ( $user ) use ( &$wcb_reached ) {
+		++$wcb_reached;
+		return $user;
+	};
+	add_filter( 'authenticate', $wcb_spy, 1 );
+	$wcb_blank = array();
+	foreach ( array( array( '', $wcb_pw ), array( $wcb_user->user_login, '' ), array( $wcb_user->user_login, '   ' ), array( $wcb_user->user_login, '0' ) ) as $wcb_i => $wcb_pair ) {
+		$wcb_blank[] = $wcb_call( $wcb_pair[0], $wcb_pair[1], '198.51.100.' . ( 30 + $wcb_i ) );
+	}
+	remove_filter( 'authenticate', $wcb_spy, 1 );
+	$wcb_blank_ok = 0 === $wcb_reached;
+	foreach ( $wcb_blank as $wcb_r ) {
+		$wcb_blank_ok = $wcb_blank_ok && 401 === $wcb_r[0] && 'wcb_login_failed' === ( $wcb_r[1]['code'] ?? '' );
+	}
+	wcb_auth_check( 'blank.uniform-401-before-authenticate', $wcb_blank_ok && $wcb_rows() === $wcb_rows(), "authenticate ran {$wcb_reached} times" );
+	AppCredentials::clear_failures( 'typed:' . strtolower( $wcb_user->user_login ) );
+	AppCredentials::clear_failures( 'typed:' );
+
+	// The per-IP ceiling is a fixed window: later attempts do not push its start forward.
+	$wcb_win_ip  = '192.0.2.' . wp_rand( 100, 250 );
+	$wcb_win_key = 'wcb_apw_try_' . md5( wp_salt() . $wcb_win_ip );
+	AppCredentials::record_attempt( $wcb_win_ip );
+	$wcb_old = array(
+		'count' => 1,
+		'start' => time() - 600,
+	);
+	set_transient( $wcb_win_key, $wcb_old, 3000 );
+	AppCredentials::record_attempt( $wcb_win_ip );
+	$wcb_after = get_transient( $wcb_win_key );
+	wcb_auth_check( 'ceiling.window-start-fixed', is_array( $wcb_after ) && ( $wcb_old['start'] ?? 0 ) === ( $wcb_after['start'] ?? -1 ) && 2 === (int) ( $wcb_after['count'] ?? 0 ), wp_json_encode( $wcb_after ) );
+	delete_transient( $wcb_win_key );
+
 	// A login core would rewrite never reaches the account, even with the right password.
 	$wcb_login = $wcb_user->user_login;
 	$wcb_bad   = array( $wcb_user->user_email . '&amp;', $wcb_user->user_email . '&nbsp;', ' ' . $wcb_login . ' ', $wcb_login . '%4&a;1@example.org', $wcb_login . '%4%4&a;11' );
