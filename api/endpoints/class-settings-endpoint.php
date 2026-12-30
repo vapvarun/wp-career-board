@@ -213,7 +213,7 @@ final class SettingsEndpoint extends RestController {
 			// interactive approval flow? Owner switch, default on, and only while the app is on. The app
 			// needs to know BEFORE it renders the control, so it never offers
 			// a path this site will refuse.
-			'password_login'        => \WCB\Auth\AppCredentials::is_enabled(),
+			'password_login'        => \WCB\Auth\AppCredentials::sign_in_offered(),
 			// "Delete my account": the wait and the site's own words for it.
 			'account_deletion'      => array(
 				'wait_days' => \WCB\Modules\Account\AccountDeletionService::wait_days(),

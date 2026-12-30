@@ -666,6 +666,49 @@ wp_cache_flush();
 	AppCredentials::clear_failures( 'ip:198.51.100.201' );
 	$wcb_rows_now = $wcb_rows();
 
+	// app-config advertises password sign-in only while the route would accept it.
+	$wcb_cfg_set = static function ( bool $on ) {
+		$s                         = (array) get_option( 'wcb_settings', array() );
+		$s['app_password_login']   = $on;
+		update_option( 'wcb_settings', $s );
+		wp_cache_flush();
+		$cfg = ( rest_do_request( new WP_REST_Request( 'GET', '/wcb/v1/settings/app-config' ) ) )->get_data();
+		return array( $cfg['auth']['password'] ?? null, $cfg['password_login'] ?? null );
+	};
+	wcb_auth_check( 'config.password-on-when-switch-on', array( true, true ) === $wcb_cfg_set( true ) );
+	wcb_auth_check( 'config.password-off-when-switch-off', array( false, false ) === $wcb_cfg_set( false ) );
+	add_filter( 'wp_is_application_passwords_available', '__return_false', 99 );
+	$wcb_https_off = $wcb_cfg_set( true );
+	remove_filter( 'wp_is_application_passwords_available', '__return_false', 99 );
+	wcb_auth_check( 'config.password-off-without-https', array( false, false ) === $wcb_https_off );
+	$wcb_cfg_set( true );
+
+	// A success mid-run never resets the IP: 29 wrong, 1 right, 1 wrong gives a 429 on the next try; and it clears typed.
+	$wcb_ip_mid = array();
+	foreach ( range( 1, 29 ) as $wcb_n ) {
+		$GLOBALS['wpdb']->query( "DELETE FROM {$GLOBALS['wpdb']->options} WHERE option_name LIKE '%wbcom_ee_login_%'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$wcb_call( 'ghost' . $wcb_n, 'wrong', '198.51.100.210' );
+	}
+	$wcb_mid_ok = $wcb_call( $wcb_user->user_login, $wcb_pw, '198.51.100.210' )[0];
+	$GLOBALS['wpdb']->query( "DELETE FROM {$GLOBALS['wpdb']->options} WHERE option_name LIKE '%wbcom_ee_login_%'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	$wcb_mid_bad  = $wcb_call( 'ghost30', 'wrong', '198.51.100.210' )[0];
+	$wcb_mid_next = $wcb_call( 'ghost31', 'wrong', '198.51.100.210' )[0];
+	wcb_auth_check( 'ip.success-mid-run-does-not-reset-it', 200 === $wcb_mid_ok && 401 === $wcb_mid_bad && 429 === $wcb_mid_next, "{$wcb_mid_ok}/{$wcb_mid_bad}/{$wcb_mid_next}" );
+	AppCredentials::clear_failures( 'ip:198.51.100.210' );
+	foreach ( \WP_Application_Passwords::get_user_application_passwords( $wcb_user_id ) as $wcb_row ) {
+		\WP_Application_Passwords::delete_application_password( $wcb_user_id, $wcb_row['uuid'] );
+	}
+	$wcb_rows_now = $wcb_rows();
+	foreach ( range( 1, 4 ) as $wcb_n ) {
+		$wcb_call( $wcb_user->user_login, 'wrong' . $wcb_n, '198.51.100.211' );
+	}
+	$wcb_call( $wcb_user->user_login, $wcb_pw, '198.51.100.212' );
+	wcb_auth_check( 'typed.success-clears-it', false === get_transient( 'wcb_apw_fail_' . md5( wp_salt() . 'typed:' . strtolower( $wcb_user->user_login ) ) ) );
+	foreach ( \WP_Application_Passwords::get_user_application_passwords( $wcb_user_id ) as $wcb_row ) {
+		\WP_Application_Passwords::delete_application_password( $wcb_user_id, $wcb_row['uuid'] );
+	}
+	$wcb_rows_now = $wcb_rows();
+
 	// A login core would rewrite never reaches the account, even with the right password.
 	$wcb_login = $wcb_user->user_login;
 	$wcb_bad   = array( $wcb_user->user_email . '&amp;', $wcb_user->user_email . '&nbsp;', ' ' . $wcb_login . ' ', $wcb_login . '%4&a;1@example.org', $wcb_login . '%4%4&a;11' );
@@ -677,7 +720,7 @@ wp_cache_flush();
 	wcb_auth_check( 'ratelimit.rewritten-spellings-refused', $wcb_ok && $wcb_rows_now === $wcb_rows(), 'right password, rewritten login: uniform 401, nothing minted' );
 	wcb_auth_check( 'ratelimit.refusal-not-a-failure', ! AppCredentials::is_locked_out( 'typed:' . strtolower( $wcb_login ) ) );
 	list( $wcb_status, ) = $wcb_call( str_repeat( 'a', 101 ), $wcb_pw, '203.0.113.50' );
-	wcb_auth_check( 'ratelimit.overlong-login-refused', 400 === $wcb_status && $wcb_rows_now === $wcb_rows(), "status {$wcb_status}" );
+	wcb_auth_check( 'ratelimit.overlong-login-refused', 401 === $wcb_status && $wcb_rows_now === $wcb_rows(), "status {$wcb_status}" );
 
 	remove_filter( 'wcb_app_enabled', '__return_true', 99 );
 	remove_filter( 'wp_is_application_passwords_available', '__return_true' );
