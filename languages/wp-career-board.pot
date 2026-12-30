@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-30T13:55:03+00:00\n"
+"POT-Creation-Date: 2026-12-30T19:06:33+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: wp-career-board\n"
@@ -22,7 +22,7 @@ msgstr ""
 #: admin/views/setup-wizard-complete.php:21
 #: admin/views/setup-wizard.php:24
 #: core/class-abilities.php:64
-#: core/class-plugin.php:748
+#: core/class-plugin.php:749
 #: core/class-template-version-check.php:188
 #: modules/gdpr/class-gdpr-module.php:96
 #: modules/gdpr/class-gdpr-module.php:111
@@ -368,7 +368,7 @@ msgstr ""
 #: admin/class-admin-candidates.php:144
 #: blocks/candidate-dashboard/render.php:1039
 #: blocks/candidate-dashboard/render.php:1154
-#: core/class-plugin.php:1270
+#: core/class-plugin.php:1271
 msgid "Delete"
 msgstr ""
 
@@ -438,7 +438,7 @@ msgstr ""
 #: blocks/employer-dashboard/render.php:597
 #: blocks/employer-dashboard/render.php:1179
 #: demo/class-sample-data.php:71
-#: modules/employers/class-employers-module.php:1006
+#: modules/employers/class-employers-module.php:1005
 msgid "Companies"
 msgstr ""
 
@@ -620,7 +620,7 @@ msgstr ""
 #: blocks/job-form-simple/render.php:393
 #: blocks/job-form/render.php:623
 #: blocks/job-stats/render.php:51
-#: modules/employers/class-employers-module.php:1007
+#: modules/employers/class-employers-module.php:1006
 #: modules/jobs/class-jobs-module.php:227
 msgid "Company"
 msgid_plural "Companies"
@@ -664,7 +664,7 @@ msgid "Select employer"
 msgstr ""
 
 #: admin/class-admin-employers.php:459
-#: modules/employers/class-employers-module.php:1010
+#: modules/employers/class-employers-module.php:1009
 msgid "View company"
 msgstr ""
 
@@ -885,7 +885,7 @@ msgstr[1] ""
 
 #. translators: %s: number of applications.
 #: admin/class-admin-import.php:366
-#: modules/employers/class-employers-module.php:1152
+#: modules/employers/class-employers-module.php:1151
 #, php-format
 msgid "%s application"
 msgid_plural "%s applications"
@@ -1099,7 +1099,7 @@ msgid "All locations"
 msgstr ""
 
 #: admin/class-admin-jobs.php:677
-#: core/class-plugin.php:1239
+#: core/class-plugin.php:1240
 msgid "Filter"
 msgstr ""
 
@@ -2221,7 +2221,7 @@ msgstr ""
 
 #: admin/class-admin.php:878
 #: blocks/candidate-dashboard/render.php:1049
-#: core/class-plugin.php:1374
+#: core/class-plugin.php:1375
 msgid "Confirm"
 msgstr ""
 
@@ -2231,7 +2231,7 @@ msgstr ""
 #: blocks/candidate-dashboard/render.php:1054
 #: blocks/job-form/editor-toolbar.php:30
 #: blocks/job-single/render.php:988
-#: core/class-plugin.php:1375
+#: core/class-plugin.php:1376
 msgid "Cancel"
 msgstr ""
 
@@ -2646,7 +2646,7 @@ msgstr ""
 
 #: admin/class-pages.php:50
 #: admin/class-pages.php:53
-#: core/class-plugin.php:766
+#: core/class-plugin.php:767
 msgid "Find Jobs"
 msgstr ""
 
@@ -2672,7 +2672,7 @@ msgid "Contains the wcb/employer-dashboard block. Employers manage jobs and prof
 msgstr ""
 
 #: admin/class-pages.php:65
-#: core/class-plugin.php:784
+#: core/class-plugin.php:785
 msgid "Candidate Dashboard"
 msgstr ""
 
@@ -3556,7 +3556,7 @@ msgid "Invalid resume."
 msgstr ""
 
 #: api/endpoints/class-applications-endpoint.php:613
-msgid "We couldn't attach this resume. Open it in the resume builder and use 'Download as PDF', or upload a file below, before applying."
+msgid "We couldn't attach this resume. Upload your resume as a file to apply."
 msgstr ""
 
 #: api/endpoints/class-applications-endpoint.php:621
@@ -4213,7 +4213,7 @@ msgstr ""
 #: blocks/job-single/render.php:458
 #: blocks/job-single/render.php:708
 #: core/class-locations.php:145
-#: core/class-locations.php:344
+#: core/class-locations.php:366
 #: modules/seo/class-rss-feed-enrichment.php:182
 msgid "Remote"
 msgstr ""
@@ -4908,7 +4908,7 @@ msgstr ""
 
 #: blocks/employer-dashboard/render.php:25
 #: blocks/employer-dashboard/render.php:48
-#: core/class-plugin.php:777
+#: core/class-plugin.php:778
 msgid "Employer dashboard"
 msgstr ""
 
@@ -5454,7 +5454,7 @@ msgid "Layout"
 msgstr ""
 
 #: blocks/employer-dashboard/render.php:975
-#: core/class-plugin.php:1247
+#: core/class-plugin.php:1248
 #: blocks/job-listings/index.js:63
 #: blocks/job-listings/index.js:147
 msgid "List"
@@ -6299,7 +6299,7 @@ msgid "Text formatting"
 msgstr ""
 
 #: blocks/job-form/editor-toolbar.php:19
-#: core/class-plugin.php:1253
+#: core/class-plugin.php:1254
 msgid "Bold"
 msgstr ""
 
@@ -6309,7 +6309,7 @@ msgid "B"
 msgstr ""
 
 #: blocks/job-form/editor-toolbar.php:20
-#: core/class-plugin.php:1254
+#: core/class-plugin.php:1255
 msgid "Italic"
 msgstr ""
 
@@ -6323,7 +6323,7 @@ msgid "Bulleted list"
 msgstr ""
 
 #: blocks/job-form/editor-toolbar.php:22
-#: core/class-plugin.php:1252
+#: core/class-plugin.php:1253
 msgid "Link"
 msgstr ""
 
@@ -8120,137 +8120,137 @@ msgstr ""
 msgid "This page is not available right now."
 msgstr ""
 
-#: core/class-plugin.php:584
+#: core/class-plugin.php:585
 msgid "Job Archive"
 msgstr ""
 
-#: core/class-plugin.php:585
+#: core/class-plugin.php:586
 msgid "Company Archive"
 msgstr ""
 
-#: core/class-plugin.php:591
+#: core/class-plugin.php:592
 msgid "Job Category Archive"
 msgstr ""
 
-#: core/class-plugin.php:592
+#: core/class-plugin.php:593
 msgid "Job Type Archive"
 msgstr ""
 
-#: core/class-plugin.php:593
+#: core/class-plugin.php:594
 msgid "Job Tag Archive"
 msgstr ""
 
-#: core/class-plugin.php:594
+#: core/class-plugin.php:595
 msgid "Job Location Archive"
 msgstr ""
 
-#: core/class-plugin.php:595
+#: core/class-plugin.php:596
 msgid "Experience Level Archive"
 msgstr ""
 
-#: core/class-plugin.php:754
+#: core/class-plugin.php:755
 msgid "Full Job Board"
 msgstr ""
 
-#: core/class-plugin.php:755
+#: core/class-plugin.php:756
 msgid "Search bar, filters, and job listings grid  -  the complete job board page."
 msgstr ""
 
-#: core/class-plugin.php:770
+#: core/class-plugin.php:771
 msgid "Post a Job Form"
 msgstr ""
 
-#: core/class-plugin.php:771
+#: core/class-plugin.php:772
 msgid "Multi-step job posting form for employers."
 msgstr ""
 
-#: core/class-plugin.php:778
+#: core/class-plugin.php:779
 msgid "Tabbed dashboard for employers to manage jobs and applications."
 msgstr ""
 
-#: core/class-plugin.php:785
+#: core/class-plugin.php:786
 msgid "Tabbed dashboard for candidates to track applications and saved jobs."
 msgstr ""
 
-#: core/class-plugin.php:791
+#: core/class-plugin.php:792
 msgid "Company Directory"
 msgstr ""
 
-#: core/class-plugin.php:792
+#: core/class-plugin.php:793
 msgid "Interactive grid of employer company profiles with industry and size filters."
 msgstr ""
 
-#: core/class-plugin.php:1224
+#: core/class-plugin.php:1225
 msgid "Click to tune"
 msgstr ""
 
-#: core/class-plugin.php:1225
+#: core/class-plugin.php:1226
 msgid "or drag to move"
 msgstr ""
 
-#: core/class-plugin.php:1230
-#: core/class-plugin.php:1241
+#: core/class-plugin.php:1231
+#: core/class-plugin.php:1242
 msgid "Convert to"
 msgstr ""
 
-#: core/class-plugin.php:1235
+#: core/class-plugin.php:1236
 msgid "Add"
 msgstr ""
 
-#: core/class-plugin.php:1240
+#: core/class-plugin.php:1241
 msgid "Nothing found"
 msgstr ""
 
-#: core/class-plugin.php:1245
+#: core/class-plugin.php:1246
 msgid "Text"
 msgstr ""
 
-#: core/class-plugin.php:1246
+#: core/class-plugin.php:1247
 msgid "Heading"
 msgstr ""
 
-#: core/class-plugin.php:1248
+#: core/class-plugin.php:1249
 msgid "Quote"
 msgstr ""
 
-#: core/class-plugin.php:1249
+#: core/class-plugin.php:1250
 msgid "Delimiter"
 msgstr ""
 
-#: core/class-plugin.php:1250
+#: core/class-plugin.php:1251
 msgid "Marker"
 msgstr ""
 
-#: core/class-plugin.php:1251
+#: core/class-plugin.php:1252
 msgid "Inline code"
 msgstr ""
 
-#: core/class-plugin.php:1258
+#: core/class-plugin.php:1259
 msgid "Add a link"
 msgstr ""
 
-#: core/class-plugin.php:1261
+#: core/class-plugin.php:1262
 msgid "Numbered"
 msgstr ""
 
-#: core/class-plugin.php:1262
+#: core/class-plugin.php:1263
 msgid "Bulleted"
 msgstr ""
 
-#: core/class-plugin.php:1265
+#: core/class-plugin.php:1266
 msgid "This block cannot be displayed correctly."
 msgstr ""
 
-#: core/class-plugin.php:1271
+#: core/class-plugin.php:1272
 msgid "Click to delete"
 msgstr ""
 
-#: core/class-plugin.php:1274
+#: core/class-plugin.php:1275
 #: blocks/job-listings/index.js:191
 msgid "Move up"
 msgstr ""
 
-#: core/class-plugin.php:1277
+#: core/class-plugin.php:1278
 #: blocks/job-listings/index.js:192
 msgid "Move down"
 msgstr ""
@@ -9407,39 +9407,39 @@ msgstr ""
 msgid "%s already runs this company."
 msgstr ""
 
-#: modules/employers/class-employers-module.php:1008
+#: modules/employers/class-employers-module.php:1007
 msgid "Add New Company"
 msgstr ""
 
-#: modules/employers/class-employers-module.php:1009
+#: modules/employers/class-employers-module.php:1008
 msgid "Edit Company"
 msgstr ""
 
-#: modules/employers/class-employers-module.php:1011
+#: modules/employers/class-employers-module.php:1010
 msgid "No companies found."
 msgstr ""
 
-#: modules/employers/class-employers-module.php:1012
+#: modules/employers/class-employers-module.php:1011
 msgid "No companies found in Trash."
 msgstr ""
 
-#: modules/employers/class-employers-module.php:1128
+#: modules/employers/class-employers-module.php:1127
 msgid "Waiting for review"
 msgstr ""
 
-#: modules/employers/class-employers-module.php:1129
+#: modules/employers/class-employers-module.php:1128
 msgid "Draft, not public"
 msgstr ""
 
 #. translators: 1: the open jobs count, 2: the applications count (each already a phrase).
-#: modules/employers/class-employers-module.php:1148
+#: modules/employers/class-employers-module.php:1147
 #, php-format
 msgctxt "company card stats"
 msgid "%1$s · %2$s"
 msgstr ""
 
 #. translators: %s: number of open jobs.
-#: modules/employers/class-employers-module.php:1150
+#: modules/employers/class-employers-module.php:1149
 #, php-format
 msgid "%s open job"
 msgid_plural "%s open jobs"

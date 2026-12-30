@@ -643,6 +643,11 @@ wp_cache_flush();
 	AppCredentials::clear_failures( 'typed:' . strtolower( $wcb_user->user_login ) );
 	AppCredentials::clear_failures( 'typed:' );
 
+	// Counters of an earlier run within 15 minutes would lock these names out.
+	foreach ( array_merge( array( '0' ), array_map( static fn( $n ) => 'ghost' . $n, range( 1, 31 ) ) ) as $wcb_name ) {
+		AppCredentials::clear_failures( 'typed:' . $wcb_name );
+	}
+
 	// Successes never count: 25 correct sign-ins from one address all succeed (the old 20-an-hour ceiling stops at 21).
 	$wcb_all_ok = true;
 	foreach ( range( 1, 25 ) as $wcb_n ) {
