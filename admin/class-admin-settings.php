@@ -1275,7 +1275,7 @@ class AdminSettings {
 		?>
 		<?php if ( 'pro_inactive' === $wcb_app_off ) : ?>
 			<div class="notice notice-warning inline wcb-notice">
-				<p><?php esc_html_e( 'The mobile app needs WP Career Board Pro with a valid licence. Until Pro is active, the app cannot connect to this site and App Password Sign-In stays closed, even when it is switched on below.', 'wp-career-board' ); ?></p>
+				<p><?php esc_html_e( 'The mobile app needs WP Career Board Pro with a valid license. Until Pro is active, the app cannot connect to this site and App Password Sign-In stays closed, even when it is switched on below.', 'wp-career-board' ); ?></p>
 			</div>
 		<?php elseif ( 'licence_inactive' === $wcb_app_off ) : ?>
 			<div class="notice notice-warning inline wcb-notice">
@@ -1283,7 +1283,7 @@ class AdminSettings {
 					<?php
 					printf(
 						/* translators: %s: link to the License tab. */
-						esc_html__( 'The mobile app needs a valid WP Career Board Pro licence. Until you activate it under %s, the app cannot connect to this site and App Password Sign-In stays closed, even when it is switched on below.', 'wp-career-board' ),
+						esc_html__( 'The mobile app needs a valid WP Career Board Pro license. Until you activate it under %s, the app cannot connect to this site and App Password Sign-In stays closed, even when it is switched on below.', 'wp-career-board' ),
 						'<a href="#license" data-wcb-goto-section="license">' . esc_html__( 'License', 'wp-career-board' ) . '</a>'
 					);
 					?>

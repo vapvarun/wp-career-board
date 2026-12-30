@@ -68,15 +68,15 @@ $ok( 403 === $st && 'pro_inactive' === ( $body['data']['reason'] ?? '' ) && str_
 $ok( ! str_contains( (string) ( $body['message'] ?? '' ), 'turned off' ), 'Free only: 403 does not blame the owner\'s switch' );
 $ok( 'pro_inactive' === ( $config()['disabled']['code'] ?? '' ), 'Free only: app-config disabled code pro_inactive' );
 $html = $tab();
-$ok( str_contains( $html, 'notice-warning' ) && str_contains( $html, 'needs WP Career Board Pro with a valid licence' ), 'Free only: Mobile App tab says the app needs Pro and a licence' );
+$ok( str_contains( $html, 'notice-warning' ) && str_contains( $html, 'needs WP Career Board Pro with a valid license' ), 'Free only: Mobile App tab says the app needs Pro and a licence' );
 
 // 2. Pro without a valid licence: the licence named, with a link to the License tab.
 $state            = array( true, false, true );
 list( $st, $body ) = $sign_in();
-$ok( 403 === $st && 'licence_inactive' === ( $body['data']['reason'] ?? '' ) && str_contains( (string) ( $body['message'] ?? '' ), 'licence' ), "No licence: 403 names the licence ({$st}: " . ( $body['message'] ?? '' ) . ')' );
+$ok( 403 === $st && 'licence_inactive' === ( $body['data']['reason'] ?? '' ) && str_contains( (string) ( $body['message'] ?? '' ), 'license' ), "No licence: 403 names the licence ({$st}: " . ( $body['message'] ?? '' ) . ')' );
 $ok( 'licence_inactive' === ( $config()['disabled']['code'] ?? '' ), 'No licence: app-config disabled code licence_inactive' );
 $html = $tab();
-$ok( str_contains( $html, 'needs a valid WP Career Board Pro licence' ) && str_contains( $html, 'data-wcb-goto-section="license"' ), 'No licence: Mobile App tab names the licence and links License' );
+$ok( str_contains( $html, 'needs a valid WP Career Board Pro license' ) && str_contains( $html, 'data-wcb-goto-section="license"' ), 'No licence: Mobile App tab names the licence and links License' );
 
 // 3. Negative: Pro and licence fine, owner's switch off - the switch is named, no Pro notice.
 $state            = array( true, true, false );

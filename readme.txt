@@ -3,7 +3,7 @@ Contributors: wbcomdesigns
 Tags: job board, jobs, employment, career, gutenberg
 Requires at least: 6.9
 Tested up to: 7.2
-Stable tag: 1.9.2
+Stable tag: 1.9.3
 Requires PHP: 8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -62,9 +62,15 @@ Go to Career Board → Settings → Import and use the built-in migration tool. 
 
 == Changelog ==
 
+= 1.9.3 - December 2026 =
+
+* Improve  - Settings > Mobile App says when the app needs Pro or an active license, and app sign-in names that reason.
+* Fix      - Without Pro, the candidate and employer dashboards and the sign-up message no longer mention resumes or job alerts.
+* Compat   - Released together with WP Career Board Pro 1.9.3.
+
 = 1.9.2 - December 2026 =
 
-* Fix      - The mobile app's email and password sign-in is on by default like the other apps; a site that turned App Password Sign-In off stays off, administrators, editors and members with two-factor authentication are sent to the website, the route closes when the app is off, and a login core would rewrite (entities, padding) or over 255 characters is refused before any lookup.
+* Fix      - The mobile app's email and password sign-in is on by default like the other apps; a site that turned App Password Sign-In off stays off, administrators, editors and members with two-factor authentication are sent to the website, the route closes when the app is off, and a login core would rewrite (entities, padding) or over 100 characters is refused before any lookup.
 * Fix      - The mobile app shows its email and password form only when password sign-in is on, the app is on and the site is on https, so it no longer offers a form that always fails.
 * Security - An app key can no longer be turned into a website login, which would skip the second sign-in step.
 * Compat   - Released together with WP Career Board Pro 1.9.2. Install both updates together.

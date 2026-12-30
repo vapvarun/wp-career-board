@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: WP Career Board 1.9.2\n"
+"Project-Id-Version: WP Career Board 1.9.3\n"
 "Report-Msgid-Bugs-To: https://wbcomdesigns.com/support/#submit-ticket-section\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-30T05:55:48+00:00\n"
+"POT-Creation-Date: 2026-12-30T13:55:03+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: wp-career-board\n"
@@ -22,7 +22,7 @@ msgstr ""
 #: admin/views/setup-wizard-complete.php:21
 #: admin/views/setup-wizard.php:24
 #: core/class-abilities.php:64
-#: core/class-plugin.php:745
+#: core/class-plugin.php:748
 #: core/class-template-version-check.php:188
 #: modules/gdpr/class-gdpr-module.php:96
 #: modules/gdpr/class-gdpr-module.php:111
@@ -67,11 +67,11 @@ msgstr ""
 #: admin/class-admin.php:209
 #: admin/class-admin.php:210
 #: admin/class-admin.php:595
-#: blocks/candidate-dashboard/render.php:617
-#: blocks/employer-dashboard/render.php:411
-#: blocks/employer-dashboard/render.php:583
-#: blocks/employer-dashboard/render.php:736
-#: blocks/employer-dashboard/render.php:938
+#: blocks/candidate-dashboard/render.php:624
+#: blocks/employer-dashboard/render.php:415
+#: blocks/employer-dashboard/render.php:587
+#: blocks/employer-dashboard/render.php:740
+#: blocks/employer-dashboard/render.php:942
 #: demo/class-sample-data.php:81
 #: modules/applications/class-applications-module.php:183
 msgid "Applications"
@@ -129,7 +129,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: admin/class-admin-applications.php:131
-#: blocks/employer-dashboard/render.php:945
+#: blocks/employer-dashboard/render.php:949
 #: blocks/job-stats/render.php:42
 #: modules/applications/widgets/class-applicant-card.php:117
 #: modules/gdpr/class-gdpr-module.php:493
@@ -165,7 +165,7 @@ msgstr ""
 #: admin/class-admin-applications.php:134
 #: admin/class-admin-companies.php:129
 #: admin/class-admin-jobs.php:142
-#: admin/class-admin-settings.php:1568
+#: admin/class-admin-settings.php:1586
 msgid "Date"
 msgstr ""
 
@@ -218,8 +218,8 @@ msgstr ""
 #: admin/class-admin-companies.php:322
 #: admin/class-admin-jobs.php:324
 #: admin/class-reported-members.php:133
-#: blocks/employer-dashboard/render.php:838
-#: blocks/employer-dashboard/render.php:978
+#: blocks/employer-dashboard/render.php:842
+#: blocks/employer-dashboard/render.php:982
 msgid "All"
 msgstr ""
 
@@ -240,10 +240,10 @@ msgstr ""
 
 #: admin/class-admin-applications.php:395
 #: admin/class-admin.php:673
-#: blocks/candidate-dashboard/render.php:673
-#: blocks/candidate-dashboard/render.php:798
-#: blocks/employer-dashboard/render.php:789
-#: blocks/employer-dashboard/render.php:1020
+#: blocks/candidate-dashboard/render.php:680
+#: blocks/candidate-dashboard/render.php:805
+#: blocks/employer-dashboard/render.php:793
+#: blocks/employer-dashboard/render.php:1024
 msgid "No applications yet"
 msgstr ""
 
@@ -275,7 +275,7 @@ msgstr ""
 
 #: admin/class-admin-applications.php:474
 #: admin/class-admin-candidates.php:367
-#: blocks/employer-dashboard/render.php:1124
+#: blocks/employer-dashboard/render.php:1128
 #: modules/applications/widgets/class-applicant-card.php:128
 #: modules/candidates/class-candidates-module.php:255
 msgid "View resume"
@@ -296,7 +296,7 @@ msgid "(deleted)"
 msgstr ""
 
 #: admin/class-admin-applications.php:571
-#: blocks/employer-dashboard/render.php:1064
+#: blocks/employer-dashboard/render.php:1068
 msgid "Change application status"
 msgstr ""
 
@@ -366,9 +366,9 @@ msgid "Suspend"
 msgstr ""
 
 #: admin/class-admin-candidates.php:144
-#: blocks/candidate-dashboard/render.php:1032
-#: blocks/candidate-dashboard/render.php:1147
-#: core/class-plugin.php:1267
+#: blocks/candidate-dashboard/render.php:1039
+#: blocks/candidate-dashboard/render.php:1154
+#: core/class-plugin.php:1270
 msgid "Delete"
 msgstr ""
 
@@ -398,9 +398,9 @@ msgstr ""
 #: admin/class-admin-employers.php:451
 #: admin/class-admin-jobs.php:491
 #: admin/class-email-settings.php:188
-#: blocks/candidate-dashboard/render.php:1005
-#: blocks/employer-dashboard/render.php:914
-#: blocks/employer-dashboard/render.php:921
+#: blocks/candidate-dashboard/render.php:1012
+#: blocks/employer-dashboard/render.php:918
+#: blocks/employer-dashboard/render.php:925
 msgid "Edit"
 msgstr ""
 
@@ -412,13 +412,13 @@ msgid "Active"
 msgstr ""
 
 #: admin/class-admin-candidates.php:417
-#: blocks/candidate-dashboard/render.php:986
+#: blocks/candidate-dashboard/render.php:993
 msgid "Public"
 msgstr ""
 
 #: admin/class-admin-candidates.php:417
 #: api/endpoints/class-employers-endpoint.php:1852
-#: blocks/candidate-dashboard/render.php:987
+#: blocks/candidate-dashboard/render.php:994
 msgid "Private"
 msgstr ""
 
@@ -434,9 +434,9 @@ msgstr ""
 #: admin/class-admin-companies.php:84
 #: admin/class-admin.php:231
 #: admin/class-admin.php:232
-#: blocks/employer-dashboard/render.php:415
-#: blocks/employer-dashboard/render.php:593
-#: blocks/employer-dashboard/render.php:1175
+#: blocks/employer-dashboard/render.php:419
+#: blocks/employer-dashboard/render.php:597
+#: blocks/employer-dashboard/render.php:1179
 #: demo/class-sample-data.php:71
 #: modules/employers/class-employers-module.php:1006
 msgid "Companies"
@@ -461,8 +461,8 @@ msgstr ""
 
 #: admin/class-admin-companies.php:123
 #: admin/class-admin-meta-boxes.php:434
-#: blocks/employer-dashboard/render.php:1260
-#: blocks/employer-registration/render.php:312
+#: blocks/employer-dashboard/render.php:1264
+#: blocks/employer-registration/render.php:318
 #: modules/notifications/emails/class-email-deadline-reminder.php:91
 msgid "Company name"
 msgstr ""
@@ -479,14 +479,14 @@ msgstr ""
 #: admin/class-admin-employers.php:130
 #: blocks/company-profile/render.php:225
 #: blocks/company-profile/render.php:297
-#: blocks/employer-dashboard/render.php:1322
+#: blocks/employer-dashboard/render.php:1326
 msgid "Website"
 msgstr ""
 
 #: admin/class-admin-companies.php:126
 #: admin/class-admin-employers.php:131
 #: admin/class-admin.php:590
-#: blocks/employer-dashboard/render.php:794
+#: blocks/employer-dashboard/render.php:798
 msgid "Active Jobs"
 msgstr ""
 
@@ -500,7 +500,7 @@ msgstr ""
 #: admin/class-admin-jobs.php:329
 #: admin/class-admin-jobs.php:798
 #: api/endpoints/class-employers-endpoint.php:1848
-#: blocks/employer-dashboard/render.php:482
+#: blocks/employer-dashboard/render.php:486
 msgid "Published"
 msgstr ""
 
@@ -509,8 +509,8 @@ msgstr ""
 #: admin/class-admin-jobs.php:332
 #: admin/class-admin-jobs.php:801
 #: api/endpoints/class-employers-endpoint.php:1850
-#: blocks/employer-dashboard/render.php:483
-#: blocks/employer-dashboard/render.php:840
+#: blocks/employer-dashboard/render.php:487
+#: blocks/employer-dashboard/render.php:844
 msgid "Draft"
 msgstr ""
 
@@ -529,8 +529,8 @@ msgid "Company profiles are created when employers complete their profile on the
 msgstr ""
 
 #: admin/class-admin-companies.php:370
-#: blocks/employer-dashboard/render.php:1176
-#: blocks/employer-dashboard/render.php:1184
+#: blocks/employer-dashboard/render.php:1180
+#: blocks/employer-dashboard/render.php:1188
 msgid "Add company"
 msgstr ""
 
@@ -616,7 +616,7 @@ msgstr ""
 #: admin/class-admin-jobs.php:139
 #: admin/class-admin-jobs.php:973
 #: admin/class-admin-meta-boxes.php:414
-#: blocks/employer-dashboard/render.php:590
+#: blocks/employer-dashboard/render.php:594
 #: blocks/job-form-simple/render.php:393
 #: blocks/job-form/render.php:623
 #: blocks/job-stats/render.php:51
@@ -708,8 +708,8 @@ msgstr ""
 #: admin/class-admin-import.php:79
 #: admin/class-admin-import.php:226
 #: admin/class-admin-import.php:308
-#: blocks/candidate-dashboard/render.php:1104
-#: blocks/candidate-dashboard/render.php:1198
+#: blocks/candidate-dashboard/render.php:1111
+#: blocks/candidate-dashboard/render.php:1205
 #: blocks/job-filters/render.php:90
 #: blocks/job-form-simple/render.php:483
 #: blocks/job-form/render.php:941
@@ -933,7 +933,7 @@ msgstr ""
 #: admin/class-admin.php:198
 #: admin/class-setup-wizard.php:212
 #: admin/class-setup-wizard.php:533
-#: blocks/employer-dashboard/render.php:574
+#: blocks/employer-dashboard/render.php:578
 #: demo/class-sample-data.php:76
 #: integrations/companions/free-vs-pro.php:26
 #: modules/jobs/class-jobs-module.php:318
@@ -1004,7 +1004,7 @@ msgstr ""
 #: admin/class-admin-jobs.php:330
 #: admin/class-admin-jobs.php:799
 #: api/endpoints/class-employers-endpoint.php:1849
-#: blocks/employer-dashboard/render.php:480
+#: blocks/employer-dashboard/render.php:484
 msgid "Scheduled"
 msgstr ""
 
@@ -1017,16 +1017,16 @@ msgstr ""
 #: admin/class-admin-jobs.php:333
 #: admin/class-admin-jobs.php:802
 #: api/endpoints/class-employers-endpoint.php:1854
-#: blocks/employer-dashboard/render.php:484
+#: blocks/employer-dashboard/render.php:488
 msgid "Expired"
 msgstr ""
 
 #: admin/class-admin-jobs.php:334
 #: admin/class-admin-jobs.php:803
 #: api/endpoints/class-employers-endpoint.php:1853
-#: blocks/employer-dashboard/render.php:479
-#: blocks/employer-dashboard/render.php:842
-#: blocks/employer-dashboard/render.php:1003
+#: blocks/employer-dashboard/render.php:483
+#: blocks/employer-dashboard/render.php:846
+#: blocks/employer-dashboard/render.php:1007
 #: modules/applications/class-application-status.php:234
 msgid "Closed"
 msgstr ""
@@ -1037,7 +1037,7 @@ msgstr ""
 
 #: admin/class-admin-jobs.php:394
 #: admin/class-admin-jobs.php:809
-#: blocks/employer-dashboard/render.php:486
+#: blocks/employer-dashboard/render.php:490
 msgid "Awaiting payment"
 msgstr ""
 
@@ -1051,7 +1051,7 @@ msgid "No jobs match your filters"
 msgstr ""
 
 #: admin/class-admin-jobs.php:432
-#: blocks/employer-dashboard/render.php:874
+#: blocks/employer-dashboard/render.php:878
 msgid "No jobs yet"
 msgstr ""
 
@@ -1099,14 +1099,14 @@ msgid "All locations"
 msgstr ""
 
 #: admin/class-admin-jobs.php:677
-#: core/class-plugin.php:1236
+#: core/class-plugin.php:1239
 msgid "Filter"
 msgstr ""
 
 #: admin/class-admin-jobs.php:800
 #: api/endpoints/class-employers-endpoint.php:1851
-#: blocks/employer-dashboard/render.php:481
-#: blocks/employer-dashboard/render.php:841
+#: blocks/employer-dashboard/render.php:485
+#: blocks/employer-dashboard/render.php:845
 msgid "Pending"
 msgstr ""
 
@@ -1155,7 +1155,7 @@ msgid "Social Links"
 msgstr ""
 
 #: admin/class-admin-meta-boxes.php:146
-#: blocks/employer-dashboard/render.php:1400
+#: blocks/employer-dashboard/render.php:1404
 msgid "Co-owners"
 msgstr ""
 
@@ -1276,47 +1276,47 @@ msgid "Featured listing"
 msgstr ""
 
 #: admin/class-admin-meta-boxes.php:488
-#: blocks/employer-dashboard/render.php:1300
+#: blocks/employer-dashboard/render.php:1304
 msgid " -  Select size  - "
 msgstr ""
 
 #: admin/class-admin-meta-boxes.php:489
-#: blocks/employer-dashboard/render.php:182
+#: blocks/employer-dashboard/render.php:186
 #: blocks/employer-registration/render.php:100
 #: core/class-company-meta-shape.php:302
 msgid "1-10 employees"
 msgstr ""
 
 #: admin/class-admin-meta-boxes.php:490
-#: blocks/employer-dashboard/render.php:183
+#: blocks/employer-dashboard/render.php:187
 #: blocks/employer-registration/render.php:101
 #: core/class-company-meta-shape.php:303
 msgid "11-50 employees"
 msgstr ""
 
 #: admin/class-admin-meta-boxes.php:491
-#: blocks/employer-dashboard/render.php:184
+#: blocks/employer-dashboard/render.php:188
 #: blocks/employer-registration/render.php:102
 #: core/class-company-meta-shape.php:304
 msgid "51-200 employees"
 msgstr ""
 
 #: admin/class-admin-meta-boxes.php:492
-#: blocks/employer-dashboard/render.php:185
+#: blocks/employer-dashboard/render.php:189
 #: blocks/employer-registration/render.php:103
 #: core/class-company-meta-shape.php:305
 msgid "201-500 employees"
 msgstr ""
 
 #: admin/class-admin-meta-boxes.php:493
-#: blocks/employer-dashboard/render.php:186
+#: blocks/employer-dashboard/render.php:190
 #: blocks/employer-registration/render.php:104
 #: core/class-company-meta-shape.php:306
 msgid "501-1,000 employees"
 msgstr ""
 
 #: admin/class-admin-meta-boxes.php:494
-#: blocks/employer-dashboard/render.php:187
+#: blocks/employer-dashboard/render.php:191
 #: blocks/employer-registration/render.php:105
 #: core/class-company-meta-shape.php:307
 msgid "1,001-5,000 employees"
@@ -1328,7 +1328,7 @@ msgid "5,001+ employees"
 msgstr ""
 
 #: admin/class-admin-meta-boxes.php:498
-#: blocks/employer-dashboard/render.php:1331
+#: blocks/employer-dashboard/render.php:1335
 msgid " -  Select type  - "
 msgstr ""
 
@@ -1355,28 +1355,28 @@ msgstr ""
 #: admin/class-admin-meta-boxes.php:539
 #: blocks/company-archive/render.php:290
 #: blocks/company-profile/render.php:267
-#: blocks/employer-dashboard/render.php:1288
-#: blocks/employer-registration/render.php:335
+#: blocks/employer-dashboard/render.php:1292
+#: blocks/employer-registration/render.php:341
 #: blocks/job-single/render.php:900
 msgid "Industry"
 msgstr ""
 
 #: admin/class-admin-meta-boxes.php:550
-#: blocks/employer-dashboard/render.php:1329
+#: blocks/employer-dashboard/render.php:1333
 msgid "Company Type"
 msgstr ""
 
 #: admin/class-admin-meta-boxes.php:561
 #: blocks/company-archive/render.php:305
 #: blocks/company-profile/render.php:273
-#: blocks/employer-dashboard/render.php:1298
-#: blocks/employer-registration/render.php:346
+#: blocks/employer-dashboard/render.php:1302
+#: blocks/employer-registration/render.php:352
 #: blocks/job-single/render.php:906
 msgid "Company size"
 msgstr ""
 
 #: admin/class-admin-meta-boxes.php:572
-#: blocks/employer-dashboard/render.php:1345
+#: blocks/employer-dashboard/render.php:1349
 msgid "Founded Year"
 msgstr ""
 
@@ -1437,12 +1437,12 @@ msgid "The co-owner could not be added. Try again."
 msgstr ""
 
 #: admin/class-admin-meta-boxes.php:704
-#: blocks/employer-dashboard/render.php:466
+#: blocks/employer-dashboard/render.php:470
 msgid "Created the company"
 msgstr ""
 
 #: admin/class-admin-meta-boxes.php:712
-#: blocks/employer-dashboard/render.php:1420
+#: blocks/employer-dashboard/render.php:1424
 msgid "Add a co-owner"
 msgstr ""
 
@@ -1540,7 +1540,7 @@ msgstr ""
 
 #: admin/class-admin-settings.php:307
 #: admin/class-admin-settings.php:1081
-#: admin/class-admin-settings.php:1292
+#: admin/class-admin-settings.php:1310
 #: admin/class-email-settings.php:125
 msgid "Brand"
 msgstr ""
@@ -1662,10 +1662,10 @@ msgstr ""
 #: admin/class-admin.php:376
 #: admin/class-admin.php:529
 #: admin/class-admin.php:731
-#: blocks/candidate-dashboard/render.php:207
-#: blocks/candidate-dashboard/render.php:540
-#: blocks/employer-dashboard/render.php:419
-#: blocks/employer-dashboard/render.php:659
+#: blocks/candidate-dashboard/render.php:214
+#: blocks/candidate-dashboard/render.php:547
+#: blocks/employer-dashboard/render.php:423
+#: blocks/employer-dashboard/render.php:663
 #: blocks/featured-jobs/index.js:58
 #: blocks/recent-jobs/index.js:43
 #: blocks/similar-companies-card/index.js:44
@@ -1732,9 +1732,9 @@ msgstr ""
 #: admin/class-admin-settings.php:1065
 #: admin/class-admin-settings.php:1107
 #: admin/class-admin-settings.php:1157
-#: admin/class-admin-settings.php:1383
-#: blocks/candidate-dashboard/render.php:1271
-#: blocks/employer-dashboard/render.php:1609
+#: admin/class-admin-settings.php:1401
+#: blocks/candidate-dashboard/render.php:1278
+#: blocks/employer-dashboard/render.php:1613
 msgid "Save changes"
 msgstr ""
 
@@ -1800,14 +1800,14 @@ msgstr ""
 
 #: admin/class-admin-settings.php:1099
 #: admin/class-admin.php:919
-#: blocks/candidate-dashboard/render.php:775
-#: blocks/candidate-dashboard/render.php:856
-#: blocks/candidate-dashboard/render.php:909
-#: blocks/employer-dashboard/render.php:1212
-#: blocks/employer-dashboard/render.php:1415
-#: blocks/employer-dashboard/render.php:1475
-#: blocks/employer-dashboard/render.php:1519
-#: blocks/employer-dashboard/render.php:1566
+#: blocks/candidate-dashboard/render.php:782
+#: blocks/candidate-dashboard/render.php:863
+#: blocks/candidate-dashboard/render.php:916
+#: blocks/employer-dashboard/render.php:1216
+#: blocks/employer-dashboard/render.php:1419
+#: blocks/employer-dashboard/render.php:1479
+#: blocks/employer-dashboard/render.php:1523
+#: blocks/employer-dashboard/render.php:1570
 msgid "Remove"
 msgstr ""
 
@@ -1851,142 +1851,156 @@ msgstr ""
 msgid "Save Industries"
 msgstr ""
 
-#: admin/class-admin-settings.php:1280
+#: admin/class-admin-settings.php:1278
+msgid "The mobile app needs WP Career Board Pro with a valid license. Until Pro is active, the app cannot connect to this site and App Password Sign-In stays closed, even when it is switched on below."
+msgstr ""
+
+#. translators: %s: link to the License tab.
+#: admin/class-admin-settings.php:1286
+#, php-format
+msgid "The mobile app needs a valid WP Career Board Pro license. Until you activate it under %s, the app cannot connect to this site and App Password Sign-In stays closed, even when it is switched on below."
+msgstr ""
+
+#: admin/class-admin-settings.php:1287
+msgid "License"
+msgstr ""
+
+#: admin/class-admin-settings.php:1298
 msgid "App branding"
 msgstr ""
 
-#: admin/class-admin-settings.php:1281
+#: admin/class-admin-settings.php:1299
 msgid "How your companion app looks. These are served to the app and ignored by the website, which follows your theme."
 msgstr ""
 
-#: admin/class-admin-settings.php:1285
+#: admin/class-admin-settings.php:1303
 #: admin/class-email-settings.php:118
 msgid "Colour and Logo"
 msgstr ""
 
 #. translators: %s: link to the Brand tab.
-#: admin/class-admin-settings.php:1291
+#: admin/class-admin-settings.php:1309
 #, php-format
 msgid "The app uses your Brand colour and logo, shared with your emails. Change them under %s."
 msgstr ""
 
-#: admin/class-admin-settings.php:1324
+#: admin/class-admin-settings.php:1342
 msgid "Legal links"
 msgstr ""
 
-#: admin/class-admin-settings.php:1325
+#: admin/class-admin-settings.php:1343
 msgid "App stores require a published terms link and a way to report abuse. Anything left blank is sent as empty rather than a placeholder link, except the abuse contact, where the app shows your privacy page instead. Your privacy policy comes from Settings > Privacy in WordPress."
 msgstr ""
 
-#: admin/class-admin-settings.php:1362
+#: admin/class-admin-settings.php:1380
 msgid "Sign-in"
 msgstr ""
 
-#: admin/class-admin-settings.php:1459
+#: admin/class-admin-settings.php:1477
 msgid "Pending account deletions"
 msgstr ""
 
-#: admin/class-admin-settings.php:1463
+#: admin/class-admin-settings.php:1481
 msgid "Members who confirmed they want to delete their account. Their account is paused and hidden during the wait, and they can cancel it themselves in Settings. Keep the account on their behalf if they contact you instead."
 msgstr ""
 
-#: admin/class-admin-settings.php:1467
+#: admin/class-admin-settings.php:1485
 msgid "No account deletions are pending."
 msgstr ""
 
-#: admin/class-admin-settings.php:1472
-#: admin/class-admin-settings.php:1570
+#: admin/class-admin-settings.php:1490
+#: admin/class-admin-settings.php:1588
 #: admin/class-email-settings.php:164
 msgid "Member"
 msgstr ""
 
-#: admin/class-admin-settings.php:1473
+#: admin/class-admin-settings.php:1491
 msgid "Deletes on"
 msgstr ""
 
-#: admin/class-admin-settings.php:1474
+#: admin/class-admin-settings.php:1492
 msgid "Time left"
 msgstr ""
 
-#: admin/class-admin-settings.php:1475
+#: admin/class-admin-settings.php:1493
 msgid "Action"
 msgstr ""
 
 #. translators: %s: human-readable duration.
-#: admin/class-admin-settings.php:1501
+#: admin/class-admin-settings.php:1519
 #, php-format
 msgid "%s left"
 msgstr ""
 
 #. translators: %s: human-readable duration.
-#: admin/class-admin-settings.php:1502
+#: admin/class-admin-settings.php:1520
 msgid "Being deleted"
 msgstr ""
 
-#: admin/class-admin-settings.php:1509
+#: admin/class-admin-settings.php:1527
 msgid "Keep account"
 msgstr ""
 
-#: admin/class-admin-settings.php:1529
-#: admin/class-admin-settings.php:1622
+#: admin/class-admin-settings.php:1547
+#: admin/class-admin-settings.php:1640
 msgid "&laquo; Previous"
 msgstr ""
 
-#: admin/class-admin-settings.php:1530
-#: admin/class-admin-settings.php:1623
+#: admin/class-admin-settings.php:1548
+#: admin/class-admin-settings.php:1641
 msgid "Next &raquo;"
 msgstr ""
 
-#: admin/class-admin-settings.php:1544
+#: admin/class-admin-settings.php:1562
 msgid "Privacy request log"
 msgstr ""
 
-#: admin/class-admin-settings.php:1548
+#: admin/class-admin-settings.php:1566
 msgid "Every personal-data export and erase request this plugin has processed. Keep it as evidence that a request was honoured. Visitor IP addresses are stored only as a one-way hash, never in plain text."
 msgstr ""
 
-#: admin/class-admin-settings.php:1552
+#: admin/class-admin-settings.php:1570
 msgid "The request log table is not present. It is created on activation."
 msgstr ""
 
-#: admin/class-admin-settings.php:1554
+#: admin/class-admin-settings.php:1572
 msgid "No personal-data requests have been processed yet."
 msgstr ""
 
 #. translators: %s: number of logged requests.
-#: admin/class-admin-settings.php:1560
+#: admin/class-admin-settings.php:1578
 #, php-format
 msgid "%s request logged."
 msgid_plural "%s requests logged."
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/class-admin-settings.php:1569
+#: admin/class-admin-settings.php:1587
 msgid "Request"
 msgstr ""
 
-#: admin/class-admin-settings.php:1571
+#: admin/class-admin-settings.php:1589
 msgid "Origin (hashed)"
 msgstr ""
 
-#: admin/class-admin-settings.php:1579
+#: admin/class-admin-settings.php:1597
 msgid "Erase personal data"
 msgstr ""
 
-#: admin/class-admin-settings.php:1580
+#: admin/class-admin-settings.php:1598
 msgid "Account deleted, personal data erased"
 msgstr ""
 
-#: admin/class-admin-settings.php:1581
+#: admin/class-admin-settings.php:1599
 msgid "Export personal data"
 msgstr ""
 
-#: admin/class-admin-settings.php:1590
+#: admin/class-admin-settings.php:1608
 msgid "Guest (no account)"
 msgstr ""
 
 #. translators: %d: user ID of a member who no longer exists.
-#: admin/class-admin-settings.php:1595
+#: admin/class-admin-settings.php:1613
 #, php-format
 msgid "Deleted member (#%d)"
 msgstr ""
@@ -2105,9 +2119,9 @@ msgstr ""
 #. translators: link to the full jobs archive. The trailing arrow is part of the string so RTL locales can flip its glyph in translation.
 #: admin/class-admin.php:623
 #: admin/class-admin.php:664
-#: blocks/candidate-dashboard/render.php:658
-#: blocks/candidate-dashboard/render.php:682
-#: blocks/employer-dashboard/render.php:775
+#: blocks/candidate-dashboard/render.php:665
+#: blocks/candidate-dashboard/render.php:689
+#: blocks/employer-dashboard/render.php:779
 #: blocks/recent-jobs/render.php:75
 msgid "View all →"
 msgstr ""
@@ -2122,8 +2136,8 @@ msgid "No jobs pending review."
 msgstr ""
 
 #: admin/class-admin.php:661
-#: blocks/candidate-dashboard/render.php:657
-#: blocks/employer-dashboard/render.php:774
+#: blocks/candidate-dashboard/render.php:664
+#: blocks/employer-dashboard/render.php:778
 msgid "Recent Applications"
 msgstr ""
 
@@ -2134,9 +2148,9 @@ msgid "Quick actions"
 msgstr ""
 
 #: admin/class-admin.php:723
-#: blocks/employer-dashboard/render.php:413
-#: blocks/employer-dashboard/render.php:580
-#: blocks/employer-dashboard/render.php:674
+#: blocks/employer-dashboard/render.php:417
+#: blocks/employer-dashboard/render.php:584
+#: blocks/employer-dashboard/render.php:678
 #: templates/parts/post-job-gate.php:23
 msgid "Post a job"
 msgstr ""
@@ -2157,7 +2171,7 @@ msgid "Unlock Pro features"
 msgstr ""
 
 #: admin/class-admin.php:751
-#: blocks/employer-dashboard/render.php:714
+#: blocks/employer-dashboard/render.php:718
 msgid "Dismiss"
 msgstr ""
 
@@ -2206,18 +2220,18 @@ msgid "Reason (optional):"
 msgstr ""
 
 #: admin/class-admin.php:878
-#: blocks/candidate-dashboard/render.php:1042
-#: core/class-plugin.php:1371
+#: blocks/candidate-dashboard/render.php:1049
+#: core/class-plugin.php:1374
 msgid "Confirm"
 msgstr ""
 
 #: admin/class-admin.php:879
 #: admin/class-admin.php:947
-#: blocks/candidate-dashboard/render.php:964
-#: blocks/candidate-dashboard/render.php:1047
+#: blocks/candidate-dashboard/render.php:971
+#: blocks/candidate-dashboard/render.php:1054
 #: blocks/job-form/editor-toolbar.php:30
 #: blocks/job-single/render.php:988
-#: core/class-plugin.php:1372
+#: core/class-plugin.php:1375
 msgid "Cancel"
 msgstr ""
 
@@ -2315,9 +2329,9 @@ msgid "That industry already exists."
 msgstr ""
 
 #: admin/class-admin.php:928
-#: blocks/candidate-dashboard/render.php:1240
-#: blocks/employer-dashboard/render.php:1377
-#: blocks/employer-registration/render.php:393
+#: blocks/candidate-dashboard/render.php:1247
+#: blocks/employer-dashboard/render.php:1381
+#: blocks/employer-registration/render.php:399
 msgid "Saving…"
 msgstr ""
 
@@ -2363,13 +2377,13 @@ msgid "Could not remove sample data. Please try again."
 msgstr ""
 
 #: admin/class-admin.php:975
-#: blocks/candidate-dashboard/render.php:201
-#: blocks/candidate-dashboard/render.php:513
-#: blocks/candidate-dashboard/render.php:809
-#: blocks/candidate-dashboard/render.php:1242
+#: blocks/candidate-dashboard/render.php:208
+#: blocks/candidate-dashboard/render.php:520
+#: blocks/candidate-dashboard/render.php:816
+#: blocks/candidate-dashboard/render.php:1249
 #: blocks/company-profile/render.php:99
 #: blocks/company-profile/render.php:120
-#: blocks/employer-dashboard/render.php:633
+#: blocks/employer-dashboard/render.php:637
 #: blocks/job-listings/render.php:501
 #: blocks/job-single/render.php:400
 #: blocks/job-single/render.php:576
@@ -2455,9 +2469,9 @@ msgid "Email templates"
 msgstr ""
 
 #: admin/class-email-settings.php:150
-#: blocks/candidate-dashboard/render.php:1173
-#: blocks/candidate-dashboard/render.php:1261
-#: blocks/employer-dashboard/render.php:1599
+#: blocks/candidate-dashboard/render.php:1180
+#: blocks/candidate-dashboard/render.php:1268
+#: blocks/employer-dashboard/render.php:1603
 #: blocks/employer-registration/render.php:144
 #: modules/applications/widgets/class-applicant-card.php:107
 #: modules/gdpr/class-gdpr-module.php:513
@@ -2592,13 +2606,13 @@ msgid "Recipient"
 msgstr ""
 
 #: admin/class-email-settings.php:300
-#: blocks/candidate-dashboard/render.php:727
-#: blocks/candidate-dashboard/render.php:826
-#: blocks/candidate-dashboard/render.php:878
-#: blocks/candidate-dashboard/render.php:971
-#: blocks/employer-dashboard/render.php:1455
-#: blocks/employer-dashboard/render.php:1498
-#: blocks/employer-dashboard/render.php:1545
+#: blocks/candidate-dashboard/render.php:734
+#: blocks/candidate-dashboard/render.php:833
+#: blocks/candidate-dashboard/render.php:885
+#: blocks/candidate-dashboard/render.php:978
+#: blocks/employer-dashboard/render.php:1459
+#: blocks/employer-dashboard/render.php:1502
+#: blocks/employer-dashboard/render.php:1549
 msgid "Loading…"
 msgstr ""
 
@@ -2624,7 +2638,7 @@ msgstr ""
 
 #: admin/class-list-empty-state.php:109
 #: blocks/company-archive/render.php:423
-#: blocks/employer-dashboard/render.php:891
+#: blocks/employer-dashboard/render.php:895
 #: blocks/job-listings/render.php:923
 #: templates/parts/archive-empty-state.php:53
 msgid "Clear filters"
@@ -2632,7 +2646,7 @@ msgstr ""
 
 #: admin/class-pages.php:50
 #: admin/class-pages.php:53
-#: core/class-plugin.php:763
+#: core/class-plugin.php:766
 msgid "Find Jobs"
 msgstr ""
 
@@ -2658,7 +2672,7 @@ msgid "Contains the wcb/employer-dashboard block. Employers manage jobs and prof
 msgstr ""
 
 #: admin/class-pages.php:65
-#: core/class-plugin.php:781
+#: core/class-plugin.php:784
 msgid "Candidate Dashboard"
 msgstr ""
 
@@ -3420,9 +3434,9 @@ msgstr ""
 
 #: api/endpoints/class-admin-endpoint.php:226
 #: api/endpoints/class-admin-endpoint.php:227
-#: blocks/candidate-dashboard/render.php:621
-#: blocks/employer-dashboard/render.php:474
-#: blocks/employer-dashboard/render.php:990
+#: blocks/candidate-dashboard/render.php:628
+#: blocks/employer-dashboard/render.php:478
+#: blocks/employer-dashboard/render.php:994
 #: modules/applications/class-application-status.php:225
 msgid "Shortlisted"
 msgstr ""
@@ -3609,39 +3623,39 @@ msgstr ""
 msgid "Hiring team"
 msgstr ""
 
-#: api/endpoints/class-auth-endpoint.php:68
+#: api/endpoints/class-auth-endpoint.php:66
 msgid "Your email address or username."
 msgstr ""
 
-#: api/endpoints/class-auth-endpoint.php:73
+#: api/endpoints/class-auth-endpoint.php:71
 msgid "Your account password."
 msgstr ""
 
-#: api/endpoints/class-auth-endpoint.php:79
+#: api/endpoints/class-auth-endpoint.php:77
 msgid "Name shown beside this credential in your profile."
 msgstr ""
 
-#: api/endpoints/class-auth-endpoint.php:85
+#: api/endpoints/class-auth-endpoint.php:83
 msgid "Phone name, shown beside this credential when app_name is not sent."
 msgstr ""
 
-#: api/endpoints/class-auth-endpoint.php:91
+#: api/endpoints/class-auth-endpoint.php:89
 msgid "Stable per-install id, so a repeat sign-in replaces the row instead of adding another."
 msgstr ""
 
-#: api/endpoints/class-auth-endpoint.php:149
+#: api/endpoints/class-auth-endpoint.php:147
 msgid "Too many requests. Please try again in an hour."
 msgstr ""
 
-#: api/endpoints/class-auth-endpoint.php:156
+#: api/endpoints/class-auth-endpoint.php:154
 msgid "If that address has an unconfirmed account, a new link is on its way."
 msgstr ""
 
-#: api/endpoints/class-auth-endpoint.php:243
+#: api/endpoints/class-auth-endpoint.php:241
 msgid "Too many sign-in attempts. Please wait a few minutes and try again."
 msgstr ""
 
-#: api/endpoints/class-auth-endpoint.php:256
+#: api/endpoints/class-auth-endpoint.php:254
 msgid "Career Board app"
 msgstr ""
 
@@ -3731,7 +3745,7 @@ msgstr ""
 #: api/endpoints/class-employers-endpoint.php:302
 #: api/endpoints/class-employers-endpoint.php:544
 #: api/endpoints/class-employers-endpoint.php:673
-#: blocks/employer-dashboard/render.php:376
+#: blocks/employer-dashboard/render.php:380
 msgid "Company name is required."
 msgstr ""
 
@@ -3754,10 +3768,10 @@ msgstr ""
 
 #: api/endpoints/class-employers-endpoint.php:1000
 #: api/endpoints/class-employers-endpoint.php:1135
-#: blocks/employer-dashboard/render.php:476
-#: blocks/employer-dashboard/render.php:485
-#: blocks/employer-dashboard/render.php:843
-#: blocks/employer-dashboard/render.php:994
+#: blocks/employer-dashboard/render.php:480
+#: blocks/employer-dashboard/render.php:489
+#: blocks/employer-dashboard/render.php:847
+#: blocks/employer-dashboard/render.php:998
 #: modules/applications/class-application-status.php:228
 msgid "Rejected"
 msgstr ""
@@ -3767,7 +3781,7 @@ msgid "Submit for review"
 msgstr ""
 
 #: api/endpoints/class-employers-endpoint.php:1008
-#: blocks/employer-dashboard/render.php:923
+#: blocks/employer-dashboard/render.php:927
 msgid "Publish"
 msgstr ""
 
@@ -4025,54 +4039,74 @@ msgstr ""
 msgid "Member not found."
 msgstr ""
 
-#: api/endpoints/class-settings-endpoint.php:264
+#: api/endpoints/class-settings-endpoint.php:265
 msgid "The app is not available for this site yet. You can use the website."
 msgstr ""
 
-#: auth/class-app-credentials.php:141
+#: auth/class-app-credentials.php:175
+msgid "App sign-in needs WP Career Board Pro, which is not active on this site. Ask the site owner."
+msgstr ""
+
+#: auth/class-app-credentials.php:176
+msgid "App sign-in needs an active WP Career Board Pro license on this site. Ask the site owner."
+msgstr ""
+
+#: auth/class-app-credentials.php:177
 msgid "This site has turned off app sign-in. Ask the site owner to enable it."
 msgstr ""
 
-#: auth/class-app-credentials.php:152
+#: auth/class-app-credentials.php:192
 msgid "This site cannot issue app passwords. It needs a secure (https) connection."
 msgstr ""
 
-#: auth/class-app-credentials.php:205
+#: auth/class-app-credentials.php:245
 msgid "App sign-in is not available for this account."
 msgstr ""
 
-#: auth/class-app-credentials.php:224
+#: auth/class-app-credentials.php:264
 msgid "This site could not issue an app password. Ask the site owner to check their settings."
 msgstr ""
 
-#: auth/class-app-credentials.php:522
+#: auth/class-app-credentials.php:562
 #: modules/account/class-email-verification.php:98
 #: modules/account/class-email-verification.php:317
 msgid "Please confirm your email address first. We sent you a link when you signed up."
 msgstr ""
 
-#: auth/class-app-credentials.php:540
+#: auth/class-app-credentials.php:580
 msgid "The username or password you entered is incorrect."
 msgstr ""
 
-#: auth/class-app-credentials.php:555
+#: auth/class-app-credentials.php:595
 msgid "This site needs another step to sign you in. Use the WordPress approval screen instead."
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:21
-#: blocks/candidate-dashboard/render.php:41
+#: blocks/candidate-dashboard/render.php:26
+#: blocks/candidate-dashboard/render.php:51
 msgid "Your candidate dashboard"
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:23
+#: blocks/candidate-dashboard/render.php:29
 msgid "Sign in to track your applications, resumes and job alerts."
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:26
+#: blocks/candidate-dashboard/render.php:30
+msgid "Sign in to track your applications and resumes."
+msgstr ""
+
+#: blocks/candidate-dashboard/render.php:31
+msgid "Sign in to track your applications and job alerts."
+msgstr ""
+
+#: blocks/candidate-dashboard/render.php:32
+msgid "Sign in to track your applications and saved jobs."
+msgstr ""
+
+#: blocks/candidate-dashboard/render.php:36
 #: blocks/employer-dashboard/render.php:30
 #: blocks/employer-registration/render.php:62
-#: blocks/employer-registration/render.php:204
-#: blocks/employer-registration/render.php:237
+#: blocks/employer-registration/render.php:210
+#: blocks/employer-registration/render.php:243
 #: core/class-content-wall.php:416
 #: modules/account/class-account-deletion-service.php:420
 #: modules/notifications/emails/class-email-welcome.php:70
@@ -4080,100 +4114,100 @@ msgstr ""
 msgid "Sign in"
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:42
+#: blocks/candidate-dashboard/render.php:52
 msgid "You do not have permission to view this dashboard."
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:198
-#: blocks/candidate-dashboard/render.php:457
-#: blocks/candidate-dashboard/render.php:566
-#: blocks/employer-dashboard/render.php:409
-#: blocks/employer-dashboard/render.php:570
-#: blocks/employer-dashboard/render.php:685
+#: blocks/candidate-dashboard/render.php:205
+#: blocks/candidate-dashboard/render.php:464
+#: blocks/candidate-dashboard/render.php:573
+#: blocks/employer-dashboard/render.php:413
+#: blocks/employer-dashboard/render.php:574
+#: blocks/employer-dashboard/render.php:689
 msgid "Overview"
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:199
-#: blocks/candidate-dashboard/render.php:463
-#: blocks/candidate-dashboard/render.php:722
+#: blocks/candidate-dashboard/render.php:206
+#: blocks/candidate-dashboard/render.php:470
+#: blocks/candidate-dashboard/render.php:729
 msgid "My Applications"
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:200
-#: blocks/candidate-dashboard/render.php:625
-#: blocks/candidate-dashboard/render.php:681
-#: blocks/employer-dashboard/render.php:416
-#: blocks/employer-dashboard/render.php:1451
+#: blocks/candidate-dashboard/render.php:207
+#: blocks/candidate-dashboard/render.php:632
+#: blocks/candidate-dashboard/render.php:688
+#: blocks/employer-dashboard/render.php:420
+#: blocks/employer-dashboard/render.php:1455
 #: modules/gdpr/class-gdpr-module.php:638
 msgid "Saved jobs"
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:202
-#: blocks/candidate-dashboard/render.php:481
-#: blocks/candidate-dashboard/render.php:630
-#: blocks/candidate-dashboard/render.php:933
+#: blocks/candidate-dashboard/render.php:209
+#: blocks/candidate-dashboard/render.php:488
+#: blocks/candidate-dashboard/render.php:637
+#: blocks/candidate-dashboard/render.php:940
 msgid "My Resumes"
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:203
-#: blocks/candidate-dashboard/render.php:507
-#: blocks/candidate-dashboard/render.php:636
-#: blocks/candidate-dashboard/render.php:1091
+#: blocks/candidate-dashboard/render.php:210
+#: blocks/candidate-dashboard/render.php:514
+#: blocks/candidate-dashboard/render.php:643
+#: blocks/candidate-dashboard/render.php:1098
 #: integrations/companions/free-vs-pro.php:44
 msgid "Job alerts"
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:204
-#: blocks/candidate-dashboard/render.php:500
+#: blocks/candidate-dashboard/render.php:211
+#: blocks/candidate-dashboard/render.php:507
 #: modules/candidates/class-candidates-module.php:247
 msgid "Edit Resume"
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:205
-#: blocks/candidate-dashboard/render.php:439
-#: blocks/employer-dashboard/render.php:414
-#: blocks/employer-dashboard/render.php:542
+#: blocks/candidate-dashboard/render.php:212
+#: blocks/candidate-dashboard/render.php:446
+#: blocks/employer-dashboard/render.php:418
+#: blocks/employer-dashboard/render.php:546
 msgid "Dashboard"
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:206
-#: blocks/candidate-dashboard/render.php:534
-#: blocks/employer-dashboard/render.php:412
+#: blocks/candidate-dashboard/render.php:213
+#: blocks/candidate-dashboard/render.php:541
+#: blocks/employer-dashboard/render.php:416
 msgid "Profile"
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:208
-#: blocks/candidate-dashboard/render.php:547
-#: blocks/candidate-dashboard/render.php:1311
-#: blocks/employer-dashboard/render.php:420
-#: blocks/employer-dashboard/render.php:666
-#: blocks/employer-dashboard/render.php:1661
+#: blocks/candidate-dashboard/render.php:215
+#: blocks/candidate-dashboard/render.php:554
+#: blocks/candidate-dashboard/render.php:1318
+#: blocks/employer-dashboard/render.php:424
+#: blocks/employer-dashboard/render.php:670
+#: blocks/employer-dashboard/render.php:1665
 msgid "Notifications"
 msgstr ""
 
 #. translators: 1: number of resumes the candidate has created. 2: maximum number of resumes allowed. Label form, so one string fits every count.
-#: blocks/candidate-dashboard/render.php:210
+#: blocks/candidate-dashboard/render.php:217
 #, php-format
 msgid "Resumes: %1$s of %2$s"
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:211
+#: blocks/candidate-dashboard/render.php:218
 msgid "Delete a resume to add another."
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:212
+#: blocks/candidate-dashboard/render.php:219
 msgid "Give the resume a title first."
 msgstr ""
 
 #. translators: %1$s: match score from 0 to 100, already localised. Move the percent sign, or add a space before it, as your locale requires.
-#: blocks/candidate-dashboard/render.php:214
-#: blocks/employer-dashboard/render.php:447
+#: blocks/candidate-dashboard/render.php:221
+#: blocks/employer-dashboard/render.php:451
 #, php-format
 msgid "%1$s%"
 msgstr ""
 
 #. translators: location dropdown label for jobs with no fixed place.
-#: blocks/candidate-dashboard/render.php:215
+#: blocks/candidate-dashboard/render.php:222
 #: blocks/job-form/render.php:1042
 #: blocks/job-listings/render.php:876
 #: blocks/job-single/render.php:458
@@ -4185,112 +4219,112 @@ msgid "Remote"
 msgstr ""
 
 #. translators: currency symbol shown on salary pills when the site has no configured currency symbol.
-#: blocks/candidate-dashboard/render.php:217
+#: blocks/candidate-dashboard/render.php:224
 msgid "$"
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:218
-#: blocks/employer-dashboard/render.php:398
-#: blocks/employer-dashboard/render.php:946
-#: blocks/employer-dashboard/render.php:956
+#: blocks/candidate-dashboard/render.php:225
+#: blocks/employer-dashboard/render.php:402
+#: blocks/employer-dashboard/render.php:950
+#: blocks/employer-dashboard/render.php:960
 msgid "All jobs"
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:219
+#: blocks/candidate-dashboard/render.php:226
 msgid "Uploaded CV"
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:220
-#: blocks/employer-dashboard/render.php:499
+#: blocks/candidate-dashboard/render.php:227
+#: blocks/employer-dashboard/render.php:503
 msgid "Account updated."
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:221
-#: blocks/employer-dashboard/render.php:503
+#: blocks/candidate-dashboard/render.php:228
+#: blocks/employer-dashboard/render.php:507
 msgid "Password updated."
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:222
+#: blocks/candidate-dashboard/render.php:229
 msgid "Could not load your applications."
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:223
-#: blocks/employer-dashboard/render.php:383
+#: blocks/candidate-dashboard/render.php:230
+#: blocks/employer-dashboard/render.php:387
 msgid "Could not load saved jobs."
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:224
-#: blocks/employer-dashboard/render.php:384
+#: blocks/candidate-dashboard/render.php:231
+#: blocks/employer-dashboard/render.php:388
 msgid "Could not load saved companies."
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:225
+#: blocks/candidate-dashboard/render.php:232
 msgid "Could not load your resumes."
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:226
+#: blocks/candidate-dashboard/render.php:233
 msgid "Could not load your alerts."
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:227
+#: blocks/candidate-dashboard/render.php:234
 msgid "Alert saved. We will tell you when matching jobs are posted."
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:228
+#: blocks/candidate-dashboard/render.php:235
 msgid "Could not save the alert. Please try again."
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:229
+#: blocks/candidate-dashboard/render.php:236
 msgid "Could not remove saved job. Please try again."
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:230
+#: blocks/candidate-dashboard/render.php:237
 msgid "Could not create resume. Please try again."
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:231
+#: blocks/candidate-dashboard/render.php:238
 msgid "Could not delete resume. Please try again."
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:232
-#: blocks/employer-dashboard/render.php:378
+#: blocks/candidate-dashboard/render.php:239
+#: blocks/employer-dashboard/render.php:382
 msgid "Could not save profile. Please try again."
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:233
-#: blocks/employer-dashboard/render.php:500
+#: blocks/candidate-dashboard/render.php:240
+#: blocks/employer-dashboard/render.php:504
 msgid "Could not save your account."
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:234
-#: blocks/employer-dashboard/render.php:501
+#: blocks/candidate-dashboard/render.php:241
+#: blocks/employer-dashboard/render.php:505
 msgid "Enter your current and new password."
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:235
-#: blocks/employer-dashboard/render.php:502
+#: blocks/candidate-dashboard/render.php:242
+#: blocks/employer-dashboard/render.php:506
 msgid "New password and confirmation do not match."
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:236
-#: blocks/employer-dashboard/render.php:504
+#: blocks/candidate-dashboard/render.php:243
+#: blocks/employer-dashboard/render.php:508
 msgid "Could not update your password."
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:237
+#: blocks/candidate-dashboard/render.php:244
 msgid "Upload failed."
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:238
+#: blocks/candidate-dashboard/render.php:245
 msgid "Upload failed: no attachment returned."
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:239
+#: blocks/candidate-dashboard/render.php:246
 msgid "Failed to upload resume file. Please try again."
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:240
-#: blocks/employer-dashboard/render.php:380
+#: blocks/candidate-dashboard/render.php:247
+#: blocks/employer-dashboard/render.php:384
 #: blocks/employer-registration/render.php:153
 #: blocks/job-form-simple/render.php:277
 #: blocks/job-form/render.php:429
@@ -4300,172 +4334,172 @@ msgstr ""
 msgid "Connection error. Please check your network and try again."
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:241
-#: blocks/employer-dashboard/render.php:382
+#: blocks/candidate-dashboard/render.php:248
+#: blocks/employer-dashboard/render.php:386
 msgid "Connection error. Please try again."
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:242
-#: blocks/employer-dashboard/render.php:381
+#: blocks/candidate-dashboard/render.php:249
+#: blocks/employer-dashboard/render.php:385
 msgid "Connection error."
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:245
-#: blocks/candidate-dashboard/render.php:768
+#: blocks/candidate-dashboard/render.php:252
+#: blocks/candidate-dashboard/render.php:775
 msgid "Withdraw"
 msgstr ""
 
 #. translators: %s: name of the item the menu acts on (a job, resume or company).
-#: blocks/candidate-dashboard/render.php:247
-#: blocks/employer-dashboard/render.php:397
+#: blocks/candidate-dashboard/render.php:254
+#: blocks/employer-dashboard/render.php:401
 #, php-format
 msgid "More actions for %s"
 msgstr ""
 
 #. translators: %s: job title.
-#: blocks/candidate-dashboard/render.php:249
+#: blocks/candidate-dashboard/render.php:256
 #, php-format
 msgid "Withdraw application for %s"
 msgstr ""
 
 #. translators: %s: job title.
-#: blocks/candidate-dashboard/render.php:251
+#: blocks/candidate-dashboard/render.php:258
 #, php-format
 msgid "Remove application for %s"
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:252
-#: blocks/employer-dashboard/render.php:388
+#: blocks/candidate-dashboard/render.php:259
+#: blocks/employer-dashboard/render.php:392
 msgid "Clear all notifications?"
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:253
-#: blocks/employer-dashboard/render.php:389
+#: blocks/candidate-dashboard/render.php:260
+#: blocks/employer-dashboard/render.php:393
 msgid "This permanently removes all of your notifications. This cannot be undone."
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:254
+#: blocks/candidate-dashboard/render.php:261
 #: blocks/company-archive/render.php:268
-#: blocks/employer-dashboard/render.php:390
+#: blocks/employer-dashboard/render.php:394
 #: blocks/job-listings/render.php:586
 #: blocks/job-listings/render.php:809
 msgid "Clear all"
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:255
+#: blocks/candidate-dashboard/render.php:262
 msgid "Could not withdraw application. Please try again."
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:436
-#: blocks/employer-dashboard/render.php:539
+#: blocks/candidate-dashboard/render.php:443
+#: blocks/employer-dashboard/render.php:543
 msgid "Toggle navigation"
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:455
+#: blocks/candidate-dashboard/render.php:462
 msgid "Candidate dashboard navigation"
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:461
+#: blocks/candidate-dashboard/render.php:468
 msgid "My activity"
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:489
+#: blocks/candidate-dashboard/render.php:496
 msgid "Public Resume"
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:521
+#: blocks/candidate-dashboard/render.php:528
 msgid "Moderation"
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:523
-#: blocks/employer-dashboard/render.php:57
+#: blocks/candidate-dashboard/render.php:530
+#: blocks/employer-dashboard/render.php:61
 #: templates/parts/post-job-gate.php:53
 msgid "Review jobs"
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:529
-#: blocks/employer-dashboard/render.php:654
+#: blocks/candidate-dashboard/render.php:536
+#: blocks/employer-dashboard/render.php:658
 msgid "Account"
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:555
-#: blocks/candidate-dashboard/render.php:587
-#: blocks/candidate-dashboard/render.php:675
-#: blocks/candidate-dashboard/render.php:699
-#: blocks/candidate-dashboard/render.php:801
-#: blocks/candidate-dashboard/render.php:869
-#: blocks/candidate-dashboard/render.php:1159
-#: blocks/employer-dashboard/render.php:1487
+#: blocks/candidate-dashboard/render.php:562
+#: blocks/candidate-dashboard/render.php:594
+#: blocks/candidate-dashboard/render.php:682
+#: blocks/candidate-dashboard/render.php:706
+#: blocks/candidate-dashboard/render.php:808
+#: blocks/candidate-dashboard/render.php:876
+#: blocks/candidate-dashboard/render.php:1166
+#: blocks/employer-dashboard/render.php:1491
 msgid "Browse jobs"
 msgstr ""
 
 #. translators: %s: candidate's first name
-#: blocks/candidate-dashboard/render.php:576
+#: blocks/candidate-dashboard/render.php:583
 #, php-format
 msgid "Welcome, %s"
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:581
+#: blocks/candidate-dashboard/render.php:588
 msgid "Here's how to get started:"
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:588
+#: blocks/candidate-dashboard/render.php:595
 msgid "Search and apply to roles that match your skills."
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:595
+#: blocks/candidate-dashboard/render.php:602
 msgid "Build your resume"
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:596
+#: blocks/candidate-dashboard/render.php:603
 msgid "A complete profile gets noticed by employers faster."
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:604
+#: blocks/candidate-dashboard/render.php:611
 msgid "Set up job alerts"
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:605
+#: blocks/candidate-dashboard/render.php:612
 msgid "Get notified when matching roles are posted."
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:644
+#: blocks/candidate-dashboard/render.php:651
 msgid "Next step"
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:646
+#: blocks/candidate-dashboard/render.php:653
 msgid "Add a resume so employers can find you"
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:647
+#: blocks/candidate-dashboard/render.php:654
 msgid "Add skills to your resume so employers can find you"
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:650
+#: blocks/candidate-dashboard/render.php:657
 msgid "Create a job alert to hear about new jobs"
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:674
+#: blocks/candidate-dashboard/render.php:681
 msgid "Jobs you apply to show up here with their status."
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:688
+#: blocks/candidate-dashboard/render.php:695
 msgid "Saved job"
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:697
+#: blocks/candidate-dashboard/render.php:704
 msgid "No saved jobs yet."
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:698
+#: blocks/candidate-dashboard/render.php:705
 msgid "Save jobs to find them here."
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:705
+#: blocks/candidate-dashboard/render.php:712
 msgid "Recommended for you"
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:746
+#: blocks/candidate-dashboard/render.php:753
 #: blocks/company-profile/render.php:394
 #: blocks/featured-jobs/render.php:125
 #: blocks/job-listings/render.php:898
@@ -4476,272 +4510,272 @@ msgstr ""
 msgid "View job"
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:747
+#: blocks/candidate-dashboard/render.php:754
 msgid "Status history"
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:791
+#: blocks/candidate-dashboard/render.php:798
 msgid "Load more applications"
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:792
+#: blocks/candidate-dashboard/render.php:799
 #: blocks/company-profile/render.php:407
-#: blocks/employer-dashboard/render.php:1166
+#: blocks/employer-dashboard/render.php:1170
 #: templates/parts/archive-load-more.php:32
 msgid "Loading&hellip;"
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:799
+#: blocks/candidate-dashboard/render.php:806
 msgid "Apply to a job and follow its progress here."
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:811
+#: blocks/candidate-dashboard/render.php:818
 msgid "Show saved"
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:813
+#: blocks/candidate-dashboard/render.php:820
 msgctxt "saved items switch: saved jobs"
 msgid "Jobs"
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:817
+#: blocks/candidate-dashboard/render.php:824
 msgctxt "saved items switch: saved companies"
 msgid "Companies"
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:855
-#: blocks/candidate-dashboard/render.php:908
-#: blocks/candidate-dashboard/render.php:1018
-#: blocks/employer-dashboard/render.php:920
-#: blocks/employer-dashboard/render.php:1210
-#: blocks/employer-dashboard/render.php:1474
-#: blocks/employer-dashboard/render.php:1518
-#: blocks/employer-dashboard/render.php:1565
+#: blocks/candidate-dashboard/render.php:862
+#: blocks/candidate-dashboard/render.php:915
+#: blocks/candidate-dashboard/render.php:1025
+#: blocks/employer-dashboard/render.php:924
+#: blocks/employer-dashboard/render.php:1214
+#: blocks/employer-dashboard/render.php:1478
+#: blocks/employer-dashboard/render.php:1522
+#: blocks/employer-dashboard/render.php:1569
 msgid "View ↗"
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:866
-#: blocks/employer-dashboard/render.php:1485
+#: blocks/candidate-dashboard/render.php:873
+#: blocks/employer-dashboard/render.php:1489
 msgid "No saved jobs"
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:867
-#: blocks/employer-dashboard/render.php:1486
+#: blocks/candidate-dashboard/render.php:874
+#: blocks/employer-dashboard/render.php:1490
 msgid "Bookmark a job to find it here."
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:919
-#: blocks/employer-dashboard/render.php:1529
+#: blocks/candidate-dashboard/render.php:926
+#: blocks/employer-dashboard/render.php:1533
 msgid "No saved companies"
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:920
-#: blocks/employer-dashboard/render.php:1530
+#: blocks/candidate-dashboard/render.php:927
+#: blocks/employer-dashboard/render.php:1534
 msgid "Bookmark a company to find it here."
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:923
-#: blocks/employer-dashboard/render.php:1531
+#: blocks/candidate-dashboard/render.php:930
+#: blocks/employer-dashboard/render.php:1535
 msgid "Browse Companies"
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:941
+#: blocks/candidate-dashboard/render.php:948
 msgid "+ New Resume"
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:943
+#: blocks/candidate-dashboard/render.php:950
 msgid "Upload CV"
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:954
+#: blocks/candidate-dashboard/render.php:961
 msgid "Resume title"
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:959
+#: blocks/candidate-dashboard/render.php:966
 msgid "e.g. Software Developer"
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:963
+#: blocks/candidate-dashboard/render.php:970
 msgid "Create"
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:989
+#: blocks/candidate-dashboard/render.php:996
 msgid "Only you and employers you apply to can see this file."
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:999
+#: blocks/candidate-dashboard/render.php:1006
 msgid "Open CV"
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:1020
+#: blocks/candidate-dashboard/render.php:1027
 msgid "Replace CV"
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:1037
+#: blocks/candidate-dashboard/render.php:1044
 msgid "Delete this resume?"
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:1055
+#: blocks/candidate-dashboard/render.php:1062
 msgid "No resumes yet"
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:1057
+#: blocks/candidate-dashboard/render.php:1064
 msgid "Build a resume here or upload a CV you already have, using the buttons above."
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:1075
+#: blocks/candidate-dashboard/render.php:1082
 msgid "Resume Builder"
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:1078
+#: blocks/candidate-dashboard/render.php:1085
 msgid "Pick a resume from My Resumes to edit it here, or create a new one to get started."
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:1079
+#: blocks/candidate-dashboard/render.php:1086
 msgid "Go to My Resumes"
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:1096
+#: blocks/candidate-dashboard/render.php:1103
 msgid "New alert"
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:1097
+#: blocks/candidate-dashboard/render.php:1104
 msgid "New matching jobs come by email, in your notifications and to your phone if you use the app."
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:1100
+#: blocks/candidate-dashboard/render.php:1107
 msgid "Keywords"
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:1101
+#: blocks/candidate-dashboard/render.php:1108
 msgid "e.g. product designer"
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:1106
+#: blocks/candidate-dashboard/render.php:1113
 msgid "Any location"
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:1113
+#: blocks/candidate-dashboard/render.php:1120
 msgid "How often"
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:1115
-#: blocks/candidate-dashboard/render.php:1142
+#: blocks/candidate-dashboard/render.php:1122
+#: blocks/candidate-dashboard/render.php:1149
 msgid "Instant"
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:1116
-#: blocks/candidate-dashboard/render.php:1143
+#: blocks/candidate-dashboard/render.php:1123
+#: blocks/candidate-dashboard/render.php:1150
 msgid "Daily"
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:1117
-#: blocks/candidate-dashboard/render.php:1144
+#: blocks/candidate-dashboard/render.php:1124
+#: blocks/candidate-dashboard/render.php:1151
 msgid "Weekly"
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:1120
+#: blocks/candidate-dashboard/render.php:1127
 msgid "Save alert"
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:1141
+#: blocks/candidate-dashboard/render.php:1148
 msgid "Alert frequency"
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:1156
+#: blocks/candidate-dashboard/render.php:1163
 msgid "No job alerts yet"
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:1157
+#: blocks/candidate-dashboard/render.php:1164
 msgid "Create one above, or search for jobs and click \"Alert me\" to hear when matching jobs are posted."
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:1168
+#: blocks/candidate-dashboard/render.php:1175
 msgid "My Profile"
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:1176
+#: blocks/candidate-dashboard/render.php:1183
 msgid "Change email in Settings"
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:1176
+#: blocks/candidate-dashboard/render.php:1183
 msgid "Change"
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:1181
+#: blocks/candidate-dashboard/render.php:1188
 msgid "Employers see your photo, skills and experience from your resume."
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:1182
+#: blocks/candidate-dashboard/render.php:1189
 msgid "Edit my resume"
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:1186
+#: blocks/candidate-dashboard/render.php:1193
 msgid "Phone"
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:1191
+#: blocks/candidate-dashboard/render.php:1198
 msgid "e.g. +1 555 123 4567"
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:1203
+#: blocks/candidate-dashboard/render.php:1210
 msgid "e.g. Bengaluru, India"
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:1210
-#: blocks/candidate-dashboard/render.php:1218
+#: blocks/candidate-dashboard/render.php:1217
+#: blocks/candidate-dashboard/render.php:1225
 msgid "Bio / About me"
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:1211
+#: blocks/candidate-dashboard/render.php:1218
 msgid "Tell employers about yourself…"
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:1239
-#: blocks/employer-dashboard/render.php:1376
+#: blocks/candidate-dashboard/render.php:1246
+#: blocks/employer-dashboard/render.php:1380
 msgid "Save Profile"
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:1250
-#: blocks/employer-dashboard/render.php:1588
+#: blocks/candidate-dashboard/render.php:1257
+#: blocks/employer-dashboard/render.php:1592
 msgid "Account Settings"
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:1257
-#: blocks/employer-dashboard/render.php:1595
+#: blocks/candidate-dashboard/render.php:1264
+#: blocks/employer-dashboard/render.php:1599
 msgid "Display Name"
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:1266
-#: blocks/candidate-dashboard/render.php:1283
-#: blocks/employer-dashboard/render.php:1604
-#: blocks/employer-dashboard/render.php:1621
+#: blocks/candidate-dashboard/render.php:1273
+#: blocks/candidate-dashboard/render.php:1290
+#: blocks/employer-dashboard/render.php:1608
+#: blocks/employer-dashboard/render.php:1625
 #: modules/account/class-credential-guard.php:94
 msgid "Current password"
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:1268
-#: blocks/employer-dashboard/render.php:1606
+#: blocks/candidate-dashboard/render.php:1275
+#: blocks/employer-dashboard/render.php:1610
 msgid "Needed only if you change your email."
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:1276
-#: blocks/employer-dashboard/render.php:1614
+#: blocks/candidate-dashboard/render.php:1283
+#: blocks/employer-dashboard/render.php:1618
 msgid "Change Password"
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:1287
-#: blocks/employer-dashboard/render.php:1625
+#: blocks/candidate-dashboard/render.php:1294
+#: blocks/employer-dashboard/render.php:1629
 msgid "New Password"
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:1291
-#: blocks/employer-dashboard/render.php:1629
+#: blocks/candidate-dashboard/render.php:1298
+#: blocks/employer-dashboard/render.php:1633
 msgid "Confirm New Password"
 msgstr ""
 
-#: blocks/candidate-dashboard/render.php:1295
-#: blocks/employer-dashboard/render.php:1633
+#: blocks/candidate-dashboard/render.php:1302
+#: blocks/employer-dashboard/render.php:1637
 msgid "Update password"
 msgstr ""
 
@@ -4816,7 +4850,7 @@ msgid "Save this company"
 msgstr ""
 
 #: blocks/company-profile/render.php:231
-#: blocks/employer-dashboard/render.php:1351
+#: blocks/employer-dashboard/render.php:1355
 msgid "LinkedIn"
 msgstr ""
 
@@ -4838,7 +4872,7 @@ msgid "Founded"
 msgstr ""
 
 #: blocks/company-profile/render.php:291
-#: blocks/employer-registration/render.php:359
+#: blocks/employer-registration/render.php:365
 #: blocks/job-single/render.php:919
 msgid "Headquarters"
 msgstr ""
@@ -4873,8 +4907,8 @@ msgid "%1$s · %2$s"
 msgstr ""
 
 #: blocks/employer-dashboard/render.php:25
-#: blocks/employer-dashboard/render.php:47
-#: core/class-plugin.php:774
+#: blocks/employer-dashboard/render.php:48
+#: core/class-plugin.php:777
 msgid "Employer dashboard"
 msgstr ""
 
@@ -4882,29 +4916,37 @@ msgstr ""
 msgid "Sign in to post jobs and review applicants."
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:49
+#: blocks/employer-dashboard/render.php:51
 msgid "The employer dashboard is for employers. This is a candidate account: manage your applications and resumes from your candidate dashboard, or sign in with an employer account to hire."
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:50
+#: blocks/employer-dashboard/render.php:52
+msgid "The employer dashboard is for employers. This is a candidate account: manage your applications from your candidate dashboard, or sign in with an employer account to hire."
+msgstr ""
+
+#: blocks/employer-dashboard/render.php:53
 msgid "You review jobs on this board. The employer dashboard is for employers who post them."
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:51
+#: blocks/employer-dashboard/render.php:54
 msgid "The employer dashboard is for employers. If you are hiring, register as an employer. Otherwise, manage your applications and resumes from your candidate dashboard."
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:64
+#: blocks/employer-dashboard/render.php:55
+msgid "The employer dashboard is for employers. If you are hiring, register as an employer. Otherwise, manage your applications from your candidate dashboard."
+msgstr ""
+
+#: blocks/employer-dashboard/render.php:68
 #: templates/parts/post-job-gate.php:42
 msgid "Register as an employer"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:72
+#: blocks/employer-dashboard/render.php:76
 msgid "Go to Candidate Dashboard"
 msgstr ""
 
 #. translators: %1$s: number of jobs that have applications, already localised.
-#: blocks/employer-dashboard/render.php:160
+#: blocks/employer-dashboard/render.php:164
 #, php-format
 msgid "%1$s job with applications"
 msgid_plural "%1$s jobs with applications"
@@ -4912,21 +4954,21 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: number of jobs matching the search (filled in client-side). 2: total number of jobs, already localised.
-#: blocks/employer-dashboard/render.php:162
+#: blocks/employer-dashboard/render.php:166
 #, php-format
 msgid "%1$s of %2$s job"
 msgid_plural "%1$s of %2$s jobs"
 msgstr[0] ""
 msgstr[1] ""
 
-#: blocks/employer-dashboard/render.php:188
+#: blocks/employer-dashboard/render.php:192
 #: blocks/employer-registration/render.php:106
 #: core/class-company-meta-shape.php:315
 msgid "5,000+ employees"
 msgstr ""
 
 #. translators: %s: number of applications, already localised.
-#: blocks/employer-dashboard/render.php:219
+#: blocks/employer-dashboard/render.php:223
 #, php-format
 msgid "%s application waiting for review"
 msgid_plural "%s applications waiting for review"
@@ -4934,128 +4976,128 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: star rating 1-5.
-#: blocks/employer-dashboard/render.php:304
+#: blocks/employer-dashboard/render.php:308
 #, php-format
 msgid "%d star"
 msgid_plural "%d stars"
 msgstr[0] ""
 msgstr[1] ""
 
-#: blocks/employer-dashboard/render.php:373
+#: blocks/employer-dashboard/render.php:377
 msgid "Could not load your jobs."
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:374
+#: blocks/employer-dashboard/render.php:378
 msgid "Could not load applications."
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:375
+#: blocks/employer-dashboard/render.php:379
 msgid "Connection error loading applications."
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:377
-#: blocks/employer-dashboard/render.php:1324
-#: blocks/employer-dashboard/render.php:1353
-#: blocks/employer-dashboard/render.php:1358
+#: blocks/employer-dashboard/render.php:381
+#: blocks/employer-dashboard/render.php:1328
+#: blocks/employer-dashboard/render.php:1357
+#: blocks/employer-dashboard/render.php:1362
 #: core/class-form-custom-fields.php:819
 #: core/class-text.php:447
 msgid "Enter a full web address, like https://example.com"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:379
+#: blocks/employer-dashboard/render.php:383
 msgid "Please save your company profile before uploading a logo."
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:385
+#: blocks/employer-dashboard/render.php:389
 msgid "Could not load saved resumes."
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:391
+#: blocks/employer-dashboard/render.php:395
 msgid "Close this job?"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:392
+#: blocks/employer-dashboard/render.php:396
 msgid "It leaves the job listings and stops taking applications. Applicants you have not hired or rejected are told the position is closed."
 msgstr ""
 
 #. translators: %s: a date, already formatted for the site.
-#: blocks/employer-dashboard/render.php:400
+#: blocks/employer-dashboard/render.php:404
 #, php-format
 msgid "Closes %s"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:401
-#: blocks/employer-dashboard/render.php:1025
+#: blocks/employer-dashboard/render.php:405
+#: blocks/employer-dashboard/render.php:1029
 msgid "No applications with this status."
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:402
+#: blocks/employer-dashboard/render.php:406
 msgid "No applications this week."
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:403
+#: blocks/employer-dashboard/render.php:407
 msgid "Remove this company?"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:404
+#: blocks/employer-dashboard/render.php:408
 msgid "Its page goes offline and its live jobs close; their applicants are told. Jobs waiting for review go back to draft. A site admin can restore the company, but closed jobs stay closed until you reopen them."
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:405
+#: blocks/employer-dashboard/render.php:409
 msgid "Remove company"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:406
+#: blocks/employer-dashboard/render.php:410
 msgid "Close job"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:410
-#: blocks/employer-dashboard/render.php:576
-#: blocks/employer-dashboard/render.php:833
+#: blocks/employer-dashboard/render.php:414
+#: blocks/employer-dashboard/render.php:580
+#: blocks/employer-dashboard/render.php:837
 msgid "My Jobs"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:417
-#: blocks/employer-dashboard/render.php:1494
+#: blocks/employer-dashboard/render.php:421
+#: blocks/employer-dashboard/render.php:1498
 #: modules/gdpr/class-gdpr-module.php:639
 msgid "Saved companies"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:418
-#: blocks/employer-dashboard/render.php:646
-#: blocks/employer-dashboard/render.php:1541
+#: blocks/employer-dashboard/render.php:422
+#: blocks/employer-dashboard/render.php:650
+#: blocks/employer-dashboard/render.php:1545
 #: modules/gdpr/class-gdpr-module.php:640
 msgid "Saved resumes"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:421
-#: blocks/employer-dashboard/render.php:605
-#: blocks/employer-dashboard/render.php:608
-#: blocks/employer-dashboard/render.php:745
-#: blocks/employer-dashboard/render.php:1647
+#: blocks/employer-dashboard/render.php:425
+#: blocks/employer-dashboard/render.php:609
+#: blocks/employer-dashboard/render.php:612
+#: blocks/employer-dashboard/render.php:749
+#: blocks/employer-dashboard/render.php:1651
 msgid "Credits"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:424
+#: blocks/employer-dashboard/render.php:428
 msgid "Uploading…"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:425
+#: blocks/employer-dashboard/render.php:429
 msgid "Change Logo"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:426
+#: blocks/employer-dashboard/render.php:430
 msgid "Upload Logo"
 msgstr ""
 
 #. translators: %1$s: applicant name.
-#: blocks/employer-dashboard/render.php:429
+#: blocks/employer-dashboard/render.php:433
 #, php-format
 msgid "View application from %1$s"
 msgstr ""
 
 #. translators: %1$s: number of credits added to the employer's balance, already localised.
-#: blocks/employer-dashboard/render.php:434
+#: blocks/employer-dashboard/render.php:438
 #, php-format
 msgid "%1$s credit added to your balance."
 msgid_plural "%1$s credits added to your balance."
@@ -5063,434 +5105,434 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %1$s: number of credits left on the employer's balance, already localised.
-#: blocks/employer-dashboard/render.php:439
+#: blocks/employer-dashboard/render.php:443
 #, php-format
 msgid "Low balance: %1$s credit left."
 msgid_plural "Low balance: %1$s credits left."
 msgstr[0] ""
 msgstr[1] ""
 
-#: blocks/employer-dashboard/render.php:444
+#: blocks/employer-dashboard/render.php:448
 msgid "Rank by AI fit"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:445
+#: blocks/employer-dashboard/render.php:449
 msgid "Ranking…"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:448
+#: blocks/employer-dashboard/render.php:452
 msgid "Not scored"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:451
+#: blocks/employer-dashboard/render.php:455
 #: modules/applications/class-application-status.php:223
 #: modules/gdpr/class-gdpr-module.php:501
 msgid "Submitted"
 msgstr ""
 
 #. translators: %s: number of applications.
-#: blocks/employer-dashboard/render.php:453
+#: blocks/employer-dashboard/render.php:457
 #, php-format
 msgid "Not on the board (closed, withdrawn or removed): %s"
 msgstr ""
 
 #. translators: %s: applicant's name.
-#: blocks/employer-dashboard/render.php:455
+#: blocks/employer-dashboard/render.php:459
 #, php-format
 msgid "%s withdrew this application."
 msgstr ""
 
 #. translators: %s: applicant's name.
-#: blocks/employer-dashboard/render.php:457
+#: blocks/employer-dashboard/render.php:461
 #, php-format
 msgid "Mark %s as Hired?"
 msgstr ""
 
 #. translators: %s: applicant's name.
-#: blocks/employer-dashboard/render.php:459
+#: blocks/employer-dashboard/render.php:463
 #, php-format
 msgid "Mark %s as Rejected?"
 msgstr ""
 
 #. translators: %s: applicant's name.
-#: blocks/employer-dashboard/render.php:461
+#: blocks/employer-dashboard/render.php:465
 #, php-format
 msgid "%s gets an email saying they were hired. You cannot undo this."
 msgstr ""
 
 #. translators: %s: applicant's name.
-#: blocks/employer-dashboard/render.php:463
+#: blocks/employer-dashboard/render.php:467
 #, php-format
 msgid "%s gets an email saying they were not selected. You cannot undo this."
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:464
+#: blocks/employer-dashboard/render.php:468
 #: modules/applications/widgets/class-quick-actions.php:105
 msgid "Mark Hired"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:465
+#: blocks/employer-dashboard/render.php:469
 msgid "Mark Rejected"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:467
+#: blocks/employer-dashboard/render.php:471
 msgid "Co-owner"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:468
+#: blocks/employer-dashboard/render.php:472
 msgid "No Employer account matches that name or email."
 msgstr ""
 
 #. translators: %s: person's name.
-#: blocks/employer-dashboard/render.php:470
+#: blocks/employer-dashboard/render.php:474
 #, php-format
 msgid "Remove %s as co-owner"
 msgstr ""
 
 #. translators: %s: person's name.
-#: blocks/employer-dashboard/render.php:472
+#: blocks/employer-dashboard/render.php:476
 #, php-format
 msgid "Add %s as co-owner"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:473
-#: blocks/employer-dashboard/render.php:986
+#: blocks/employer-dashboard/render.php:477
+#: blocks/employer-dashboard/render.php:990
 #: modules/applications/class-application-status.php:224
 msgid "Reviewing"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:475
-#: blocks/employer-dashboard/render.php:998
+#: blocks/employer-dashboard/render.php:479
+#: blocks/employer-dashboard/render.php:1002
 #: modules/applications/class-application-status.php:229
 msgid "Hired"
 msgstr ""
 
 #. translators: %s: number of credits. Label form: the number is filled in on the page, so one string must fit every count.
-#: blocks/employer-dashboard/render.php:488
+#: blocks/employer-dashboard/render.php:492
 #, php-format
 msgid "Featured jobs list first. Credits this uses from your balance: %s."
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:489
+#: blocks/employer-dashboard/render.php:493
 msgid "Feature this job?"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:490
+#: blocks/employer-dashboard/render.php:494
 msgid "Feature job"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:493
+#: blocks/employer-dashboard/render.php:497
 msgid "Status updated. The candidate has been notified."
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:494
+#: blocks/employer-dashboard/render.php:498
 msgid "No change. The candidate was not notified."
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:495
+#: blocks/employer-dashboard/render.php:499
 msgid "Status updated. This applicant left no email address, so they were not notified."
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:496
+#: blocks/employer-dashboard/render.php:500
 msgid "Could not update the status. Please try again."
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:565
+#: blocks/employer-dashboard/render.php:569
 msgid "Dashboard navigation"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:597
+#: blocks/employer-dashboard/render.php:601
 msgid "Public Page"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:613
+#: blocks/employer-dashboard/render.php:617
 msgid "Balance"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:636
+#: blocks/employer-dashboard/render.php:640
 msgctxt "saved items menu: saved jobs"
 msgid "Jobs"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:640
+#: blocks/employer-dashboard/render.php:644
 msgctxt "saved items menu: saved companies"
 msgid "Companies"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:646
+#: blocks/employer-dashboard/render.php:650
 msgctxt "saved items menu: saved resumes"
 msgid "Resumes"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:690
+#: blocks/employer-dashboard/render.php:694
 msgid "Welcome! Let's get you set up."
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:691
+#: blocks/employer-dashboard/render.php:695
 msgid "Create your company profile to start posting jobs and receiving applications."
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:693
-#: blocks/employer-dashboard/render.php:866
+#: blocks/employer-dashboard/render.php:697
+#: blocks/employer-dashboard/render.php:870
 msgid "Set Up Company Profile"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:698
+#: blocks/employer-dashboard/render.php:702
 msgid "Your company is ready."
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:699
+#: blocks/employer-dashboard/render.php:703
 msgid "Post your first job to start receiving applications."
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:701
-#: blocks/employer-dashboard/render.php:884
+#: blocks/employer-dashboard/render.php:705
+#: blocks/employer-dashboard/render.php:888
 msgid "Post Your First Job"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:719
+#: blocks/employer-dashboard/render.php:723
 msgid "Buy more"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:728
+#: blocks/employer-dashboard/render.php:732
 msgid "Total Jobs"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:732
-#: blocks/employer-dashboard/render.php:839
+#: blocks/employer-dashboard/render.php:736
+#: blocks/employer-dashboard/render.php:843
 msgid "Live"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:740
+#: blocks/employer-dashboard/render.php:744
 msgid "New This Week"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:754
+#: blocks/employer-dashboard/render.php:758
 msgid "Needs attention"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:759
+#: blocks/employer-dashboard/render.php:763
 msgid "Review"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:764
+#: blocks/employer-dashboard/render.php:768
 msgid "Manage"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:768
+#: blocks/employer-dashboard/render.php:772
 msgid "Nothing needs your attention right now."
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:795
+#: blocks/employer-dashboard/render.php:799
 msgid "Manage all →"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:809
+#: blocks/employer-dashboard/render.php:813
 msgid "No active jobs."
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:820
+#: blocks/employer-dashboard/render.php:824
 msgid "Filter by company"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:821
+#: blocks/employer-dashboard/render.php:825
 msgid "All companies"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:837
+#: blocks/employer-dashboard/render.php:841
 msgid "Filter by status"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:846
+#: blocks/employer-dashboard/render.php:850
 msgid "Search your jobs"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:846
-#: blocks/employer-dashboard/render.php:950
+#: blocks/employer-dashboard/render.php:850
+#: blocks/employer-dashboard/render.php:954
 #: blocks/job-listings/render.php:544
 #: blocks/job-search-hero/render.php:21
 #: blocks/job-search/render.php:49
 msgid "Search jobs…"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:847
+#: blocks/employer-dashboard/render.php:851
 #: blocks/job-listings/render.php:545
 msgid "Sort jobs"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:849
+#: blocks/employer-dashboard/render.php:853
 msgid "Newest"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:850
+#: blocks/employer-dashboard/render.php:854
 msgid "Most applicants"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:851
+#: blocks/employer-dashboard/render.php:855
 msgid "Closing soon"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:856
-#: blocks/employer-dashboard/render.php:1013
+#: blocks/employer-dashboard/render.php:860
+#: blocks/employer-dashboard/render.php:1017
 msgid "Loading"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:864
+#: blocks/employer-dashboard/render.php:868
 msgid "Set up your company"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:865
+#: blocks/employer-dashboard/render.php:869
 msgid "Add your company profile before posting jobs."
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:870
+#: blocks/employer-dashboard/render.php:874
 #: blocks/job-form-simple/render.php:355
 #: blocks/job-form/render.php:577
 #: blocks/job-form/render.php:1128
 msgid "Buy credits"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:875
+#: blocks/employer-dashboard/render.php:879
 msgid "Post your first job and it will appear here."
 msgstr ""
 
 #. translators: %s: company names, comma separated.
-#: blocks/employer-dashboard/render.php:880
+#: blocks/employer-dashboard/render.php:884
 #, php-format
 msgid "You co-own %s. Its jobs show here once their Company field names it; no job is linked yet."
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:889
+#: blocks/employer-dashboard/render.php:893
 msgid "No jobs match these filters"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:890
+#: blocks/employer-dashboard/render.php:894
 msgid "Try another status or clear the search."
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:905
+#: blocks/employer-dashboard/render.php:909
 #: blocks/job-listings/render.php:874
 #: blocks/job-single/render.php:454
 msgid "Featured"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:913
+#: blocks/employer-dashboard/render.php:917
 msgid "Pipeline"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:922
+#: blocks/employer-dashboard/render.php:926
 #: integrations/companions/class-product-pages.php:76
 msgid "Feature"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:924
+#: blocks/employer-dashboard/render.php:928
 #: blocks/job-form/render.php:580
 msgid "Resubmit"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:925
+#: blocks/employer-dashboard/render.php:929
 msgid "Reopen"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:926
+#: blocks/employer-dashboard/render.php:930
 msgid "Close"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:950
+#: blocks/employer-dashboard/render.php:954
 msgid "Search applications by job"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:965
+#: blocks/employer-dashboard/render.php:969
 msgid "No jobs match your search."
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:970
+#: blocks/employer-dashboard/render.php:974
 #: blocks/job-listings/index.js:143
 #: blocks/job-search-hero/index.js:30
 #: blocks/job-search-hero/index.js:32
 msgid "Layout"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:971
-#: core/class-plugin.php:1244
+#: blocks/employer-dashboard/render.php:975
+#: core/class-plugin.php:1247
 #: blocks/job-listings/index.js:63
 #: blocks/job-listings/index.js:147
 msgid "List"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:972
+#: blocks/employer-dashboard/render.php:976
 msgid "Board"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:974
+#: blocks/employer-dashboard/render.php:978
 msgid "Export CSV"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:1006
+#: blocks/employer-dashboard/render.php:1010
 msgid "Remove filter: this week"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:1007
+#: blocks/employer-dashboard/render.php:1011
 msgid "This week"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:1021
+#: blocks/employer-dashboard/render.php:1025
 msgid "Applications to your jobs arrive here, newest first."
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:1052
+#: blocks/employer-dashboard/render.php:1056
 msgid "Pick an applicant"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:1053
+#: blocks/employer-dashboard/render.php:1057
 msgid "Their answers, resume and your team notes open here."
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:1056
+#: blocks/employer-dashboard/render.php:1060
 msgid "← All applicants"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:1076
+#: blocks/employer-dashboard/render.php:1080
 msgid "Their email, cover letter, answers and resume are no longer shared with you. Your team's rating and notes stay here."
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:1080
+#: blocks/employer-dashboard/render.php:1084
 msgid "AI fit"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:1085
+#: blocks/employer-dashboard/render.php:1089
 msgid "Rating and notes"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:1086
+#: blocks/employer-dashboard/render.php:1090
 msgid "Only your hiring team sees these."
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:1087
+#: blocks/employer-dashboard/render.php:1091
 msgid "Rating"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:1091
+#: blocks/employer-dashboard/render.php:1095
 msgid "Not rated"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:1098
+#: blocks/employer-dashboard/render.php:1102
 msgid "Delete note"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:1102
+#: blocks/employer-dashboard/render.php:1106
 msgid "Add a note"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:1103
+#: blocks/employer-dashboard/render.php:1107
 msgid "Add a note for your team…"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:1104
+#: blocks/employer-dashboard/render.php:1108
 msgid "Add note"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:1107
+#: blocks/employer-dashboard/render.php:1111
 #: blocks/job-single/render.php:1157
 #: blocks/job-single/render.php:1176
 #: core/class-applications-csv.php:104
@@ -5500,174 +5542,174 @@ msgstr ""
 msgid "Cover letter"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:1109
+#: blocks/employer-dashboard/render.php:1113
 #: modules/applications/widgets/class-cover-letter.php:80
 msgid "No cover letter submitted."
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:1112
+#: blocks/employer-dashboard/render.php:1116
 #: modules/applications/widgets/class-custom-answers.php:43
 #: modules/applications/widgets/class-custom-answers.php:92
 msgid "Application answers"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:1122
+#: blocks/employer-dashboard/render.php:1126
 #: blocks/job-single/render.php:1114
 #: modules/applications/widgets/class-resume-preview.php:85
 #: modules/candidates/class-candidates-module.php:245
 msgid "Resume"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:1125
+#: blocks/employer-dashboard/render.php:1129
 msgid "Download Resume"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:1150
+#: blocks/employer-dashboard/render.php:1154
 msgid "Move to"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:1165
+#: blocks/employer-dashboard/render.php:1169
 msgid "Load more applicants"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:1178
+#: blocks/employer-dashboard/render.php:1182
 msgid "Every company you hire for. Post a Job, My Jobs and Applications cover all of them; your main company is the one Post a Job picks first."
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:1182
+#: blocks/employer-dashboard/render.php:1186
 msgid "No company yet"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:1183
+#: blocks/employer-dashboard/render.php:1187
 msgid "Add the company you hire for. Candidates see its name, logo and profile on every job."
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:1197
+#: blocks/employer-dashboard/render.php:1201
 msgid "Main company"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:1204
+#: blocks/employer-dashboard/render.php:1208
 msgid "Edit profile"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:1211
+#: blocks/employer-dashboard/render.php:1215
 msgid "Make main"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:1223
+#: blocks/employer-dashboard/render.php:1227
 msgid "Add a company"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:1223
+#: blocks/employer-dashboard/render.php:1227
 msgid "Company Profile"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:1225
+#: blocks/employer-dashboard/render.php:1229
 msgid "← All companies"
 msgstr ""
 
 #. translators: %s: company name
-#: blocks/employer-dashboard/render.php:1233
+#: blocks/employer-dashboard/render.php:1237
 #, php-format
 msgid "Editing %s, your main company."
 msgstr ""
 
 #. translators: %s: company name
-#: blocks/employer-dashboard/render.php:1235
+#: blocks/employer-dashboard/render.php:1239
 #, php-format
 msgid "Editing %s."
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:1240
+#: blocks/employer-dashboard/render.php:1244
 msgid "Your main company stays the same. After saving you can add the logo."
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:1247
+#: blocks/employer-dashboard/render.php:1251
 msgid "Company Logo"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:1258
+#: blocks/employer-dashboard/render.php:1262
 msgid "Save your company profile first to enable logo upload."
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:1265
+#: blocks/employer-dashboard/render.php:1269
 msgid "Tagline"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:1266
+#: blocks/employer-dashboard/render.php:1270
 msgid "One-line description shown on listings"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:1271
-#: blocks/employer-dashboard/render.php:1279
+#: blocks/employer-dashboard/render.php:1275
+#: blocks/employer-dashboard/render.php:1283
 #: blocks/job-single/render.php:867
 msgid "About the company"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:1272
+#: blocks/employer-dashboard/render.php:1276
 msgid "What does your company do? Mission, products, culture…"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:1318
+#: blocks/employer-dashboard/render.php:1322
 msgid "HQ Location"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:1319
-#: blocks/employer-registration/render.php:360
+#: blocks/employer-dashboard/render.php:1323
+#: blocks/employer-registration/render.php:366
 msgid "e.g. San Francisco, CA"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:1346
+#: blocks/employer-dashboard/render.php:1350
 msgid "e.g. 2012"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:1356
+#: blocks/employer-dashboard/render.php:1360
 msgid "X (Twitter)"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:1373
+#: blocks/employer-dashboard/render.php:1377
 msgid "Profile saved successfully."
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:1383
+#: blocks/employer-dashboard/render.php:1387
 msgid "Live Preview"
 msgstr ""
 
 #. translators: %s: company name.
-#: blocks/employer-dashboard/render.php:1404
+#: blocks/employer-dashboard/render.php:1408
 #, php-format
 msgid "Co-owners manage this company with you: they see and edit every job linked to %s, review its applications and can feature its jobs."
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:1422
+#: blocks/employer-dashboard/render.php:1426
 msgid "Matching employers"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:1432
+#: blocks/employer-dashboard/render.php:1436
 msgid "Search by name, or type a full email address. Only Employer accounts can be added. A co-owner sees the jobs linked to this company, so check each job's Company field is set."
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:1464
+#: blocks/employer-dashboard/render.php:1468
 msgid "Bookmarked job"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:1508
+#: blocks/employer-dashboard/render.php:1512
 msgid "Bookmarked company"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:1555
+#: blocks/employer-dashboard/render.php:1559
 msgid "Bookmarked resume"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:1576
+#: blocks/employer-dashboard/render.php:1580
 msgid "No saved resumes"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:1577
+#: blocks/employer-dashboard/render.php:1581
 msgid "Bookmark a candidate to find it here."
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:1579
+#: blocks/employer-dashboard/render.php:1583
 msgid "Browse Candidates"
 msgstr ""
 
@@ -5767,123 +5809,131 @@ msgstr ""
 msgid "You are now logged in as an employer. Set up your company profile to start posting jobs."
 msgstr ""
 
-#: blocks/employer-registration/render.php:179
+#: blocks/employer-registration/render.php:181
 msgid "Your account can now apply to jobs. Start browsing jobs and building your resume."
 msgstr ""
 
-#: blocks/employer-registration/render.php:179
+#: blocks/employer-registration/render.php:181
 msgid "You are now logged in as a candidate. Start browsing jobs and building your resume."
 msgstr ""
 
-#: blocks/employer-registration/render.php:182
+#: blocks/employer-registration/render.php:183
+msgid "Your account can now apply to jobs. Start browsing jobs."
+msgstr ""
+
+#: blocks/employer-registration/render.php:183
+msgid "You are now logged in as a candidate. Start browsing jobs."
+msgstr ""
+
+#: blocks/employer-registration/render.php:188
 msgid "Go to Dashboard"
 msgstr ""
 
 #. translators: %s: site name.
-#: blocks/employer-registration/render.php:198
+#: blocks/employer-registration/render.php:204
 #, php-format
 msgid "Join %s"
 msgstr ""
 
-#: blocks/employer-registration/render.php:203
-#: blocks/employer-registration/render.php:236
+#: blocks/employer-registration/render.php:209
+#: blocks/employer-registration/render.php:242
 msgid "Already have an account?"
 msgstr ""
 
-#: blocks/employer-registration/render.php:207
+#: blocks/employer-registration/render.php:213
 msgid "I want to…"
 msgstr ""
 
-#: blocks/employer-registration/render.php:209
-#: blocks/employer-registration/render.php:211
+#: blocks/employer-registration/render.php:215
+#: blocks/employer-registration/render.php:217
 msgid "Find a Job"
 msgstr ""
 
-#: blocks/employer-registration/render.php:212
+#: blocks/employer-registration/render.php:218
 msgid "Browse jobs, apply, and build your resume"
 msgstr ""
 
-#: blocks/employer-registration/render.php:212
+#: blocks/employer-registration/render.php:218
 msgid "Browse jobs, apply, and track your applications"
 msgstr ""
 
-#: blocks/employer-registration/render.php:214
-#: blocks/employer-registration/render.php:216
+#: blocks/employer-registration/render.php:220
+#: blocks/employer-registration/render.php:222
 msgid "Hire Talent"
 msgstr ""
 
-#: blocks/employer-registration/render.php:217
+#: blocks/employer-registration/render.php:223
 msgid "Post jobs, manage applications, and find candidates"
 msgstr ""
 
-#: blocks/employer-registration/render.php:217
+#: blocks/employer-registration/render.php:223
 msgid "Post jobs, review applicants, and manage hiring"
 msgstr ""
 
-#: blocks/employer-registration/render.php:225
+#: blocks/employer-registration/render.php:231
 msgid "Back"
 msgstr ""
 
-#: blocks/employer-registration/render.php:245
+#: blocks/employer-registration/render.php:251
 #: blocks/job-form-simple/render.php:312
 #: blocks/job-form/render.php:1157
 #: blocks/job-single/render.php:1268
 msgid "Leave this field blank"
 msgstr ""
 
-#: blocks/employer-registration/render.php:250
+#: blocks/employer-registration/render.php:256
 msgid "First Name"
 msgstr ""
 
-#: blocks/employer-registration/render.php:267
+#: blocks/employer-registration/render.php:273
 msgid "Last Name"
 msgstr ""
 
 #. translators: %s: user's display name.
-#: blocks/employer-registration/render.php:306
+#: blocks/employer-registration/render.php:312
 #, php-format
 msgid "Continuing as %s. Your account will be linked to this role."
 msgstr ""
 
-#: blocks/employer-registration/render.php:329
+#: blocks/employer-registration/render.php:335
 #: import/class-wpjm-importer.php:127
 msgid "Company website"
 msgstr ""
 
-#: blocks/employer-registration/render.php:349
+#: blocks/employer-registration/render.php:355
 #: core/class-form-custom-fields.php:699
 msgid "Select…"
 msgstr ""
 
-#: blocks/employer-registration/render.php:366
+#: blocks/employer-registration/render.php:372
 msgid "Password"
 msgstr ""
 
-#: blocks/employer-registration/render.php:381
+#: blocks/employer-registration/render.php:387
 msgid "Minimum 8 characters"
 msgstr ""
 
-#: blocks/employer-registration/render.php:392
+#: blocks/employer-registration/render.php:398
 #: core/class-content-wall.php:416
 msgid "Continue"
 msgstr ""
 
-#: blocks/employer-registration/render.php:392
+#: blocks/employer-registration/render.php:398
 msgid "Create Account"
 msgstr ""
 
-#: blocks/employer-registration/render.php:393
+#: blocks/employer-registration/render.php:399
 msgid "Creating account…"
 msgstr ""
 
 #. translators: 1: privacy policy link open, 2: link close
-#: blocks/employer-registration/render.php:402
+#: blocks/employer-registration/render.php:408
 #, php-format
 msgid "By continuing you agree to our %1$sPrivacy Policy%2$s."
 msgstr ""
 
 #. translators: 1: privacy policy link open, 2: link close
-#: blocks/employer-registration/render.php:404
+#: blocks/employer-registration/render.php:410
 #, php-format
 msgid "By creating an account you agree to our %1$sPrivacy Policy%2$s."
 msgstr ""
@@ -6249,7 +6299,7 @@ msgid "Text formatting"
 msgstr ""
 
 #: blocks/job-form/editor-toolbar.php:19
-#: core/class-plugin.php:1250
+#: core/class-plugin.php:1253
 msgid "Bold"
 msgstr ""
 
@@ -6259,7 +6309,7 @@ msgid "B"
 msgstr ""
 
 #: blocks/job-form/editor-toolbar.php:20
-#: core/class-plugin.php:1251
+#: core/class-plugin.php:1254
 msgid "Italic"
 msgstr ""
 
@@ -6273,7 +6323,7 @@ msgid "Bulleted list"
 msgstr ""
 
 #: blocks/job-form/editor-toolbar.php:22
-#: core/class-plugin.php:1249
+#: core/class-plugin.php:1252
 msgid "Link"
 msgstr ""
 
@@ -8070,137 +8120,137 @@ msgstr ""
 msgid "This page is not available right now."
 msgstr ""
 
-#: core/class-plugin.php:581
+#: core/class-plugin.php:584
 msgid "Job Archive"
 msgstr ""
 
-#: core/class-plugin.php:582
+#: core/class-plugin.php:585
 msgid "Company Archive"
 msgstr ""
 
-#: core/class-plugin.php:588
+#: core/class-plugin.php:591
 msgid "Job Category Archive"
 msgstr ""
 
-#: core/class-plugin.php:589
+#: core/class-plugin.php:592
 msgid "Job Type Archive"
 msgstr ""
 
-#: core/class-plugin.php:590
+#: core/class-plugin.php:593
 msgid "Job Tag Archive"
 msgstr ""
 
-#: core/class-plugin.php:591
+#: core/class-plugin.php:594
 msgid "Job Location Archive"
 msgstr ""
 
-#: core/class-plugin.php:592
+#: core/class-plugin.php:595
 msgid "Experience Level Archive"
 msgstr ""
 
-#: core/class-plugin.php:751
+#: core/class-plugin.php:754
 msgid "Full Job Board"
 msgstr ""
 
-#: core/class-plugin.php:752
+#: core/class-plugin.php:755
 msgid "Search bar, filters, and job listings grid  -  the complete job board page."
 msgstr ""
 
-#: core/class-plugin.php:767
+#: core/class-plugin.php:770
 msgid "Post a Job Form"
 msgstr ""
 
-#: core/class-plugin.php:768
+#: core/class-plugin.php:771
 msgid "Multi-step job posting form for employers."
 msgstr ""
 
-#: core/class-plugin.php:775
+#: core/class-plugin.php:778
 msgid "Tabbed dashboard for employers to manage jobs and applications."
 msgstr ""
 
-#: core/class-plugin.php:782
+#: core/class-plugin.php:785
 msgid "Tabbed dashboard for candidates to track applications and saved jobs."
 msgstr ""
 
-#: core/class-plugin.php:788
+#: core/class-plugin.php:791
 msgid "Company Directory"
 msgstr ""
 
-#: core/class-plugin.php:789
+#: core/class-plugin.php:792
 msgid "Interactive grid of employer company profiles with industry and size filters."
 msgstr ""
 
-#: core/class-plugin.php:1221
+#: core/class-plugin.php:1224
 msgid "Click to tune"
 msgstr ""
 
-#: core/class-plugin.php:1222
+#: core/class-plugin.php:1225
 msgid "or drag to move"
 msgstr ""
 
-#: core/class-plugin.php:1227
-#: core/class-plugin.php:1238
+#: core/class-plugin.php:1230
+#: core/class-plugin.php:1241
 msgid "Convert to"
 msgstr ""
 
-#: core/class-plugin.php:1232
+#: core/class-plugin.php:1235
 msgid "Add"
 msgstr ""
 
-#: core/class-plugin.php:1237
+#: core/class-plugin.php:1240
 msgid "Nothing found"
 msgstr ""
 
-#: core/class-plugin.php:1242
+#: core/class-plugin.php:1245
 msgid "Text"
 msgstr ""
 
-#: core/class-plugin.php:1243
+#: core/class-plugin.php:1246
 msgid "Heading"
 msgstr ""
 
-#: core/class-plugin.php:1245
+#: core/class-plugin.php:1248
 msgid "Quote"
 msgstr ""
 
-#: core/class-plugin.php:1246
+#: core/class-plugin.php:1249
 msgid "Delimiter"
 msgstr ""
 
-#: core/class-plugin.php:1247
+#: core/class-plugin.php:1250
 msgid "Marker"
 msgstr ""
 
-#: core/class-plugin.php:1248
+#: core/class-plugin.php:1251
 msgid "Inline code"
 msgstr ""
 
-#: core/class-plugin.php:1255
+#: core/class-plugin.php:1258
 msgid "Add a link"
 msgstr ""
 
-#: core/class-plugin.php:1258
+#: core/class-plugin.php:1261
 msgid "Numbered"
 msgstr ""
 
-#: core/class-plugin.php:1259
+#: core/class-plugin.php:1262
 msgid "Bulleted"
 msgstr ""
 
-#: core/class-plugin.php:1262
+#: core/class-plugin.php:1265
 msgid "This block cannot be displayed correctly."
 msgstr ""
 
-#: core/class-plugin.php:1268
+#: core/class-plugin.php:1271
 msgid "Click to delete"
 msgstr ""
 
-#: core/class-plugin.php:1271
+#: core/class-plugin.php:1274
 #: blocks/job-listings/index.js:191
 msgid "Move up"
 msgstr ""
 
-#: core/class-plugin.php:1274
+#: core/class-plugin.php:1277
 #: blocks/job-listings/index.js:192
 msgid "Move down"
 msgstr ""

@@ -2,7 +2,7 @@
     "schema_version": "v1",
     "plugin": {
         "slug": "wp-career-board",
-        "version": "1.9.2"
+        "version": "1.9.3"
     },
     "generated": {
         "at": "2026-12-29T09:13:38+00:00",
