@@ -66,6 +66,7 @@ Go to Career Board → Settings → Import and use the built-in migration tool. 
 
 * Fix      - The mobile app's email and password sign-in is on by default like the other apps; a site that turned App Password Sign-In off stays off, administrators, editors and members with two-factor authentication are sent to the website, the route closes when the app is off, and a login core would rewrite (entities, padding) or over 255 characters is refused before any lookup.
 * Fix      - The mobile app shows its email and password form only when password sign-in is on, the app is on and the site is on https, so it no longer offers a form that always fails.
+* Security - An app key can no longer be turned into a website login, which would skip the second sign-in step.
 * Compat   - Released together with WP Career Board Pro 1.9.2. Install both updates together.
 
 = 1.9.1 - December 2026 =
