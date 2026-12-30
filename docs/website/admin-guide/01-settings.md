@@ -88,7 +88,7 @@ See [GDPR & Privacy](./04-gdpr.md).
 | **Dark mode** | Off | Open the app in dark mode by default |
 | **Terms of service URL**, **EULA URL**, **Community guidelines URL** | Empty | App stores require published terms. A blank link is sent as empty, not as a placeholder |
 | **Abuse contact email** | Empty | Public. Members email it about abuse. Blank shows your privacy page instead |
-| **App Password Sign-In** | On | Lets members type their website password in the app. Administrators and editors, and members with two-factor authentication (BuddyNext, Two Factor, Wordfence Login Security or WP 2FA), are sent to your normal login page instead. Turn it off if you do not run the app; the app's "Connect with WordPress" option then signs members in through your normal login page |
+| **App Password Sign-In** | On | Lets members type their website password in the app. Administrators and editors, and members with two-factor authentication (BuddyNext, Two Factor, Wordfence Login Security, WP 2FA, Solid Security, AIOS or Shield; for any other two-factor plugin use the `wcb_app_password_requires_interactive` filter or turn this off), are sent to your normal login page instead. Turn it off if you do not run the app; the app's "Connect with WordPress" option then signs members in through your normal login page |
 
 ### Minimum age for the mobile app: 16
 

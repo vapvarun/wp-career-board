@@ -554,6 +554,75 @@ wp_cache_flush();
 	\BuddyNext\Auth\TwoFactorService::$enabled = array();
 	wcb_auth_check( 'second-factor.buddynext-asked-when-we-own-the-bridge', 409 === $wcb_status && $wcb_rows_now === $wcb_rows(), "status {$wcb_status}" );
 
+	// Second factors: each plugin is asked of every member; one that throws counts as yes. Stubs carry a switch each.
+	// phpcs:disable Squiz.PHP.Eval.Discouraged -- stubs of optional third-party plugins.
+	if ( ! class_exists( '\\WordfenceLS\\Controller_Users', false ) ) {
+		eval( 'namespace WordfenceLS; final class Controller_Users { public static bool $requires = false; public static function shared(): self { return new self(); } public function has_2fa_active( $u ): bool { return false; } public function requires_2fa( $u ): bool { return self::$requires; } }' );
+	}
+	if ( ! class_exists( '\\WP2FA\\Admin\\Helpers\\User_Helper', false ) ) {
+		eval( 'namespace WP2FA\\Admin\\Helpers; final class User_Helper { public static bool $enforced = false; public static function is_user_using_two_factor( $id ): bool { return false; } public static function is_enforced( $id, $x = false ): bool { return self::$enforced; } }' );
+	}
+	if ( ! class_exists( 'ITSEC_Two_Factor', false ) ) {
+		eval( 'final class ITSEC_Two_Factor { public static bool $requires = false; public static function get_instance(): self { return new self(); } public function is_user_using_two_factor( $id ): bool { return false; } public function user_requires_two_factor( $id ): bool { return self::$requires; } }' );
+	}
+	if ( ! class_exists( 'Two_Factor_Core', false ) ) {
+		eval( 'final class Two_Factor_Core { public static bool $throw = false; public static function is_user_using_two_factor( $id ): bool { if ( self::$throw ) { throw new \\RuntimeException( "boom" ); } return false; } }' );
+	}
+	// phpcs:enable Squiz.PHP.Eval.Discouraged
+	$wcb_factors = array(
+		'wordfence-role'    => static function ( bool $on ): void {
+			\WordfenceLS\Controller_Users::$requires = $on;
+		},
+		'wp2fa-enforced'    => static function ( bool $on ): void {
+			\WP2FA\Admin\Helpers\User_Helper::$enforced = $on;
+		},
+		'solid-required'    => static function ( bool $on ): void {
+			\ITSEC_Two_Factor::$requires = $on;
+		},
+		'plugin-that-throws' => static function ( bool $on ): void {
+			\Two_Factor_Core::$throw = $on;
+		},
+		'aios'              => static function ( bool $on ): void {
+			if ( $on ) {
+				$GLOBALS['simba_two_factor_authentication'] = new class() {
+					public function is_activated_for_user( $id ): bool {
+						return true;
+					}
+					public function is_activated_by_user( $id ): bool {
+						return true;
+					}
+				};
+			} else {
+				unset( $GLOBALS['simba_two_factor_authentication'] );
+			}
+		},
+	);
+	foreach ( $wcb_factors as $wcb_name => $wcb_set ) {
+		$wcb_set( true );
+		list( $wcb_status, ) = $wcb_call( $wcb_user->user_login, $wcb_pw, '198.51.100.' . ( 100 + array_search( $wcb_name, array_keys( $wcb_factors ), true ) ) );
+		$wcb_set( false );
+		wcb_auth_check( "second-factor.{$wcb_name}", 409 === $wcb_status && $wcb_rows_now === $wcb_rows(), "status {$wcb_status}" );
+	}
+
+	// A valid auth cookie on the request never stands in for the typed login ("0" counts as blank).
+	$wcb_cookie_user = get_user_by( 'ID', $wcb_user_id );
+	$_COOKIE[ AUTH_COOKIE ] = wp_generate_auth_cookie( $wcb_cookie_user->ID, time() + HOUR_IN_SECONDS, 'auth' );
+	$wcb_cookie_ok = true;
+	foreach ( array( array( '0', '0' ), array( $wcb_user->user_login, '0' ) ) as $wcb_i => $wcb_pair ) {
+		list( $wcb_status, ) = $wcb_call( $wcb_pair[0], $wcb_pair[1], '198.51.101.' . $wcb_i );
+		$wcb_cookie_ok       = $wcb_cookie_ok && 401 === $wcb_status;
+	}
+	unset( $_COOKIE[ AUTH_COOKIE ] );
+	wcb_auth_check( 'cookie.never-stands-in', $wcb_cookie_ok && $wcb_rows_now === $wcb_rows() );
+
+	// A response that carries the credential is never cacheable.
+	$wcb_req = new WP_REST_Request( 'POST', '/wcb/v1/auth/app-password' );
+	$_SERVER['REMOTE_ADDR'] = '198.51.101.50';
+	$wcb_req->set_body_params( array( 'username' => $wcb_user->user_login, 'password' => $wcb_pw, 'app_id' => wp_generate_uuid4() ) );
+	$wcb_ok_res = rest_do_request( $wcb_req );
+	wcb_auth_check( 'mint.no-store', 200 === $wcb_ok_res->get_status() && 'no-store' === ( $wcb_ok_res->get_headers()['Cache-Control'] ?? '' ), 'status ' . $wcb_ok_res->get_status() );
+	$wcb_rows_now = $wcb_rows();
+
 	// A blank login or password never reaches wp_authenticate() (core falls through to cookie auth for it).
 	$wcb_reached = 0;
 	$wcb_spy     = static function ( $user ) use ( &$wcb_reached ) {
