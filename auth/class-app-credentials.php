@@ -92,6 +92,23 @@ final class AppCredentials {
 	);
 
 	/**
+	 * Stop auth cookies for the rest of a request an application password signed in. Last, so no other
+	 * filter turns them back on.
+	 */
+	public static function no_cookies_for_app_keys(): void {
+		add_filter( 'send_auth_cookies', array( self::class, 'block_auth_cookies' ), PHP_INT_MAX );
+	}
+
+	/**
+	 * The app-key cookie stop. Named, so no temporary `__return_false` someone removes takes it off too.
+	 *
+	 * @return bool Always false.
+	 */
+	public static function block_auth_cookies(): bool {
+		return false;
+	}
+
+	/**
 	 * Is the credentials exchange available on this site?
 	 *
 	 * ON BY DEFAULT since 1.9.1 (owner, 2026-12-29: every Wbcom app signs in the

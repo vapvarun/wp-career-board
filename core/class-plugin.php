@@ -153,6 +153,9 @@ final class Plugin {
 		$this->boot_modules();
 
 		add_action( 'rest_api_init', array( $this, 'register_rest_routes' ) );
+		// A request signed in with an application password never gets website cookies, not even the one core's
+		// wp_update_user() re-issues after a password change: an app key must not become a browser session.
+		add_action( 'application_password_did_authenticate', array( \WCB\Auth\AppCredentials::class, 'no_cookies_for_app_keys' ) );
 		// Every stored UTC time in a wcb/v1 response goes out as ISO 8601 with offset (Time Standard rule 7).
 		add_filter( 'wp_insert_post_data', array( Text::class, 'encode_post_title' ), 10, 3 );
 		add_filter( 'pre_get_avatar_data', array( \WCB\Demo\SampleData::class, 'picture' ), 10, 2 );
