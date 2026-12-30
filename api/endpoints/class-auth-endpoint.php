@@ -63,8 +63,6 @@ final class AuthEndpoint extends RestController {
 					'username'    => array(
 						'required'          => true,
 						'type'              => 'string',
-						'maxLength'         => 100,
-						'validate_callback' => 'rest_validate_request_arg',
 						'description'       => __( 'Your email address or username.', 'wp-career-board' ),
 					),
 					'password'    => array(
