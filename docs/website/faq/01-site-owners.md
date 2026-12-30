@@ -10,7 +10,7 @@ The banner at the top of **Career Board > Settings** lists, by name, each page t
 
 ## Should I use the setup wizard or settings?
 
-Either. The wizard saves the same settings as the Settings tabs. Use the wizard for a first pass: pages, sign-ups, jobs, emails, spam protection and sample data. Use Settings for everything else and for later changes. You can run the wizard again at any time with **Re-run Setup Wizard** at the bottom of Settings. Pages you already have are kept.
+Either. The wizard saves the same settings as the Settings tabs. Use the wizard for a first pass: pages, sign-ups, jobs, emails and sample data. Use Settings for everything else and for later changes. You can run the wizard again at any time with **Re-run Setup Wizard** at the bottom of Settings. Pages you already have are kept.
 
 ## Why are new jobs not published straight away?
 

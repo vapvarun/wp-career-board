@@ -610,7 +610,7 @@ final class ApplicationsEndpoint extends RestController {
 					wp_delete_post( $app_id, true );
 					return new \WP_Error(
 						'wcb_resume_no_pdf',
-						__( "We couldn't attach this resume. Open it in the resume builder and use 'Download as PDF', or upload a file below, before applying.", 'wp-career-board' ),
+						__( "We couldn't attach this resume. Upload your resume as a file to apply.", 'wp-career-board' ),
 						array( 'status' => 400 )
 					);
 				}

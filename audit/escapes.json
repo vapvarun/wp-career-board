@@ -1,0 +1,18 @@
+{
+  "escapes": [
+    {
+      "card": "10646381151",
+      "title": "Signed-out Candidate Dashboard (and the employer dashboard gate and sign-up success line) named resumes and job alerts without Pro",
+      "class": 4,
+      "guard": "eval-file:tests/test-pro-only-wording.php",
+      "added": "2026-12-30"
+    },
+    {
+      "card": "10646381264",
+      "title": "Mobile App settings never said the app needs Pro and a licence; the sign-in 403 blamed the owner's switch",
+      "class": 4,
+      "guard": "eval-file:tests/test-app-off-reason.php",
+      "added": "2026-12-30"
+    }
+  ]
+}

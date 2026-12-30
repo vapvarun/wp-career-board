@@ -182,6 +182,14 @@ foreach ( $wcb_js_cases as $wcb_i => $wcb_case ) {
 	wcb_wu_assert( is_array( $wcb_js_valid ) && $wcb_server === ( $wcb_js_valid[ $wcb_i ] ?? null ), "browser and server agree on '{$wcb_case}' (" . ( $wcb_server ? 'accept' : 'reject' ) . ')' );
 }
 
+// The browser's email check is is_email(): two dots or a hyphen at an edge of the domain are refused before the save.
+$wcb_mail_cases = array( 'jobs@example.com', 'o\'neil+x@sub.example-one.co.uk', 'jobs@example..com', 'jobs@-example.com', 'jobs@example-.com', 'jobs@example.com.', 'jobs@exam_ple.com', 'jo hn@example.com', 'bad', 'a@b', 'a@b.c', 'jöbs@example.com' );
+$wcb_node_src   = 'globalThis.document={addEventListener(){}};const m=await import(' . wp_json_encode( 'file://' . dirname( __DIR__ ) . '/assets/js/modules/wcb-fields.js' ) . ');console.log(JSON.stringify(' . wp_json_encode( $wcb_mail_cases ) . '.map((v)=>m.isEmailAddress(v))));';
+$wcb_mail_js    = json_decode( (string) shell_exec( 'node --input-type=module -e ' . escapeshellarg( $wcb_node_src ) . ' 2>/dev/null' ), true ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.system_calls_shell_exec -- test runner calls node on a repo file.
+foreach ( $wcb_mail_cases as $wcb_i => $wcb_case ) {
+	wcb_wu_assert( (bool) is_email( $wcb_case ) === ( $wcb_mail_js[ $wcb_i ] ?? null ), "browser and server agree on the email '{$wcb_case}'" );
+}
+
 // Apply URL on both job forms: same inline error and the same browser check as the company links.
 foreach ( array(
 	'job-form'        => array( 'wcb-apply-url', 'job-form/render.php' ),

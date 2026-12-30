@@ -50,10 +50,53 @@ foreach ( $ways as $by => list( $hide, $back ) ) {
 	$ok( 'publish' === get_post_status( $late ), "{$by}: and goes live" );
 }
 
+// Paused, but the page of the pause that hides this post has not run: its date passes and it still stays off the site.
+$pause = \WCB\Modules\Account\AccountDeletionService::PAUSE_OPTION;
+$due   = static function ( int $id ): void {
+	global $wpdb;
+	$gmt = gmdate( 'Y-m-d H:i:s', time() - HOUR_IN_SECONDS );
+	$wpdb->update( $wpdb->posts, array( 'post_date_gmt' => $gmt, 'post_date' => get_date_from_gmt( $gmt ) ), array( 'ID' => $id ) );
+	clean_post_cache( $id );
+	do_action( 'publish_future_post', $id );
+};
+$ids[] = $wait = $job( 'waits' );
+update_user_option( $uid, $pause, time() + WEEK_IN_SECONDS );
+$due( $wait );
+$ok( 'draft' === get_post_status( $wait ) && 'deletion' === HiddenContent::reason( $wait ), 'paused: a job not hidden yet does not go live on its date' );
+delete_user_option( $uid, $pause );
+HiddenContent::restore_member( $uid, 'deletion' );
+$ok( 'future' === get_post_status( $wait ) && (bool) wp_next_scheduled( 'publish_future_post', array( $wait ) ), 'paused, then cancelled: it is scheduled again' );
+$due( $wait );
+$ok( 'publish' === get_post_status( $wait ), 'and goes live' );
+
+// Hidden by reports, then the account is paused: dismissing the reports, or lifting a ban, leaves it to the pause.
+foreach ( array( 'reports', 'ban' ) as $why ) {
+	HiddenContent::hide( array( $wait ), $why, 'pending' );
+	update_user_option( $uid, $pause, time() + WEEK_IN_SECONDS );
+	HiddenContent::restore( array( $wait ), $why );
+	clean_post_cache( $wait );
+	$ok( 'draft' === get_post_status( $wait ) && 'deletion' === HiddenContent::reason( $wait ), "{$why} ended during the pause: the job stays off the site" );
+	delete_user_option( $uid, $pause );
+	HiddenContent::restore_member( $uid, 'deletion' );
+	clean_post_cache( $wait );
+	$ok( 'publish' === get_post_status( $wait ) && '' === HiddenContent::reason( $wait ), "{$why}: cancelling the deletion puts it back" );
+}
+
+// 201 companies: a colleague's on the oldest one is found, so that page stays online.
+$pal   = (int) wp_insert_user( array( 'user_login' => "{$tag}pal", 'user_email' => "{$tag}pal@example.test", 'user_pass' => $tag, 'role' => 'wcb_employer' ) );
+$firms = array();
+for ( $i = 0; $i < 201; $i++ ) {
+	$firms[] = (int) wp_insert_post( array( 'post_type' => 'wcb_company', 'post_status' => 'publish', 'post_title' => "{$tag} firm {$i}", 'post_author' => $uid, 'post_date' => gmdate( 'Y-m-d H:i:s', time() - DAY_IN_SECONDS + $i ) ) );
+}
+add_post_meta( $firms[0], '_wcb_company_owner', (string) $pal );
+$ok( array( $firms[0] => array( $pal ) ) === \WCB\Modules\Employers\EmployersModule::shared_companies( $uid ), 'the shared company is found among 201' );
+$ids = array_merge( $ids, $firms );
+
 foreach ( $ids as $id ) {
 	wp_delete_post( $id, true );
 }
 require_once ABSPATH . 'wp-admin/includes/user.php';
+wp_delete_user( $pal );
 wp_delete_user( $uid );
 as_unschedule_all_actions( \WCB\Modules\Account\AccountDeletionService::ERASE_HOOK, array( $uid, get_current_blog_id() ) );
 delete_option( 'wcb_erase_' . $uid );

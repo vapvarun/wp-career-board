@@ -80,7 +80,7 @@ See [GDPR & Privacy](./04-gdpr.md).
 
 **Emails.** The **Sender** card at the top holds **From Name** (site name), **From Email** (site admin email) and **Admin Notification Email** (site admin email). Below it, the **Email look** card holds the footer text and the **Email templates** list holds one row per email.
 
-**Mobile App.** Its colour and logo come from **Brand**. This tab sets:
+**Mobile App.** The app needs WP Career Board Pro with a valid license. Without them, a notice at the top of this tab says so, and the app cannot connect even when **App Password Sign-In** is on. Its colour and logo come from **Brand**. This tab sets:
 
 | Setting | Default | Description |
 |---|---|---|

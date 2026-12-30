@@ -44,12 +44,12 @@ export function isWebAddress( raw ) {
 }
 
 /**
- * Whether the server takes this email address (is_email: something@domain.tld). Empty is fine.
+ * Whether the server takes this email address (the same rules as is_email()). Empty is fine.
  *
  * @param {string} value Typed address.
  * @return {boolean} False when the server would refuse it.
  */
-export const isEmailAddress = ( value ) => ! value.trim() || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test( value.trim() );
+export const isEmailAddress = ( value ) => ! value.trim() || /^(?=.{6})[a-z0-9!#$%&'*+/=?^_`{|}~.-]+@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/i.test( value.trim() );
 
 /*
  * Web-address and email inputs (inputmode="url" or type="email" with a

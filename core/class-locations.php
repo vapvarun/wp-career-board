@@ -158,6 +158,28 @@ final class Locations {
 	}
 
 	/**
+	 * Nobody can delete a reserved term: it would come back with a new ID and
+	 * without its jobs. As core does for the default category, the list then
+	 * offers no Delete link and no checkbox for it.
+	 *
+	 * @since 1.9.3
+	 *
+	 * @param string[] $caps    Capabilities required.
+	 * @param string   $cap     Capability being checked.
+	 * @param int      $user_id User.
+	 * @param array    $args    The term ID first, for delete_term.
+	 * @return string[]
+	 */
+	public static function protect_reserved_terms( $caps, $cap, $user_id, $args ) {
+		unset( $user_id );
+		if ( 'delete_term' !== $cap || empty( $args[0] ) ) {
+			return $caps;
+		}
+		$term = get_term( (int) $args[0] );
+		return $term instanceof \WP_Term && 'wcb_location' === $term->taxonomy && isset( self::RESERVED[ $term->slug ] ) ? array( 'do_not_allow' ) : $caps;
+	}
+
+	/**
 	 * Sync a free-text HQ value into `wcb_location` and attach to the company.
 	 *
 	 * Empty input clears the company's location terms. Non-empty input gets
