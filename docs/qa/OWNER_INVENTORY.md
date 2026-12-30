@@ -224,7 +224,7 @@ BuddyPress notifications: 1 · WooCommerce emails: 0 · mail filters: 7
 - `wcb_app_connect_bridge` — auth/class-app-connect.php
 - `wcb_app_password_login_enabled` — auth/class-app-credentials.php
 - `wcb_app_password_max_failures` — auth/class-app-credentials.php
-- `wcb_app_password_max_attempts_per_ip` — auth/class-app-credentials.php
+- `wcb_app_password_max_ip_failures` — auth/class-app-credentials.php
 - `wcb_client_ip_header` — auth/class-app-credentials.php
 - `wcb_app_password_client_ip_header` — auth/class-app-credentials.php
 - `wcb_client_ip_trusted_hops` — auth/class-app-credentials.php

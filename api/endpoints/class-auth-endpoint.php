@@ -220,16 +220,7 @@ final class AuthEndpoint extends RestController {
 	 * @return \WP_REST_Response|\WP_Error
 	 */
 	public function issue_app_password( \WP_REST_Request $request ) {
-		// The per-IP ceiling on TOTAL attempts runs first, before any username work, so a
-		// slow probe that never trips the failure lockout is still bounded.
 		$ip = AppCredentials::client_ip();
-		if ( ! AppCredentials::record_attempt( $ip ) ) {
-			return new \WP_Error(
-				'wcb_too_many_attempts',
-				__( 'Too many sign-in attempts. Please wait a few minutes and try again.', 'wp-career-board' ),
-				array( 'status' => 429 )
-			);
-		}
 
 		// Core sanitizes the login again inside get_user_by() and wp_authenticate(), and one
 		// sanitize_user() pass is not idempotent. A login it would change (entities, octets,
@@ -241,7 +232,8 @@ final class AuthEndpoint extends RestController {
 		}
 
 		// Behaves like wp-login.php: the login is tried exactly as typed. Two failure buckets, `ip:` and
-		// `typed:` (what was sent); only they answer 429. Only rejected CREDENTIALS count against them.
+		// `typed:` (what was sent); only they answer 429. Only rejected CREDENTIALS count against them, so a
+		// success never adds to either, and it clears `typed:` only.
 		$buckets = array( 'ip:' . $ip, 'typed:' . strtolower( $username ) );
 
 		foreach ( $buckets as $bucket ) {

@@ -2954,14 +2954,14 @@
       "since": "1.7.2"
     },
     {
-      "name": "wcb_app_password_max_attempts_per_ip",
+      "name": "wcb_app_password_max_ip_failures",
       "type": "filter",
       "args_count": 1,
       "args_signature": [],
       "where": "auth/class-app-credentials.php:331",
       "consumed_by": [],
-      "description": "Total sign-in attempts allowed per IP per hour. Default 20.",
-      "since": "1.7.2"
+      "description": "Failed sign-ins allowed per IP address in 15 minutes. Default 30; a success never counts.",
+      "since": "1.9.1"
     },
     {
       "name": "wcb_client_ip_header",

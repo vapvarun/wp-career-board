@@ -643,19 +643,28 @@ wp_cache_flush();
 	AppCredentials::clear_failures( 'typed:' . strtolower( $wcb_user->user_login ) );
 	AppCredentials::clear_failures( 'typed:' );
 
-	// The per-IP ceiling is a fixed window: later attempts do not push its start forward.
-	$wcb_win_ip  = '192.0.2.' . wp_rand( 100, 250 );
-	$wcb_win_key = 'wcb_apw_try_' . md5( wp_salt() . $wcb_win_ip );
-	AppCredentials::record_attempt( $wcb_win_ip );
-	$wcb_old = array(
-		'count' => 1,
-		'start' => time() - 600,
-	);
-	set_transient( $wcb_win_key, $wcb_old, 3000 );
-	AppCredentials::record_attempt( $wcb_win_ip );
-	$wcb_after = get_transient( $wcb_win_key );
-	wcb_auth_check( 'ceiling.window-start-fixed', is_array( $wcb_after ) && ( $wcb_old['start'] ?? 0 ) === ( $wcb_after['start'] ?? -1 ) && 2 === (int) ( $wcb_after['count'] ?? 0 ), wp_json_encode( $wcb_after ) );
-	delete_transient( $wcb_win_key );
+	// Successes never count: 25 correct sign-ins from one address all succeed (the old 20-an-hour ceiling stops at 21).
+	$wcb_all_ok = true;
+	foreach ( range( 1, 25 ) as $wcb_n ) {
+		list( $wcb_status, ) = $wcb_call( $wcb_user->user_login, $wcb_pw, '198.51.100.200' );
+		$wcb_all_ok          = $wcb_all_ok && 200 === $wcb_status;
+	}
+	wcb_auth_check( 'ip.25-correct-sign-ins-all-succeed', $wcb_all_ok );
+	foreach ( \WP_Application_Passwords::get_user_application_passwords( $wcb_user_id ) as $wcb_row ) {
+		\WP_Application_Passwords::delete_application_password( $wcb_user_id, $wcb_row['uuid'] );
+	}
+	AppCredentials::clear_failures( 'ip:198.51.100.200' );
+
+	// The IP counts failures only: 30 failures (different logins, so no per-login lock) lock the 31st.
+	$wcb_ip_seq = array();
+	foreach ( range( 1, 31 ) as $wcb_n ) {
+		// Another plugin's own sign-in limiter on a dev site can answer first; keep it out of this count.
+		$GLOBALS['wpdb']->query( "DELETE FROM {$GLOBALS['wpdb']->options} WHERE option_name LIKE '%wbcom_ee_login_%'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$wcb_ip_seq[] = $wcb_call( 'ghost' . $wcb_n, 'wrong', '198.51.100.201' )[0];
+	}
+	wcb_auth_check( 'ip.31st-failure-is-429', 429 === $wcb_ip_seq[30] && 401 === $wcb_ip_seq[29], wp_json_encode( array_slice( $wcb_ip_seq, 28 ) ) );
+	AppCredentials::clear_failures( 'ip:198.51.100.201' );
+	$wcb_rows_now = $wcb_rows();
 
 	// A login core would rewrite never reaches the account, even with the right password.
 	$wcb_login = $wcb_user->user_login;
@@ -778,19 +787,6 @@ wp_cache_flush();
 	}
 
 	// --- 7e. Both throttle ceilings are tunable. --------------------------
-	add_filter( 'wcb_app_password_max_attempts_per_ip', static fn() => 2 );
-	$wcb_ip = 'qa-' . wp_generate_password( 6, false );
-	$wcb_seq = array(
-		AppCredentials::record_attempt( $wcb_ip ),
-		AppCredentials::record_attempt( $wcb_ip ),
-		AppCredentials::record_attempt( $wcb_ip ),
-	);
-	wcb_auth_check(
-		'throttle.per-ip-ceiling-filterable',
-		array( true, true, false ) === $wcb_seq,
-		wp_json_encode( $wcb_seq )
-	);
-	remove_all_filters( 'wcb_app_password_max_attempts_per_ip' );
 
 	add_filter( 'wcb_app_password_max_failures', static fn() => 2 );
 	$wcb_bucket = 'user:qa-' . wp_generate_password( 6, false );

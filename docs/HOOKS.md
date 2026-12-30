@@ -560,7 +560,7 @@ the site still runs. This class only decides what to hand back once core says ye
 | `wcb_app_password_login_enabled` | filter | `$on` | Whether the exchange is available. Backs the `app_password_login` setting, **default ON** and only while the app is on (`wcb_app_enabled`). |
 | `wcb_app_password_requires_interactive` | filter | `$needs, $user` | Whether a member must sign in on the website. True first for administrators and editors, a site where another plugin owns sign-in, and a second factor from BuddyNext, Two Factor, Wordfence Login Security, WP 2FA, Solid Security, AIOS or Shield (miniOrange and Loginizer count for every member). Answers `409 wcb_second_factor`. |
 | `wcb_app_password_max_failures` | filter | `$max` | Failed sign-ins per bucket before lockout. Default 5. |
-| `wcb_app_password_max_attempts_per_ip` | filter | `$max` | Total attempts per IP per hour. Default 20. |
+| `wcb_app_password_max_ip_failures` | filter | `$max` | Failed sign-ins per IP address before lockout (successes never count). Default 30 in 15 minutes. |
 | `wcb_app_password_client_ip_header` | filter | `$header` | `$_SERVER` key carrying the real client IP. Empty by default. |
 | `wcb_client_ip_trusted_hops` | filter | `$trusted_hops` | Proxies that append to a forwarded header, counted from the server. Default 1. |
 | `wcb_app_credential_issued` | action | `$user_id, $app_id, $app_name` | A member exchanged their password for a credential. |
