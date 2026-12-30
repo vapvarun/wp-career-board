@@ -65,21 +65,14 @@ final class AppCredentials {
 	private const FAILURE_WINDOW = 900;
 
 	/**
-	 * Total attempts (successful or not) allowed per IP per hour.
+	 * Failed attempts allowed per IP before lockout, in the same window.
 	 *
-	 * Career Board has no shared rate-limiter service, so the ceiling lives
-	 * here rather than being borrowed from one that might not enforce.
-	 *
-	 * @var int
-	 */
-	private const MAX_ATTEMPTS_PER_IP = 20;
-
-	/**
-	 * Attempt-ceiling window in seconds.
+	 * Higher than the per-login limit because one address can be a whole office or a shared network. A success
+	 * never counts, so signing in cannot lock out the people behind the same address.
 	 *
 	 * @var int
 	 */
-	private const ATTEMPT_WINDOW = 3600;
+	private const MAX_IP_FAILURES = 30;
 
 	/**
 	 * Error codes that mean "those credentials were wrong".
@@ -277,7 +270,9 @@ final class AppCredentials {
 		$count = isset( $data['count'] ) ? (int) $data['count'] : 0;
 		$start = isset( $data['start'] ) ? (int) $data['start'] : 0;
 
-		return $count >= self::max_failures() && ( time() - $start ) < self::FAILURE_WINDOW;
+		$max = str_starts_with( $bucket, 'ip:' ) ? self::max_ip_failures() : self::max_failures();
+
+		return $count >= $max && ( time() - $start ) < self::FAILURE_WINDOW;
 	}
 
 	/**
@@ -304,25 +299,23 @@ final class AppCredentials {
 	}
 
 	/**
-	 * Total attempts allowed per IP per window.
+	 * Failed attempts allowed per IP per window.
 	 *
-	 * The ceiling that most needs tuning, and the one most likely to be wrong
-	 * out of the box — see `client_ip()` for why a proxied site collapses every
-	 * member onto one address.
+	 * See `client_ip()` for why a proxied site collapses every member onto one address.
 	 *
-	 * @since 1.7.2
+	 * @since 1.9.1
 	 *
 	 * @return int
 	 */
-	private static function max_attempts_per_ip(): int {
+	private static function max_ip_failures(): int {
 		/**
-		 * Filter the per-IP ceiling on total sign-in attempts per hour.
+		 * Filter how many failed sign-ins one IP address tolerates before lockout.
 		 *
-		 * @since 1.7.2
+		 * @since 1.9.1
 		 *
-		 * @param int $max Default 20.
+		 * @param int $max Default 30.
 		 */
-		return max( 1, (int) apply_filters( 'wcb_app_password_max_attempts_per_ip', self::MAX_ATTEMPTS_PER_IP ) );
+		return max( 1, (int) apply_filters( 'wcb_app_password_max_ip_failures', self::MAX_IP_FAILURES ) );
 	}
 
 	/**
@@ -441,41 +434,6 @@ final class AppCredentials {
 	}
 
 	/**
-	 * Count one attempt against the per-IP ceiling.
-	 *
-	 * Runs for EVERY attempt, right or wrong, so a slow probe that never
-	 * trips the failure lockout is still bounded.
-	 *
-	 * @since 1.7.2
-	 *
-	 * @param string $ip Client IP.
-	 * @return bool True while the caller is under the ceiling.
-	 */
-	public static function record_attempt( string $ip ): bool {
-		$key  = 'wcb_apw_try_' . md5( wp_salt() . $ip );
-		$data = get_transient( $key );
-		$now  = time();
-
-		// The window starts at the first attempt and is not extended by later ones.
-		if ( ! is_array( $data ) || $now - (int) ( $data['start'] ?? 0 ) >= self::ATTEMPT_WINDOW ) {
-			$data = array(
-				'count' => 0,
-				'start' => $now,
-			);
-		}
-
-		if ( (int) $data['count'] >= self::max_attempts_per_ip() ) {
-			return false;
-		}
-
-		++$data['count'];
-		// ponytail: read-modify-write on a transient, so concurrent bursts all pass without a persistent object cache; upgrade is an atomic counter.
-		set_transient( $key, $data, max( 1, self::ATTEMPT_WINDOW - ( $now - (int) $data['start'] ) ) );
-
-		return true;
-	}
-
-	/**
 	 * Count a rejected CREDENTIAL against a bucket.
 	 *
 	 * Only wrong passwords count — a 2FA hand-off or a
@@ -502,7 +460,7 @@ final class AppCredentials {
 
 		$data['count'] = ( isset( $data['count'] ) ? (int) $data['count'] : 0 ) + 1;
 
-		// ponytail: same ceiling as record_attempt(): concurrent bursts pass without a persistent object cache; upgrade is an atomic counter.
+		// ponytail: read-modify-write on a transient: concurrent bursts pass without a persistent object cache; upgrade is an atomic counter.
 		set_transient( $key, $data, self::FAILURE_WINDOW );
 	}
 

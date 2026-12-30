@@ -107,10 +107,10 @@ $ok( '' !== (string) get_post_meta( $job, '_wcb_featured_since', true ), 'admin 
 
 // --- 5. limiter counters are keyed, never md5 of the IP ----------------------------------------------
 $ip = '203.0.113.' . wp_rand( 20, 250 );
-AppCredentials::record_attempt( $ip );
-$ok( (int) get_transient( 'wcb_apw_try_' . md5( wp_salt() . $ip ) ) >= 1, 'limiter: the attempt is counted under a keyed name' );
-$ok( false === get_transient( 'wcb_apw_try_' . md5( $ip ) ), 'limiter: no counter is named by a bare md5 of the IP (reversible over IPv4)' );
-delete_transient( 'wcb_apw_try_' . md5( wp_salt() . $ip ) );
+AppCredentials::record_failure( 'ip:' . $ip );
+$ok( is_array( get_transient( 'wcb_apw_fail_' . md5( wp_salt() . 'ip:' . $ip ) ) ), 'limiter: the failure is counted under a keyed name' );
+$ok( false === get_transient( 'wcb_apw_fail_' . md5( 'ip:' . $ip ) ), 'limiter: no counter is named by a bare md5 of the IP (reversible over IPv4)' );
+AppCredentials::clear_failures( 'ip:' . $ip );
 
 // --- 6. IPv6 is one visitor per /64, IPv4-mapped is IPv4 ------------------------------------------------
 $remote_was = $_SERVER['REMOTE_ADDR'] ?? null;

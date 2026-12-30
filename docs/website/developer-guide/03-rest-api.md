@@ -299,7 +299,7 @@ Public routes that cost something also have hourly per-IP limits, answered with 
 | `POST /candidates/register`, `POST /employers/register` | 5 | `wcb_registration_rate_limit` (0 turns it off) |
 | `POST /jobs/{id}/apply` as a guest | 10 | - |
 | `POST /auth/verify-email/resend` | 5 | - |
-| `POST /auth/app-password` | 20 attempts, 5 failures per bucket | `wcb_app_password_max_attempts_per_ip`, `wcb_app_password_max_failures` |
+| `POST /auth/app-password` | 5 failures per login, 30 failures per IP (successes never count) | `wcb_app_password_max_ip_failures`, `wcb_app_password_max_failures` |
 
 Every limit counts per visitor IP address. By default that is `REMOTE_ADDR`, which behind a proxy or CDN is the proxy's address. Choose the proxy in **Settings > Advanced > Visitor IP address**, or set the `$_SERVER` key in code with `wcb_client_ip_header`. The rightmost address in the header is used (the one your own proxy appended; the client controls everything to its left), and an invalid one falls back to `REMOTE_ADDR`.
 
