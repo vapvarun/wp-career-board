@@ -163,7 +163,7 @@ final class AppCredentials {
 
 		// A blank login or password never reaches wp_authenticate(): core would fall through to cookie auth
 		// for it. wp-login.php treats a password of '0' as missing too, hence empty().
-		if ( '' === trim( $username ) || empty( trim( $password ) ) ) {
+		if ( empty( $username ) || empty( trim( $password ) ) ) {
 			return self::login_failed();
 		}
 
@@ -171,8 +171,20 @@ final class AppCredentials {
 		// request core would also accept an application password here, so a leaked, revocable
 		// app credential could be exchanged for a fresh one that outlives its revoke.
 		add_filter( 'application_password_is_api_request', '__return_false', PHP_INT_MAX );
-		$user = wp_authenticate( $username, $password );
-		remove_filter( 'application_password_is_api_request', '__return_false', PHP_INT_MAX );
+		// Core's cookie check would answer for a request that carries a valid auth cookie; this route
+		// authenticates what was typed and nothing else.
+		$cookie_prio = has_filter( 'authenticate', 'wp_authenticate_cookie' );
+		if ( false !== $cookie_prio ) {
+			remove_filter( 'authenticate', 'wp_authenticate_cookie', $cookie_prio );
+		}
+		try {
+			$user = wp_authenticate( $username, $password );
+		} finally {
+			remove_filter( 'application_password_is_api_request', '__return_false', PHP_INT_MAX );
+			if ( false !== $cookie_prio ) {
+				add_filter( 'authenticate', 'wp_authenticate_cookie', $cookie_prio, 3 );
+			}
+		}
 
 		if ( is_wp_error( $user ) ) {
 			return self::translate_auth_error( $user );
@@ -457,6 +469,7 @@ final class AppCredentials {
 		}
 
 		++$data['count'];
+		// ponytail: read-modify-write on a transient, so concurrent bursts all pass without a persistent object cache; upgrade is an atomic counter.
 		set_transient( $key, $data, max( 1, self::ATTEMPT_WINDOW - ( $now - (int) $data['start'] ) ) );
 
 		return true;
@@ -489,6 +502,7 @@ final class AppCredentials {
 
 		$data['count'] = ( isset( $data['count'] ) ? (int) $data['count'] : 0 ) + 1;
 
+		// ponytail: same ceiling as record_attempt(): concurrent bursts pass without a persistent object cache; upgrade is an atomic counter.
 		set_transient( $key, $data, self::FAILURE_WINDOW );
 	}
 
@@ -593,10 +607,9 @@ final class AppCredentials {
 	 *
 	 * @since 1.9.1
 	 *
-	 * @param WP_User $user The member.
 	 * @return bool
 	 */
-	private static function owner_allows_password( WP_User $user ): bool {
+	private static function owner_allows_password(): bool {
 		$owner = (string) ( AppConnect::bridge_info()['owner'] ?? '' );
 
 		return 'wp-career-board' === $owner
@@ -616,6 +629,85 @@ final class AppCredentials {
 	}
 
 	/**
+	 * Does a second-factor plugin on this site want a step after the password for this member?
+	 *
+	 * Asked of every member, whoever owns the bridge: each plugin's second step runs after the password check, so
+	 * wp_authenticate() succeeds for them. Every plugin is asked through callables inside try/catch, and a plugin
+	 * that throws counts as yes. For any plugin not listed here, use `wcb_app_password_requires_interactive`
+	 * or turn the app's password sign-in off.
+	 *
+	 * @param WP_User $user The member who passed the password check.
+	 * @return bool
+	 */
+	private static function has_second_factor( \WP_User $user ): bool {
+		$id   = (int) $user->ID;
+		$asks = array(
+			static fn(): bool => self::buddynext_two_factor_known() && ( (bool) call_user_func( array( '\\BuddyNext\\Auth\\TwoFactorService', 'is_enabled' ), $id ) || (bool) call_user_func( array( '\\BuddyNext\\Auth\\TwoFactorService', 'is_required_for' ), $user ) ),
+			static fn(): bool => is_callable( array( 'Two_Factor_Core', 'is_user_using_two_factor' ) ) && (bool) call_user_func( array( 'Two_Factor_Core', 'is_user_using_two_factor' ), $id ),
+			static function () use ( $user ): bool {
+				if ( ! class_exists( '\\WordfenceLS\\Controller_Users' ) || ! is_callable( array( '\\WordfenceLS\\Controller_Users', 'shared' ) ) ) {
+					return false;
+				}
+				$wf = call_user_func( array( '\\WordfenceLS\\Controller_Users', 'shared' ) );
+				return ( is_callable( array( $wf, 'has_2fa_active' ) ) && (bool) $wf->has_2fa_active( $user ) )
+					|| ( is_callable( array( $wf, 'requires_2fa' ) ) && (bool) $wf->requires_2fa( $user ) );
+			},
+			static fn(): bool => ( is_callable( array( '\\WP2FA\\Admin\\Helpers\\User_Helper', 'is_user_using_two_factor' ) ) && (bool) call_user_func( array( '\\WP2FA\\Admin\\Helpers\\User_Helper', 'is_user_using_two_factor' ), $id ) )
+				|| ( is_callable( array( '\\WP2FA\\Admin\\Helpers\\User_Helper', 'is_enforced' ) ) && (bool) call_user_func( array( '\\WP2FA\\Admin\\Helpers\\User_Helper', 'is_enforced' ), $id, true ) ),
+			static function () use ( $id ): bool {
+				if ( ! class_exists( 'ITSEC_Two_Factor' ) || ! is_callable( array( 'ITSEC_Two_Factor', 'get_instance' ) ) ) {
+					return false;
+				}
+				$solid = call_user_func( array( 'ITSEC_Two_Factor', 'get_instance' ) );
+				return ( is_callable( array( $solid, 'is_user_using_two_factor' ) ) && (bool) $solid->is_user_using_two_factor( $id ) )
+					|| ( is_callable( array( $solid, 'user_requires_two_factor' ) ) && (bool) $solid->user_requires_two_factor( $id ) );
+			},
+			static function () use ( $id ): bool {
+				$simba = $GLOBALS['simba_two_factor_authentication'] ?? null;
+				return is_object( $simba ) && is_callable( array( $simba, 'is_activated_for_user' ) ) && (bool) $simba->is_activated_for_user( $id )
+					&& ( ( is_callable( array( $simba, 'is_activated_by_user' ) ) && (bool) $simba->is_activated_by_user( $id ) )
+						|| ( is_callable( array( $simba, 'is_required_for_user' ) ) && (bool) $simba->is_required_for_user( $id ) ) );
+			},
+			static function () use ( $user ): bool {
+				// Looked up by name: Shield is optional and its function is not known to static analysis.
+				$getter = 'shield_security_get_plugin';
+				if ( ! function_exists( $getter ) ) {
+					return false;
+				}
+				// @phpstan-ignore-next-line -- Shield is optional; its function and component tree are not typed for us.
+				$shield = $getter();
+				return (bool) $shield->getController()->comps->mfa->isSubjectToLoginIntent( $user );
+			},
+			// miniOrange and Loginizer are site-wide: their step applies to every member.
+			static fn(): bool => defined( 'MO2F_VERSION' ) && ( 1 === (int) get_site_option( 'mo2f_activate_plugin', 1 ) || 1 === (int) get_site_option( 'mo2f_allow_user_optin' ) ),
+			static function (): bool {
+				if ( ! defined( 'LOGINIZER_VERSION' ) ) {
+					return false;
+				}
+				$conf = (array) get_option( 'loginizer_2fa', array() );
+				foreach ( array( '2fa_app', '2fa_email', '2fa_email_force', '2fa_passkey', 'question' ) as $key ) {
+					if ( ! empty( $conf[ $key ] ) ) {
+						return true;
+					}
+				}
+				return false;
+			},
+		);
+
+		foreach ( $asks as $ask ) {
+			try {
+				if ( $ask() ) {
+					return true;
+				}
+			} catch ( \Throwable $e ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/**
 	 * Does this member have a second factor that only the website can complete?
 	 *
 	 * BuddyNext's is asked whoever owns the bridge; the owner rule only fails closed.
@@ -630,15 +722,11 @@ final class AppCredentials {
 	 * @return bool
 	 */
 	private static function requires_interactive( WP_User $user ): bool {
-		$id = (int) $user->ID;
 		// Fails closed: staff accounts always sign in on the website, and so does every member of a
 		// site where another plugin owns sign-in and we cannot ask whether it has a second factor.
 		$needs = user_can( $user, 'manage_options' ) || user_can( $user, 'edit_others_posts' )
-			|| ! self::owner_allows_password( $user )
-			|| ( self::buddynext_two_factor_known() && ( (bool) call_user_func( array( '\\BuddyNext\\Auth\\TwoFactorService', 'is_enabled' ), $id ) || (bool) call_user_func( array( '\\BuddyNext\\Auth\\TwoFactorService', 'is_required_for' ), $user ) ) )
-			|| ( class_exists( 'Two_Factor_Core' ) && method_exists( 'Two_Factor_Core', 'is_user_using_two_factor' ) && \Two_Factor_Core::is_user_using_two_factor( $id ) )
-			|| ( class_exists( '\WordfenceLS\Controller_Users' ) && method_exists( '\WordfenceLS\Controller_Users', 'has_2fa_active' ) && \WordfenceLS\Controller_Users::shared()->has_2fa_active( $user ) )
-			|| ( class_exists( '\WP2FA\Admin\Helpers\User_Helper' ) && method_exists( '\WP2FA\Admin\Helpers\User_Helper', 'is_user_using_two_factor' ) && \WP2FA\Admin\Helpers\User_Helper::is_user_using_two_factor( $id ) );
+			|| ! self::owner_allows_password()
+			|| self::has_second_factor( $user );
 
 		/**
 		 * Filter whether a member must sign in through the website instead of the
