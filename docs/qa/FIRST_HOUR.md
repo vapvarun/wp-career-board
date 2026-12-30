@@ -6,7 +6,7 @@ Last walked: 1.8.4 (2026-11-12), Twenty Twenty-Five, Free then Pro. Result: core
 
 ## Site admin, minutes 0-60
 1. Activate Free: redirects to Setup wizard (`page=wcb-setup`), no error notice.
-2. Wizard: Pages > Sign-ups > Jobs > Emails > Spam Protection > Sample data. Check each screen's promise
+2. Wizard: Pages > Sign-ups > Jobs > Emails > Sample data (Pro adds License and How Employers Pay before Sample data). Check each screen's promise
    against what it installs (6 pages created, `wcb_settings` saved, sample data = 8 jobs, 3 companies).
 3. Dashboard: with sample data shows 8 active jobs; after wizard with no data every widget has an empty state.
 4. Visitor view: Find Jobs, Find Companies render; Employer Registration / Post a Job / dashboards gate with a sign-in message.
