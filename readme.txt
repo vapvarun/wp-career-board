@@ -66,6 +66,10 @@ Go to Career Board → Settings → Import and use the built-in migration tool. 
 
 * Improve  - Settings > Mobile App says when the app needs Pro or an active license, and app sign-in names that reason.
 * Fix      - Without Pro, the candidate and employer dashboards and the sign-up message no longer mention resumes or job alerts.
+* Fix      - Apply Email shows its message at once for an address with a mistake in the domain, such as two dots.
+* Fix      - The Remote and Other locations can no longer be deleted; before, they came back and their jobs lost the location.
+* Fix      - Account deletion keeps shared companies, scheduled jobs and reported jobs in the right state on large accounts.
+* Fix      - When a saved resume cannot be attached to an application, the message says what to do on the website and in the app.
 * Compat   - Released together with WP Career Board Pro 1.9.3.
 
 = 1.9.2 - December 2026 =

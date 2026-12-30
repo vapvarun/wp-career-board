@@ -67,6 +67,13 @@ if ( method_exists( $rss, 'location_text' ) ) {
 
 // ── Remote is a work mode only (1.8.5). On a translated site the reserved term
 // carries the translated name, so the wizard's "Remote" landed on remote-2.
+// Reserved terms cannot be deleted (they would come back empty); another location still can.
+wp_set_current_user( 1 );
+foreach ( array( 'remote' => false, 'other' => false, 'rlt-lisbon' => true ) as $slug => $can ) {
+	$ok( $can === current_user_can( 'delete_term', (int) get_term_by( 'slug', $slug, 'wcb_location' )->term_id ), "administrator may delete the location {$slug}: " . ( $can ? 'yes' : 'no' ) );
+}
+wp_set_current_user( $user );
+
 $wiz  = wp_insert_term( 'Remote', 'wcb_location', array( 'slug' => 'remote-rlt-' . wp_rand() ) );
 $wjob = (int) wp_insert_post( array( 'post_type' => 'wcb_job', 'post_status' => 'publish', 'post_title' => 'Customer Happiness Lead', 'post_content' => 'Help coffee lovers by email and chat.', 'post_author' => $user ) );
 update_post_meta( $wjob, '_wcb_remote', '1' );

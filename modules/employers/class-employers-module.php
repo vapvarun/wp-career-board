@@ -447,8 +447,8 @@ final class EmployersModule {
 				'post_status'    => 'any',
 				'author'         => $user_id,
 				'fields'         => 'ids',
-				// shortcut: same 200-company cap as owned_companies().
-				'posts_per_page' => 200, // phpcs:ignore WordPress.WP.PostsPerPage.posts_per_page_posts_per_page
+				// Every one: a company left out here goes offline or changes hands wrongly when its author leaves.
+				'posts_per_page' => -1,
 				'no_found_rows'  => true,
 			)
 		);
@@ -650,8 +650,7 @@ final class EmployersModule {
 				'post_status'    => 'any',
 				'author'         => $user_id,
 				'fields'         => 'ids',
-				// shortcut: same 200-company cap as owned_companies().
-				'posts_per_page' => 200, // phpcs:ignore WordPress.WP.PostsPerPage.posts_per_page_posts_per_page
+				'posts_per_page' => -1,
 			)
 		);
 		foreach ( $companies as $company_id ) {

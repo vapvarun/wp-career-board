@@ -79,6 +79,8 @@ final class HiddenContent {
 			},
 			1
 		);
+		// Before core publishes it (priority 10).
+		add_action( 'publish_future_post', array( self::class, 'hold_scheduled' ), 1 );
 		// Someone changed a hidden post's status by hand (approved, trashed,
 		// edited): it is theirs now, never ours to restore.
 		add_action(
@@ -123,6 +125,33 @@ final class HiddenContent {
 		if ( self::BAN_META === $key && ! isset( self::$deleting[ $user_id ] ) ) {
 			self::restore_member( $user_id, 'ban' );
 		}
+	}
+
+	/**
+	 * A scheduled post whose author's account is paused does not go live, also when its page of the pause has not run yet.
+	 *
+	 * @since 1.9.3
+	 *
+	 * @param int $post_id Post about to be published.
+	 * @return void
+	 */
+	public static function hold_scheduled( $post_id ): void {
+		$post = get_post( (int) $post_id );
+		if ( $post instanceof \WP_Post && in_array( $post->post_type, self::POST_TYPES, true ) && self::paused( $post ) ) {
+			self::hide( array( $post->ID ), 'deletion', 'draft' );
+		}
+	}
+
+	/**
+	 * Whether a paused account keeps this post off the site. A company someone else also runs stays.
+	 *
+	 * @param \WP_Post $post Post.
+	 * @return bool
+	 */
+	private static function paused( \WP_Post $post ): bool {
+		$author = (int) $post->post_author;
+		return \WCB\Modules\Account\AccountDeletionService::is_paused( $author )
+			&& ! ( 'wcb_company' === $post->post_type && isset( \WCB\Modules\Employers\EmployersModule::shared_companies( $author )[ $post->ID ] ) );
 	}
 
 	/**
@@ -238,14 +267,21 @@ final class HiddenContent {
 			$rows = $wpdb->get_results( $wpdb->prepare( "SELECT p.ID, p.post_author, s.meta_value AS was FROM {$wpdb->posts} p INNER JOIN {$wpdb->postmeta} b ON b.post_id = p.ID AND b.meta_key = %s AND b.meta_value = %s LEFT JOIN {$wpdb->postmeta} s ON s.post_id = p.ID AND s.meta_key = %s WHERE p.ID IN ( {$in} )", self::META_BY, $by, self::META_STATUS ) );
 			$to   = array();
 			foreach ( $rows as $row ) {
-				// Reports dismissed, or a deletion cancelled, but the member is banned: the ban holds it now.
-				$banned = 'ban' !== $by && get_user_meta( (int) $row->post_author, self::BAN_META, true );
-				$to[ $banned ? '' : ( '' !== (string) $row->was ? (string) $row->was : 'publish' ) ][] = (int) $row->ID;
+				// This reason ended, but the member is banned or their account is paused: that holds it now.
+				$post = get_post( (int) $row->ID );
+				if ( 'ban' !== $by && get_user_meta( (int) $row->post_author, self::BAN_META, true ) ) {
+					$status = 'ban';
+				} elseif ( 'deletion' !== $by && $post instanceof \WP_Post && self::paused( $post ) ) {
+					$status = 'deletion';
+				} else {
+					$status = '' !== (string) $row->was ? (string) $row->was : 'publish';
+				}
+				$to[ $status ][] = (int) $row->ID;
 			}
 			foreach ( $to as $status => $group ) {
 				$in = implode( ',', $group );
-				if ( '' === $status ) {
-					$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->postmeta} SET meta_value = 'ban' WHERE meta_key = %s AND post_id IN ( {$in} )", self::META_BY ) );
+				if ( in_array( $status, array( 'ban', 'deletion' ), true ) ) {
+					$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->postmeta} SET meta_value = %s WHERE meta_key = %s AND post_id IN ( {$in} )", $status, self::META_BY ) );
 					$wpdb->query( "UPDATE {$wpdb->posts} SET post_status = 'draft' WHERE ID IN ( {$in} )" );
 				} else {
 					$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->postmeta} WHERE meta_key IN ( %s, %s ) AND post_id IN ( {$in} )", self::META_STATUS, self::META_BY ) );
