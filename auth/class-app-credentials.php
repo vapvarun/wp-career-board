@@ -598,18 +598,27 @@ final class AppCredentials {
 	 */
 	private static function owner_allows_password( WP_User $user ): bool {
 		$owner = (string) ( AppConnect::bridge_info()['owner'] ?? '' );
-		if ( 'wp-career-board' === $owner ) {
-			return true;
-		}
 
-		return 'buddynext' === $owner
-			&& class_exists( '\BuddyNext\Auth\TwoFactorService' )
-			&& ! \BuddyNext\Auth\TwoFactorService::is_enabled( (int) $user->ID )
-			&& ! \BuddyNext\Auth\TwoFactorService::is_required_for( $user );
+		return 'wp-career-board' === $owner
+			|| ( 'buddynext' === $owner && self::buddynext_two_factor_known() );
+	}
+
+	/**
+	 * Can BuddyNext's second factor be asked on this site?
+	 *
+	 * @since 1.9.1
+	 *
+	 * @return bool
+	 */
+	private static function buddynext_two_factor_known(): bool {
+		return is_callable( array( '\\BuddyNext\\Auth\\TwoFactorService', 'is_enabled' ) )
+			&& is_callable( array( '\\BuddyNext\\Auth\\TwoFactorService', 'is_required_for' ) );
 	}
 
 	/**
 	 * Does this member have a second factor that only the website can complete?
+	 *
+	 * BuddyNext's is asked whoever owns the bridge; the owner rule only fails closed.
 	 *
 	 * BuddyNext, Two Factor, Wordfence Login Security and WP 2FA run their second
 	 * step AFTER the password check, so `wp_authenticate()` succeeds for those
@@ -626,6 +635,7 @@ final class AppCredentials {
 		// site where another plugin owns sign-in and we cannot ask whether it has a second factor.
 		$needs = user_can( $user, 'manage_options' ) || user_can( $user, 'edit_others_posts' )
 			|| ! self::owner_allows_password( $user )
+			|| ( self::buddynext_two_factor_known() && ( (bool) call_user_func( array( '\\BuddyNext\\Auth\\TwoFactorService', 'is_enabled' ), $id ) || (bool) call_user_func( array( '\\BuddyNext\\Auth\\TwoFactorService', 'is_required_for' ), $user ) ) )
 			|| ( class_exists( 'Two_Factor_Core' ) && method_exists( 'Two_Factor_Core', 'is_user_using_two_factor' ) && \Two_Factor_Core::is_user_using_two_factor( $id ) )
 			|| ( class_exists( '\WordfenceLS\Controller_Users' ) && method_exists( '\WordfenceLS\Controller_Users', 'has_2fa_active' ) && \WordfenceLS\Controller_Users::shared()->has_2fa_active( $user ) )
 			|| ( class_exists( '\WP2FA\Admin\Helpers\User_Helper' ) && method_exists( '\WP2FA\Admin\Helpers\User_Helper', 'is_user_using_two_factor' ) && \WP2FA\Admin\Helpers\User_Helper::is_user_using_two_factor( $id ) );

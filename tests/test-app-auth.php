@@ -544,6 +544,16 @@ wp_cache_flush();
 	AppCredentials::clear_failures( 'typed:' . strtolower( $wcb_user->user_email ) );
 	$wcb_rows_now = $wcb_rows();
 
+	// BuddyNext's second factor is asked even when Career Board owns the bridge.
+	if ( ! class_exists( '\\BuddyNext\\Auth\\TwoFactorService', false ) ) {
+		eval( 'namespace BuddyNext\\Auth; final class TwoFactorService { public static array $enabled = array(); public static function is_enabled( int $id ): bool { return in_array( $id, self::$enabled, true ); } public static function is_required_for( $user ): bool { return false; } }' ); // phpcs:ignore Squiz.PHP.Eval.Discouraged -- test stub of an optional plugin.
+		$wcb_bn_stub = true;
+	}
+	\BuddyNext\Auth\TwoFactorService::$enabled = array( $wcb_user_id );
+	list( $wcb_status, ) = $wcb_call( $wcb_user->user_login, $wcb_pw, '198.51.100.9' );
+	\BuddyNext\Auth\TwoFactorService::$enabled = array();
+	wcb_auth_check( 'second-factor.buddynext-asked-when-we-own-the-bridge', 409 === $wcb_status && $wcb_rows_now === $wcb_rows(), "status {$wcb_status}" );
+
 	// A blank login or password never reaches wp_authenticate() (core falls through to cookie auth for it).
 	$wcb_reached = 0;
 	$wcb_spy     = static function ( $user ) use ( &$wcb_reached ) {
