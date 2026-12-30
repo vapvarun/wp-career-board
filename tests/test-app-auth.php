@@ -163,7 +163,7 @@ wcb_auth_check(
 	array(
 		'logo_url'     => $wcb_config['logo_url'] ?? null,
 		'accent_color' => $wcb_config['accent_color'] ?? null,
-	) === ( $wcb_config['branding'] ?? null )
+	) === array_intersect_key( (array) ( $wcb_config['branding'] ?? array() ), array_flip( array( 'logo_url', 'accent_color' ) ) )
 );
 $wcb_white_label = static function ( $data ) {
 	$data['accent_color'] = '#123456';
