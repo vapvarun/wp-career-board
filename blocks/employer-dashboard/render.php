@@ -42,13 +42,17 @@ if ( ! $wcb_can_open ) {
 	$wcb_cand_dash_page = \WCB\Admin\Pages::get_id( 'candidate_dashboard_page' );
 	// A candidate account can't become an employer (registration refuses it).
 	$wcb_is_candidate = in_array( 'wcb_candidate', (array) wp_get_current_user()->roles, true );
+	$wcb_resumes_on   = (bool) apply_filters( 'wcb_pro_resumes_enabled', false );
 	$wcb_gate         = array(
 		'icon'    => 'briefcase',
 		'title'   => __( 'Employer dashboard', 'wp-career-board' ),
 		'message' => match ( true ) {
-			$wcb_is_candidate => __( 'The employer dashboard is for employers. This is a candidate account: manage your applications and resumes from your candidate dashboard, or sign in with an employer account to hire.', 'wp-career-board' ),
+			// Resumes are a Pro module: name them only when the site has it.
+			$wcb_is_candidate && $wcb_resumes_on => __( 'The employer dashboard is for employers. This is a candidate account: manage your applications and resumes from your candidate dashboard, or sign in with an employer account to hire.', 'wp-career-board' ),
+			$wcb_is_candidate => __( 'The employer dashboard is for employers. This is a candidate account: manage your applications from your candidate dashboard, or sign in with an employer account to hire.', 'wp-career-board' ),
 			'' !== \WCB\Core\Roles::moderation_queue_url() => __( 'You review jobs on this board. The employer dashboard is for employers who post them.', 'wp-career-board' ),
-			default => __( 'The employer dashboard is for employers. If you are hiring, register as an employer. Otherwise, manage your applications and resumes from your candidate dashboard.', 'wp-career-board' ),
+			$wcb_resumes_on => __( 'The employer dashboard is for employers. If you are hiring, register as an employer. Otherwise, manage your applications and resumes from your candidate dashboard.', 'wp-career-board' ),
+			default => __( 'The employer dashboard is for employers. If you are hiring, register as an employer. Otherwise, manage your applications from your candidate dashboard.', 'wp-career-board' ),
 		},
 		'actions' => array(),
 	);

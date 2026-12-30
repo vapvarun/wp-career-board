@@ -176,7 +176,13 @@ wp_interactivity_state(
 			<?php echo $wcb_user ? esc_html__( 'Your account can now post jobs. Set up your company profile to get started.', 'wp-career-board' ) : esc_html__( 'You are now logged in as an employer. Set up your company profile to start posting jobs.', 'wp-career-board' ); ?>
 		</p>
 		<p data-wp-class--wcb-hidden="!state.isCandidate">
-			<?php echo $wcb_user ? esc_html__( 'Your account can now apply to jobs. Start browsing jobs and building your resume.', 'wp-career-board' ) : esc_html__( 'You are now logged in as a candidate. Start browsing jobs and building your resume.', 'wp-career-board' ); ?>
+			<?php
+			if ( $wcb_resumes_enabled ) {
+				echo $wcb_user ? esc_html__( 'Your account can now apply to jobs. Start browsing jobs and building your resume.', 'wp-career-board' ) : esc_html__( 'You are now logged in as a candidate. Start browsing jobs and building your resume.', 'wp-career-board' );
+			} else {
+				echo $wcb_user ? esc_html__( 'Your account can now apply to jobs. Start browsing jobs.', 'wp-career-board' ) : esc_html__( 'You are now logged in as a candidate. Start browsing jobs.', 'wp-career-board' );
+			}
+			?>
 		</p>
 		<a class="wcb-btn wcb-btn--primary" data-wp-bind--href="state.dashboardUrl">
 			<?php esc_html_e( 'Go to Dashboard', 'wp-career-board' ); ?>

@@ -15,12 +15,22 @@ declare( strict_types=1 );
 
 defined( 'ABSPATH' ) || exit;
 
+// Resumes and job alerts are Pro modules: the signed-out card names only what this site offers.
+$wcb_resume_builder_embedded = WP_Block_Type_Registry::get_instance()->is_registered( 'wcb/resume-builder' );
+$wcb_resumes_enabled         = (bool) apply_filters( 'wcb_pro_resumes_enabled', false ) || $wcb_resume_builder_embedded;
+$wcb_alerts_enabled          = (bool) apply_filters( 'wcb_pro_alerts_enabled', false );
+
 if ( ! is_user_logged_in() ) {
 	$wcb_gate = array(
 		'icon'    => 'user',
 		'title'   => __( 'Your candidate dashboard', 'wp-career-board' ),
 		'signup'  => \WCB\Admin\Pages::get_id( 'employer_registration_page' ),
-		'message' => __( 'Sign in to track your applications, resumes and job alerts.', 'wp-career-board' ),
+		'message' => match ( true ) {
+			$wcb_resumes_enabled && $wcb_alerts_enabled => __( 'Sign in to track your applications, resumes and job alerts.', 'wp-career-board' ),
+			$wcb_resumes_enabled => __( 'Sign in to track your applications and resumes.', 'wp-career-board' ),
+			$wcb_alerts_enabled  => __( 'Sign in to track your applications and job alerts.', 'wp-career-board' ),
+			default              => __( 'Sign in to track your applications and saved jobs.', 'wp-career-board' ),
+		},
 		'actions' => array(
 			array(
 				'label'   => __( 'Sign in', 'wp-career-board' ),
@@ -84,10 +94,7 @@ $wcb_module_renders = (array) apply_filters( 'wcb_module_renders', array(), 'can
 $wcb_bell_enabled   = ! empty( $wcb_module_renders['notifications_bell'] );
 
 // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only param, no state mutation.
-$wcb_resume_embed_id         = absint( wp_unslash( $_GET['resume_id'] ?? '0' ) );
-$wcb_resume_builder_embedded = WP_Block_Type_Registry::get_instance()->is_registered( 'wcb/resume-builder' );
-$wcb_resumes_enabled         = (bool) apply_filters( 'wcb_pro_resumes_enabled', false ) || $wcb_resume_builder_embedded;
-$wcb_alerts_enabled          = (bool) apply_filters( 'wcb_pro_alerts_enabled', false );
+$wcb_resume_embed_id = absint( wp_unslash( $_GET['resume_id'] ?? '0' ) );
 $wcb_dashboard_url           = (string) get_permalink();
 
 // Public-resume permalink for the sidebar shortcut. Mirrors Employer's
