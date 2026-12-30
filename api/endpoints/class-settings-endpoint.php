@@ -258,9 +258,10 @@ final class SettingsEndpoint extends RestController {
 			'logo_light_url' => '' !== $own_logo ? $own_logo : (string) wp_get_attachment_image_url( (int) get_theme_mod( 'custom_logo' ), 'full' ),
 			'logo_dark_url'  => '' !== $own_logo ? '' : self::dark_logo_url(),
 		);
-		if ( empty( $data['app_enabled'] ) && ( empty( $data['is_pro_active'] ) || empty( $data['is_pro_licensed'] ) ) ) {
+		$off_reason = \WCB\Auth\AppConnect::off_reason();
+		if ( empty( $data['app_enabled'] ) && '' !== $off_reason ) {
 			$data['disabled'] = array(
-				'code'    => empty( $data['is_pro_active'] ) ? 'pro_inactive' : 'licence_inactive',
+				'code'    => $off_reason,
 				'message' => __( 'The app is not available for this site yet. You can use the website.', 'wp-career-board' ),
 			);
 		}

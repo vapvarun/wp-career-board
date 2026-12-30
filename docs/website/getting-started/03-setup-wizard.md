@@ -1,12 +1,12 @@
 # Setup Wizard
 
-You can set up your job board in the Setup Wizard. It creates your pages, sets your basic options for sign-ups, jobs, emails and spam protection, and can add sample data.
+You can set up your job board in the Setup Wizard. It creates your pages, sets your basic options for sign-ups, jobs and emails, and can add sample data.
 
 ## How it works
 
 A stepper runs across the top of the wizard. The WordPress admin menu is hidden while the wizard runs. Click **Exit setup** in the wizard header to leave at any time. You can click a step you have already reached in the stepper to reopen it.
 
-The Sign-ups, Jobs, Emails and Spam Protection steps have **Save & Continue** and **Skip for now**. **Skip for now** on Sign-ups keeps the setting as the screen shows it (sign-ups on). Every answer can be changed later in **Settings**.
+The Sign-ups, Jobs and Emails steps have **Save & Continue** and **Skip for now**. **Skip for now** on Sign-ups keeps the setting as the screen shows it (sign-ups on). Every answer can be changed later in **Settings**.
 
 ## The steps
 

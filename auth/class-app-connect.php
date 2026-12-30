@@ -202,6 +202,27 @@ final class AppConnect {
 	}
 
 	/**
+	 * Why the app is off, when Pro is the reason.
+	 *
+	 * One answer for the app-config `disabled` block, the sign-in route's 403 and
+	 * the Mobile App settings notice, so the owner and the app read the same cause.
+	 * Both facts are already public on `settings/app-config` (`is_pro_active`,
+	 * `is_pro_licensed`).
+	 *
+	 * @since 1.9.3
+	 * @return string 'pro_inactive', 'licence_inactive', or '' when the app is on or a site filter closed it.
+	 */
+	public static function off_reason(): string {
+		if ( self::app_enabled() ) {
+			return '';
+		}
+		if ( ! apply_filters( 'wcb_pro_active', false ) ) {
+			return 'pro_inactive';
+		}
+		return apply_filters( 'wcb_pro_licensed', false ) ? '' : 'licence_inactive';
+	}
+
+	/**
 	 * Mark that one of our doors is about to mint a credential for this install.
 	 *
 	 * Only our apps send a per-install `app_id`, so only a marked mint replaces older rows. Lives 15 minutes, long

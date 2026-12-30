@@ -49,9 +49,9 @@ Work down this list:
 
 ## The mobile app cannot sign in with a password
 
-**Cause.** **App Password Sign-In** was turned off under **Settings > Mobile App**, the app is not active on the site, the site is not on HTTPS, or the member is an administrator or editor or uses two-factor authentication (they are sent to the website instead).
+**Cause.** WP Career Board Pro is not active or its licence is not valid (the app needs both, and **Settings > Mobile App** says so at the top), **App Password Sign-In** was turned off under **Settings > Mobile App**, the site is not on HTTPS, or the member is an administrator or editor or uses two-factor authentication (they are sent to the website instead). The app shows which one: it names Pro or the licence when that is the cause.
 
-**Fix.** Turn it on under **Settings > Mobile App**, or have members use the app's **Connect with WordPress** option. That option sends them to your normal login page and needs no setting.
+**Fix.** Activate Pro and its licence under **Settings > License**, or turn **App Password Sign-In** on under **Settings > Mobile App**. Members can also use the app's **Connect with WordPress** option, which sends them to your normal login page and needs no setting.
 
 ## A member asked to delete their account by mistake
 

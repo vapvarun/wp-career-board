@@ -167,10 +167,19 @@ final class AppCredentials {
 	 */
 	public static function exchange( string $username, string $password, string $app_name, string $app_id ) {
 		if ( ! self::is_enabled() ) {
+			// Name the real cause: a missing Pro or licence is not the owner's switch.
+			$reason = AppConnect::off_reason();
 			return new WP_Error(
 				'wcb_app_passwords_off',
-				__( 'This site has turned off app sign-in. Ask the site owner to enable it.', 'wp-career-board' ),
-				array( 'status' => 403 )
+				match ( $reason ) {
+					'pro_inactive'     => __( 'App sign-in needs WP Career Board Pro, which is not active on this site. Ask the site owner.', 'wp-career-board' ),
+					'licence_inactive' => __( 'App sign-in needs an active WP Career Board Pro licence on this site. Ask the site owner.', 'wp-career-board' ),
+					default            => __( 'This site has turned off app sign-in. Ask the site owner to enable it.', 'wp-career-board' ),
+				},
+				array(
+					'status' => 403,
+					'reason' => '' !== $reason ? $reason : 'switched_off',
+				)
 			);
 		}
 
