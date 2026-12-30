@@ -3,7 +3,7 @@ Contributors: wbcomdesigns
 Tags: job board, jobs, employment, career, gutenberg
 Requires at least: 6.9
 Tested up to: 7.2
-Stable tag: 1.9.1
+Stable tag: 1.9.2
 Requires PHP: 8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -62,6 +62,12 @@ Go to Career Board → Settings → Import and use the built-in migration tool. 
 
 == Changelog ==
 
+= 1.9.2 - December 2026 =
+
+* Fix      - The mobile app's email and password sign-in is on by default like the other apps; a site that turned App Password Sign-In off stays off, administrators, editors and members with two-factor authentication are sent to the website, the route closes when the app is off, and a login core would rewrite (entities, padding) or over 255 characters is refused before any lookup.
+* Fix      - The mobile app shows its email and password form only when password sign-in is on, the app is on and the site is on https, so it no longer offers a form that always fails.
+* Compat   - Released together with WP Career Board Pro 1.9.2. Install both updates together.
+
 = 1.9.1 - December 2026 =
 
 Safer account deletion with 7 days to cancel, and fixes for employers and the mobile app.
@@ -69,8 +75,6 @@ Safer account deletion with 7 days to cancel, and fixes for employers and the mo
 * New      - Members can report another member from the mobile app.
 * Improve  - My Applications in the mobile app shows the company logo, and the app shows your site logo when no job board logo is set.
 * Improve  - German, Spanish, French, Korean and Dutch: about 300 texts that showed in English are translated.
-* Fix      - The mobile app's email and password sign-in is on by default like the other apps; a site that turned App Password Sign-In off stays off, administrators, editors and members with two-factor authentication are sent to the website, the route closes when the app is off, and a login core would rewrite (entities, padding) or over 255 characters is refused before any lookup.
-* Fix      - The mobile app shows its email and password form only when password sign-in is on, the app is on and the site is on https, so it no longer offers a form that always fails.
 * Fix      - Delete my account now asks you to confirm with your password, pauses and hides the account, its applications included, for 7 days so you can cancel, then deletes everything you posted with it; payment and credit records are kept without your name, and posts or pages you wrote for the site pass to the site administrator.
 * Fix      - Delete my account shows what goes first, then asks for your password and starts the 7-day wait at once; "I don't know my password" emails a confirmation link instead, and there is no word to type; cancelling sends one email saying so.
 * Fix      - Delete my account: a wrong password is said right under the password field; on a phone the message was below the screen.
