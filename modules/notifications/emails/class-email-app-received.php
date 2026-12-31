@@ -113,7 +113,7 @@ class EmailAppReceived extends AbstractEmail {
 		}
 
 		$dashboard     = \WCB\Admin\Pages::get_id( 'employer_dashboard_page' );
-		$dashboard_url = $dashboard > 0 ? (string) get_permalink( $dashboard ) : home_url( '/' );
+		$dashboard_url = $dashboard > 0 ? add_query_arg( 'job_apps', $job_id, (string) get_permalink( $dashboard ) ) : home_url( '/' );
 
 		$userdata       = $candidate_id > 0 ? get_userdata( $candidate_id ) : false;
 		$candidate_name = $userdata instanceof \WP_User ? $userdata->display_name : ( $candidate_id > 0 ? '' : (string) get_post_meta( $app_id, '_wcb_guest_name', true ) );

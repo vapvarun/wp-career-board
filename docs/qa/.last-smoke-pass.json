@@ -1,19 +1,14 @@
 {
-  "release_version": "1.9.3",
-  "pro_version": "1.9.3",
-  "free_version": "1.9.3",
-  "free_commit": "3373f340",
-  "pro_commit": "523a13c",
-  "ran_at": "2026-12-30T19:15:30Z",
+  "release_version": "1.9.4",
+  "pro_version": "1.9.4",
+  "free_version": "1.9.4",
+  "free_commit": "3e93ed68",
+  "pro_commit": "d5142d89",
+  "ran_at": "2026-12-31T13:49:36Z",
   "tester": "qa",
   "env": {
-    "theme": "Ipsum for the update walk",
-    "php": "8.5, WordPress 7.2, WP_DEBUG log on",
-    "zips": {
-      "wp-career-board-1.9.3.zip": "5fda67aab38205a6f2740d95fbef0fbfb4cf88af29ff0b06da9a1c1c0f0c4d0c",
-      "wp-career-board-pro-1.9.3.zip": "25f8811648f1eb7038aed94c5ebc278039d8e7ab2db7b58e535b2e5b94a899b6"
-    },
-    "debug_log": "Empty after both update orders."
+    "theme": "Reign",
+    "php": "8.5, WordPress 7.2"
   },
   "hard_fails": [],
   "failures": [],
@@ -22,45 +17,45 @@
   "mode": "combo",
   "checks": [
     {
-      "area": "static",
-      "check": "every tracked file in the zip equals its commit (507 files); the 15 extra files are built right-to-left CSS; no developer files; 16 files changed since the published 1.9.2; php -l 8.5; version 1.9.3",
+      "area": "fixes",
+      "check": "texts and forms at 1440 and 390: company reminder on the dashboard and both job forms, deadline help, reopen wording, guest apply form spacing and a sent application, Hired and Rejected questions, delete account text with Pro off and on",
       "result": "pass",
-      "ran_on": "zips of 3373f340 / 523a13c"
-    },
-    {
-      "area": "update",
-      "check": "from the published 1.9.2 with data first made on 1.9.0, zips uploaded in wp-admin, Pro first: the message asks for Free 1.9.3 and names 1.9.2, the site works on Free, then Free is updated and Pro returns with its data",
-      "result": "pass",
-      "ran_on": "zips of 3373f340 / 523a13c"
-    },
-    {
-      "area": "update",
-      "check": "same start, Free first, then Pro: Free 1.9.3 with Pro 1.9.2 works in between; the end state is identical to the other order",
-      "result": "pass",
-      "ran_on": "zips of 3373f340 / 523a13c"
-    },
-    {
-      "area": "update",
-      "check": "after each step: all row counts and stored settings equal except the version stamps; both pending account deletions keep their date and Cancel; about 120 page views as visitor, employers, a candidate, two paused members and the owner answer as on 1.9.2; the text differs only where 1.9.3 means it to",
-      "result": "pass",
-      "ran_on": "zips of 3373f340 / 523a13c"
+      "ran_on": "card commits ad706251 / d5142d8"
     },
     {
       "area": "fixes",
-      "check": "the Free changes of 1.9.3, walked on their cards (eleven cards for Free and Pro together); no plugin code changed after these commits",
+      "check": "wp-admin: a wrong Apply Email keeps the old one with a notice; sample data installed and removed, with the right counts",
       "result": "pass",
-      "ran_on": "card commits a6ef59dc / c10cf20"
+      "ran_on": "card commits ad706251 / d5142d8"
     },
     {
       "area": "fixes",
-      "check": "Remote and Other locations offer no Delete and no checkbox; Mobile App settings name the missing license",
+      "check": "employer signs in at wp-login.php and lands on the dashboard; a chosen return address still wins; new application emails open that job's applications",
       "result": "pass",
-      "ran_on": "zips of 3373f340 / 523a13c"
+      "ran_on": "card commits ad706251 / d5142d8"
+    },
+    {
+      "area": "fixes",
+      "check": "private resume file: candidate, staff and the employer applied to can open it; another employer, a subscriber and a visitor get 404",
+      "result": "pass",
+      "ran_on": "card commits ad706251 / d5142d8"
+    },
+    {
+      "area": "fixes",
+      "check": "company reminder opens the plain company form, 1440; the short form was read, not opened",
+      "result": "pass",
+      "ran_on": "3e93ed68 / d5142d8"
+    },
+    {
+      "area": "fixes",
+      "check": "after QA: the reminder asks the plugin's own permission helper who the owner is. Rendered again on both forms by the developer: shown to an employer without a company, not to the owner. Nothing else changed.",
+      "result": "pass",
+      "ran_on": "the commit that holds this report"
     }
   ],
   "untested": [
-    "the full walk was not repeated: only what changed since 1.9.2 was tested",
-    "clean install of the final zips was run by the developer, not by QA",
+    "the full walk was not repeated: only what changed since 1.9.3 was tested",
+    "this report was written before the zips; their file check, clean install and update come after it",
     "PHP 8.1 to 8.4",
     "a real payment inside Career Board",
     "real AI answers",
@@ -68,6 +63,6 @@
     "multisite in the browser"
   ],
   "observations": [
-    "Tested with no active Pro license on the site, so the Mobile App notice shows its license wording."
+    "Written by the developer from the results QA posted on the cards."
   ]
 }

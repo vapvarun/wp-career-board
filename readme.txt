@@ -3,7 +3,7 @@ Contributors: wbcomdesigns
 Tags: job board, jobs, employment, career, gutenberg
 Requires at least: 6.9
 Tested up to: 7.2
-Stable tag: 1.9.3
+Stable tag: 1.9.4
 Requires PHP: 8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -61,6 +61,21 @@ Go to Career Board → Settings → Import and use the built-in migration tool. 
 6. Admin settings with tabbed configuration panels.
 
 == Changelog ==
+
+= 1.9.4 - January 2027 =
+
+* Improve  - An employer without a company sees a reminder with a link on the dashboard and on both job forms. Posting stays open.
+* Fix      - Employers who sign in at wp-login.php land on their dashboard instead of the WordPress profile page.
+* Fix      - View in Dashboard in the new application email opens that job's applications.
+* Fix      - A mistyped Apply Email in the job editor keeps the previous address and says so, instead of emptying it.
+* Fix      - A past application deadline gets a message that says which dates can be chosen.
+* Fix      - The job forms say a job can be reopened after it ends; they no longer mention a Renew action.
+* Fix      - Without Pro, the Delete my account text no longer mentions resumes or job alerts.
+* Fix      - The Hired and Rejected messages no longer say the choice cannot be undone.
+* Fix      - The guest apply form has even space between its fields.
+* Fix      - Removing sample data counts the sample accounts, and the button no longer stays on Removing.
+* Fix      - The note beside a private resume names everyone who can open it.
+* Compat   - Released together with WP Career Board Pro 1.9.4.
 
 = 1.9.3 - December 2026 =
 

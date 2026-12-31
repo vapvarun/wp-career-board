@@ -23,7 +23,7 @@ The number of resumes you can keep is limited. The site owner sets the limit in 
 
 The builder is a set of sections you open and close by clicking the section header. At the top you can:
 
-- Switch the **Public** checkbox. A public resume appears in the candidate directory and search. A private resume is visible only to you and to employers you apply to.
+- Switch the **Public** checkbox. A public resume appears in the candidate directory and search. A private resume is visible only to you, employers you apply to and the site's staff.
 - Click **Save resume** to save your changes. A "Resume saved!" message confirms it.
 
 Below that, fill in:

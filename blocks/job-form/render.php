@@ -444,9 +444,9 @@ $wcb_initial_state = apply_filters(
 
 				// Listing window banner.
 				/* translators: %1$s: localised expiry date, e.g. "June 12, 2026". */
-				'listingWindow'            => __( 'Your listing stays live until %1$s. You can renew it from your dashboard.', 'wp-career-board' ),
+				'listingWindow'            => __( 'Your listing stays live until %1$s. After that you can reopen it from your dashboard.', 'wp-career-board' ),
 				/* translators: %s: latest allowed deadline date. */
-				'deadlineHelp'             => __( 'Pick any date up to %s, the longest this board allows.', 'wp-career-board' ),
+				'deadlineHelp'             => __( 'Pick a date from tomorrow up to %s, the longest this board allows.', 'wp-career-board' ),
 
 				// Preview card meta row.
 				/* translators: %s: localized application deadline date. */
@@ -491,6 +491,8 @@ $wcb_step_labels = array(
 			<h1 class="wcb-page-title"><?php echo esc_html( $wcb_edit_id > 0 ? __( 'Edit Job', 'wp-career-board' ) : _x( 'Post a Job', 'page title', 'wp-career-board' ) ); ?></h1>
 		</div>
 	<?php endif; ?>
+
+	<?php require WCB_DIR . 'templates/parts/company-reminder.php'; ?>
 
 	<div class="wcb-draft-notice" role="status" hidden data-wp-bind--hidden="!state.draftRestored">
 		<p class="wcb-draft-notice__text"><?php esc_html_e( 'We kept the job you were writing on this device.', 'wp-career-board' ); ?></p>

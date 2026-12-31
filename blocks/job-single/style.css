@@ -559,10 +559,11 @@ body:has(.wcb-apply-panel.wcb-open) [class*="theme-toggler"] {
 	margin-bottom: var(--wcb-space-xs);
 }
 
-/* Guest name and email: full-width shared inputs (.wcb-field-input) under
- * their labels, a step of space before the next label. */
-.wcb-job-single .wcb-apply-guest-fields .wcb-guest-field {
-	margin-block-end: var(--wcb-space-lg);
+/* Guest name, email and the resume below them: a step of space before each next label.
+ * On the label's side, because the shared field rule zeroes the inputs' own margins. */
+.wcb-job-single .wcb-apply-guest-fields .wcb-guest-field + .wcb-field-label,
+.wcb-job-single .wcb-apply-guest-fields + .wcb-apply-resume-section {
+	margin-block-start: var(--wcb-space-lg);
 }
 
 /* Scoped: the block heading reset in frontend-components.css (0,1,1)

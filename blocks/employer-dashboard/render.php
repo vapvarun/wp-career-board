@@ -462,9 +462,9 @@ wp_interactivity_state(
 			/* translators: %s: applicant's name. */
 			'confirmRejectedTitle'     => __( 'Mark %s as Rejected?', 'wp-career-board' ),
 			/* translators: %s: applicant's name. */
-			'confirmHiredMsg'          => __( '%s gets an email saying they were hired. You cannot undo this.', 'wp-career-board' ),
+			'confirmHiredMsg'          => __( '%s gets an email saying they were hired.', 'wp-career-board' ),
 			/* translators: %s: applicant's name. */
-			'confirmRejectedMsg'       => __( '%s gets an email saying they were not selected. You cannot undo this.', 'wp-career-board' ),
+			'confirmRejectedMsg'       => __( '%s gets an email saying they were not selected.', 'wp-career-board' ),
 			'confirmHiredCta'          => __( 'Mark Hired', 'wp-career-board' ),
 			'confirmRejectedCta'       => __( 'Mark Rejected', 'wp-career-board' ),
 			'ownerCreator'             => __( 'Created the company', 'wp-career-board' ),
@@ -691,8 +691,8 @@ wp_interactivity_config( 'wcb-employer-dashboard', array( 'views' => $wcb_views 
 
 			<div class="wcb-db-onboard" data-wp-class--wcb-shown="state.showCompanySetup">
 				<div class="wcb-db-onboard__text">
-					<p class="wcb-db-onboard__title"><?php esc_html_e( 'Welcome! Let\'s get you set up.', 'wp-career-board' ); ?></p>
-					<p class="wcb-db-onboard__msg"><?php esc_html_e( 'Create your company profile to start posting jobs and receiving applications.', 'wp-career-board' ); ?></p>
+					<p class="wcb-db-onboard__title"><?php esc_html_e( 'Set up your company', 'wp-career-board' ); ?></p>
+					<p class="wcb-db-onboard__msg"><?php esc_html_e( 'Add your company profile so candidates know who is hiring.', 'wp-career-board' ); ?></p>
 				</div>
 				<button type="button" class="wcb-btn wcb-btn--primary" data-wp-on--click="actions.switchToCompany"><?php esc_html_e( 'Set Up Company Profile', 'wp-career-board' ); ?></button>
 			</div>
@@ -863,10 +863,10 @@ wp_interactivity_config( 'wcb-employer-dashboard', array( 'views' => $wcb_views 
 				<div class="wcb-skeleton-row"></div>
 			</div>
 
-			<div class="wcb-empty-state wcb-empty-state--plain wcb-empty-state--toggle" data-wp-class--wcb-shown="state.showCompanySetup">
+			<div class="wcb-empty-state wcb-empty-state--plain wcb-empty-state--toggle" data-wp-class--wcb-shown="state.showCompanySetupInJobs">
 				<span class="wcb-empty-state__icon" aria-hidden="true"><?php echo \WCB\Core\Icon::svg( 'building-2' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- pre-escaped inside helper. ?></span>
 				<p class="wcb-empty-state__title"><?php esc_html_e( 'Set up your company', 'wp-career-board' ); ?></p>
-				<p class="wcb-empty-state__body"><?php esc_html_e( 'Add your company profile before posting jobs.', 'wp-career-board' ); ?></p>
+				<p class="wcb-empty-state__body"><?php esc_html_e( 'Add your company profile so candidates know who is hiring.', 'wp-career-board' ); ?></p>
 				<button type="button" class="wcb-btn wcb-btn--secondary" data-wp-on--click="actions.switchToCompany"><?php esc_html_e( 'Set Up Company Profile', 'wp-career-board' ); ?></button>
 			</div>
 

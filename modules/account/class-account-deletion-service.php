@@ -700,11 +700,21 @@ class AccountDeletionService {
 	 * @return string
 	 */
 	public static function wait_notice( int $after ): string {
-		$what = __( 'Everything you posted is deleted with it: your profile, resumes and files, applications, saved jobs and job alerts, and the jobs and company pages you posted. A job that already has applications from other people is closed instead, so those applicants keep their records. Payment and credit records are kept for accounting, without your name. Posts, pages or products you wrote for the site itself are kept and pass to the site administrator.', 'wp-career-board' );
+		// Resumes and job alerts exist only with Pro, and only while they are switched on.
+		$items = array(
+			apply_filters( 'wcb_pro_resumes_enabled', false ) ? __( 'your profile, resumes and files', 'wp-career-board' ) : __( 'your profile and files', 'wp-career-board' ),
+			__( 'your applications and saved jobs', 'wp-career-board' ),
+			__( 'the jobs and company pages you posted', 'wp-career-board' ),
+		);
+		if ( apply_filters( 'wcb_pro_alerts_enabled', false ) ) {
+			array_splice( $items, 2, 0, array( __( 'your job alerts', 'wp-career-board' ) ) );
+		}
+		/* translators: %l: list of what is deleted, for example "your profile and files, your applications and saved jobs, and the jobs and company pages you posted". */
+		$what = wp_sprintf( __( 'Everything you posted is deleted with it: %l. A job that already has applications from other people is closed instead, so those applicants keep their records. Payment and credit records are kept for accounting, without your name. Posts, pages or products you wrote for the site itself are kept and pass to the site administrator.', 'wp-career-board' ), $items );
 		if ( $after ) {
 			return sprintf(
 				/* translators: 1: date, 2: what is deleted. */
-				__( 'Your account will be deleted on %1$s. %2$s Until then it is paused: you can\'t apply or post, and others can\'t see your profile, resumes or jobs, and employers can\'t see your applications. Changed your mind? Choose Cancel deletion in Settings before that date.', 'wp-career-board' ),
+				__( 'Your account will be deleted on %1$s. %2$s Until then it is paused: you can\'t apply or post, and others can\'t see your profile or jobs, and employers can\'t see your applications. Changed your mind? Choose Cancel deletion in Settings before that date.', 'wp-career-board' ),
 				\WCB\Core\Time::date_label( $after, '', null, 0 ),
 				$what
 			);

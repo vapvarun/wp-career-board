@@ -432,12 +432,14 @@ const { state, actions } = store( 'wcb-employer-dashboard', {
 		get noJobs() {
 			return ! state.loading && ! state.error && state.filteredJobs.length === 0;
 		},
-		// Onboarding banners must never contradict real content. Author-scoped
-		// jobs exist independently of a company profile, so suppress the "set up
-		// company" CTA the moment the employer has jobs to manage, and only offer
-		// "post your first job" once a company exists.
+		// A company is not needed to post, but candidates should see who is
+		// hiring, so the reminder stays until one exists. My Jobs shows it only
+		// while the list is empty.
 		get showCompanySetup() {
-			return state.noCompany && ! state.hasJobs;
+			return state.noCompany;
+		},
+		get showCompanySetupInJobs() {
+			return state.noCompany && state.noJobs && ! state.hasAnyJobs;
 		},
 		get showPostFirstJob() {
 			return ! state.noCompany && state.noJobs && ! state.hasAnyJobs;
@@ -1771,7 +1773,7 @@ const { state, actions } = store( 'wcb-employer-dashboard', {
 			if ( ! appId || ! newStatus ) {
 				return;
 			}
-			// A final decision emails the candidate and cannot be undone: ask first
+			// A final decision emails the candidate: ask first
 			// (1.8.6, owner decision). Covers the select, the board drop and Move to.
 			if ( 'hired' === newStatus || 'rejected' === newStatus ) {
 				const who   = state.applications.find( ( a ) => a.id === appId )?.applicant_name || '';
@@ -1779,7 +1781,7 @@ const { state, actions } = store( 'wcb-employer-dashboard', {
 				try {
 					yield window.wcbConfirm( {
 						title:       ( hired ? t( 'confirmHiredTitle', 'Mark %s as Hired?' ) : t( 'confirmRejectedTitle', 'Mark %s as Rejected?' ) ).replace( '%s', who ),
-						message:     ( hired ? t( 'confirmHiredMsg', '%s gets an email saying they were hired. You cannot undo this.' ) : t( 'confirmRejectedMsg', '%s gets an email saying they were not selected. You cannot undo this.' ) ).replace( '%s', who ),
+						message:     ( hired ? t( 'confirmHiredMsg', '%s gets an email saying they were hired.' ) : t( 'confirmRejectedMsg', '%s gets an email saying they were not selected.' ) ).replace( '%s', who ),
 						confirmText: hired ? t( 'confirmHiredCta', 'Mark Hired' ) : t( 'confirmRejectedCta', 'Mark Rejected' ),
 						destructive: ! hired,
 					} );

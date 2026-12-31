@@ -189,7 +189,7 @@ const { state, actions } = store( 'wcb-job-form-simple', {
 			if ( ! state.deadlineMax ) {
 				return '';
 			}
-			return t( 'deadlineHelp', 'Pick any date up to %s, the longest this board allows.' )
+			return t( 'deadlineHelp', 'Pick a date from tomorrow up to %s, the longest this board allows.' )
 				.replace( '%s', formatSiteDate( state.deadlineMax, state.locale ) );
 		},
 

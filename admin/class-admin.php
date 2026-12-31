@@ -945,7 +945,7 @@ class Admin {
 						'confirmMessage' => __( 'Permanently delete all demo jobs, companies, candidates, and unused taxonomy terms? This cannot be undone.', 'wp-career-board' ),
 						'confirmCta'     => __( 'Delete Sample Data', 'wp-career-board' ),
 						'cancel'         => __( 'Cancel', 'wp-career-board' ),
-						'success'        => __( 'Removed %JOBS% sample jobs, %COMPANIES% sample companies, %CANDIDATES% sample candidates, %TERMS% taxonomy terms.', 'wp-career-board' ),
+						'success'        => __( 'Removed %JOBS% sample jobs, %COMPANIES% sample companies, %CANDIDATES% sample accounts, %TERMS% taxonomy terms.', 'wp-career-board' ),
 						'emptyNotice'    => __( 'Nothing to remove - no sample data was found.', 'wp-career-board' ),
 						'error'          => __( 'Could not remove sample data. Please try again.', 'wp-career-board' ),
 					),

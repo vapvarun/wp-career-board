@@ -54,6 +54,7 @@
 						msg += ' ' + data.notice;
 					}
 					status.textContent = msg;
+					btn.style.display = 'none';
 					toast( msg, 'success' );
 					setTimeout( function () {
 						var block = document.getElementById( 'wcb-sample-data-block' );
