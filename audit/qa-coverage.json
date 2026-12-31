@@ -5,7 +5,7 @@
         "version": "1.9.4"
     },
     "generated": {
-        "at": "2026-12-30T19:00:46+00:00",
+        "at": "2026-12-31T13:46:54+00:00",
         "manifest_at": "2026-10-26T00:00:00Z",
         "manifest_branch": "1.8.3"
     },
@@ -397,8 +397,8 @@
         },
         "hooks_fired": {
             "total": 103,
-            "covered": 51,
-            "uncovered": 52,
+            "covered": 55,
+            "uncovered": 48,
             "skipped": 202,
             "covered_items": [
                 {
@@ -466,7 +466,19 @@
                     "consumer_count": 1
                 },
                 {
+                    "name": "wcb_pro_resumes_enabled",
+                    "consumer_count": 1
+                },
+                {
+                    "name": "wcb_pro_resumes_enabled",
+                    "consumer_count": 1
+                },
+                {
                     "name": "wcb_pro_alerts_enabled",
+                    "consumer_count": 1
+                },
+                {
+                    "name": "wcb_pro_resumes_enabled",
                     "consumer_count": 1
                 },
                 {
@@ -475,6 +487,10 @@
                 },
                 {
                     "name": "wcb_pro_alerts_enabled",
+                    "consumer_count": 1
+                },
+                {
+                    "name": "wcb_pro_resumes_enabled",
                     "consumer_count": 1
                 },
                 {
@@ -718,16 +734,6 @@
                     "stub_command": "bin/qa-stub-gen.php hook wcb_module_renders"
                 },
                 {
-                    "name": "wcb_pro_resumes_enabled",
-                    "consumer_count": 1,
-                    "stub_command": "bin/qa-stub-gen.php hook wcb_pro_resumes_enabled"
-                },
-                {
-                    "name": "wcb_pro_resumes_enabled",
-                    "consumer_count": 1,
-                    "stub_command": "bin/qa-stub-gen.php hook wcb_pro_resumes_enabled"
-                },
-                {
                     "name": "wcb_candidate_form_fields",
                     "consumer_count": 1,
                     "stub_command": "bin/qa-stub-gen.php hook wcb_candidate_form_fields"
@@ -736,16 +742,6 @@
                     "name": "wcb_candidate_form_fields",
                     "consumer_count": 1,
                     "stub_command": "bin/qa-stub-gen.php hook wcb_candidate_form_fields"
-                },
-                {
-                    "name": "wcb_pro_resumes_enabled",
-                    "consumer_count": 1,
-                    "stub_command": "bin/qa-stub-gen.php hook wcb_pro_resumes_enabled"
-                },
-                {
-                    "name": "wcb_pro_resumes_enabled",
-                    "consumer_count": 1,
-                    "stub_command": "bin/qa-stub-gen.php hook wcb_pro_resumes_enabled"
                 },
                 {
                     "name": "wcb_candidate_form_fields",
@@ -955,14 +951,14 @@
     "summary": {
         "categories_checked": 5,
         "items_total": 208,
-        "items_covered": 127,
-        "items_uncovered": 81,
+        "items_covered": 131,
+        "items_uncovered": 77,
         "items_skipped": 202,
-        "coverage_percent": 61.1
+        "coverage_percent": 63
     },
     "drift": {
         "previous_uncovered": 81,
-        "current_uncovered": 81,
-        "delta": 0
+        "current_uncovered": 77,
+        "delta": -4
     }
 }
