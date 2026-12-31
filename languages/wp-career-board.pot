@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: WP Career Board 1.9.3\n"
+"Project-Id-Version: WP Career Board 1.9.4\n"
 "Report-Msgid-Bugs-To: https://wbcomdesigns.com/support/#submit-ticket-section\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-30T19:06:33+00:00\n"
+"POT-Creation-Date: 2026-12-31T13:10:12+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: wp-career-board\n"
@@ -144,7 +144,7 @@ msgstr[1] ""
 #: admin/class-admin-companies.php:128
 #: admin/class-admin-employers.php:132
 #: admin/class-admin-jobs.php:137
-#: admin/class-admin-meta-boxes.php:183
+#: admin/class-admin-meta-boxes.php:191
 #: admin/class-email-settings.php:274
 #: admin/class-email-settings.php:296
 #: admin/views/setup-wizard-complete.php:32
@@ -438,7 +438,7 @@ msgstr ""
 #: blocks/employer-dashboard/render.php:597
 #: blocks/employer-dashboard/render.php:1179
 #: demo/class-sample-data.php:71
-#: modules/employers/class-employers-module.php:1005
+#: modules/employers/class-employers-module.php:1006
 msgid "Companies"
 msgstr ""
 
@@ -460,7 +460,7 @@ msgid "Select all companies"
 msgstr ""
 
 #: admin/class-admin-companies.php:123
-#: admin/class-admin-meta-boxes.php:434
+#: admin/class-admin-meta-boxes.php:442
 #: blocks/employer-dashboard/render.php:1264
 #: blocks/employer-registration/render.php:318
 #: modules/notifications/emails/class-email-deadline-reminder.php:91
@@ -491,7 +491,7 @@ msgid "Active Jobs"
 msgstr ""
 
 #: admin/class-admin-companies.php:127
-#: admin/class-admin-meta-boxes.php:649
+#: admin/class-admin-meta-boxes.php:657
 msgid "Trust Level"
 msgstr ""
 
@@ -615,12 +615,12 @@ msgstr ""
 #: admin/class-admin-employers.php:129
 #: admin/class-admin-jobs.php:139
 #: admin/class-admin-jobs.php:973
-#: admin/class-admin-meta-boxes.php:414
+#: admin/class-admin-meta-boxes.php:422
 #: blocks/employer-dashboard/render.php:594
-#: blocks/job-form-simple/render.php:393
-#: blocks/job-form/render.php:623
+#: blocks/job-form-simple/render.php:395
+#: blocks/job-form/render.php:625
 #: blocks/job-stats/render.php:51
-#: modules/employers/class-employers-module.php:1006
+#: modules/employers/class-employers-module.php:1007
 #: modules/jobs/class-jobs-module.php:227
 msgid "Company"
 msgid_plural "Companies"
@@ -664,7 +664,7 @@ msgid "Select employer"
 msgstr ""
 
 #: admin/class-admin-employers.php:459
-#: modules/employers/class-employers-module.php:1009
+#: modules/employers/class-employers-module.php:1010
 msgid "View company"
 msgstr ""
 
@@ -711,8 +711,8 @@ msgstr ""
 #: blocks/candidate-dashboard/render.php:1111
 #: blocks/candidate-dashboard/render.php:1205
 #: blocks/job-filters/render.php:90
-#: blocks/job-form-simple/render.php:483
-#: blocks/job-form/render.php:941
+#: blocks/job-form-simple/render.php:485
+#: blocks/job-form/render.php:943
 #: blocks/job-listings/render.php:692
 #: blocks/job-search-hero/render.php:85
 #: blocks/job-single/render.php:700
@@ -885,7 +885,7 @@ msgstr[1] ""
 
 #. translators: %s: number of applications.
 #: admin/class-admin-import.php:366
-#: modules/employers/class-employers-module.php:1151
+#: modules/employers/class-employers-module.php:1152
 #, php-format
 msgid "%s application"
 msgid_plural "%s applications"
@@ -900,16 +900,16 @@ msgstr ""
 
 #: admin/class-admin-job-editor.php:77
 #: admin/class-admin-job-editor.php:109
-#: blocks/job-form-simple/render.php:431
-#: blocks/job-form-simple/render.php:452
-#: blocks/job-form/render.php:663
-#: blocks/job-form/render.php:684
+#: blocks/job-form-simple/render.php:433
+#: blocks/job-form-simple/render.php:454
+#: blocks/job-form/render.php:665
+#: blocks/job-form/render.php:686
 msgid "Job description"
 msgstr ""
 
 #: admin/class-admin-job-editor.php:101
-#: blocks/job-form-simple/render.php:444
-#: blocks/job-form/render.php:676
+#: blocks/job-form-simple/render.php:446
+#: blocks/job-form/render.php:678
 msgid "Describe the role, responsibilities and requirements…"
 msgstr ""
 
@@ -1139,220 +1139,220 @@ msgstr[1] ""
 msgid "Not approved, because the closing date has passed. The employer needs to set a new date first:"
 msgstr ""
 
-#: admin/class-admin-meta-boxes.php:119
-#: blocks/job-form/render.php:719
+#: admin/class-admin-meta-boxes.php:127
+#: blocks/job-form/render.php:721
 #: blocks/job-single/render.php:681
 msgid "Job Details"
 msgstr ""
 
-#: admin/class-admin-meta-boxes.php:128
+#: admin/class-admin-meta-boxes.php:136
 #: blocks/company-profile/render.php:263
 msgid "Company Details"
 msgstr ""
 
-#: admin/class-admin-meta-boxes.php:137
+#: admin/class-admin-meta-boxes.php:145
 msgid "Social Links"
 msgstr ""
 
-#: admin/class-admin-meta-boxes.php:146
+#: admin/class-admin-meta-boxes.php:154
 #: blocks/employer-dashboard/render.php:1404
 msgid "Co-owners"
 msgstr ""
 
-#: admin/class-admin-meta-boxes.php:156
+#: admin/class-admin-meta-boxes.php:164
 msgid "Trust &amp; Visibility"
 msgstr ""
 
-#: admin/class-admin-meta-boxes.php:165
+#: admin/class-admin-meta-boxes.php:173
 #: modules/notifications/emails/class-email-job-rejected.php:89
 msgid "Rejection reason"
 msgstr ""
 
-#: admin/class-admin-meta-boxes.php:174
+#: admin/class-admin-meta-boxes.php:182
 #: modules/applications/class-applications-module.php:184
 msgid "Application"
 msgstr ""
 
-#: admin/class-admin-meta-boxes.php:254
+#: admin/class-admin-meta-boxes.php:262
 msgid "No rejection reason recorded."
 msgstr ""
 
-#: admin/class-admin-meta-boxes.php:339
-#: blocks/job-form-simple/render.php:530
-#: blocks/job-form/render.php:730
+#: admin/class-admin-meta-boxes.php:347
+#: blocks/job-form-simple/render.php:532
+#: blocks/job-form/render.php:732
 msgid "Currency"
 msgstr ""
 
 #. translators: 1: currency code, for example USD. 2: currency symbol, for example the dollar sign.
-#: admin/class-admin-meta-boxes.php:346
+#: admin/class-admin-meta-boxes.php:354
 #, php-format
 msgid "%1$s (%2$s)"
 msgstr ""
 
-#: admin/class-admin-meta-boxes.php:356
-#: blocks/job-form/render.php:790
+#: admin/class-admin-meta-boxes.php:364
+#: blocks/job-form/render.php:792
 msgid "Per"
 msgstr ""
 
-#: admin/class-admin-meta-boxes.php:358
-#: blocks/job-form-simple/render.php:548
-#: blocks/job-form/render.php:799
+#: admin/class-admin-meta-boxes.php:366
+#: blocks/job-form-simple/render.php:550
+#: blocks/job-form/render.php:801
 msgid "Year"
 msgstr ""
 
-#: admin/class-admin-meta-boxes.php:359
-#: blocks/job-form-simple/render.php:549
-#: blocks/job-form/render.php:800
+#: admin/class-admin-meta-boxes.php:367
+#: blocks/job-form-simple/render.php:551
+#: blocks/job-form/render.php:802
 msgid "Month"
 msgstr ""
 
-#: admin/class-admin-meta-boxes.php:360
-#: blocks/job-form-simple/render.php:550
-#: blocks/job-form/render.php:801
+#: admin/class-admin-meta-boxes.php:368
+#: blocks/job-form-simple/render.php:552
+#: blocks/job-form/render.php:803
 msgid "Hour"
 msgstr ""
 
-#: admin/class-admin-meta-boxes.php:364
+#: admin/class-admin-meta-boxes.php:372
 msgid "Salary Min"
 msgstr ""
 
-#: admin/class-admin-meta-boxes.php:377
+#: admin/class-admin-meta-boxes.php:385
 msgid "Salary Max"
 msgstr ""
 
-#: admin/class-admin-meta-boxes.php:390
-#: blocks/job-form-simple/render.php:563
-#: blocks/job-form/render.php:825
+#: admin/class-admin-meta-boxes.php:398
+#: blocks/job-form-simple/render.php:565
+#: blocks/job-form/render.php:827
 msgid "Application Deadline"
 msgstr ""
 
-#: admin/class-admin-meta-boxes.php:398
+#: admin/class-admin-meta-boxes.php:406
 msgid "Leave empty to use the board's listing length."
 msgstr ""
 
-#: admin/class-admin-meta-boxes.php:401
+#: admin/class-admin-meta-boxes.php:409
 msgid "No expiry (stays open until closed)"
 msgstr ""
 
-#: admin/class-admin-meta-boxes.php:405
-#: blocks/job-form-simple/render.php:578
-#: blocks/job-form/render.php:846
+#: admin/class-admin-meta-boxes.php:413
+#: blocks/job-form-simple/render.php:580
+#: blocks/job-form/render.php:848
 msgid "Apply URL"
 msgstr ""
 
-#: admin/class-admin-meta-boxes.php:410
-#: blocks/job-form-simple/render.php:583
-#: blocks/job-form/render.php:867
+#: admin/class-admin-meta-boxes.php:418
+#: blocks/job-form-simple/render.php:585
+#: blocks/job-form/render.php:869
 #: blocks/job-single/render.php:728
 msgid "Apply Email"
 msgstr ""
 
-#: admin/class-admin-meta-boxes.php:417
+#: admin/class-admin-meta-boxes.php:425
 msgid " -  Select a company  - "
 msgstr ""
 
 #. translators: %s: URL to add a new company
-#: admin/class-admin-meta-boxes.php:429
+#: admin/class-admin-meta-boxes.php:437
 #, php-format
 msgid "No companies yet. %s"
 msgstr ""
 
-#: admin/class-admin-meta-boxes.php:430
+#: admin/class-admin-meta-boxes.php:438
 msgid "Add one"
 msgstr ""
 
-#: admin/class-admin-meta-boxes.php:434
+#: admin/class-admin-meta-boxes.php:442
 msgid "Company name (displayed on listing)"
 msgstr ""
 
-#: admin/class-admin-meta-boxes.php:445
-#: blocks/job-form-simple/render.php:559
-#: blocks/job-form/render.php:819
+#: admin/class-admin-meta-boxes.php:453
+#: blocks/job-form-simple/render.php:561
+#: blocks/job-form/render.php:821
 msgid "Remote-friendly position"
 msgstr ""
 
-#: admin/class-admin-meta-boxes.php:456
+#: admin/class-admin-meta-boxes.php:464
 msgid "Featured listing"
 msgstr ""
 
-#: admin/class-admin-meta-boxes.php:488
+#: admin/class-admin-meta-boxes.php:496
 #: blocks/employer-dashboard/render.php:1304
 msgid " -  Select size  - "
 msgstr ""
 
-#: admin/class-admin-meta-boxes.php:489
+#: admin/class-admin-meta-boxes.php:497
 #: blocks/employer-dashboard/render.php:186
 #: blocks/employer-registration/render.php:100
 #: core/class-company-meta-shape.php:302
 msgid "1-10 employees"
 msgstr ""
 
-#: admin/class-admin-meta-boxes.php:490
+#: admin/class-admin-meta-boxes.php:498
 #: blocks/employer-dashboard/render.php:187
 #: blocks/employer-registration/render.php:101
 #: core/class-company-meta-shape.php:303
 msgid "11-50 employees"
 msgstr ""
 
-#: admin/class-admin-meta-boxes.php:491
+#: admin/class-admin-meta-boxes.php:499
 #: blocks/employer-dashboard/render.php:188
 #: blocks/employer-registration/render.php:102
 #: core/class-company-meta-shape.php:304
 msgid "51-200 employees"
 msgstr ""
 
-#: admin/class-admin-meta-boxes.php:492
+#: admin/class-admin-meta-boxes.php:500
 #: blocks/employer-dashboard/render.php:189
 #: blocks/employer-registration/render.php:103
 #: core/class-company-meta-shape.php:305
 msgid "201-500 employees"
 msgstr ""
 
-#: admin/class-admin-meta-boxes.php:493
+#: admin/class-admin-meta-boxes.php:501
 #: blocks/employer-dashboard/render.php:190
 #: blocks/employer-registration/render.php:104
 #: core/class-company-meta-shape.php:306
 msgid "501-1,000 employees"
 msgstr ""
 
-#: admin/class-admin-meta-boxes.php:494
+#: admin/class-admin-meta-boxes.php:502
 #: blocks/employer-dashboard/render.php:191
 #: blocks/employer-registration/render.php:105
 #: core/class-company-meta-shape.php:307
 msgid "1,001-5,000 employees"
 msgstr ""
 
-#: admin/class-admin-meta-boxes.php:495
+#: admin/class-admin-meta-boxes.php:503
 #: core/class-company-meta-shape.php:316
 msgid "5,001+ employees"
 msgstr ""
 
-#: admin/class-admin-meta-boxes.php:498
+#: admin/class-admin-meta-boxes.php:506
 #: blocks/employer-dashboard/render.php:1335
 msgid " -  Select type  - "
 msgstr ""
 
-#: admin/class-admin-meta-boxes.php:509
+#: admin/class-admin-meta-boxes.php:517
 msgid "Featured company"
 msgstr ""
 
-#: admin/class-admin-meta-boxes.php:514
+#: admin/class-admin-meta-boxes.php:522
 msgid "Tagline / Slogan"
 msgstr ""
 
-#: admin/class-admin-meta-boxes.php:520
+#: admin/class-admin-meta-boxes.php:528
 msgid "e.g. Building a better future, one product at a time"
 msgstr ""
 
-#: admin/class-admin-meta-boxes.php:522
+#: admin/class-admin-meta-boxes.php:530
 msgid "Short company motto shown below the name."
 msgstr ""
 
-#: admin/class-admin-meta-boxes.php:526
+#: admin/class-admin-meta-boxes.php:534
 msgid "Website URL"
 msgstr ""
 
-#: admin/class-admin-meta-boxes.php:539
+#: admin/class-admin-meta-boxes.php:547
 #: blocks/company-archive/render.php:290
 #: blocks/company-profile/render.php:267
 #: blocks/employer-dashboard/render.php:1292
@@ -1361,12 +1361,12 @@ msgstr ""
 msgid "Industry"
 msgstr ""
 
-#: admin/class-admin-meta-boxes.php:550
+#: admin/class-admin-meta-boxes.php:558
 #: blocks/employer-dashboard/render.php:1333
 msgid "Company Type"
 msgstr ""
 
-#: admin/class-admin-meta-boxes.php:561
+#: admin/class-admin-meta-boxes.php:569
 #: blocks/company-archive/render.php:305
 #: blocks/company-profile/render.php:273
 #: blocks/employer-dashboard/render.php:1302
@@ -1375,113 +1375,117 @@ msgstr ""
 msgid "Company size"
 msgstr ""
 
-#: admin/class-admin-meta-boxes.php:572
+#: admin/class-admin-meta-boxes.php:580
 #: blocks/employer-dashboard/render.php:1349
 msgid "Founded Year"
 msgstr ""
 
-#: admin/class-admin-meta-boxes.php:585
+#: admin/class-admin-meta-boxes.php:593
 msgid "Headquarters Location"
 msgstr ""
 
-#: admin/class-admin-meta-boxes.php:591
+#: admin/class-admin-meta-boxes.php:599
 msgid "e.g. San Francisco, CA, USA"
 msgstr ""
 
-#: admin/class-admin-meta-boxes.php:614
+#: admin/class-admin-meta-boxes.php:622
 msgid "LinkedIn URL"
 msgstr ""
 
-#: admin/class-admin-meta-boxes.php:622
+#: admin/class-admin-meta-boxes.php:630
 msgid "X (Twitter) URL"
 msgstr ""
 
-#: admin/class-admin-meta-boxes.php:642
+#: admin/class-admin-meta-boxes.php:650
 msgid "None"
 msgstr ""
 
-#: admin/class-admin-meta-boxes.php:643
+#: admin/class-admin-meta-boxes.php:651
 msgid "Verified ✓"
 msgstr ""
 
-#: admin/class-admin-meta-boxes.php:644
+#: admin/class-admin-meta-boxes.php:652
 msgid "Trusted ★"
 msgstr ""
 
-#: admin/class-admin-meta-boxes.php:645
+#: admin/class-admin-meta-boxes.php:653
 msgid "Premium ◆"
 msgstr ""
 
-#: admin/class-admin-meta-boxes.php:657
+#: admin/class-admin-meta-boxes.php:665
 msgid "\"Verified\" shows the checkmark badge on job listings."
 msgstr ""
 
-#: admin/class-admin-meta-boxes.php:679
-#: admin/class-admin-meta-boxes.php:939
+#: admin/class-admin-meta-boxes.php:687
+#: admin/class-admin-meta-boxes.php:954
 msgid "No account matches that email or username, so no co-owner was added."
 msgstr ""
 
 #. translators: %s: the new co-owner's display name.
-#: admin/class-admin-meta-boxes.php:681
+#: admin/class-admin-meta-boxes.php:689
 #, php-format
 msgid "%s is now a co-owner."
 msgstr ""
 
-#: admin/class-admin-meta-boxes.php:682
-#: admin/class-admin-meta-boxes.php:706
+#: admin/class-admin-meta-boxes.php:690
+#: admin/class-admin-meta-boxes.php:714
 msgid "(tick to remove)"
 msgstr ""
 
-#: admin/class-admin-meta-boxes.php:683
+#: admin/class-admin-meta-boxes.php:691
 msgid "The co-owner could not be added. Try again."
 msgstr ""
 
-#: admin/class-admin-meta-boxes.php:704
+#: admin/class-admin-meta-boxes.php:712
 #: blocks/employer-dashboard/render.php:470
 msgid "Created the company"
 msgstr ""
 
-#: admin/class-admin-meta-boxes.php:712
+#: admin/class-admin-meta-boxes.php:720
 #: blocks/employer-dashboard/render.php:1424
 msgid "Add a co-owner"
 msgstr ""
 
-#: admin/class-admin-meta-boxes.php:713
+#: admin/class-admin-meta-boxes.php:721
 msgid "Email or username"
 msgstr ""
 
-#: admin/class-admin-meta-boxes.php:714
+#: admin/class-admin-meta-boxes.php:722
 msgid "Add co-owner"
 msgstr ""
 
-#: admin/class-admin-meta-boxes.php:717
+#: admin/class-admin-meta-boxes.php:725
 msgid "Only Employer accounts can be co-owners. They see and edit every job whose Company field names this company."
 msgstr ""
 
-#: admin/class-admin-meta-boxes.php:932
+#: admin/class-admin-meta-boxes.php:947
 msgid "The web address was not saved, so the previous one is kept."
 msgstr ""
 
-#: admin/class-admin-meta-boxes.php:935
+#: admin/class-admin-meta-boxes.php:950
 msgid "The previous one is kept."
 msgstr ""
 
-#: admin/class-admin-meta-boxes.php:940
+#: admin/class-admin-meta-boxes.php:955
 msgid "That account is not an Employer account. Only Employer accounts can be co-owners."
 msgstr ""
 
-#: admin/class-admin-meta-boxes.php:941
+#: admin/class-admin-meta-boxes.php:956
 msgid "That person already runs this company."
 msgstr ""
 
 #. translators: %d: most co-owners a company can have.
-#: admin/class-admin-meta-boxes.php:943
+#: admin/class-admin-meta-boxes.php:958
 #: modules/employers/class-employers-module.php:565
 #, php-format
 msgid "A company can have up to %d co-owners."
 msgstr ""
 
-#: admin/class-admin-meta-boxes.php:951
+#: admin/class-admin-meta-boxes.php:966
+msgid "The Apply Email is not an email address, so it was not saved and the previous one is kept."
+msgstr ""
+
+#: admin/class-admin-meta-boxes.php:969
 msgid "The deadline is in the past, so it was not saved. Choose today or a later date."
 msgstr ""
 
@@ -1711,8 +1715,8 @@ msgstr ""
 #. translators: 1: code (USD), 2: name (US Dollar), 3: symbol ($).
 #: admin/class-admin-settings.php:730
 #: admin/views/wizard-steps/jobs.php:41
-#: blocks/job-form-simple/render.php:536
-#: blocks/job-form/render.php:744
+#: blocks/job-form-simple/render.php:538
+#: blocks/job-form/render.php:746
 #, php-format
 msgid "%1$s  -  %2$s (%3$s)"
 msgstr ""
@@ -2365,7 +2369,7 @@ msgid "Delete Sample Data"
 msgstr ""
 
 #: admin/class-admin.php:948
-msgid "Removed %JOBS% sample jobs, %COMPANIES% sample companies, %CANDIDATES% sample candidates, %TERMS% taxonomy terms."
+msgid "Removed %JOBS% sample jobs, %COMPANIES% sample companies, %CANDIDATES% sample accounts, %TERMS% taxonomy terms."
 msgstr ""
 
 #: admin/class-admin.php:949
@@ -3984,7 +3988,7 @@ msgid "Unknown company."
 msgstr ""
 
 #: api/endpoints/class-jobs-endpoint.php:2164
-#: blocks/job-form/render.php:878
+#: blocks/job-form/render.php:880
 msgid "Apply email is not a valid email address."
 msgstr ""
 
@@ -4208,7 +4212,7 @@ msgstr ""
 
 #. translators: location dropdown label for jobs with no fixed place.
 #: blocks/candidate-dashboard/render.php:222
-#: blocks/job-form/render.php:1042
+#: blocks/job-form/render.php:1044
 #: blocks/job-listings/render.php:876
 #: blocks/job-single/render.php:458
 #: blocks/job-single/render.php:708
@@ -4600,7 +4604,7 @@ msgid "Create"
 msgstr ""
 
 #: blocks/candidate-dashboard/render.php:996
-msgid "Only you and employers you apply to can see this file."
+msgid "Only you, employers you apply to and this site's staff can see this file."
 msgstr ""
 
 #: blocks/candidate-dashboard/render.php:1006
@@ -5157,13 +5161,13 @@ msgstr ""
 #. translators: %s: applicant's name.
 #: blocks/employer-dashboard/render.php:465
 #, php-format
-msgid "%s gets an email saying they were hired. You cannot undo this."
+msgid "%s gets an email saying they were hired."
 msgstr ""
 
 #. translators: %s: applicant's name.
 #: blocks/employer-dashboard/render.php:467
 #, php-format
-msgid "%s gets an email saying they were not selected. You cannot undo this."
+msgid "%s gets an email saying they were not selected."
 msgstr ""
 
 #: blocks/employer-dashboard/render.php:468
@@ -5265,15 +5269,19 @@ msgid "Resumes"
 msgstr ""
 
 #: blocks/employer-dashboard/render.php:694
-msgid "Welcome! Let's get you set up."
+#: blocks/employer-dashboard/render.php:868
+msgid "Set up your company"
 msgstr ""
 
 #: blocks/employer-dashboard/render.php:695
-msgid "Create your company profile to start posting jobs and receiving applications."
+#: blocks/employer-dashboard/render.php:869
+#: templates/parts/company-reminder.php:19
+msgid "Add your company profile so candidates know who is hiring."
 msgstr ""
 
 #: blocks/employer-dashboard/render.php:697
 #: blocks/employer-dashboard/render.php:870
+#: templates/parts/company-reminder.php:21
 msgid "Set Up Company Profile"
 msgstr ""
 
@@ -5377,18 +5385,10 @@ msgstr ""
 msgid "Loading"
 msgstr ""
 
-#: blocks/employer-dashboard/render.php:868
-msgid "Set up your company"
-msgstr ""
-
-#: blocks/employer-dashboard/render.php:869
-msgid "Add your company profile before posting jobs."
-msgstr ""
-
 #: blocks/employer-dashboard/render.php:874
-#: blocks/job-form-simple/render.php:355
-#: blocks/job-form/render.php:577
-#: blocks/job-form/render.php:1128
+#: blocks/job-form-simple/render.php:357
+#: blocks/job-form/render.php:579
+#: blocks/job-form/render.php:1130
 msgid "Buy credits"
 msgstr ""
 
@@ -5426,7 +5426,7 @@ msgid "Feature"
 msgstr ""
 
 #: blocks/employer-dashboard/render.php:928
-#: blocks/job-form/render.php:580
+#: blocks/job-form/render.php:582
 msgid "Resubmit"
 msgstr ""
 
@@ -5875,8 +5875,8 @@ msgid "Back"
 msgstr ""
 
 #: blocks/employer-registration/render.php:251
-#: blocks/job-form-simple/render.php:312
-#: blocks/job-form/render.php:1157
+#: blocks/job-form-simple/render.php:314
+#: blocks/job-form/render.php:1159
 #: blocks/job-single/render.php:1268
 msgid "Leave this field blank"
 msgstr ""
@@ -5964,8 +5964,8 @@ msgid "Set Up Alerts"
 msgstr ""
 
 #: blocks/job-filters/render.php:81
-#: blocks/job-form-simple/render.php:474
-#: blocks/job-form/render.php:921
+#: blocks/job-form-simple/render.php:476
+#: blocks/job-form/render.php:923
 #: blocks/job-listings/render.php:602
 #: blocks/job-search-hero/render.php:101
 #: blocks/job-single/render.php:686
@@ -5979,7 +5979,7 @@ msgid "All Types"
 msgstr ""
 
 #: blocks/job-filters/render.php:99
-#: blocks/job-form-simple/render.php:505
+#: blocks/job-form-simple/render.php:507
 #: blocks/job-listings/render.php:623
 #: blocks/job-single/render.php:693
 #: blocks/job-listings/index.js:19
@@ -5991,7 +5991,7 @@ msgid "All Experience Levels"
 msgstr ""
 
 #: blocks/job-filters/render.php:109
-#: blocks/job-form-simple/render.php:545
+#: blocks/job-form-simple/render.php:547
 msgid "Minimum salary"
 msgstr ""
 
@@ -6000,7 +6000,7 @@ msgid "Min salary"
 msgstr ""
 
 #: blocks/job-filters/render.php:110
-#: blocks/job-form-simple/render.php:546
+#: blocks/job-form-simple/render.php:548
 msgid "Maximum salary"
 msgstr ""
 
@@ -6048,14 +6048,14 @@ msgstr ""
 #: blocks/job-form-simple/render.php:260
 #: blocks/job-form/render.php:447
 #, php-format
-msgid "Your listing stays live until %1$s. You can renew it from your dashboard."
+msgid "Your listing stays live until %1$s. After that you can reopen it from your dashboard."
 msgstr ""
 
 #. translators: %s: latest allowed deadline date.
 #: blocks/job-form-simple/render.php:262
 #: blocks/job-form/render.php:449
 #, php-format
-msgid "Pick any date up to %s, the longest this board allows."
+msgid "Pick a date from tomorrow up to %s, the longest this board allows."
 msgstr ""
 
 #. translators: %s: the largest salary accepted, e.g. 1,000,000,000
@@ -6103,52 +6103,52 @@ msgstr ""
 msgid "Job could not be posted. Please try again."
 msgstr ""
 
-#: blocks/job-form-simple/render.php:306
-#: blocks/job-form/render.php:496
+#: blocks/job-form-simple/render.php:308
+#: blocks/job-form/render.php:498
 msgid "We kept the job you were writing on this device."
 msgstr ""
 
-#: blocks/job-form-simple/render.php:307
-#: blocks/job-form/render.php:497
+#: blocks/job-form-simple/render.php:309
+#: blocks/job-form/render.php:499
 msgid "Start over"
 msgstr ""
 
-#: blocks/job-form-simple/render.php:325
-#: blocks/job-form/render.php:559
+#: blocks/job-form-simple/render.php:327
+#: blocks/job-form/render.php:561
 msgid "Job posted successfully!"
 msgstr ""
 
-#: blocks/job-form-simple/render.php:327
-#: blocks/job-form/render.php:563
+#: blocks/job-form-simple/render.php:329
+#: blocks/job-form/render.php:565
 msgid "Job submitted for review. You'll be notified once it's approved."
 msgstr ""
 
-#: blocks/job-form-simple/render.php:337
-#: blocks/job-form/render.php:574
+#: blocks/job-form-simple/render.php:339
+#: blocks/job-form/render.php:576
 msgid "View your job listing →"
 msgstr ""
 
-#: blocks/job-form-simple/render.php:341
-#: blocks/job-form/render.php:582
+#: blocks/job-form-simple/render.php:343
+#: blocks/job-form/render.php:584
 msgid "View my jobs"
 msgstr ""
 
-#: blocks/job-form-simple/render.php:344
-#: blocks/job-form/render.php:585
+#: blocks/job-form-simple/render.php:346
+#: blocks/job-form/render.php:587
 msgid "Post another job"
 msgstr ""
 
-#: blocks/job-form-simple/render.php:367
+#: blocks/job-form-simple/render.php:369
 msgid "About the role"
 msgstr ""
 
-#: blocks/job-form-simple/render.php:372
-#: blocks/job-form/render.php:603
+#: blocks/job-form-simple/render.php:374
+#: blocks/job-form/render.php:605
 msgid "Post to Board"
 msgstr ""
 
-#: blocks/job-form-simple/render.php:413
-#: blocks/job-form/render.php:640
+#: blocks/job-form-simple/render.php:415
+#: blocks/job-form/render.php:642
 #: core/class-applications-csv.php:98
 #: modules/notifications/emails/class-email-app-confirmation.php:87
 #: modules/notifications/emails/class-email-app-guest.php:87
@@ -6166,108 +6166,108 @@ msgstr ""
 msgid "Job title"
 msgstr ""
 
-#: blocks/job-form-simple/render.php:420
-#: blocks/job-form/render.php:647
+#: blocks/job-form-simple/render.php:422
+#: blocks/job-form/render.php:649
 msgid "e.g. Senior PHP Developer"
 msgstr ""
 
-#: blocks/job-form-simple/render.php:439
-#: blocks/job-form/render.php:671
+#: blocks/job-form-simple/render.php:441
+#: blocks/job-form/render.php:673
 msgid "Generate with AI"
 msgstr ""
 
-#: blocks/job-form-simple/render.php:440
-#: blocks/job-form/render.php:672
+#: blocks/job-form-simple/render.php:442
+#: blocks/job-form/render.php:674
 msgid "Generating…"
 msgstr ""
 
-#: blocks/job-form-simple/render.php:464
+#: blocks/job-form-simple/render.php:466
 msgid "Classification"
 msgstr ""
 
-#: blocks/job-form-simple/render.php:476
-#: blocks/job-form/render.php:930
+#: blocks/job-form-simple/render.php:478
+#: blocks/job-form/render.php:932
 msgid "Select a job type"
 msgstr ""
 
-#: blocks/job-form-simple/render.php:485
-#: blocks/job-form/render.php:950
+#: blocks/job-form-simple/render.php:487
+#: blocks/job-form/render.php:952
 msgid "Select a location"
 msgstr ""
 
-#: blocks/job-form-simple/render.php:489
-#: blocks/job-form/render.php:956
+#: blocks/job-form-simple/render.php:491
+#: blocks/job-form/render.php:958
 msgid "Other (enter manually)…"
 msgstr ""
 
-#: blocks/job-form-simple/render.php:499
-#: blocks/job-form/render.php:966
+#: blocks/job-form-simple/render.php:501
+#: blocks/job-form/render.php:968
 msgid "Custom location"
 msgstr ""
 
-#: blocks/job-form-simple/render.php:500
-#: blocks/job-form/render.php:967
+#: blocks/job-form-simple/render.php:502
+#: blocks/job-form/render.php:969
 msgid "e.g. Berlin, DE or Remote - Europe"
 msgstr ""
 
-#: blocks/job-form-simple/render.php:507
-#: blocks/job-form/render.php:983
+#: blocks/job-form-simple/render.php:509
+#: blocks/job-form/render.php:985
 msgid "Select experience level"
 msgstr ""
 
-#: blocks/job-form-simple/render.php:518
+#: blocks/job-form-simple/render.php:520
 msgid "Comma-separated."
 msgstr ""
 
-#: blocks/job-form-simple/render.php:525
+#: blocks/job-form-simple/render.php:527
 msgid "Compensation & schedule"
 msgstr ""
 
-#: blocks/job-form-simple/render.php:528
-#: blocks/job-form/render.php:725
+#: blocks/job-form-simple/render.php:530
+#: blocks/job-form/render.php:727
 msgid "Salary Range"
 msgstr ""
 
-#: blocks/job-form-simple/render.php:545
-#: blocks/job-form/render.php:756
+#: blocks/job-form-simple/render.php:547
+#: blocks/job-form/render.php:758
 #: core/class-form-custom-fields.php:766
 msgid "Min"
 msgstr ""
 
-#: blocks/job-form-simple/render.php:546
-#: blocks/job-form/render.php:772
+#: blocks/job-form-simple/render.php:548
+#: blocks/job-form/render.php:774
 #: core/class-form-custom-fields.php:767
 msgid "Max"
 msgstr ""
 
-#: blocks/job-form-simple/render.php:547
+#: blocks/job-form-simple/render.php:549
 msgid "Period"
 msgstr ""
 
-#: blocks/job-form-simple/render.php:553
-#: blocks/job-form/render.php:806
+#: blocks/job-form-simple/render.php:555
+#: blocks/job-form/render.php:808
 msgid "Leave blank to hide salary from candidates."
 msgstr ""
 
-#: blocks/job-form-simple/render.php:574
+#: blocks/job-form-simple/render.php:576
 msgid "How candidates apply"
 msgstr ""
 
-#: blocks/job-form-simple/render.php:579
+#: blocks/job-form-simple/render.php:581
 msgid "https://yourcompany.com/careers/apply"
 msgstr ""
 
-#: blocks/job-form-simple/render.php:584
+#: blocks/job-form-simple/render.php:586
 msgid "jobs@yourcompany.com"
 msgstr ""
 
-#: blocks/job-form-simple/render.php:615
+#: blocks/job-form-simple/render.php:617
 msgid "Additional details"
 msgstr ""
 
 #. translators: %d: number of days
-#: blocks/job-form-simple/render.php:627
-#: blocks/job-form/render.php:1105
+#: blocks/job-form-simple/render.php:629
+#: blocks/job-form/render.php:1107
 #, php-format
 msgid "Featured is included with this board: it lists first for %d day."
 msgid_plural "Featured is included with this board: it lists first for %d days."
@@ -6275,22 +6275,22 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: number of days, 2: number of credits
-#: blocks/job-form-simple/render.php:640
-#: blocks/job-form/render.php:1118
+#: blocks/job-form-simple/render.php:642
+#: blocks/job-form/render.php:1120
 #, php-format
 msgid "Feature this job: it lists first for %1$d days (%2$s credit)."
 msgid_plural "Feature this job: it lists first for %1$d days (%2$s credits)."
 msgstr[0] ""
 msgstr[1] ""
 
-#: blocks/job-form-simple/render.php:657
+#: blocks/job-form-simple/render.php:659
 #: blocks/job-form/render.php:442
-#: blocks/job-form/render.php:1146
+#: blocks/job-form/render.php:1148
 msgid "Post Job"
 msgstr ""
 
-#: blocks/job-form-simple/render.php:658
-#: blocks/job-form/render.php:1149
+#: blocks/job-form-simple/render.php:660
+#: blocks/job-form/render.php:1151
 msgid "Posting…"
 msgstr ""
 
@@ -6364,7 +6364,7 @@ msgid "Insufficient credits to post on this board."
 msgstr ""
 
 #: blocks/job-form/render.php:443
-#: blocks/job-form/render.php:1146
+#: blocks/job-form/render.php:1148
 msgid "Update Job"
 msgstr ""
 
@@ -6399,80 +6399,80 @@ msgstr ""
 msgid "Edit Job"
 msgstr ""
 
-#: blocks/job-form/render.php:501
+#: blocks/job-form/render.php:503
 msgid "Form progress"
 msgstr ""
 
 #. translators: 1: current step number, 2: number of steps, 3: step name.
-#: blocks/job-form/render.php:528
+#: blocks/job-form/render.php:530
 #, php-format
 msgid "Step %1$s of %2$s: %3$s"
 msgstr ""
 
-#: blocks/job-form/render.php:549
+#: blocks/job-form/render.php:551
 msgid "Buy Credits →"
 msgstr ""
 
-#: blocks/job-form/render.php:560
+#: blocks/job-form/render.php:562
 msgid "Job updated."
 msgstr ""
 
-#: blocks/job-form/render.php:597
+#: blocks/job-form/render.php:599
 msgid "Job Basics"
 msgstr ""
 
-#: blocks/job-form/render.php:694
+#: blocks/job-form/render.php:696
 msgid "Format with the toolbar above. For headings and quotes, use the + beside a line."
 msgstr ""
 
-#: blocks/job-form/render.php:710
+#: blocks/job-form/render.php:712
 msgid "Next: Details"
 msgstr ""
 
-#: blocks/job-form/render.php:860
+#: blocks/job-form/render.php:862
 msgid "Link to your external ATS or application form."
 msgstr ""
 
-#: blocks/job-form/render.php:880
+#: blocks/job-form/render.php:882
 msgid "Candidates can apply directly by email."
 msgstr ""
 
-#: blocks/job-form/render.php:896
-#: blocks/job-form/render.php:1017
-#: blocks/job-form/render.php:1137
+#: blocks/job-form/render.php:898
+#: blocks/job-form/render.php:1019
+#: blocks/job-form/render.php:1139
 msgid "← Back"
 msgstr ""
 
-#: blocks/job-form/render.php:899
+#: blocks/job-form/render.php:901
 msgid "Next: Categories"
 msgstr ""
 
-#: blocks/job-form/render.php:908
+#: blocks/job-form/render.php:910
 msgid "Classify Your Job"
 msgstr ""
 
-#: blocks/job-form/render.php:974
+#: blocks/job-form/render.php:976
 #: modules/jobs/class-jobs-module.php:415
 msgid "Experience Level"
 msgstr ""
 
-#: blocks/job-form/render.php:997
+#: blocks/job-form/render.php:999
 msgid "Comma-separated. Helps candidates find your job via keyword search."
 msgstr ""
 
-#: blocks/job-form/render.php:1020
+#: blocks/job-form/render.php:1022
 msgid "Preview Job"
 msgstr ""
 
-#: blocks/job-form/render.php:1029
+#: blocks/job-form/render.php:1031
 msgid "Preview & Submit"
 msgstr ""
 
-#: blocks/job-form/render.php:1081
+#: blocks/job-form/render.php:1083
 msgid "Description"
 msgstr ""
 
-#: blocks/job-form/render.php:1097
+#: blocks/job-form/render.php:1099
 msgid "Review the details above. Go back to make changes before submitting."
 msgstr ""
 
@@ -8547,13 +8547,13 @@ msgid "Benefits"
 msgstr ""
 
 #. translators: %d: number of jobs not named in the list
-#: demo/class-sample-data.php:943
+#: demo/class-sample-data.php:944
 #, php-format
 msgid "and %d more"
 msgstr ""
 
 #. translators: 1: number of jobs, 2: their titles
-#: demo/class-sample-data.php:946
+#: demo/class-sample-data.php:947
 #, php-format
 msgid "%1$d of your own jobs was linked to a sample company. It stays published without a company: %2$s. Choose a company for it in the job editor."
 msgid_plural "%1$d of your own jobs were linked to a sample company. They stay published without a company: %2$s. Choose a company for each in the job editor."
@@ -9155,18 +9155,39 @@ msgstr ""
 msgid "Your account is waiting to be deleted, so it can't apply, post or change anything. Cancel the deletion in Settings to use it again."
 msgstr ""
 
-#: modules/account/class-account-deletion-service.php:703
-msgid "Everything you posted is deleted with it: your profile, resumes and files, applications, saved jobs and job alerts, and the jobs and company pages you posted. A job that already has applications from other people is closed instead, so those applicants keep their records. Payment and credit records are kept for accounting, without your name. Posts, pages or products you wrote for the site itself are kept and pass to the site administrator."
+#: modules/account/class-account-deletion-service.php:705
+msgid "your profile, resumes and files"
+msgstr ""
+
+#: modules/account/class-account-deletion-service.php:705
+msgid "your profile and files"
+msgstr ""
+
+#: modules/account/class-account-deletion-service.php:706
+msgid "your applications and saved jobs"
+msgstr ""
+
+#: modules/account/class-account-deletion-service.php:707
+msgid "the jobs and company pages you posted"
+msgstr ""
+
+#: modules/account/class-account-deletion-service.php:710
+msgid "your job alerts"
+msgstr ""
+
+#. translators: %l: list of what is deleted, for example "your profile and files, your applications and saved jobs, and the jobs and company pages you posted".
+#: modules/account/class-account-deletion-service.php:713
+msgid "Everything you posted is deleted with it: %l. A job that already has applications from other people is closed instead, so those applicants keep their records. Payment and credit records are kept for accounting, without your name. Posts, pages or products you wrote for the site itself are kept and pass to the site administrator."
 msgstr ""
 
 #. translators: 1: date, 2: what is deleted.
-#: modules/account/class-account-deletion-service.php:707
+#: modules/account/class-account-deletion-service.php:717
 #, php-format
-msgid "Your account will be deleted on %1$s. %2$s Until then it is paused: you can't apply or post, and others can't see your profile, resumes or jobs, and employers can't see your applications. Changed your mind? Choose Cancel deletion in Settings before that date."
+msgid "Your account will be deleted on %1$s. %2$s Until then it is paused: you can't apply or post, and others can't see your profile or jobs, and employers can't see your applications. Changed your mind? Choose Cancel deletion in Settings before that date."
 msgstr ""
 
 #. translators: 1: number of days, 2: what is deleted.
-#: modules/account/class-account-deletion-service.php:715
+#: modules/account/class-account-deletion-service.php:725
 #, php-format
 msgid "After you confirm, your account is paused and deleted %1$d day later. %2$s You can cancel any time before then in Settings."
 msgid_plural "After you confirm, your account is paused and deleted %1$d days later. %2$s You can cancel any time before then in Settings."
@@ -9407,39 +9428,39 @@ msgstr ""
 msgid "%s already runs this company."
 msgstr ""
 
-#: modules/employers/class-employers-module.php:1007
+#: modules/employers/class-employers-module.php:1008
 msgid "Add New Company"
 msgstr ""
 
-#: modules/employers/class-employers-module.php:1008
+#: modules/employers/class-employers-module.php:1009
 msgid "Edit Company"
 msgstr ""
 
-#: modules/employers/class-employers-module.php:1010
+#: modules/employers/class-employers-module.php:1011
 msgid "No companies found."
 msgstr ""
 
-#: modules/employers/class-employers-module.php:1011
+#: modules/employers/class-employers-module.php:1012
 msgid "No companies found in Trash."
 msgstr ""
 
-#: modules/employers/class-employers-module.php:1127
+#: modules/employers/class-employers-module.php:1128
 msgid "Waiting for review"
 msgstr ""
 
-#: modules/employers/class-employers-module.php:1128
+#: modules/employers/class-employers-module.php:1129
 msgid "Draft, not public"
 msgstr ""
 
 #. translators: 1: the open jobs count, 2: the applications count (each already a phrase).
-#: modules/employers/class-employers-module.php:1147
+#: modules/employers/class-employers-module.php:1148
 #, php-format
 msgctxt "company card stats"
 msgid "%1$s · %2$s"
 msgstr ""
 
 #. translators: %s: number of open jobs.
-#: modules/employers/class-employers-module.php:1149
+#: modules/employers/class-employers-module.php:1150
 #, php-format
 msgid "%s open job"
 msgid_plural "%s open jobs"
