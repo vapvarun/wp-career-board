@@ -1773,7 +1773,7 @@ const { state, actions } = store( 'wcb-employer-dashboard', {
 			if ( ! appId || ! newStatus ) {
 				return;
 			}
-			// A final decision emails the candidate and cannot be undone: ask first
+			// A final decision emails the candidate: ask first
 			// (1.8.6, owner decision). Covers the select, the board drop and Move to.
 			if ( 'hired' === newStatus || 'rejected' === newStatus ) {
 				const who   = state.applications.find( ( a ) => a.id === appId )?.applicant_name || '';
