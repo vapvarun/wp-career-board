@@ -75,6 +75,14 @@ class AdminMetaBoxes {
 	private array $refused_urls = array();
 
 	/**
+	 * Whether this save refused an Apply Email that is not an email address.
+	 *
+	 * @since 1.9.4
+	 * @var bool
+	 */
+	private bool $refused_email = false;
+
+	/**
 	 * Whether a founding year typed on the company screen was refused.
 	 *
 	 * @since 1.8.7
@@ -760,6 +768,10 @@ class AdminMetaBoxes {
 				$this->refused_urls[] = 'apply_url';
 				continue;
 			}
+			if ( 'apply_email' === $field && ! is_email( $value ) ) {
+				$this->refused_email = true;
+				continue;
+			}
 			update_post_meta( $post_id, '_wcb_' . $field, wp_slash( $value ) );
 		}
 		\WCB\Modules\Jobs\JobsMeta::order_salary( $post_id );
@@ -881,6 +893,9 @@ class AdminMetaBoxes {
 		if ( '' !== $this->owner_error ) {
 			$location = add_query_arg( 'wcb_owner_error', $this->owner_error, $location );
 		}
+		if ( $this->refused_email ) {
+			$location = add_query_arg( 'wcb_bad_email', 1, $location );
+		}
 		return $this->past_deadline ? add_query_arg( 'wcb_deadline_past', 1, $location ) : $location;
 	}
 
@@ -946,6 +961,9 @@ class AdminMetaBoxes {
 			if ( isset( $wcb_owner_messages[ $wcb_owner_code ] ) ) {
 				echo '<div class="notice notice-warning wcb-notice wcb-refused is-dismissible"><p>' . esc_html( $wcb_owner_messages[ $wcb_owner_code ] ) . '</p></div>';
 			}
+		}
+		if ( 'wcb_job' === $screen->post_type && isset( $_GET['wcb_bad_email'] ) ) {
+			echo '<div class="notice notice-warning wcb-notice wcb-refused is-dismissible"><p>' . esc_html__( 'The Apply Email is not an email address, so it was not saved and the previous one is kept.', 'wp-career-board' ) . '</p></div>';
 		}
 		if ( 'wcb_job' === $screen->post_type && isset( $_GET['wcb_deadline_past'] ) ) {
 			echo '<div class="notice notice-warning wcb-notice wcb-refused is-dismissible"><p>' . esc_html__( 'The deadline is in the past, so it was not saved. Choose today or a later date.', 'wp-career-board' ) . '</p></div>';

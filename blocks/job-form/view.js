@@ -395,6 +395,11 @@ const { state } = store(
 			},
 
 			// More than one company to post for: show the Company picker.
+			// The dashboard adds a new company to the list without a reload, so the reminder goes away.
+			get hasCompany() {
+				const { state } = store( 'wcb-job-form' );
+				return ( state.companyList || [] ).length > 0;
+			},
 			get hasCompanyChoice() {
 				const { state } = store( 'wcb-job-form' );
 				return ( state.companyList || [] ).length > 1;
@@ -497,7 +502,7 @@ const { state } = store(
 					return '';
 				}
 				return fill(
-					t( 'deadlineHelp', 'Pick any date up to %s, the longest this board allows.' ),
+					t( 'deadlineHelp', 'Pick a date from tomorrow up to %s, the longest this board allows.' ),
 					'%s',
 					formatSiteDate( state.deadlineMax, state.locale )
 				);

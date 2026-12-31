@@ -836,7 +836,8 @@ final class EmployersModule {
 
 		// An explicit redirect_to wins: the member, or the login form, asked to
 		// land somewhere specific and this plugin is not entitled to overrule it.
-		if ( '' !== trim( $requested_redirect_to ) ) {
+		// wp-login.php always posts the plain admin address, which nobody asked for.
+		if ( ! $this->is_default_login_redirect( $requested_redirect_to ) ) {
 			return $redirect_to;
 		}
 

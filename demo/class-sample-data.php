@@ -919,6 +919,7 @@ final class SampleData {
 			$user = get_userdata( $user_id );
 			if ( $user && str_ends_with( $user->user_email, self::MAIL ) && get_current_user_id() !== $user_id ) {
 				wp_delete_user( $user_id, get_current_user_id() ? get_current_user_id() : 1 );
+				++$removed['candidates'];
 			}
 		}
 
