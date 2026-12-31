@@ -4,7 +4,7 @@
   "free_version": "1.9.4",
   "free_commit": "3e93ed68",
   "pro_commit": "d5142d89",
-  "ran_at": "2026-12-31T13:42:00Z",
+  "ran_at": "2026-12-31T13:49:36Z",
   "tester": "qa",
   "env": {
     "theme": "Reign",
@@ -45,6 +45,12 @@
       "check": "company reminder opens the plain company form, 1440; the short form was read, not opened",
       "result": "pass",
       "ran_on": "3e93ed68 / d5142d8"
+    },
+    {
+      "area": "fixes",
+      "check": "after QA: the reminder asks the plugin's own permission helper who the owner is. Rendered again on both forms by the developer: shown to an employer without a company, not to the owner. Nothing else changed.",
+      "result": "pass",
+      "ran_on": "the commit that holds this report"
     }
   ],
   "untested": [

@@ -10,7 +10,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-if ( current_user_can( 'manage_options' ) || $wcb_companies ) {
+if ( \WCB\Core\Access::can( 'wcb/manage-settings' ) || $wcb_companies ) {
 	return;
 }
 $wcb_reminder_url = \WCB\Admin\Pages::url( 'employer_dashboard_page' );
