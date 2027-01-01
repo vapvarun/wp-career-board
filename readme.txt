@@ -64,6 +64,7 @@ Go to Career Board → Settings → Import and use the built-in migration tool. 
 
 = 1.9.4 - January 2027 =
 
+* Improve  - In the editor, Job Listings, Featured Jobs, Recent Jobs, Job Stats, Job Search Hero and Company Archive show the real block instead of a grey box.
 * Improve  - An employer without a company sees a reminder with a link on the dashboard and on both job forms. Posting stays open.
 * Fix      - Company logos in Recent Jobs are large enough to recognise. They were 14 pixels wide.
 * Fix      - Employers who sign in at wp-login.php land on their dashboard instead of the WordPress profile page.

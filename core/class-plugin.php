@@ -467,6 +467,9 @@ final class Plugin {
 			WCB_VERSION
 		);
 
+		wp_register_style( 'wcb-frontend', WCB_URL . 'assets/css/frontend.css', array(), WCB_VERSION );
+		wp_register_style( 'wcb-frontend-components', WCB_URL . 'assets/css/frontend-components.css', array( 'wcb-frontend-tokens' ), WCB_VERSION );
+
 		self::register_block_set( 'wp-career-board', WCB_DIR, WCB_URL, 'wcb-', WCB_VERSION, $blocks );
 	}
 
@@ -506,6 +509,10 @@ final class Plugin {
 			$block_name = $block_namespace . '/' . $block;
 			wp_enqueue_block_style( $block_name, array( 'handle' => 'wcb-frontend-tokens' ) );
 			wp_enqueue_block_style( $block_name, array( 'handle' => 'wcb-ui' ) );
+			if ( is_admin() ) { // The editor shows the real block: it needs the page styles enqueue_frontend_styles() adds on the site.
+				wp_enqueue_block_style( $block_name, array( 'handle' => 'wcb-frontend' ) );
+				wp_enqueue_block_style( $block_name, array( 'handle' => 'wcb-frontend-components' ) );
+			}
 			self::enqueue_block_style_array( $block_name, $block_dir, $url . 'blocks/' . $block . '/', $handle_prefix . $block . '-style-', $version );
 		}
 	}
@@ -1166,26 +1173,10 @@ final class Plugin {
 		if ( ! $this->current_page_has_wcb_block() ) {
 			return;
 		}
-		wp_enqueue_style(
-			'wcb-frontend',
-			WCB_URL . 'assets/css/frontend.css',
-			array(),
-			WCB_VERSION
-		);
-
-		wp_enqueue_style(
-			'wcb-frontend-tokens',
-			WCB_URL . 'assets/css/frontend-tokens.css',
-			array(),
-			WCB_VERSION
-		);
-
-		wp_enqueue_style(
-			'wcb-frontend-components',
-			WCB_URL . 'assets/css/frontend-components.css',
-			array( 'wcb-frontend-tokens' ),
-			WCB_VERSION
-		);
+		// Registered in register_blocks().
+		wp_enqueue_style( 'wcb-frontend' );
+		wp_enqueue_style( 'wcb-frontend-tokens' );
+		wp_enqueue_style( 'wcb-frontend-components' );
 
 		self::enqueue_editor_assets();
 

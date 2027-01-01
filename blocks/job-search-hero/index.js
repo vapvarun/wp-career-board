@@ -45,25 +45,34 @@
 						el( ToggleControl, { label: __( 'Show job type filter', 'wp-career-board' ),  checked: attr.showJobTypeFilter,  onChange: function ( v ) { setAttr( { showJobTypeFilter: v } ); } } )
 					)
 				),
-				el( 'div', { key: 'preview', style: { padding: '12px 16px', background: '#f0f6fc', border: '1px dashed #93c5fd', borderRadius: '4px' } },
-					// Block title comes from block.json, which core already translates
-					// via its "textdomain" key — read it back instead of composing a
-					// "Title (Layout)" sentence. A composite reused the generic
-					// "%1$s (%2$s)" msgid (which collides with an unrelated currency
-					// string) and glued the layout onto the title in fixed English
-					// word order. The title and the layout are shown as separate,
-					// standalone translated pieces instead.
-					el( 'strong', { style: { color: '#1e40af', display: 'block' } }, meta.title || '' ),
-					el(
-						'span',
-						{ style: { color: '#64748b', fontSize: '12px', marginTop: '4px', display: 'block' } },
-						sprintf(
-							/* translators: %s: selected layout name, e.g. "Horizontal". */
-							__( 'Layout: %s', 'wp-career-board' ),
-							layoutLabel
-						)
-					),
-					el( 'span', { style: { color: '#64748b', fontSize: '12px', display: 'block' } }, meta.description || '' )
+				// The real block, not clickable here; the labelled box stays for when there is nothing to show yet.
+				el( wp.components.Disabled, { key: 'preview' },
+					el( wp.serverSideRender, {
+						block: 'wp-career-board/job-search-hero',
+						attributes: props.attributes,
+						EmptyResponsePlaceholder: function () {
+							return el( 'div', { style: { padding: '12px 16px', background: '#f0f6fc', border: '1px dashed #93c5fd', borderRadius: '4px' } },
+								// Block title comes from block.json, which core already translates
+								// via its "textdomain" key — read it back instead of composing a
+								// "Title (Layout)" sentence. A composite reused the generic
+								// "%1$s (%2$s)" msgid (which collides with an unrelated currency
+								// string) and glued the layout onto the title in fixed English
+								// word order. The title and the layout are shown as separate,
+								// standalone translated pieces instead.
+								el( 'strong', { style: { color: '#1e40af', display: 'block' } }, meta.title || '' ),
+								el(
+									'span',
+									{ style: { color: '#64748b', fontSize: '12px', marginTop: '4px', display: 'block' } },
+									sprintf(
+										/* translators: %s: selected layout name, e.g. "Horizontal". */
+										__( 'Layout: %s', 'wp-career-board' ),
+										layoutLabel
+									)
+								),
+								el( 'span', { style: { color: '#64748b', fontSize: '12px', display: 'block' } }, meta.description || '' )
+							);
+						},
+					} )
 				),
 			);
 		},
