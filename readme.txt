@@ -65,6 +65,7 @@ Go to Career Board → Settings → Import and use the built-in migration tool. 
 = 1.9.4 - January 2027 =
 
 * Improve  - An employer without a company sees a reminder with a link on the dashboard and on both job forms. Posting stays open.
+* Fix      - Company logos in Recent Jobs are large enough to recognise. They were 14 pixels wide.
 * Fix      - Employers who sign in at wp-login.php land on their dashboard instead of the WordPress profile page.
 * Fix      - View in Dashboard in the new application email opens that job's applications.
 * Fix      - A mistyped Apply Email in the job editor keeps the previous address and says so, instead of emptying it.
