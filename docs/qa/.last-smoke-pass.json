@@ -2,9 +2,9 @@
   "release_version": "1.9.4",
   "pro_version": "1.9.4",
   "free_version": "1.9.4",
-  "free_commit": "822c8cc8",
-  "pro_commit": "43dfe252",
-  "ran_at": "2027-01-02T02:27:00Z",
+  "free_commit": "d3227f9",
+  "pro_commit": "7405b1e",
+  "ran_at": "2027-01-02T16:14:48Z",
   "tester": "qa",
   "env": {
     "theme": "Reign",
@@ -171,6 +171,46 @@
       "ran_on": "822c8cc",
       "card": "10651144495",
       "evidence": "Career Board Free 822c8cc, walked in the browser signed in as an Editor. The Job board list shows \"All boards\" and \"Main Board\". Main Board was chosen, saved, and still chosen after reopening the page. After an update inside the same version a browser may keep the old script until a hard reload; a site that updates from an older version is not affected."
+    },
+    {
+      "area": "fixes after the third 1.9.4 zip",
+      "check": "Sample data from the setup wizard installs and is removed completely",
+      "result": "pass",
+      "ran_on": "339969e / 1999d89",
+      "card": "10648632834",
+      "evidence": "Wizard walked with Pro on and off: samples in, samples out, a member's own resume stays."
+    },
+    {
+      "area": "fixes after the third 1.9.4 zip",
+      "check": "Career Board pages follow the site width",
+      "result": "pass",
+      "ran_on": "339969e / 1999d89",
+      "card": "10651539212",
+      "evidence": "Walked at 1440, 1920 and 390 and right to left on Reign and BuddyX Pro; dark on a phone."
+    },
+    {
+      "area": "fixes after the third 1.9.4 zip",
+      "check": "Removing sample data also removes sample resumes with an older Free",
+      "result": "pass",
+      "ran_on": "d3227f9 / 7405b1e",
+      "card": "10651581131",
+      "evidence": "Pro 7405b1e with Free 6b979f8 and with d3227f9: 5 resumes become 1, the real member's. Run through the plugin's install and remove functions, not the wizard buttons."
+    },
+    {
+      "area": "fixes after the third 1.9.4 zip",
+      "check": "A co-owner without an own company posts a job for the shared company",
+      "result": "pass",
+      "ran_on": "d3227f9 / 7405b1e",
+      "card": "10651574995",
+      "evidence": "BuddyX, Employer, 1440 and 390: company in the preview, on the job, in the other owner's My Jobs and in Career Board > Jobs. Outsider 403. Taken off: link gone."
+    },
+    {
+      "area": "fixes after the third 1.9.4 zip",
+      "check": "A rejected job sent again mails the site owner once",
+      "result": "pass",
+      "ran_on": "d3227f9 / 7405b1e",
+      "card": "10651558751",
+      "evidence": "BuddyX, test mailbox: new job 1 mail, edit 0, Resubmit 1, again while waiting 0, saved draft sent in 1 (by request). Outsider 403, no mail."
     }
   ],
   "untested": [
@@ -183,10 +223,18 @@
     "multisite in the browser",
     "Recent Jobs logos in Arabic and at 390 with jobs",
     "companies, applications and bulk actions with Undo: read only",
-    "paid jobs with Undo: read only"
+    "paid jobs with Undo: read only",
+    "the three last fixes on Reign and BuddyX Pro",
+    "choosing between several companies in the job form as a co-owner"
   ],
   "observations": [
     "Written by the developer from the results QA posted on the cards.",
-    "Checks under \"fixes after the first 1.9.4 report\" were added by QA on 2 January 2027. Each names its commit; later commits did not touch what an earlier check covers."
-  ]
+    "Checks under \"fixes after the first 1.9.4 report\" were added by QA on 2 January 2027. Each names its commit; later commits did not touch what an earlier check covers.",
+    "ran_at is the end of the last browser check, on Free d3227f9 and Pro 7405b1e. Before it: Free 339969e / Pro 1999d89 (sample data and width, walked). 339969e to 22e4dbd and 1999d89 to 32d0c47: version, comments, docs (difference read). 22e4dbd to d3227f9 and 32d0c47 to 7405b1e: the three last cards, difference read in full and tested. Earlier checks were not repeated because their code did not change.",
+    "A co-owner who later creates an own first company keeps the shared company as main; before, the new one became main. Judged as the same rule as for any second company."
+  ],
+  "last_walked_commits": {
+    "free": "d3227f9",
+    "pro": "7405b1e"
+  }
 }
