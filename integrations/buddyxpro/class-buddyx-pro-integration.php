@@ -50,7 +50,7 @@ class BuddyxProIntegration {
 	 * Hand BuddyX Pro's Max Content Layout Width to the stylesheet, so Career
 	 * Board pages are as wide as the theme's own.
 	 *
-	 * @since 1.9.5
+	 * @since 1.9.4
 	 * @return void
 	 */
 	public function follow_theme_width(): void {
