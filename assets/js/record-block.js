@@ -25,13 +25,15 @@ window.wcbRecordBlock = function ( options ) {
 			var meta   = wp.blocks.getBlockType( options.name ) || {};
 			var found  = wp.data.useSelect( function ( select ) {
 				var core  = select( 'core' );
-				var query = { per_page: 20, status: 'publish', _fields: 'id,title' };
+				// 'view': an editor may not read these posts in the default 'edit' context.
+				var one   = { context: 'view', _fields: 'id,title' };
+				var query = Object.assign( { per_page: 20, status: 'publish' }, one );
 				if ( typed[ 0 ] ) {
 					query.search = typed[ 0 ];
 				}
 				return {
 					list:   core.getEntityRecords( 'postType', options.postType, query ) || [],
-					chosen: id ? core.getEntityRecord( 'postType', options.postType, id ) : null,
+					chosen: id ? core.getEntityRecord( 'postType', options.postType, id, one ) : null,
 				};
 			}, [ typed[ 0 ], id ] );
 
