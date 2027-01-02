@@ -1925,7 +1925,7 @@ final class AbilityRows {
 			),
 			'career-board/remove-demo'     => array(
 				'label'       => __( 'Remove demo content', 'wp-career-board' ),
-				'description' => __( 'Delete the demo companies, jobs, applications, logos and the demo members the plugin made for good. The site\'s own content stays; its own jobs linked to a demo company are kept without a company and named in notice.', 'wp-career-board' ),
+				'description' => __( 'Delete the demo companies, jobs, applications, resumes, logos and the demo members the plugin made for good. The site\'s own content stays; its own jobs linked to a demo company are kept without a company and named in notice.', 'wp-career-board' ),
 				'annotations' => self::marks( false, true, true, false ),
 				'confirm'     => true,
 				'input'       => Abilities::input(),
@@ -1936,6 +1936,7 @@ final class AbilityRows {
 							'companies'    => 'integer',
 							'candidates'   => 'integer',
 							'applications' => 'integer',
+							'resumes'      => 'integer',
 							'terms'        => 'integer',
 							'notice'       => 'string',
 						)

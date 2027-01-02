@@ -224,6 +224,7 @@ a.wcb-badge:hover { opacity: 0.8; }
 /* Editor.js-authored job description — explicit rhythm so it reads as
    premium prose regardless of which theme is active. */
 .wcb-job-description {
+	max-width: 900px; /* Keeps long texts readable on a wide theme. */
 	font-size: var(--wcb-text-md);
 	line-height: 1.75;
 	color: var(--wcb-contrast);

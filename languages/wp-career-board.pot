@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: WP Career Board 1.9.4\n"
+"Project-Id-Version: WP Career Board 1.9.5\n"
 "Report-Msgid-Bugs-To: https://wbcomdesigns.com/support/#submit-ticket-section\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2027-01-02T01:34:06+00:00\n"
+"POT-Creation-Date: 2027-01-02T15:03:58+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: wp-career-board\n"
@@ -5495,7 +5495,7 @@ msgid "No jobs match your search."
 msgstr ""
 
 #: blocks/employer-dashboard/render.php:974
-#: blocks/job-listings/index.js:143
+#: blocks/job-listings/index.js:144
 #: blocks/job-search-hero/index.js:30
 #: blocks/job-search-hero/index.js:32
 msgid "Layout"
@@ -5504,7 +5504,7 @@ msgstr ""
 #: blocks/employer-dashboard/render.php:975
 #: core/class-plugin.php:1243
 #: blocks/job-listings/index.js:63
-#: blocks/job-listings/index.js:147
+#: blocks/job-listings/index.js:148
 msgid "List"
 msgstr ""
 
@@ -6607,7 +6607,7 @@ msgstr ""
 #: blocks/job-listings/render.php:709
 #: modules/boards/class-boards-module.php:76
 #: blocks/job-listings/index.js:23
-#: blocks/job-listings/index.js:136
+#: blocks/job-listings/index.js:137
 msgid "Job board"
 msgstr ""
 
@@ -7831,7 +7831,7 @@ msgid "Remove demo content"
 msgstr ""
 
 #: core/class-ability-rows.php:1928
-msgid "Delete the demo companies, jobs, applications, logos and the demo members the plugin made for good. The site's own content stays; its own jobs linked to a demo company are kept without a company and named in notice."
+msgid "Delete the demo companies, jobs, applications, resumes, logos and the demo members the plugin made for good. The site's own content stays; its own jobs linked to a demo company are kept without a company and named in notice."
 msgstr ""
 
 #: core/class-applications-csv.php:96
@@ -8294,12 +8294,12 @@ msgid "Click to delete"
 msgstr ""
 
 #: core/class-plugin.php:1270
-#: blocks/job-listings/index.js:191
+#: blocks/job-listings/index.js:192
 msgid "Move up"
 msgstr ""
 
 #: core/class-plugin.php:1273
-#: blocks/job-listings/index.js:192
+#: blocks/job-listings/index.js:193
 msgid "Move down"
 msgstr ""
 
@@ -8599,13 +8599,13 @@ msgid "Benefits"
 msgstr ""
 
 #. translators: %d: number of jobs not named in the list
-#: demo/class-sample-data.php:969
+#: demo/class-sample-data.php:973
 #, php-format
 msgid "and %d more"
 msgstr ""
 
 #. translators: 1: number of jobs, 2: their titles
-#: demo/class-sample-data.php:972
+#: demo/class-sample-data.php:976
 #, php-format
 msgid "%1$d of your own jobs was linked to a sample company. It stays published without a company: %2$s. Choose a company for it in the job editor."
 msgid_plural "%1$d of your own jobs were linked to a sample company. They stay published without a company: %2$s. Choose a company for each in the job editor."
@@ -10682,76 +10682,76 @@ msgstr ""
 msgid "Heading on"
 msgstr ""
 
-#: blocks/job-listings/index.js:95
-#: blocks/job-listings/index.js:103
+#: blocks/job-listings/index.js:96
+#: blocks/job-listings/index.js:104
 msgid "All boards"
 msgstr ""
 
-#: blocks/job-listings/index.js:134
+#: blocks/job-listings/index.js:135
 msgid "Job Listings settings"
 msgstr ""
 
-#: blocks/job-listings/index.js:139
+#: blocks/job-listings/index.js:140
 msgid "Show only jobs assigned to this board. \"All boards\" shows every job."
 msgstr ""
 
-#: blocks/job-listings/index.js:146
+#: blocks/job-listings/index.js:147
 msgid "Grid"
 msgstr ""
 
-#: blocks/job-listings/index.js:152
+#: blocks/job-listings/index.js:153
 msgid "Grid columns"
 msgstr ""
 
-#: blocks/job-listings/index.js:155
+#: blocks/job-listings/index.js:156
 msgid "3 columns"
 msgstr ""
 
-#: blocks/job-listings/index.js:156
+#: blocks/job-listings/index.js:157
 msgid "4 columns"
 msgstr ""
 
-#: blocks/job-listings/index.js:161
+#: blocks/job-listings/index.js:162
 msgid "Show filter sidebar"
 msgstr ""
 
-#: blocks/job-listings/index.js:164
+#: blocks/job-listings/index.js:165
 msgid "Visitors can filter and search the listing."
 msgstr ""
 
-#: blocks/job-listings/index.js:165
+#: blocks/job-listings/index.js:166
 msgid "Listing only - no search box or filter sidebar."
 msgstr ""
 
-#: blocks/job-listings/index.js:169
+#: blocks/job-listings/index.js:170
 msgid "Show page heading"
 msgstr ""
 
-#: blocks/job-listings/index.js:172
+#: blocks/job-listings/index.js:173
 msgid "The block prints the archive title. Turn off when the page already has a heading."
 msgstr ""
 
-#: blocks/job-listings/index.js:173
+#: blocks/job-listings/index.js:174
 msgid "No title printed - the page or theme provides the heading (recommended)."
 msgstr ""
 
-#: blocks/job-listings/index.js:177
+#: blocks/job-listings/index.js:178
 msgid "Jobs per page (0 uses the site default)"
 msgstr ""
 
-#: blocks/job-listings/index.js:184
+#: blocks/job-listings/index.js:185
 msgid "Filter sidebar"
 msgstr ""
 
-#: blocks/job-listings/index.js:186
+#: blocks/job-listings/index.js:187
 msgid "Reorder filters with the arrows, or hide ones you do not need."
 msgstr ""
 
-#: blocks/job-listings/index.js:194
+#: blocks/job-listings/index.js:195
 msgid "Show filter"
 msgstr ""
 
-#: blocks/job-listings/index.js:194
+#: blocks/job-listings/index.js:195
 msgid "Hide filter"
 msgstr ""
 

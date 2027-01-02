@@ -3,7 +3,7 @@ Contributors: wbcomdesigns
 Tags: job board, jobs, employment, career, gutenberg
 Requires at least: 6.9
 Tested up to: 7.2
-Stable tag: 1.9.4
+Stable tag: 1.9.5
 Requires PHP: 8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -61,6 +61,13 @@ Go to Career Board → Settings → Import and use the built-in migration tool. 
 6. Admin settings with tabbed configuration panels.
 
 == Changelog ==
+
+= 1.9.5 - January 2027 =
+
+* Improve  - Job, company and resume texts stop at 900 pixels, so they stay easy to read on a wide theme.
+* Fix      - On BuddyX Pro, Career Board pages follow the theme's Max Content Layout Width and line up with the header and your other pages.
+* Dev      - Removing the sample data also removes sample resumes and counts them under `resumes`.
+* Compat   - Released together with WP Career Board Pro 1.9.5.
 
 = 1.9.4 - January 2027 =
 

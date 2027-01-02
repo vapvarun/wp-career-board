@@ -2,6 +2,12 @@
 
 You can use this page to see recent changes that affect how you set up and run your job board. For the full history, see the changelog in `readme.txt`.
 
+## In 1.9.5
+
+* **Same edges on BuddyX Pro.** Career Board pages follow the theme's **Max Content Layout Width** and line up with the header. At the normal theme width they start 15 pixels further out than before. See [BuddyX and BuddyX Pro](../integrations/01-buddyx-pro.md).
+* **Readable texts.** Job, company and resume texts stop at 900 pixels on a wide theme.
+* **Sample resumes.** With Pro, the sample data adds four resumes to **Find Candidates**. Removing the sample data takes them away.
+
 ## In 1.9.4
 
 * **Show one job or one company anywhere.** The **Job Single** and **Company Profile** blocks let you choose the job or company in the block settings, and show it while you edit. See [Adding blocks](./04-adding-blocks.md).

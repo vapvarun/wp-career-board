@@ -350,10 +350,11 @@ button[class*="wcb-"].wcb-row-menu__item--danger {
 /*
  * Content edge: flush with the theme's own. BuddyX wraps the shell in its
  * .container (see the shared rule in frontend-components.css). BuddyX Pro has
- * no wrapper, so the shell mirrors that container (1270px wide, 15px gutter)
- * and lands on the same left edge as a plain page.
+ * no wrapper, so the shell mirrors that container (the theme's own width
+ * setting, 1300px when the owner chose none, with a 15px gutter) and lands on
+ * the same edges as a plain page. See follow_theme_width().
  */
 #page > .wcb-archive-shell {
-	max-width: 1270px !important; /* the theme's own .container width */
+	max-width: var(--wcb-theme-container, 1300px) !important;
 	padding-inline: 15px;
 }
