@@ -86,6 +86,7 @@
 			// single "Main Board"; the list fills out when Pro adds boards.
 			var boards = useSelect( function ( select ) {
 				return select( 'core' ).getEntityRecords( 'postType', 'wcb_board', {
+					context:  'view', // An Editor may not ask for the default, "edit".
 					per_page: 100,
 					orderby:  'title',
 					order:    'asc',

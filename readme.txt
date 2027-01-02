@@ -70,6 +70,7 @@ Go to Career Board → Settings → Import and use the built-in migration tool. 
 * Improve  - Moving a job, company or application to the Trash shows a message with Undo.
 * Improve  - Removing the sample data first says how many real applications are on sample jobs.
 * Improve  - An employer who opens the candidate dashboard gets a link to the employer dashboard.
+* Fix      - A person with the Editor role can choose a job board in the Job Listings block; the list only had "All boards".
 * Fix      - Company logos in Recent Jobs are large enough to recognise. They were 14 pixels wide.
 * Fix      - Employers who sign in at wp-login.php land on their dashboard instead of the WordPress profile page.
 * Fix      - View in Dashboard in the new application email opens that job's applications.

@@ -438,7 +438,7 @@ wp_interactivity_state(
 	$wcb_cp_sidebar_blocks = (array) apply_filters(
 		'wcb_company_sidebar_blocks',
 		array(
-			'<!-- wp:wp-career-board/similar-companies-card /-->',
+			'<!-- wp:wp-career-board/similar-companies-card {"companyId":' . (int) $wcb_company_id . '} /-->',
 			'<!-- wp:wp-career-board/job-alert-card /-->',
 		),
 		(int) $wcb_company_id
