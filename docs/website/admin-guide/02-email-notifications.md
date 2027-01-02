@@ -8,7 +8,7 @@ Free sends these emails. Each one can be switched off and edited under **Career 
 
 | Email | Sent to | When |
 |---|---|---|
-| **New Job Pending Review** | Admin | An employer submits a job that needs approval |
+| **New Job Pending Review** | Admin | An employer submits a job that needs approval, or sends a rejected job or a saved draft for review |
 | **Report Received** | Admin | A job or member is reported for the first time, and when reports hide a job |
 | **New Employer** | Admin | A new employer signs up (on by default) |
 | **New Candidate** | Admin | A new candidate signs up (off by default; switch it on if you want every sign-up) |

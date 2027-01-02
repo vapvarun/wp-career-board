@@ -94,12 +94,13 @@ class EmailJobPending extends AbstractEmail {
 	 */
 	public function boot(): void {
 		add_action( 'wcb_job_created', array( $this, 'handle' ), 10, 1 );
+		add_action( 'wcb_job_sent_for_review', array( $this, 'handle' ), 10, 1 );
 	}
 
 	/**
 	 * Sends the pending-review notification to the admin.
 	 *
-	 * @param int $job_id Newly created job post ID.
+	 * @param int $job_id Job post ID, new or sent again.
 	 * @return void
 	 */
 	public function handle( int $job_id ): void {

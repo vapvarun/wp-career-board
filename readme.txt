@@ -70,6 +70,7 @@ Go to Career Board → Settings → Import and use the built-in migration tool. 
 * Improve  - Moving a job, company or application to the Trash shows a message with Undo.
 * Improve  - Removing the sample data first says how many real applications are on sample jobs.
 * Improve  - An employer who opens the candidate dashboard gets a link to the employer dashboard.
+* Improve  - Job, company and resume texts stop at 900 pixels, so they stay easy to read on a wide theme.
 * Fix      - A person with the Editor role can choose a job board in the Job Listings block; the list only had "All boards".
 * Fix      - Company logos in Recent Jobs are large enough to recognise. They were 14 pixels wide.
 * Fix      - Employers who sign in at wp-login.php land on their dashboard instead of the WordPress profile page.
@@ -88,6 +89,11 @@ Go to Career Board → Settings → Import and use the built-in migration tool. 
 * Fix      - An AI assistant can no longer delete the Remote and Other locations, and both keep their slug.
 * Fix      - The application screen no longer offers Add New Application, which made an application without a job.
 * Fix      - Right-to-left: the arrow of the lists in the job search no longer covers the text.
+* Fix      - On BuddyX Pro, Career Board pages follow the theme's Max Content Layout Width and line up with the header and your other pages.
+* Fix      - A job posted by a co-owner who has no company of their own belongs to the company they co-own. It had no company, and the other owners did not see it.
+* Fix      - A rejected job or a saved draft sent for review emails the site owner, as a new job does.
+* Dev      - New action `wcb_job_sent_for_review`: an existing job goes to review.
+* Dev      - Removing the sample data also removes sample resumes and counts them under `resumes`.
 * Compat   - Released together with WP Career Board Pro 1.9.4.
 
 = 1.9.3 - December 2026 =

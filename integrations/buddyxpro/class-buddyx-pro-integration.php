@@ -43,6 +43,21 @@ class BuddyxProIntegration {
 			WCB_URL . 'integrations/buddyxpro/assets/buddyx-compat.css',
 			array( 'wcb-frontend-tokens' )
 		);
+		add_action( 'wp_enqueue_scripts', array( $this, 'follow_theme_width' ) );
+	}
+
+	/**
+	 * Hand BuddyX Pro's Max Content Layout Width to the stylesheet, so Career
+	 * Board pages are as wide as the theme's own.
+	 *
+	 * @since 1.9.4
+	 * @return void
+	 */
+	public function follow_theme_width(): void {
+		$width = (string) get_theme_mod( 'site_container_width', '' );
+		if ( 'buddyx-pro' === get_template() && preg_match( '/^\d+(\.\d+)?(px|em|rem|%|vw)$/D', $width ) ) {
+			wp_add_inline_style( 'wcb-buddyx-compat', ":root{--wcb-theme-container:{$width};}" );
+		}
 	}
 
 	/**

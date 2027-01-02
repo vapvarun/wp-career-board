@@ -299,6 +299,7 @@
 
 /* -- Description (Editor.js-authored rich content) -- */
 .wcb-cp-desc {
+	max-width: 900px; /* Keeps long texts readable on a wide theme. */
 	font-size: var(--wcb-text-md);
 	line-height: 1.75;
 	color: var(--wcb-contrast);

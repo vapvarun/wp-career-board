@@ -5,7 +5,7 @@
         "version": "1.9.4"
     },
     "generated": {
-        "at": "2026-12-31T13:46:54+00:00",
+        "at": "2027-01-02T16:27:55+00:00",
         "manifest_at": "2026-10-26T00:00:00Z",
         "manifest_branch": "1.8.3"
     },
@@ -396,8 +396,8 @@
             "skipped": 0
         },
         "hooks_fired": {
-            "total": 103,
-            "covered": 55,
+            "total": 104,
+            "covered": 56,
             "uncovered": 48,
             "skipped": 202,
             "covered_items": [
@@ -439,6 +439,10 @@
                 },
                 {
                     "name": "wcb_jobs_viewer_rows",
+                    "consumer_count": 1
+                },
+                {
+                    "name": "wcb_job_sent_for_review",
                     "consumer_count": 1
                 },
                 {
@@ -950,15 +954,15 @@
     },
     "summary": {
         "categories_checked": 5,
-        "items_total": 208,
-        "items_covered": 131,
+        "items_total": 209,
+        "items_covered": 132,
         "items_uncovered": 77,
         "items_skipped": 202,
-        "coverage_percent": 63
+        "coverage_percent": 63.2
     },
     "drift": {
-        "previous_uncovered": 81,
+        "previous_uncovered": 77,
         "current_uncovered": 77,
-        "delta": -4
+        "delta": 0
     }
 }

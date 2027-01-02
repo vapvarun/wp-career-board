@@ -804,7 +804,7 @@ final class SampleData {
 	 *
 	 * @since 1.0.0
 	 *
-	 * @return array{jobs: int, companies: int, candidates: int, applications: int, terms: int, notice?: string} Counts of removed items, plus a notice when real jobs were detached from a sample company.
+	 * @return array{jobs: int, companies: int, candidates: int, applications: int, resumes: int, terms: int, notice?: string} Counts of removed items, plus a notice when real jobs were detached from a sample company.
 	 */
 	public static function remove(): array {
 		$kept    = array();
@@ -814,6 +814,7 @@ final class SampleData {
 			'companies'    => 0,
 			'candidates'   => 0,
 			'applications' => 0,
+			'resumes'      => 0,
 			'terms'        => 0,
 		);
 		$deleted = array(
@@ -821,6 +822,7 @@ final class SampleData {
 			'wcb_company'     => array(),
 			'wcb_candidate'   => array(),
 			'wcb_application' => array(),
+			'wcb_resume'      => array(),
 		);
 
 		add_filter( 'pre_wp_mail', '__return_true', PHP_INT_MAX );
@@ -869,13 +871,14 @@ final class SampleData {
 		// Meta marker sweep — every CPT post explicitly tagged `_wcb_sample = 1`
 		// (install-time auto-tag plus anything an admin/import script marked
 		// manually). Covers wcb_job, wcb_company, wcb_candidate so candidates
-		// added during a demo are cleaned up alongside jobs and companies.
+		// added during a demo are cleaned up alongside jobs and companies, and
+		// Pro's sample resumes, also when Pro is switched off by then.
 		$tagged = (array) $wpdb->get_results(
 			$wpdb->prepare(
 				"SELECT p.ID, p.post_type
 				 FROM {$wpdb->posts} p
 				 INNER JOIN {$wpdb->postmeta} pm ON pm.post_id = p.ID AND pm.meta_key = %s AND pm.meta_value = %s
-				 WHERE p.post_type IN ( 'wcb_job', 'wcb_company', 'wcb_candidate', 'wcb_application' )
+				 WHERE p.post_type IN ( 'wcb_job', 'wcb_company', 'wcb_candidate', 'wcb_application', 'wcb_resume' )
 				 LIMIT 1000",
 				'_wcb_sample',
 				'1'
@@ -900,6 +903,7 @@ final class SampleData {
 				'wcb_job'         => 'jobs',
 				'wcb_company'     => 'companies',
 				'wcb_application' => 'applications',
+				'wcb_resume'      => 'resumes',
 			)[ $post_type ] ?? 'candidates';
 			++$removed[ $bucket ];
 		}

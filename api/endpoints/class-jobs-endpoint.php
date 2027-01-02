@@ -1065,6 +1065,19 @@ final class JobsEndpoint extends RestController {
 				 */
 				do_action( 'wcb_job_republished', $post->ID, $post->post_status );
 			}
+
+			if ( 'pending' === ( $data['post_status'] ?? '' ) && 'pending' !== $post->post_status ) {
+				/**
+				 * Fires when an existing job goes to review: a rejected job sent again, or a saved draft sent in.
+				 * A new job fires `wcb_job_created` instead.
+				 *
+				 * @since 1.9.4
+				 *
+				 * @param int    $job_id   The job's post ID.
+				 * @param string $previous The post status the job left.
+				 */
+				do_action( 'wcb_job_sent_for_review', $post->ID, $post->post_status );
+			}
 		}
 
 		if ( null !== $request->get_param( 'deadline' ) ) {
