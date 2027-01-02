@@ -269,6 +269,7 @@ $wcb_state = apply_filters(
 			'errorTitleRequired'       => __( 'Job title is required.', 'wp-career-board' ),
 			'errorSalaryRange'         => __( 'The minimum salary is more than the maximum.', 'wp-career-board' ),
 			'errorApplyUrl'            => \WCB\Core\Text::web_url_error( true ),
+			'errorApplyEmail'          => __( 'Apply email is not a valid email address.', 'wp-career-board' ),
 			'errorSalaryAmount'        => sprintf( /* translators: %s: the largest salary accepted, e.g. 1,000,000,000 */ __( 'Enter a salary from 0 to %s.', 'wp-career-board' ), number_format_i18n( \WCB\Modules\Jobs\JobsMeta::MAX_SALARY ) ),
 			'errorDescriptionRequired' => __( 'Job description is required.', 'wp-career-board' ),
 			'errorSessionExpired'      => __( 'You have been signed out. Sign in again in a new tab, then submit again here. Your job details are still on this page.', 'wp-career-board' ),
@@ -584,6 +585,7 @@ $wcb_wrapper_class = 'wcb-form-simple' . ( $wcb_compact_attr ? ' wcb-form-simple
 				<div class="wcb-form-field">
 					<label class="wcb-form-label" for="wcb-simple-apply-email"><?php esc_html_e( 'Apply Email', 'wp-career-board' ); ?></label>
 					<input id="wcb-simple-apply-email" type="email" class="wcb-field" placeholder="<?php esc_attr_e( 'jobs@yourcompany.com', 'wp-career-board' ); ?>" data-wcb-field="applyEmail" data-wp-bind--value="state.applyEmail" data-wp-on--input="actions.updateField" />
+					<p class="wcb-field-error wcb-field-error--url" id="wcb-simple-apply-email-error"><?php esc_html_e( 'Apply email is not a valid email address.', 'wp-career-board' ); ?></p>
 				</div>
 			</div>
 

@@ -935,6 +935,12 @@ class Admin {
 			);
 			wp_enqueue_style( 'wcb-confirm-modal' );
 			wp_enqueue_script( 'wcb-admin-sample-data', WCB_URL . 'assets/js/admin/sample-data.js', array( 'wp-api-fetch', 'wcb-admin', 'wcb-confirm-modal' ), WCB_VERSION, true );
+			$real_apps = \WCB\Demo\SampleData::count_real_applications();
+			$warning   = $real_apps ? ' ' . sprintf(
+				/* translators: %s: number of applications. */
+				_n( '%s application from a real person is on a sample job. It is kept, but its job will be gone.', '%s applications from real people are on sample jobs. They are kept, but their jobs will be gone.', $real_apps, 'wp-career-board' ),
+				number_format_i18n( $real_apps )
+			) : '';
 			wp_localize_script(
 				'wcb-admin-sample-data',
 				'wcbSampleData',
@@ -942,7 +948,7 @@ class Admin {
 					'i18n' => array(
 						'removing'       => __( 'Removing…', 'wp-career-board' ),
 						'confirmTitle'   => __( 'Remove Sample Data', 'wp-career-board' ),
-						'confirmMessage' => __( 'Permanently delete all demo jobs, companies, candidates, and unused taxonomy terms? This cannot be undone.', 'wp-career-board' ),
+						'confirmMessage' => __( 'Permanently delete all demo jobs, companies, candidates, and unused taxonomy terms? This cannot be undone.', 'wp-career-board' ) . $warning,
 						'confirmCta'     => __( 'Delete Sample Data', 'wp-career-board' ),
 						'cancel'         => __( 'Cancel', 'wp-career-board' ),
 						'success'        => __( 'Removed %JOBS% sample jobs, %COMPANIES% sample companies, %CANDIDATES% sample accounts, %TERMS% taxonomy terms.', 'wp-career-board' ),

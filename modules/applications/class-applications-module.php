@@ -199,6 +199,8 @@ final class ApplicationsModule {
 				'supports'              => array( 'title', 'custom-fields' ),
 				'capability_type'       => array( 'wcb_application', 'wcb_applications' ),
 				'map_meta_cap'          => true,
+				// People apply on a job; an application made by hand has no job and no applicant.
+				'capabilities'          => array( 'create_posts' => 'do_not_allow' ),
 			)
 		);
 	}

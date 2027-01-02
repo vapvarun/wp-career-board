@@ -93,6 +93,7 @@ class AdminCompanies extends \WP_List_Table {
 				</div>
 			</div>
 
+			<?php $this->trash_notice( 'wcb-companies', 'company', 'bulk-companies' ); ?>
 			<?php $this->views(); ?>
 
 			<form method="get">
@@ -628,19 +629,21 @@ class AdminCompanies extends \WP_List_Table {
 			return;
 		}
 
+		$done = array();
+		$this->undo_keeps_status();
 		foreach ( $company_ids as $company_id ) {
 			// The IDs come from the request: act on companies only.
 			if ( 'wcb_company' !== get_post_type( $company_id ) || ! current_user_can( 'edit_post', $company_id ) ) {
 				continue;
 			}
-			if ( 'delete' !== $action || current_user_can( 'delete_post', $company_id ) ) {
-				\WCB\Core\Trash::run( $action, 'company', $company_id );
+			if ( ( 'delete' !== $action || current_user_can( 'delete_post', $company_id ) ) && true === \WCB\Core\Trash::run( $action, 'company', $company_id ) ) {
+				$done[] = $company_id;
 			}
 		}
 
 		// Back to the view the action ran on, so a Trash cleanup stays in Trash.
 		$view = $this->status_view();
-		wp_safe_redirect( add_query_arg( '' !== $view ? array( 'post_status' => $view ) : array(), admin_url( 'admin.php?page=wcb-companies' ) ) );
+		wp_safe_redirect( add_query_arg( ( '' !== $view ? array( 'post_status' => $view ) : array() ) + $this->trash_result( $action, $done ), admin_url( 'admin.php?page=wcb-companies' ) ) );
 		exit;
 	}
 }

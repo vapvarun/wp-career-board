@@ -2,6 +2,14 @@
 
 You can use this page to see recent changes that affect how you set up and run your job board. For the full history, see the changelog in `readme.txt`.
 
+## In 1.9.4
+
+* **Show one job or one company anywhere.** The **Job Single** and **Company Profile** blocks let you choose the job or company in the block settings, and show it while you edit. See [Adding blocks](./04-adding-blocks.md).
+* **Undo after Trash.** Moving a job, company or application to the Trash shows a message with **Undo**, which puts it back as it was.
+* **Removing the sample data.** The question before the removal says how many real applications are on sample jobs.
+* **Login link on the home page.** Employers who log in from your theme's Login link on the home page land on their dashboard.
+* **Candidate numbers.** The **Job Stats** block counts people with a public resume, the same ones a visitor can find.
+
 ## In 1.9.1
 
 * **Delete my account.** A member who deletes their account confirms with their password, or with an emailed link. The account and everything they posted are hidden for 7 days, and they can cancel in that time. After that, their job board content is deleted. Payment and credit records stay, without the name. Posts or pages the member wrote for your site pass to the site administrator.

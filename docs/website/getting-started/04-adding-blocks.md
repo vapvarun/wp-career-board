@@ -10,7 +10,7 @@ Search the block inserter for "Career Board" or the block name to find them. (Th
 |---|---|
 | **Candidate Dashboard** | Candidate dashboard with a sidebar that includes Overview, My Applications, Saved Jobs, Saved Companies, Profile and Settings. With Pro it also shows sections such as My Resumes and Job Alerts. |
 | **Company Archive** | Interactive company directory with grid/list toggle and industry/size filters. |
-| **Company Profile** | Public company profile with owner inline-edit and active job listings. |
+| **Company Profile** | Public company profile with owner inline-edit and active job listings. On a normal page, choose the company in the block settings. |
 | **Employer Dashboard** | Employer dashboard with a sidebar that includes Overview, My Jobs, Post a Job, Applications, Profile, Saved Jobs, Saved Companies and Settings. A Credits section appears when the Credit System (Pro) is on. Applications has a List / Board toggle. The Board groups applicants into status columns, and its Move to menu changes an applicant's status. |
 | **Employer Registration** | Unified registration form for both employers and candidates. Users choose "Find a Job" (candidate) or "Hire Talent" (employer) on the same form. |
 | **Featured Jobs** | Grid of featured jobs, each with the company logo, location, job type and salary. Good for homepages. |
@@ -21,7 +21,7 @@ Search the block inserter for "Career Board" or the block name to find them. (Th
 | **Job Listings** | Reactive job listings grid with load-more and bookmark toggle. Updates on search/filter without page reload. |
 | **Job Search** | Keyword search bar that drives the job listings grid. |
 | **Job Search Hero** | Search form with optional category, location and job type dropdowns, in a horizontal or vertical layout. Good for homepages. |
-| **Job Single** | Full job detail view with an apply panel and a "Report this job" control. |
+| **Job Single** | Full job detail view with an apply panel and a "Report this job" control. On a normal page, choose the job in the block settings. |
 | **Job Stats** | Stat strip showing the number of jobs, companies and candidates. |
 | **Recent Jobs** | List of the most recently published jobs. Good for sidebars or homepages. |
 | **Similar Companies** | A sidebar card listing companies related to the one being viewed. |

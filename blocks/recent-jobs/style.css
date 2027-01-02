@@ -46,7 +46,7 @@
 .wcb-job-widget-link {
 	display: flex;
 	align-items: flex-start;
-	gap: var(--wcb-space-sm);
+	gap: var(--wcb-space-md);
 	padding: var(--wcb-space-md);
 	border: 1px solid var(--wcb-border);
 	border-radius: var(--wcb-radius-md);
@@ -62,8 +62,8 @@
 }
 
 .wcb-job-widget-logo {
-	--wcb-avatar-size: var(--wcb-space-lg);
-	--wcb-avatar-radius: var(--wcb-radius-sm);
+	--wcb-avatar-size: var(--wcb-avatar-sm, 44px);
+	--wcb-avatar-radius: var(--wcb-radius-md);
 	margin-top: 2px;
 }
 

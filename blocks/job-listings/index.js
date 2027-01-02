@@ -86,6 +86,7 @@
 			// single "Main Board"; the list fills out when Pro adds boards.
 			var boards = useSelect( function ( select ) {
 				return select( 'core' ).getEntityRecords( 'postType', 'wcb_board', {
+					context:  'view', // An Editor may not ask for the default, "edit".
 					per_page: 100,
 					orderby:  'title',
 					order:    'asc',
@@ -196,12 +197,23 @@
 						} )
 					)
 				),
-				el( 'div', useBlockProps( { style: { padding: '12px 16px', background: '#f0f6fc', border: '1px dashed #93c5fd', borderRadius: '4px' } } ),
-					// Title comes from block.json, which core already translates via
-					// its `textdomain` key — never re-declare it here.
-					el( 'strong', { style: { color: '#1e40af', display: 'block' } }, wcbBlockTitle() ),
-					el( 'span', { style: { color: '#64748b', fontSize: '12px', marginTop: '4px', display: 'block' } },
-						wcbSummaryParts( attr, selectedBoardLabel ).join( '  ·  ' )
+				el( 'div', useBlockProps(),
+					// The real block, not clickable here; the labelled box stays for when there is nothing to show yet.
+					el( wp.components.Disabled, { key: 'preview' },
+						el( wp.serverSideRender, {
+							block: 'wp-career-board/job-listings',
+							attributes: props.attributes,
+							EmptyResponsePlaceholder: function () {
+								return el( 'div', { style: { padding: '12px 16px', background: '#f0f6fc', border: '1px dashed #93c5fd', borderRadius: '4px' } },
+									// Title comes from block.json, which core already translates via
+									// its `textdomain` key — never re-declare it here.
+									el( 'strong', { style: { color: '#1e40af', display: 'block' } }, wcbBlockTitle() ),
+									el( 'span', { style: { color: '#64748b', fontSize: '12px', marginTop: '4px', display: 'block' } },
+										wcbSummaryParts( attr, selectedBoardLabel ).join( '  ·  ' )
+									)
+								);
+							},
+						} )
 					)
 				)
 			);

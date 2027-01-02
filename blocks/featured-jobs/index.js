@@ -80,10 +80,19 @@
 						} )
 					)
 				),
-				el( 'div', { key: 'preview', style: { padding: '12px 16px', background: '#f0f6fc', border: '1px dashed #93c5fd', borderRadius: '4px' } },
-					el( 'strong', { style: { color: '#1e40af', display: 'block' } }, meta.title ),
-					el( 'span', { style: { color: '#64748b', fontSize: '12px', marginTop: '4px', display: 'block' } },
-						meta.description )
+				// The real block, not clickable here; the labelled box stays for when there is nothing to show yet.
+				el( wp.components.Disabled, { key: 'preview' },
+					el( wp.serverSideRender, {
+						block: 'wp-career-board/featured-jobs',
+						attributes: props.attributes,
+						EmptyResponsePlaceholder: function () {
+							return el( 'div', { style: { padding: '12px 16px', background: '#f0f6fc', border: '1px dashed #93c5fd', borderRadius: '4px' } },
+								el( 'strong', { style: { color: '#1e40af', display: 'block' } }, meta.title ),
+								el( 'span', { style: { color: '#64748b', fontSize: '12px', marginTop: '4px', display: 'block' } },
+									meta.description )
+							);
+						},
+					} )
 				),
 			);
 		},

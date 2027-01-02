@@ -2,9 +2,9 @@
   "release_version": "1.9.4",
   "pro_version": "1.9.4",
   "free_version": "1.9.4",
-  "free_commit": "3e93ed68",
-  "pro_commit": "d5142d89",
-  "ran_at": "2026-12-31T13:49:36Z",
+  "free_commit": "822c8cc8",
+  "pro_commit": "43dfe252",
+  "ran_at": "2027-01-02T02:27:00Z",
   "tester": "qa",
   "env": {
     "theme": "Reign",
@@ -51,6 +51,126 @@
       "check": "after QA: the reminder asks the plugin's own permission helper who the owner is. Rendered again on both forms by the developer: shown to an employer without a company, not to the owner. Nothing else changed.",
       "result": "pass",
       "ran_on": "the commit that holds this report"
+    },
+    {
+      "area": "fixes after the first 1.9.4 report",
+      "check": "Recent Jobs: company logos are 14px",
+      "result": "pass",
+      "ran_on": "2612ef7a",
+      "card": "10650799592",
+      "evidence": "walked in the browser. Career Board 1.9.4 at 2612ef7a. Recent Jobs logos stay inside their box (42 px in 44 px) in the editor and on the page. Page seen on BuddyX Pro, dark, 1440, no sideways scroll. At 390 on Reign only the empty state was seen, no logos there. Arabic not walked."
+    },
+    {
+      "area": "fixes after the first 1.9.4 report",
+      "check": "[Improve] Blocks show a grey box in the editor instead of the jobs",
+      "result": "pass",
+      "ran_on": "2612ef7a",
+      "card": "10650804421",
+      "evidence": "walked in the browser. Career Board 1.9.4 at 2612ef7a, BuddyX. All six blocks show their real content in the editor, a changed count (5 to 2) shows at once, every block is valid and the console is clean. The widgets screen shows the real Recent Jobs too."
+    },
+    {
+      "area": "fixes after the first 1.9.4 report",
+      "check": "[1.9.3] An employer who opens the candidate dashboard gets a dead end with no link",
+      "result": "pass",
+      "ran_on": "7fdef2fb / 43dfe252",
+      "card": "10648648009",
+      "evidence": "Career Board Free 7fdef2fb, Pro 43dfe252. Walked as an employer: a clear sentence and a Go to Employer Dashboard button. Reign dark looked at; BuddyX and BuddyX Pro measured light and dark at 1440 and 390: no text under 4.5, nothing wider than the screen."
+    },
+    {
+      "area": "fixes after the first 1.9.4 report",
+      "check": "[1.9.3] Docs say account deletion takes 14 days and needs DELETE typed; the product uses 7 days and a password",
+      "result": "pass",
+      "ran_on": "7fdef2fb / 43dfe252",
+      "card": "10648627845",
+      "evidence": "Career Board Free 7fdef2fb, Pro 43dfe252, read only. The website docs no longer say 14 days, \"type DELETE\" or the old filter name. Left alone on purpose: the old changelog entry and one plan file. The public docs site is right after its next normal publish."
+    },
+    {
+      "area": "fixes after the first 1.9.4 report",
+      "check": "[1.9.3] Job Stats shows more candidates than visitors can find, counting private resumes",
+      "result": "pass",
+      "ran_on": "7fdef2fb / 43dfe252",
+      "card": "10648627819",
+      "evidence": "Career Board Free 7fdef2fb, Pro 43dfe252. Two public resumes of one person and one private resume: Job Stats shows 1 Candidate (it was 3 before). Same on BuddyX, BuddyX Pro and Reign. Light and dark, 1440 and 390: no text under 4.5."
+    },
+    {
+      "area": "fixes after the first 1.9.4 report",
+      "check": "[1.9.3] Removing sample data does not warn that real applications to sample jobs lose their job",
+      "result": "pass",
+      "ran_on": "7fdef2fb / 43dfe252",
+      "card": "10648664299",
+      "evidence": "Career Board Free 7fdef2fb, Pro 43dfe252. Reign, admin, Settings > Import > Remove Sample Data, with one real application on a sample job (made by script). The question now says: \"1 application from a real person is on a sample job. It is kept, but its job will be gone.\" I cancelled. With no real application the count is 0 and the sentence is not added (read in the code)."
+    },
+    {
+      "area": "fixes after the first 1.9.4 report",
+      "check": "[1.9.3] Trashing a job from Career Board > Jobs shows no confirmation and no Undo",
+      "result": "pass",
+      "ran_on": "7fdef2fb / 43dfe252",
+      "card": "10648632714",
+      "evidence": "Career Board Free 7fdef2fb, Pro 43dfe252. BuddyX, admin, Career Board > Jobs: Trash says \"1 item moved to the Trash. Undo\", Undo says \"1 item restored from the Trash.\" and the job is Published again. With a real alert subscriber: after Undo no alert is queued. Control: a brand new job does queue one. Paid jobs, read in the code: a job already paid stays paid after Undo, and a waiting job whose credits were given back is charged again on approval. Companies, Applications and bulk: diff read, your check stands."
+    },
+    {
+      "area": "fixes after the first 1.9.4 report",
+      "check": "[1.9.3] The Remote and Other locations can still be deleted by the plugin's \"delete term\" action, and jobs los",
+      "result": "pass",
+      "ran_on": "7fdef2fb / 43dfe252",
+      "card": "10648656987",
+      "evidence": "Career Board Free 7fdef2fb, Pro 43dfe252. Ran the delete action as admin on Remote and on Other: both refused with 409 and \"Remote and Other are built in and cannot be deleted. You can rename them.\" Remote keeps its 5 jobs. Renamed Remote and gave it a new slug: the name changed, the slug stayed. An ordinary location: deleted, and its slug can be changed. WordPress's own delete request still answers 403."
+    },
+    {
+      "area": "fixes after the first 1.9.4 report",
+      "check": "[1.9.3] \"Add New Application\" opens a form that cannot create an application",
+      "result": "pass",
+      "ran_on": "7fdef2fb / 43dfe252",
+      "card": "10648633070",
+      "evidence": "Career Board Free 7fdef2fb, Pro 43dfe252. Reign, admin: the Add New Application button is gone from the edit screen and there is no entry in the + New menu. Opening an existing application still works. Admin, editor and employer can not create one by hand."
+    },
+    {
+      "area": "fixes after the first 1.9.4 report",
+      "check": "[1.9.4] Employers who sign in at wp-login.php from the site's Login link land on the home page, not their dash",
+      "result": "pass",
+      "ran_on": "7fdef2fb / 43dfe252",
+      "card": "10650430732",
+      "evidence": "Career Board Free 7fdef2fb, Pro 43dfe252. Real sign-in at wp-login.php as an employer, on BuddyX, BuddyX Pro and Reign (BuddyNext switched off, because it has its own login page). From the home page, with and without the last slash: lands on the employer dashboard. From the jobs page: stays on the jobs page. A candidate and an editor still land on the home page."
+    },
+    {
+      "area": "fixes after the first 1.9.4 report",
+      "check": "[Low] [Free] Right-to-left: the arrow covers the text in the job search lists",
+      "result": "pass",
+      "ran_on": "7fdef2fb / 43dfe252",
+      "card": "10650729627",
+      "evidence": "Career Board Free 7fdef2fb, Pro 43dfe252. Walked on Reign, right-to-left, 390, with the job search and the simple job form on one page. All seven lists: arrow 12px from the left, 32px kept free, no letter covered. The right-to-left file was made with rtlcss from this commit."
+    },
+    {
+      "area": "fixes after the first 1.9.4 report",
+      "check": "[1.9.3] The single-page job form shows no Apply Email message until Post Job is clicked",
+      "result": "pass",
+      "ran_on": "7fdef2fb / 43dfe252",
+      "card": "10648647522",
+      "evidence": "Career Board Free 7fdef2fb, Pro 43dfe252. Walked as an employer on BuddyX. With jobs@example..com: the message shows at the field, Post Job stops, no request is sent, the same message shows on top and the cursor goes to the field. Corrected: the message goes away and the job is submitted for review. Light and dark, 1440 and 390, three themes: no text under 4.5."
+    },
+    {
+      "area": "fixes after the first 1.9.4 report",
+      "check": "[1.9.3] Job Single and Company Profile blocks can be added to a page but show nothing",
+      "result": "pass",
+      "ran_on": "33ad701",
+      "card": "10648627834",
+      "evidence": "Career Board Free 33ad701, walked in the browser signed in as an Editor. The Job picker lists 9 published jobs, the Company picker 3. Typing finds the right one, choosing it shows it in the page, and after saving and reopening both blocks still show the choice by name. Before the fix both said \"No items found\". Found next to it, own card: the Job board list in the Job Listings block has the same cause."
+    },
+    {
+      "area": "fixes after the first 1.9.4 report",
+      "check": "[Free] Company Profile block on a page lists the company as similar to itself",
+      "result": "pass",
+      "ran_on": "822c8cc",
+      "card": "10651144572",
+      "evidence": "Career Board Free 822c8cc, checked on the page as a visitor. With no other company in the industry, nothing is listed. After adding a second one, the block on an ordinary page lists only that one, the same as the company's own page. The company never lists itself."
+    },
+    {
+      "area": "fixes after the first 1.9.4 report",
+      "check": "[Free] Job Listings block: an Editor cannot choose a job board",
+      "result": "pass",
+      "ran_on": "822c8cc",
+      "card": "10651144495",
+      "evidence": "Career Board Free 822c8cc, walked in the browser signed in as an Editor. The Job board list shows \"All boards\" and \"Main Board\". Main Board was chosen, saved, and still chosen after reopening the page. After an update inside the same version a browser may keep the old script until a hard reload; a site that updates from an older version is not affected."
     }
   ],
   "untested": [
@@ -60,9 +180,13 @@
     "a real payment inside Career Board",
     "real AI answers",
     "many rows",
-    "multisite in the browser"
+    "multisite in the browser",
+    "Recent Jobs logos in Arabic and at 390 with jobs",
+    "companies, applications and bulk actions with Undo: read only",
+    "paid jobs with Undo: read only"
   ],
   "observations": [
-    "Written by the developer from the results QA posted on the cards."
+    "Written by the developer from the results QA posted on the cards.",
+    "Checks under \"fixes after the first 1.9.4 report\" were added by QA on 2 January 2027. Each names its commit; later commits did not touch what an earlier check covers."
   ]
 }

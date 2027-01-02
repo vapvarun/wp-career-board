@@ -66,7 +66,7 @@ class BpIntegration {
 	 * @return void
 	 */
 	public function activity_job_first_published( string $new_status, string $old_status, \WP_Post $post ): void {
-		if ( 'wcb_job' !== $post->post_type || 'publish' !== $new_status || in_array( $old_status, array( 'new', 'publish', 'wcb_expired', 'wcb_closed' ), true ) ) {
+		if ( 'wcb_job' !== $post->post_type || 'publish' !== $new_status || in_array( $old_status, array( 'new', 'publish', 'wcb_expired', 'wcb_closed', 'trash' ), true ) ) {
 			return;
 		}
 		$this->activity_job_posted( $post->ID );

@@ -12,7 +12,7 @@
 import { store, getContext } from '@wordpress/interactivity';
 import { flushEditors, formatSiteDate, formDraft } from '@wcb/ui';
 import { wcbFetch } from '@wcb/fetch';
-import { customFieldValue, fitDeadline, groupOnBoard, isWebAddress, jobLocation, jobLocationLabel, restErrorMessage, salaryInverted, salaryOutOfRange } from '@wcb/fields';
+import { customFieldValue, fitDeadline, groupOnBoard, isEmailAddress, isWebAddress, jobLocation, jobLocationLabel, restErrorMessage, salaryInverted, salaryOutOfRange } from '@wcb/fields';
 
 /**
  * Translated-string reader.
@@ -340,6 +340,14 @@ const { state, actions } = store( 'wcb-job-form-simple', {
 					const field = document.getElementById( 'wcb-simple-apply-url' );
 					field?.setAttribute( 'aria-invalid', 'true' );
 					field?.setAttribute( 'aria-describedby', 'wcb-simple-apply-url-error' );
+					field?.focus();
+					return;
+				}
+				if ( ! isEmailAddress( state.applyEmail ) ) {
+					state.error = t( 'errorApplyEmail', 'Apply email is not a valid email address.' );
+					const field = document.getElementById( 'wcb-simple-apply-email' );
+					field?.setAttribute( 'aria-invalid', 'true' );
+					field?.setAttribute( 'aria-describedby', 'wcb-simple-apply-email-error' );
 					field?.focus();
 					return;
 				}

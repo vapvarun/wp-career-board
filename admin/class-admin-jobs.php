@@ -90,6 +90,7 @@ class AdminJobs extends \WP_List_Table {
 			</div>
 
 			<?php $this->late_notice(); ?>
+			<?php $this->trash_notice( 'wcb-jobs', 'job', 'bulk-jobs' ); ?>
 			<?php if ( $this->other_company_view() ) : ?>
 				<div class="notice wcb-notice notice-info">
 					<p><?php esc_html_e( 'The employer of these jobs does not run the company named on them, often because the job was handed over before version 1.9.0. Whoever runs that company can still edit the job and read its applicants. If that is wrong, open the job and choose the right company. No job is moved automatically.', 'wp-career-board' ); ?></p>
@@ -1066,6 +1067,8 @@ class AdminJobs extends \WP_List_Table {
 		$can_approve = \WCB\Core\Access::can( 'wcb/moderate-jobs' );
 		$can_trash   = \WCB\Core\Access::can( 'wcb/manage-settings' );
 		$late        = array();
+		$done        = array();
+		$this->undo_keeps_status();
 		foreach ( $job_ids as $job_id ) {
 			// The IDs come from the request: a moderator's approve used to
 			// publish any post on the site, not only jobs.
@@ -1098,22 +1101,28 @@ class AdminJobs extends \WP_List_Table {
 				if ( ! $can_trash || ! current_user_can( 'edit_post', $job_id ) ) {
 					continue;
 				}
-				\WCB\Core\Trash::run( 'trash', 'job', $job_id );
+				if ( true === \WCB\Core\Trash::run( 'trash', 'job', $job_id ) ) {
+					$done[] = $job_id;
+				}
 			} elseif ( 'untrash' === $action ) {
 				if ( ! $can_trash || ! current_user_can( 'edit_post', $job_id ) ) {
 					continue;
 				}
-				\WCB\Core\Trash::run( 'untrash', 'job', $job_id );
+				if ( true === \WCB\Core\Trash::run( 'untrash', 'job', $job_id ) ) {
+					$done[] = $job_id;
+				}
 			} elseif ( 'delete' === $action ) {
 				if ( ! $can_trash || ! current_user_can( 'delete_post', $job_id ) ) {
 					continue;
 				}
-				\WCB\Core\Trash::run( 'delete', 'job', $job_id );
+				if ( true === \WCB\Core\Trash::run( 'delete', 'job', $job_id ) ) {
+					$done[] = $job_id;
+				}
 			}
 		}
 
 		// Back to the view the action ran on, so a Trash cleanup stays in Trash.
-		$args = $this->view_args();
+		$args = $this->view_args() + $this->trash_result( $action, $done );
 		if ( $late ) {
 			$args['wcb_late'] = implode( ',', $late );
 		}

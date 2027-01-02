@@ -54,7 +54,7 @@ if ( $wcb_show_companies ) {
 }
 
 if ( $wcb_show_candidates ) {
-	$wcb_count   = (int) wp_count_posts( 'wcb_resume' )->publish;
+	$wcb_count   = \WCB\Modules\Candidates\CandidatesModule::count_public_candidates();
 	$wcb_stats[] = array(
 		'count' => $wcb_count,
 		'label' => _n( 'Candidate', 'Candidates', $wcb_count, 'wp-career-board' ),

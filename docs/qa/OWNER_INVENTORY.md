@@ -295,7 +295,7 @@ BuddyPress notifications: 1 · WooCommerce emails: 0 · mail filters: 7
 - `wcb_job_payment_waived` (action) — modules/jobs/class-job-payment.php
 - `wcb_job_views_retention_days` — modules/jobs/class-job-views-retention.php
 - `wcb_job_search_args` — modules/jobs/class-job-search.php
-- `wcb_account_deletion_grace_days` — modules/account/class-account-deletion-service.php
+- `wcb_account_delete_wait` — modules/account/class-account-deletion-service.php
 - `wcb_account_deletion_password_required` — modules/account/class-account-deletion-service.php
 - `wcb_job_posting_schema` — modules/seo/class-seo-module.php
 - `wcb_email_announces_notification` — modules/notifications/class-abstract-email.php
