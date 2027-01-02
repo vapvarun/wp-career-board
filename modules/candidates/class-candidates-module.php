@@ -577,6 +577,24 @@ final class CandidatesModule {
 	}
 
 	/**
+	 * How many people have a public resume, as a visitor finds them in the directory.
+	 *
+	 * @since 1.9.4
+	 * @return int
+	 */
+	public static function count_public_candidates(): int {
+		global $wpdb;
+		$key   = 'public_candidates:' . wp_cache_get_last_changed( 'posts' ); // Core moves it on every post and post meta change.
+		$count = wp_cache_get( $key, 'wcb_candidates' );
+		if ( false === $count ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- cached around this call.
+			$count = (int) $wpdb->get_var( "SELECT COUNT( DISTINCT p.post_author ) FROM {$wpdb->posts} p INNER JOIN {$wpdb->postmeta} m ON m.post_id = p.ID AND m.meta_key = '_wcb_resume_public' AND m.meta_value = '1' WHERE p.post_type = 'wcb_resume' AND p.post_status = 'publish' AND p.post_author > 0" );
+			wp_cache_set( $key, $count, 'wcb_candidates', DAY_IN_SECONDS );
+		}
+		return (int) $count;
+	}
+
+	/**
 	 * The on-site link an employer opens for an applicant's resume, or '' when
 	 * there is none to open: the resume is not public, or it is trashed, draft or
 	 * pending (the same published rule resume_is_readable() applies).

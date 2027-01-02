@@ -51,6 +51,18 @@ if ( ! $wcb_can_access_candidate_dashboard ) {
 		'title'   => __( 'Your candidate dashboard', 'wp-career-board' ),
 		'message' => __( 'You do not have permission to view this dashboard.', 'wp-career-board' ),
 	);
+	// Point an employer to their own dashboard, as the employer dashboard does for a candidate.
+	$wcb_emp_dash_page = \WCB\Admin\Pages::get_id( 'employer_dashboard_page' );
+	if ( $wcb_emp_dash_page > 0 && \WCB\Core\Access::can( 'wcb/access-employer-dashboard' ) ) {
+		$wcb_gate['message'] = __( 'The candidate dashboard is for people looking for a job. This is an employer account: manage your jobs and applications from your employer dashboard.', 'wp-career-board' );
+		$wcb_gate['actions'] = array(
+			array(
+				'label'   => __( 'Go to Employer Dashboard', 'wp-career-board' ),
+				'url'     => (string) get_permalink( $wcb_emp_dash_page ),
+				'primary' => true,
+			),
+		);
+	}
 	require WCB_DIR . 'templates/parts/dashboard-gate.php';
 	return;
 }

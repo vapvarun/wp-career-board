@@ -176,7 +176,38 @@ final class Locations {
 			return $caps;
 		}
 		$term = get_term( (int) $args[0] );
-		return $term instanceof \WP_Term && 'wcb_location' === $term->taxonomy && isset( self::RESERVED[ $term->slug ] ) ? array( 'do_not_allow' ) : $caps;
+		return $term instanceof \WP_Term && self::is_reserved( $term ) ? array( 'do_not_allow' ) : $caps;
+	}
+
+	/**
+	 * Whether a term is Remote or Other.
+	 *
+	 * @since 1.9.4
+	 *
+	 * @param \WP_Term $term Term.
+	 * @return bool
+	 */
+	public static function is_reserved( \WP_Term $term ): bool {
+		return 'wcb_location' === $term->taxonomy && isset( self::RESERVED[ $term->slug ] );
+	}
+
+	/**
+	 * A reserved term keeps its slug: with another one it is no longer
+	 * recognised, and a second, empty Remote would be made beside it.
+	 *
+	 * @since 1.9.4
+	 *
+	 * @param array<string, mixed> $data     Term data to save.
+	 * @param int                  $term_id  Term.
+	 * @param string               $taxonomy Taxonomy.
+	 * @return array<string, mixed>
+	 */
+	public static function keep_reserved_slug( $data, $term_id, $taxonomy ) {
+		$term = get_term( (int) $term_id, (string) $taxonomy );
+		if ( $term instanceof \WP_Term && self::is_reserved( $term ) ) {
+			$data['slug'] = $term->slug;
+		}
+		return $data;
 	}
 
 	/**

@@ -837,7 +837,9 @@ final class EmployersModule {
 		// An explicit redirect_to wins: the member, or the login form, asked to
 		// land somewhere specific and this plugin is not entitled to overrule it.
 		// wp-login.php always posts the plain admin address, which nobody asked for.
-		if ( ! $this->is_default_login_redirect( $requested_redirect_to ) ) {
+		// Nor is the home page a choice: a theme's Login link carries the page it was clicked on.
+		$from_home = untrailingslashit( $requested_redirect_to ) === untrailingslashit( home_url() );
+		if ( ! $from_home && ! $this->is_default_login_redirect( $requested_redirect_to ) ) {
 			return $redirect_to;
 		}
 
@@ -846,7 +848,7 @@ final class EmployersModule {
 		// destination. Only step in while $redirect_to is still WordPress's
 		// untouched default, so this is a default rather than an override
 		// (Basecamp 10299127872, Zoho #41525).
-		if ( ! $this->is_default_login_redirect( $redirect_to ) ) {
+		if ( ! ( $from_home && $redirect_to === $requested_redirect_to ) && ! $this->is_default_login_redirect( $redirect_to ) ) {
 			return $redirect_to;
 		}
 

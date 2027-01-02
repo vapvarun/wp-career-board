@@ -137,6 +137,7 @@ final class Plugin {
 		if ( class_exists( \WCB\Core\Locations::class ) ) {
 			add_action( 'init', array( \WCB\Core\Locations::class, 'seed_reserved_terms' ), 20 );
 			add_filter( 'map_meta_cap', array( \WCB\Core\Locations::class, 'protect_reserved_terms' ), 10, 4 );
+			add_filter( 'wp_update_term_data', array( \WCB\Core\Locations::class, 'keep_reserved_slug' ), 10, 3 );
 			add_action( 'set_object_terms', array( \WCB\Core\Locations::class, 'flag_remote_on_terms' ), 10, 4 );
 			add_action( 'before_delete_post', array( \WCB\Core\Locations::class, 'forget_company_hq' ) );
 			add_filter( 'update_post_metadata', array( \WCB\Core\Locations::class, 'keep_remote_flag' ), 10, 4 );
@@ -466,6 +467,9 @@ final class Plugin {
 			array( 'wcb-frontend-tokens' ),
 			WCB_VERSION
 		);
+
+		// Job Single and Company Profile in the editor: a picker and the real block.
+		wp_register_script( 'wcb-record-block', WCB_URL . 'assets/js/record-block.js', array( 'wp-blocks', 'wp-element', 'wp-block-editor', 'wp-components', 'wp-compose', 'wp-core-data', 'wp-data', 'wp-html-entities', 'wp-server-side-render' ), WCB_VERSION, true );
 
 		wp_register_style( 'wcb-frontend', WCB_URL . 'assets/css/frontend.css', array(), WCB_VERSION );
 		wp_register_style( 'wcb-frontend-components', WCB_URL . 'assets/css/frontend-components.css', array( 'wcb-frontend-tokens' ), WCB_VERSION );

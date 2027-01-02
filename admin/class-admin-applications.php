@@ -74,6 +74,7 @@ class AdminApplications extends \WP_List_Table {
 			</div>
 
 			<?php
+			$this->trash_notice( 'wcb-applications', 'application', 'bulk-applications' );
 			$wcb_job_filter = $this->job_filter();
 			$wcb_export_url = wp_nonce_url(
 				add_query_arg( array_merge( $this->filter_args(), array( 'wcb_export' => 'all' ) ), admin_url( 'admin.php?page=wcb-applications' ) ),
@@ -661,21 +662,23 @@ class AdminApplications extends \WP_List_Table {
 			'bulk_status_hired'       => 'hired',
 		);
 
+		$done = array();
+		$this->undo_keeps_status();
 		foreach ( $app_ids as $app_id ) {
 			// The IDs come from the request: act on applications only.
 			if ( 'wcb_application' !== get_post_type( $app_id ) || ! current_user_can( 'edit_post', $app_id ) ) {
 				continue;
 			}
 			if ( in_array( $action, array( 'trash', 'untrash', 'delete' ), true ) ) {
-				if ( 'delete' !== $action || current_user_can( 'delete_post', $app_id ) ) {
-					\WCB\Core\Trash::run( $action, 'application', $app_id );
+				if ( ( 'delete' !== $action || current_user_can( 'delete_post', $app_id ) ) && true === \WCB\Core\Trash::run( $action, 'application', $app_id ) ) {
+					$done[] = $app_id;
 				}
 			} elseif ( isset( $bulk_status_map[ $action ] ) ) {
 				\WCB\Modules\Applications\ApplicationLifecycle::transition( (int) $app_id, $bulk_status_map[ $action ], 'admin_bulk' );
 			}
 		}
 
-		wp_safe_redirect( add_query_arg( $this->filter_args(), admin_url( 'admin.php?page=wcb-applications' ) ) );
+		wp_safe_redirect( add_query_arg( $this->filter_args() + $this->trash_result( $action, $done ), admin_url( 'admin.php?page=wcb-applications' ) ) );
 		exit;
 	}
 }

@@ -126,6 +126,9 @@ final class Terms {
 		if ( ! $term instanceof \WP_Term ) {
 			return self::not_found();
 		}
+		if ( Locations::is_reserved( $term ) ) {
+			return new \WP_Error( 'wcb_reserved_location', __( 'Remote and Other are built in and cannot be deleted. You can rename them.', 'wp-career-board' ), array( 'status' => 409 ) );
+		}
 		$done = wp_delete_term( $term->term_id, $taxonomy );
 		return true === $done ? array(
 			'deleted' => true,

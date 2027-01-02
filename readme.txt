@@ -66,6 +66,10 @@ Go to Career Board → Settings → Import and use the built-in migration tool. 
 
 * Improve  - In the editor, Job Listings, Featured Jobs, Recent Jobs, Job Stats, Job Search Hero and Company Archive show the real block instead of a grey box.
 * Improve  - An employer without a company sees a reminder with a link on the dashboard and on both job forms. Posting stays open.
+* Improve  - The Job Single and Company Profile blocks let you choose the job or company, and show it in the editor. On a normal page they used to stay empty.
+* Improve  - Moving a job, company or application to the Trash shows a message with Undo.
+* Improve  - Removing the sample data first says how many real applications are on sample jobs.
+* Improve  - An employer who opens the candidate dashboard gets a link to the employer dashboard.
 * Fix      - Company logos in Recent Jobs are large enough to recognise. They were 14 pixels wide.
 * Fix      - Employers who sign in at wp-login.php land on their dashboard instead of the WordPress profile page.
 * Fix      - View in Dashboard in the new application email opens that job's applications.
@@ -77,6 +81,12 @@ Go to Career Board → Settings → Import and use the built-in migration tool. 
 * Fix      - The guest apply form has even space between its fields.
 * Fix      - Removing sample data counts the sample accounts, and the button no longer stays on Removing.
 * Fix      - The note beside a private resume names everyone who can open it.
+* Fix      - Employers who use the theme's Login link on the home page land on their dashboard too.
+* Fix      - The single-page job form shows the Apply Email message at the field as soon as you leave it.
+* Fix      - Job Stats counts people with a public resume, the same ones a visitor can find.
+* Fix      - An AI assistant can no longer delete the Remote and Other locations, and both keep their slug.
+* Fix      - The application screen no longer offers Add New Application, which made an application without a job.
+* Fix      - Right-to-left: the arrow of the lists in the job search no longer covers the text.
 * Compat   - Released together with WP Career Board Pro 1.9.4.
 
 = 1.9.3 - December 2026 =

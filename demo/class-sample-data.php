@@ -722,6 +722,31 @@ final class SampleData {
 	}
 
 	/**
+	 * How many applications from real people are on sample jobs. They stay when
+	 * the samples go, without their job.
+	 *
+	 * @since 1.9.4
+	 * @return int
+	 */
+	public static function count_real_applications(): int {
+		global $wpdb;
+		$tracked = (array) get_option( 'wcb_sample_data_ids', array() );
+		$jobs    = implode( ',', array_map( 'intval', array_merge( array( 0 ), (array) ( $tracked['jobs'] ?? array() ) ) ) );
+		$apps    = implode( ',', array_map( 'intval', array_merge( array( 0 ), (array) ( $tracked['applications'] ?? array() ) ) ) );
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- both lists are integers.
+		return (int) $wpdb->get_var(
+			"SELECT COUNT( DISTINCT a.ID ) FROM {$wpdb->posts} j
+			 INNER JOIN {$wpdb->postmeta} m ON m.meta_key = '_wcb_job_id' AND m.meta_value = CAST( j.ID AS CHAR )
+			 INNER JOIN {$wpdb->posts} a ON a.ID = m.post_id AND a.post_type = 'wcb_application' AND a.post_status <> 'trash'
+			 WHERE j.post_type = 'wcb_job'
+			 AND ( j.ID IN ( {$jobs} ) OR j.post_name LIKE 'wcb-sample-%' OR EXISTS ( SELECT 1 FROM {$wpdb->postmeta} s WHERE s.post_id = j.ID AND s.meta_key = '_wcb_sample' AND s.meta_value = '1' ) )
+			 AND a.ID NOT IN ( {$apps} )
+			 AND NOT EXISTS ( SELECT 1 FROM {$wpdb->postmeta} s WHERE s.post_id = a.ID AND s.meta_key = '_wcb_sample' AND s.meta_value = '1' )"
+		);
+		// phpcs:enable
+	}
+
+	/**
 	 * Detect whether wizard sample data still exists on the site.
 	 *
 	 * Considers four signals so the cleanup button never silently
