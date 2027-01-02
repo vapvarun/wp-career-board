@@ -52,6 +52,15 @@ add_filter(
 	10,
 	2
 );
+$sent_again = array();
+add_action(
+	'wcb_job_sent_for_review',
+	static function ( $job_id, $previous ) use ( &$sent_again ) {
+		$sent_again[] = array( (int) $job_id, $previous );
+	},
+	10,
+	2
+);
 $run_queue = static function (): void {
 	if ( class_exists( 'ActionScheduler_QueueRunner' ) ) {
 		ActionScheduler_QueueRunner::instance()->run( 'WCB test' );
@@ -82,6 +91,7 @@ $ok( 'pending' === get_post_status( $job ) && 1 === $mails, "sent again: one mai
 $rest( 'PATCH', '/wcb/v1/jobs/' . $job, array( 'status' => 'publish', 'title' => 'Pastry Chef' ), $partner ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound
 $run_queue();
 $ok( 1 === $mails, 'a change while it waits sends no second mail' );
+$ok( array( array( $job, 'draft' ) ) === $sent_again, 'wcb_job_sent_for_review fires once, with the job and the status it left' );
 
 \WCB\Modules\Employers\EmployersModule::remove_company_owner( $company, $partner );
 $ok( 0 === $main( $partner ) && ! \WCB\Modules\Employers\EmployersModule::owned_companies( $partner ), 'taken off the company, they have none again' );
