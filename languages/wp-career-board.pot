@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2027-01-02T15:03:58+00:00\n"
+"POT-Creation-Date: 2027-01-02T16:02:53+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: wp-career-board\n"
@@ -544,7 +544,7 @@ msgid " -  None  - "
 msgstr ""
 
 #: admin/class-admin-companies.php:558
-#: api/endpoints/class-jobs-endpoint.php:2048
+#: api/endpoints/class-jobs-endpoint.php:2061
 #: blocks/company-archive/render.php:74
 #: blocks/company-archive/render.php:373
 #: blocks/company-profile/render.php:66
@@ -556,7 +556,7 @@ msgid "Verified"
 msgstr ""
 
 #: admin/class-admin-companies.php:559
-#: api/endpoints/class-jobs-endpoint.php:2052
+#: api/endpoints/class-jobs-endpoint.php:2065
 #: blocks/company-archive/render.php:75
 #: blocks/company-profile/render.php:70
 #: blocks/job-listings/render.php:166
@@ -566,7 +566,7 @@ msgid "Trusted"
 msgstr ""
 
 #: admin/class-admin-companies.php:560
-#: api/endpoints/class-jobs-endpoint.php:2056
+#: api/endpoints/class-jobs-endpoint.php:2069
 #: blocks/company-archive/render.php:76
 #: blocks/company-profile/render.php:74
 #: blocks/job-listings/render.php:167
@@ -3546,10 +3546,10 @@ msgstr ""
 #: api/endpoints/class-jobs-endpoint.php:556
 #: api/endpoints/class-jobs-endpoint.php:567
 #: api/endpoints/class-jobs-endpoint.php:859
-#: api/endpoints/class-jobs-endpoint.php:1408
-#: api/endpoints/class-jobs-endpoint.php:1452
-#: api/endpoints/class-jobs-endpoint.php:1489
-#: api/endpoints/class-jobs-endpoint.php:1515
+#: api/endpoints/class-jobs-endpoint.php:1421
+#: api/endpoints/class-jobs-endpoint.php:1465
+#: api/endpoints/class-jobs-endpoint.php:1502
+#: api/endpoints/class-jobs-endpoint.php:1528
 #: modules/moderation/class-moderation-module.php:376
 #: modules/moderation/class-moderation-module.php:439
 #: modules/moderation/class-moderation-module.php:511
@@ -3792,7 +3792,7 @@ msgid "Company name is required."
 msgstr ""
 
 #: api/endpoints/class-employers-endpoint.php:554
-#: api/endpoints/class-jobs-endpoint.php:2157
+#: api/endpoints/class-jobs-endpoint.php:2170
 msgid "That person does not have an Employer account."
 msgstr ""
 
@@ -3958,27 +3958,27 @@ msgid "This job's company was removed. Edit the job to choose another company, t
 msgstr ""
 
 #. translators: 1: maximum number of active jobs allowed, 2: number the employer currently has live.
-#: api/endpoints/class-jobs-endpoint.php:1344
+#: api/endpoints/class-jobs-endpoint.php:1357
 #, php-format
 msgid "You can have %1$d active job at a time and currently have %2$d. Close or expire a listing to post a new one."
 msgid_plural "You can have %1$d active jobs at a time and currently have %2$d. Close or expire a listing to post a new one."
 msgstr[0] ""
 msgstr[1] ""
 
-#: api/endpoints/class-jobs-endpoint.php:1751
+#: api/endpoints/class-jobs-endpoint.php:1764
 msgid "The deadline is in the past. Choose today or a later date."
 msgstr ""
 
-#: api/endpoints/class-jobs-endpoint.php:1773
+#: api/endpoints/class-jobs-endpoint.php:1786
 msgid "This company is not published, so jobs can't use it."
 msgstr ""
 
-#: api/endpoints/class-jobs-endpoint.php:1781
+#: api/endpoints/class-jobs-endpoint.php:1794
 msgid "You can only post jobs for a company you run."
 msgstr ""
 
 #. translators: %s: most categories one job may have.
-#: api/endpoints/class-jobs-endpoint.php:1834
+#: api/endpoints/class-jobs-endpoint.php:1847
 #, php-format
 msgid "Choose up to %s category for this job."
 msgid_plural "Choose up to %s categories for this job."
@@ -3986,65 +3986,65 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: human-readable time difference, e.g. "3 days".
-#: api/endpoints/class-jobs-endpoint.php:1982
+#: api/endpoints/class-jobs-endpoint.php:1995
 #: blocks/job-listings/render.php:231
 #: blocks/recent-jobs/render.php:124
 #, php-format
 msgid "%s ago"
 msgstr ""
 
-#: api/endpoints/class-jobs-endpoint.php:2082
+#: api/endpoints/class-jobs-endpoint.php:2095
 msgid "Minimum salary cannot be more than the maximum."
 msgstr ""
 
 #. translators: %s: the largest salary accepted, e.g. 1,000,000,000
-#: api/endpoints/class-jobs-endpoint.php:2133
+#: api/endpoints/class-jobs-endpoint.php:2146
 #, php-format
 msgid "Minimum salary must be a number from 0 to %s."
 msgstr ""
 
 #. translators: %s: the largest salary accepted, e.g. 1,000,000,000
-#: api/endpoints/class-jobs-endpoint.php:2136
+#: api/endpoints/class-jobs-endpoint.php:2149
 #, php-format
 msgid "Maximum salary must be a number from 0 to %s."
 msgstr ""
 
-#: api/endpoints/class-jobs-endpoint.php:2143
+#: api/endpoints/class-jobs-endpoint.php:2156
 msgid "Unknown salary currency."
 msgstr ""
 
-#: api/endpoints/class-jobs-endpoint.php:2150
+#: api/endpoints/class-jobs-endpoint.php:2163
 msgid "Deadline must be a date in YYYY-MM-DD format."
 msgstr ""
 
-#: api/endpoints/class-jobs-endpoint.php:2153
+#: api/endpoints/class-jobs-endpoint.php:2166
 msgid "Unknown job board."
 msgstr ""
 
-#: api/endpoints/class-jobs-endpoint.php:2161
+#: api/endpoints/class-jobs-endpoint.php:2174
 msgid "Unknown company."
 msgstr ""
 
-#: api/endpoints/class-jobs-endpoint.php:2164
+#: api/endpoints/class-jobs-endpoint.php:2177
 #: blocks/job-form-simple/render.php:272
 #: blocks/job-form-simple/render.php:588
 #: blocks/job-form/render.php:880
 msgid "Apply email is not a valid email address."
 msgstr ""
 
-#: api/endpoints/class-jobs-endpoint.php:2215
+#: api/endpoints/class-jobs-endpoint.php:2228
 msgid "publish, the default, is what visitors see. Any other value is for people who approve jobs."
 msgstr ""
 
-#: api/endpoints/class-jobs-endpoint.php:2222
+#: api/endpoints/class-jobs-endpoint.php:2235
 msgid "relevance (keyword searches), newest (featured first), oldest, salary, closing. Default: relevance with a keyword, else the Settings default."
 msgstr ""
 
-#: api/endpoints/class-jobs-endpoint.php:2226
+#: api/endpoints/class-jobs-endpoint.php:2239
 msgid "Sort jobs by attribute."
 msgstr ""
 
-#: api/endpoints/class-jobs-endpoint.php:2234
+#: api/endpoints/class-jobs-endpoint.php:2247
 msgid "Order jobs ascending or descending."
 msgstr ""
 
@@ -7904,7 +7904,7 @@ msgid "Founded year: enter a year from %1$s to %2$s."
 msgstr ""
 
 #. translators: %s: number of open positions, already localised.
-#: core/class-company-meta-shape.php:463
+#: core/class-company-meta-shape.php:480
 #, php-format
 msgid "%s open position"
 msgid_plural "%s open positions"

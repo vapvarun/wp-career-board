@@ -25,7 +25,7 @@
     "tables": 3,
     "capabilities": 13,
     "services": 55,
-    "hooks_fired": 305,
+    "hooks_fired": 306,
     "hooks_unique": 207,
     "cron": 12,
     "wp_cli": 7
@@ -2570,6 +2570,16 @@
       "args_signature": [],
       "where": "api/endpoints/class-jobs-endpoint.php:850",
       "consumed_by": []
+    },
+    {
+      "name": "wcb_job_sent_for_review",
+      "type": "action",
+      "args_count": 2,
+      "args_signature": [],
+      "where": "api/endpoints/class-jobs-endpoint.php:1079",
+      "consumed_by": [
+        "modules/notifications/emails/class-email-job-pending.php"
+      ]
     },
     {
       "name": "wcb_job_updated",

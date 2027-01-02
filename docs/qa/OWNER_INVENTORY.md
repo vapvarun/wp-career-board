@@ -132,6 +132,7 @@ BuddyPress notifications: 1 · WooCommerce emails: 0 · mail filters: 7
 - `wcb_candidate_registered` — api/endpoints/class-candidates-endpoint.php
 - `wcb_job_created` — api/endpoints/class-jobs-endpoint.php
 - `wcb_job_republished` — api/endpoints/class-jobs-endpoint.php
+- `wcb_job_sent_for_review` — api/endpoints/class-jobs-endpoint.php
 - `wcb_job_updated` — api/endpoints/class-jobs-endpoint.php
 - `wcb_job_deleted` — api/endpoints/class-jobs-endpoint.php
 - `wcb_member_reported` — api/endpoints/class-members-endpoint.php

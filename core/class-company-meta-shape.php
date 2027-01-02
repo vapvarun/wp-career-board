@@ -353,8 +353,8 @@ final class CompanyMetaShape {
 	 * gate on the user meta behave as if the employer has no company, while the
 	 * author-based Overview still shows their jobs. This resolver is the single
 	 * answer used by every surface: read the user meta, else fall back to a
-	 * bounded lookup of an owned company post and backfill the user meta so all
-	 * surfaces agree from then on.
+	 * bounded lookup of an owned company post, then of one they co-own, and
+	 * backfill the user meta so all surfaces agree from then on.
 	 *
 	 * @since 1.5.1
 	 *
@@ -383,6 +383,23 @@ final class CompanyMetaShape {
 				'no_found_rows'  => true,
 			)
 		);
+		if ( ! $owned ) {
+			// None of their own: the first one they co-own. Taking them off it clears the stored link
+			// (EmployersModule::drop_stale_company_links()).
+			$owned = get_posts(
+				array(
+					'post_type'      => 'wcb_company',
+					'meta_key'       => '_wcb_company_owner', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- one person's few companies; the key and value are indexed.
+					'meta_value'     => (string) $user_id, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- as above.
+					'post_status'    => \WCB\Modules\Employers\EmployersModule::LIVE_COMPANY,
+					'posts_per_page' => 1,
+					'orderby'        => 'title',
+					'order'          => 'ASC',
+					'fields'         => 'ids',
+					'no_found_rows'  => true,
+				)
+			);
+		}
 
 		$found = $owned ? (int) $owned[0] : 0;
 		if ( $found > 0 ) {

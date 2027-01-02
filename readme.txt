@@ -90,6 +90,9 @@ Go to Career Board → Settings → Import and use the built-in migration tool. 
 * Fix      - The application screen no longer offers Add New Application, which made an application without a job.
 * Fix      - Right-to-left: the arrow of the lists in the job search no longer covers the text.
 * Fix      - On BuddyX Pro, Career Board pages follow the theme's Max Content Layout Width and line up with the header and your other pages.
+* Fix      - A job posted by a co-owner who has no company of their own belongs to the company they co-own. It had no company, and the other owners did not see it.
+* Fix      - A rejected job or a saved draft sent for review emails the site owner, as a new job does.
+* Dev      - New action `wcb_job_sent_for_review`: an existing job goes to review.
 * Dev      - Removing the sample data also removes sample resumes and counts them under `resumes`.
 * Compat   - Released together with WP Career Board Pro 1.9.4.
 

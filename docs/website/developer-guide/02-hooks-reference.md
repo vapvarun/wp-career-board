@@ -17,6 +17,7 @@ Use these actions and filters to change how WP Career Board behaves, react to ev
 | `wcb_before_delete_job` | Filter | Before a job is moved to the trash by `DELETE /jobs/{id}`. Return a `WP_Error` to stop it. Args: `$can` (true), `$post, $request`. |
 | `wcb_job_deleted` | Action | After a job is moved to the trash by `DELETE /jobs/{id}`. Args: `$job_id`. |
 | `wcb_job_republished` | Action | After an expired or closed job is set back to published. Args: `$job_id, $previous_status`. |
+| `wcb_job_sent_for_review` | Action | When an existing job goes to review: a rejected job sent again, or a saved draft sent in. A new job fires `wcb_job_created`. Args: `$job_id, $previous_status`. Since 1.9.4. |
 | `wcb_job_approved` | Action | When a pending job changes to published. Args: `$job_id`. |
 | `wcb_job_rejected` | Action | When a moderator rejects a job (REST or WP-CLI). Args: `$job_id, $reason`. |
 | `wcb_job_expired` | Action | When a job is set to expired. The hourly sweep fires it only for jobs whose deadline passed in the last 7 days; `wp wcb job expire` always fires it. Args: `$job_id`. |
